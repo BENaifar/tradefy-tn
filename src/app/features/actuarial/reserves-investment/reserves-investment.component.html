@@ -1,0 +1,123 @@
+<div class="alert-box error" *ngIf="error">{{ error }}</div>
+
+<article class="panel">
+  <div class="panel-heading">
+    <div>
+      <span class="kicker">05 / PONT SALLE DE MARCHÉ</span>
+      <h3>Investir les réserves</h3>
+    </div>
+  </div>
+
+  <p class="muted">
+    Les réserves techniques (IBNR) du <b>dernier provisionnement</b> sont placées sur des titres de la salle de marché,
+    valorisés aux derniers cours. Ces actifs sont tenus à part du portefeuille de trading personnel, comme les actifs
+    qui couvrent les provisions d'un assureur. Le gain ou la perte sur ces titres est le <b>résultat financier</b>.
+  </p>
+
+  <div class="grid-form">
+    <label>
+      Part de la réserve investie (%)
+      <input type="number" min="1" max="100" step="1" [(ngModel)]="partReservePct" />
+    </label>
+    <label>
+      Taux de change (1 EUR = … TND)
+      <input type="number" min="0.01" step="0.01" [(ngModel)]="tauxChange" />
+    </label>
+  </div>
+
+  <span class="kicker">RÉPARTITION PAR TITRE</span>
+  <div class="lignes-form">
+    <div class="ligne-form" *ngFor="let l of lignes; let i = index">
+      <input type="text" placeholder="Ticker (ex. BIAT)" [(ngModel)]="l.ticker" />
+      <input type="number" min="0" max="100" step="1" placeholder="Poids %" [(ngModel)]="l.poids" />
+      <button type="button" class="act-btn ghost small" (click)="retirerLigne(i)" [disabled]="lignes.length <= 1" aria-label="Retirer ce titre">✕</button>
+    </div>
+  </div>
+  <div class="somme" [class.neg]="somme !== 100" [class.pos]="somme === 100">
+    Total des poids : {{ somme | fr: 2 }} % <span *ngIf="somme !== 100">(doit faire 100 %)</span>
+  </div>
+
+  <div class="actions">
+    <button type="button" class="act-btn" (click)="investir()" [disabled]="!formulaireValide || saving">
+      {{ saving ? 'Investissement…' : 'Investir la dernière réserve' }}
+    </button>
+    <button type="button" class="act-btn ghost small" (click)="repartitionEgale()">Poids égaux</button>
+    <button type="button" class="act-btn ghost small" (click)="ajouterLigne()" [disabled]="lignes.length >= 10">+ Titre</button>
+  </div>
+  <p class="muted note">
+    Par défaut 5 % de la réserve : la réserve de démonstration est très grande face aux volumes échangés sur la
+    BVMT, un ordre de 100 % ne serait pas exécutable en pratique.
+  </p>
+</article>
+
+<p class="muted" *ngIf="loading && !data">Chargement…</p>
+
+<ng-container *ngIf="data as d">
+  <article class="panel">
+    <div class="panel-heading">
+      <div>
+        <span class="kicker">INVESTISSEMENT N° {{ d.id }}<span *ngIf="d.reserveSimulationId"> · RÉSERVE N° {{ d.reserveSimulationId }}</span></span>
+        <h3>Résultat financier</h3>
+      </div>
+      <span class="tag">{{ d.createdAt | date: 'dd/MM/yyyy HH:mm' }} · 1 EUR = {{ d.tauxChange | fr: 2 }} TND · marché {{ d.marcheOuvert ? 'ouvert' : 'fermé' }}</span>
+    </div>
+
+    <div class="kpis">
+      <div class="kpi hero" [class.pos]="d.resultatFinancierEur >= 0" [class.neg]="d.resultatFinancierEur < 0">
+        <span class="kicker">RÉSULTAT FINANCIER</span>
+        <strong>{{ d.resultatFinancierEur | fr: 0 }} €</strong>
+        <p>{{ d.resultatFinancierTnd | fr: 0 }} TND · rendement {{ d.rendement * 100 | fr: 2 }} %</p>
+      </div>
+      <div class="kpi">
+        <span class="kicker">MONTANT INVESTI</span>
+        <strong>{{ d.montantInvesti | fr: 0 }} €</strong>
+        <p>{{ d.montantInvestiTnd | fr: 0 }} TND</p>
+      </div>
+      <div class="kpi">
+        <span class="kicker">VALEUR ACTUELLE</span>
+        <strong>{{ d.valeurTotaleTnd | fr: 0 }} TND</strong>
+        <p>titres {{ d.valeurMarcheTnd | fr: 0 }} · cash {{ d.cashResiduelTnd | fr: 0 }}</p>
+      </div>
+      <div class="kpi">
+        <span class="kicker">FRAIS D'ACHAT</span>
+        <strong>{{ d.fraisTnd | fr: 0 }} TND</strong>
+        <p>même taux que le trading</p>
+      </div>
+    </div>
+
+    <div class="alert-box error" *ngIf="d.coursIndisponibles.length > 0">
+      Cours indisponible pour {{ d.coursIndisponibles.join(', ') }} : ces titres sont valorisés à leur prix d'entrée.
+    </div>
+    <div class="alert-box error" *ngIf="d.concentrationMax > d.seuilConcentration">
+      Concentration élevée : un titre pèse {{ d.concentrationMax * 100 | fr: 1 }} % de l'investissement (seuil
+      {{ d.seuilConcentration * 100 | fr: 0 }} %).
+    </div>
+
+    <div class="table-wrap">
+      <table class="data">
+        <thead>
+          <tr>
+            <th>Titre</th><th>Quantité</th><th>Prix d'entrée</th><th>Cours actuel</th><th>Variation</th>
+            <th>Valeur (TND)</th><th>Poids</th><th>Plus-value (TND)</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr *ngFor="let l of d.lignes">
+            <td><b>{{ l.ticker }}</b><br /><small class="muted">{{ l.nom }}</small></td>
+            <td>{{ l.quantite | fr: 0 }}</td>
+            <td>{{ l.prixEntree | fr: 3 }}</td>
+            <td>{{ l.prixActuel | fr: 3 }}</td>
+            <td [class.pos]="l.variation >= 0" [class.neg]="l.variation < 0">{{ l.variation * 100 | fr: 2 }} %</td>
+            <td>{{ l.valeurTnd | fr: 0 }}</td>
+            <td>{{ l.poidsActuel * 100 | fr: 1 }} %</td>
+            <td [class.pos]="l.plusValueTnd >= 0" [class.neg]="l.plusValueTnd < 0">{{ l.plusValueTnd | fr: 0 }}</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="muted note">
+      Juste après l'achat, le résultat est négatif du montant des frais : il évolue ensuite avec les cours. Le résultat
+      financier s'additionnera au résultat technique dans la synthèse « Situation de l'assureur ».
+    </p>
+  </article>
+</ng-container>

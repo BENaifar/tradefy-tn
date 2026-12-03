@@ -1,0 +1,105 @@
+// Visuels : barres comparatives et graphique SVG (argent sur noir).
+.actuarial {
+  .bars {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    margin-top: 6px;
+
+    .bar-row {
+      display: grid;
+      grid-template-columns: 200px 1fr 90px;
+      align-items: center;
+      gap: 16px;
+      color: rgba(255, 255, 255, 0.72);
+      font-size: 0.72rem;
+    }
+
+    .track {
+      height: 10px;
+      overflow: hidden;
+      border-radius: 6px;
+      background: rgba(255, 255, 255, 0.06);
+    }
+
+    .fill {
+      height: 100%;
+      border-radius: 6px;
+      background: linear-gradient(90deg, #9aa0a8, var(--silver-bright, #f4f6f8));
+
+      &.soft {
+        background: linear-gradient(90deg, #4a4f57, #8b9199);
+      }
+
+      &.alt {
+        background: linear-gradient(90deg, #666c75, #c7cbd1);
+      }
+    }
+
+    .amount {
+      text-align: right;
+      font-weight: 600;
+      font-variant-numeric: tabular-nums;
+    }
+  }
+
+  .chart {
+    width: 100%;
+    max-width: 780px;
+    height: auto;
+
+    .grid-line {
+      stroke: rgba(255, 255, 255, 0.08);
+      stroke-width: 1;
+    }
+
+    .tick {
+      fill: rgba(255, 255, 255, 0.4);
+      font: 10px 'Courier New', monospace;
+    }
+
+    .bar {
+      fill: var(--silver-bright, #f4f6f8);
+      opacity: 0.82;
+    }
+
+    .err {
+      stroke: #fff;
+      stroke-width: 1.4;
+      opacity: 0.7;
+    }
+  }
+
+  .mini-track {
+    height: 8px;
+    overflow: hidden;
+    border-radius: 5px;
+    background: rgba(255, 255, 255, 0.06);
+  }
+
+  .mini-fill {
+    height: 100%;
+    border-radius: 5px;
+    background: linear-gradient(90deg, #9aa0a8, var(--silver-bright, #f4f6f8));
+  }
+
+  .inline-input {
+    width: 92px;
+    padding: 7px 9px;
+    border: 1px solid var(--workspace-border, rgba(255, 255, 255, 0.1));
+    border-radius: 5px;
+    background: #111;
+    color: #fff;
+    font: inherit;
+    text-align: right;
+  }
+
+  .json-box summary {
+    margin-bottom: 12px;
+    color: var(--silver-bright, #f4f6f8);
+    font: 0.6rem 'Courier New', monospace;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    cursor: pointer;
+  }
+}

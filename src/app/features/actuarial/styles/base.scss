@@ -1,0 +1,98 @@
+// Style du module Actuariat : même langage visuel que le tableau de bord TradeX
+// (fond noir, panneaux fins, argent, étiquettes en police mono).
+// Appliqué globalement sous .actuarial (le shell utilise ViewEncapsulation.None).
+.actuarial {
+  color-scheme: dark;
+
+  .eyebrow,
+  .kicker,
+  .tag,
+  .pill {
+    font-family: 'Courier New', monospace;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+  }
+
+  .eyebrow {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    color: var(--silver-muted, #9aa0a8);
+    font-size: 0.58rem;
+
+    i {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, var(--silver-bright, #f4f6f8), var(--silver-dark, #666c75));
+      box-shadow: 0 0 10px var(--silver-glow, rgba(226, 230, 236, 0.2));
+    }
+  }
+
+  .view-heading {
+    margin-bottom: 26px;
+
+    h2 {
+      margin-top: 10px;
+      font-size: clamp(1.8rem, 3vw, 2.75rem);
+      font-weight: 500;
+      letter-spacing: -0.045em;
+    }
+
+    p {
+      max-width: 620px;
+      margin-top: 8px;
+      color: var(--workspace-muted, rgba(255, 255, 255, 0.5));
+      font-size: 0.78rem;
+      line-height: 1.65;
+    }
+  }
+
+  .panel {
+    margin-bottom: 18px;
+    padding: 21px;
+    border: 1px solid var(--workspace-border, rgba(255, 255, 255, 0.1));
+    border-radius: 11px;
+    background: var(--workspace-panel, #090a0a);
+  }
+
+  .panel-heading {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 18px;
+    margin-bottom: 18px;
+    padding-bottom: 17px;
+    border-bottom: 1px solid var(--workspace-border, rgba(255, 255, 255, 0.1));
+
+    h3 {
+      margin-top: 5px;
+      font-size: 0.92rem;
+      font-weight: 600;
+    }
+  }
+
+  .kicker {
+    color: rgba(255, 255, 255, 0.35);
+    font-size: 0.55rem;
+  }
+
+  .tag {
+    padding: 5px 7px;
+    border: 1px solid var(--workspace-border, rgba(255, 255, 255, 0.1));
+    border-radius: 4px;
+    color: rgba(255, 255, 255, 0.35);
+    font-size: 0.48rem;
+    white-space: nowrap;
+  }
+
+  .muted {
+    color: var(--workspace-muted, rgba(255, 255, 255, 0.5));
+    font-size: 0.74rem;
+    line-height: 1.65;
+  }
+
+  .note {
+    margin-top: 16px;
+  }
+}

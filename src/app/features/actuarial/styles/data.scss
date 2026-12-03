@@ -1,0 +1,52 @@
+// Données : indicateurs, tableaux, pastilles, pagination.
+.actuarial {
+  .kpis {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(210px, 1fr));
+    gap: 14px;
+    margin: 4px 0 22px;
+  }
+
+  .kpi {
+    min-width: 0;
+    padding: 18px;
+    border: 1px solid var(--workspace-border, rgba(255, 255, 255, 0.1));
+    border-radius: 11px;
+    background: var(--workspace-panel-2, #0d0f0e);
+
+    strong {
+      display: block;
+      margin-top: 16px;
+      overflow: hidden;
+      font-family: var(--font-heading, inherit);
+      font-size: clamp(1.15rem, 1.8vw, 1.55rem);
+      font-weight: 600;
+      text-overflow: ellipsis;
+      font-variant-numeric: tabular-nums;
+    }
+
+    p {
+      margin-top: 6px;
+      color: var(--workspace-muted, rgba(255, 255, 255, 0.5));
+      font-size: 0.7rem;
+      line-height: 1.5;
+    }
+
+    &.hero {
+      border-color: var(--silver-line, rgba(220, 224, 230, 0.28));
+      background: linear-gradient(105deg, rgba(244, 246, 248, 0.13), rgba(154, 160, 168, 0.035));
+
+      strong {
+        color: var(--silver-bright, #f4f6f8);
+      }
+    }
+
+    &.pos strong {
+      color: var(--positive-green, #4ade80);
+    }
+
+    &.neg strong {
+      color: #f87171;
+    }
+  }
+}

@@ -1,0 +1,134 @@
+<div class="alert-box error" *ngIf="error">{{ error }}</div>
+
+<article class="panel">
+  <div class="panel-heading">
+    <div>
+      <span class="kicker">07 / SYNTHÈSE</span>
+      <h3>Situation de l'assureur</h3>
+    </div>
+    <div class="head-actions">
+      <span class="tag statut" *ngIf="data" [ngClass]="data.statut"><i></i>{{ statutLabel }}</span>
+      <button type="button" class="act-btn ghost small" (click)="charger()" [disabled]="loading">
+        {{ loading ? 'Actualisation…' : 'Actualiser' }}
+      </button>
+    </div>
+  </div>
+
+  <p class="muted">
+    Résultat technique (activité d'assurance) + résultat financier (réserves placées sur le marché) = résultat global.
+    Cette page rassemble le dernier portefeuille, le dernier provisionnement et le dernier investissement des réserves.
+  </p>
+
+  <ng-container *ngIf="data">
+    <div class="equation">
+      <div class="bloc">
+        <span class="kicker">RÉSULTAT TECHNIQUE</span>
+        <ng-container *ngIf="data.technique as t; else sansTech">
+          <strong [class.neg]="t.margeTechnique < 0" [class.pos]="t.margeTechnique >= 0">{{ t.margeTechnique | fr: 0 }} €</strong>
+          <p>combined ratio {{ t.combinedRatio * 100 | fr: 1 }} % · stratégie {{ t.strategie | lowercase }}</p>
+        </ng-container>
+        <ng-template #sansTech>
+          <strong class="muted">—</strong>
+          <p><a routerLink="../portefeuille">Simuler un portefeuille →</a></p>
+        </ng-template>
+      </div>
+      <span class="op">+</span>
+      <div class="bloc">
+        <span class="kicker">RÉSULTAT FINANCIER</span>
+        <ng-container *ngIf="data.financier as f; else sansFin">
+          <strong [class.neg]="f.resultatEur < 0" [class.pos]="f.resultatEur >= 0">{{ f.resultatEur | fr: 0 }} €</strong>
+          <p>{{ f.montantInvestiEur | fr: 0 }} € investis · rendement {{ f.rendement * 100 | fr: 2 }} %</p>
+        </ng-container>
+        <ng-template #sansFin>
+          <strong class="muted">—</strong>
+          <p><a routerLink="../reserves">Investir des réserves →</a></p>
+        </ng-template>
+      </div>
+      <span class="op">=</span>
+      <div class="bloc total">
+        <span class="kicker">RÉSULTAT GLOBAL</span>
+        <ng-container *ngIf="data.global as g; else sansGlobal">
+          <strong [class.neg]="g.resultatEur < 0" [class.pos]="g.resultatEur >= 0">{{ g.resultatEur | fr: 0 }} €</strong>
+          <p>{{ g.resultatEur >= 0 ? 'bénéfice' : 'perte' }} de l'assureur</p>
+        </ng-container>
+        <ng-template #sansGlobal>
+          <strong class="muted">—</strong>
+          <p>il manque le portefeuille ou l'investissement</p>
+        </ng-template>
+      </div>
+    </div>
+  </ng-container>
+</article>
+
+<ng-container *ngIf="data">
+  <article class="panel">
+    <div class="kpis">
+      <div class="kpi" *ngIf="data.provisionnement as r">
+        <span class="kicker">RÉSERVE IBNR · {{ r.methode | uppercase }}</span>
+        <strong>{{ r.reserveTotale | fr: 0 }}</strong>
+        <p *ngIf="r.capitalSupplementaire !== null">+{{ r.capitalSupplementaire | fr: 0 }} au quantile 99,5 %</p>
+        <p *ngIf="r.capitalSupplementaire === null">sans mesure d'incertitude</p>
+      </div>
+      <div class="kpi" *ngIf="data.technique as t">
+        <span class="kicker">LOSS RATIO</span>
+        <strong>{{ t.lossRatio * 100 | fr: 1 }} %</strong>
+        <p>primes facturées : {{ t.primesFacturees | fr: 0 }} €</p>
+      </div>
+      <div class="kpi" *ngIf="data.couverture as c">
+        <span class="kicker">COUVERTURE DES RÉSERVES INVESTIES</span>
+        <strong [ngClass]="'niveau-' + c.niveau">{{ c.taux * 100 | fr: 1 }} %</strong>
+        <p>actifs / engagements</p>
+      </div>
+      <div class="kpi" *ngIf="data.choc as ch">
+        <span class="kicker">SOUS CHOC COMBINÉ</span>
+        <strong *ngIf="ch.resultatGlobalEur !== null" [class.neg]="ch.resultatGlobalEur < 0">{{ ch.resultatGlobalEur | fr: 0 }} €</strong>
+        <strong *ngIf="ch.resultatGlobalEur === null && ch.combinedRatio !== null">{{ ch.combinedRatio * 100 | fr: 1 }} %</strong>
+        <p>
+          sinistres {{ signe(ch.chocFrequencePct) }}{{ ch.chocFrequencePct | fr: 0 }} % / {{ signe(ch.chocCoutPct) }}{{ ch.chocCoutPct | fr: 0 }} %, actions {{ ch.chocActionsPct | fr: 0 }} %
+          <span *ngIf="ch.couverture !== null"> · couverture {{ ch.couverture * 100 | fr: 1 }} %</span>
+          · <a routerLink="../stress">détail</a>
+        </p>
+      </div>
+    </div>
+  </article>
+
+  <article class="panel">
+    <div class="panel-heading">
+      <div>
+        <span class="kicker">BOUCLE DE DÉCISION</span>
+        <h3>Où en êtes-vous ?</h3>
+      </div>
+    </div>
+    <ol class="etapes">
+      <li *ngFor="let e of data.boucle" [class.fait]="e.fait">
+        <span class="num">ÉTAPE {{ e.numero }} · {{ e.fait ? 'FAIT' : 'À FAIRE' }}</span>
+        <b>{{ e.libelle }}</b>
+        <small>{{ e.detail }}</small>
+        <br />
+        <a [routerLink]="'../' + e.route">Ouvrir →</a>
+      </li>
+    </ol>
+  </article>
+
+  <article class="panel" *ngIf="data.alertes.length > 0">
+    <div class="panel-heading">
+      <div>
+        <span class="kicker">ALERTES</span>
+        <h3>Ce qui demande votre attention</h3>
+      </div>
+    </div>
+    <div class="alertes">
+      <div class="alerte" *ngFor="let a of data.alertes" [ngClass]="a.niveau">
+        <span class="niveau" [ngClass]="a.niveau">{{ niveauLabel(a.niveau) }}</span>
+        <div>
+          <b>{{ a.titre }}</b>
+          <p>{{ a.detail }}</p>
+        </div>
+      </div>
+    </div>
+    <p class="muted note">
+      Le portefeuille et le provisionnement viennent de deux jeux de données de démonstration indépendants : le
+      résultat global montre le mécanisme, pas un bilan réel. Le détail technique est dans le Risk Desk.
+    </p>
+  </article>
+</ng-container>

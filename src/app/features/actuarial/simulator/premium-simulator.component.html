@@ -1,0 +1,220 @@
+<article class="panel">
+  <div class="panel-heading">
+    <div>
+      <span class="kicker">01 / SIMULATEUR</span>
+      <h3>Profil de l'assuré</h3>
+    </div>
+    <span class="tag">freMTPL2 · EUR</span>
+  </div>
+
+  <p class="muted">
+    Renseignez le conducteur et le véhicule. Le modèle estime la probabilité d'au moins un sinistre sur un an, la prime
+    pure (fréquence × coût moyen), la prime commerciale et la marge par rapport à un tarif de référence simple (grille
+    âge × bonus-malus). Chaque simulation est enregistrée dans votre historique.
+  </p>
+
+  <details class="help-box">
+    <summary>Comment lire ces champs ?</summary>
+    <dl>
+      <dt>Bonus-malus</dt>
+      <dd>
+        Coefficient de l'assurance auto française. Il vaut 100 à la première assurance, baisse de 5 % chaque année sans
+        accident responsable (minimum 50) et monte de 25 % à chaque accident responsable (maximum 350). Plus il est
+        élevé, plus la prime est chère.
+      </dd>
+      <dt>Puissance du véhicule</dt>
+      <dd>Niveau de puissance codé de 4 à 15 dans les données : plus le nombre est élevé, plus le véhicule est puissant.</dd>
+      <dt>Densité et zone</dt>
+      <dd>
+        La densité est le nombre d'habitants par km² de la commune du conducteur : un village compte environ 50
+        hab./km², une ville moyenne 2 000, Lyon environ 10 000 et Paris environ 20 000. La zone se calcule toute seule à
+        partir de la densité, en six niveaux : A (moins de 50), B (50 à 100), C (100 à 500), D (500 à 2 000), E (2 000 à
+        10 000) et F (plus de 10 000 hab./km²).
+      </dd>
+      <dt>Région</dt>
+      <dd>Région française de l'assuré, selon la classification en 22 régions valable jusqu'en 2015.</dd>
+      <dt>Marque du véhicule</dt>
+      <dd>
+        Les constructeurs sont anonymisés dans les données publiques : B1 à B14 sont des groupes de marques dont la
+        composition n'est pas communiquée. On choisit donc un groupe, pas un constructeur.
+      </dd>
+    </dl>
+  </details>
+
+  <form [formGroup]="form" (ngSubmit)="simulate()">
+    <div class="form-grid">
+      <div class="form-group">
+        <label for="drivAge">Âge du conducteur</label>
+        <input id="drivAge" type="number" formControlName="drivAge" class="form-control" [class.is-invalid]="isInvalid('drivAge')" />
+        <span class="form-error" *ngIf="isInvalid('drivAge')">Entre 18 et 120 ans</span>
+      </div>
+
+      <div class="form-group">
+        <label for="bonusMalus">Bonus-malus</label>
+        <input id="bonusMalus" type="number" formControlName="bonusMalus" class="form-control" placeholder="100 = neutre" [class.is-invalid]="isInvalid('bonusMalus')" />
+        <span class="form-error" *ngIf="isInvalid('bonusMalus')">Minimum 50</span>
+        <span class="hint" *ngIf="!isInvalid('bonusMalus')">{{ bonusMalusHint }}</span>
+      </div>
+
+      <div class="form-group">
+        <label for="vehPower">Puissance (4 à 15)</label>
+        <input id="vehPower" type="number" formControlName="vehPower" class="form-control" [class.is-invalid]="isInvalid('vehPower')" />
+        <span class="form-error" *ngIf="isInvalid('vehPower')">Valeur requise</span>
+      </div>
+
+      <div class="form-group">
+        <label for="vehAge">Âge du véhicule (ans)</label>
+        <input id="vehAge" type="number" formControlName="vehAge" class="form-control" [class.is-invalid]="isInvalid('vehAge')" />
+        <span class="form-error" *ngIf="isInvalid('vehAge')">Valeur requise</span>
+      </div>
+
+      <div class="form-group">
+        <label for="density">Densité de la commune (hab./km²)</label>
+        <input id="density" type="number" formControlName="density" class="form-control" [class.is-invalid]="isInvalid('density')" />
+        <span class="form-error" *ngIf="isInvalid('density')">Minimum 1</span>
+        <span class="hint" *ngIf="!isInvalid('density')">{{ densityHint }}</span>
+      </div>
+
+      <div class="form-group">
+        <label for="zone">Zone (déduite de la densité)</label>
+        <input id="zone" class="form-control" readonly tabindex="-1" [value]="zoneLabel(form.controls.area.value)" />
+        <span class="hint">Calculée automatiquement : A = rural … F = centre urbain.</span>
+      </div>
+
+
+      <div class="form-group">
+        <label for="vehGas">Carburant</label>
+        <select id="vehGas" formControlName="vehGas" class="form-control">
+          <option *ngFor="let g of meta?.VehGas" [value]="g">{{ g }}</option>
+        </select>
+      </div>
+
+      <div class="form-group">
+        <label for="region">Région</label>
+        <select id="region" formControlName="region" class="form-control">
+          <option *ngFor="let r of meta?.Region" [value]="r">{{ regionLabel(r) }}</option>
+        </select>
+      </div>
+
+      <div class="form-group">
+        <label for="productId">Produit d'assurance</label>
+        <select id="productId" formControlName="productId" class="form-control">
+          <option [ngValue]="null">Produit par défaut</option>
+          <option *ngFor="let p of products" [ngValue]="p.id">
+            {{ p.nom }} · {{ p.chargement * 100 | fr: 0 }} %
+          </option>
+        </select>
+      </div>
+
+      <div class="form-group">
+        <label for="strategie">Stratégie tarifaire</label>
+        <select id="strategie" formControlName="strategie" class="form-control">
+          <option *ngFor="let s of strategies" [value]="s.code">{{ s.label }}</option>
+        </select>
+        <span class="hint">{{ strategyHint }}</span>
+      </div>
+    </div>
+
+    <details class="help-box adv">
+      <summary>Options avancées : groupe de marque (anonymisé)</summary>
+      <p class="muted">
+        Les constructeurs (Renault, BMW...) ne figurent pas dans les données publiques : elles ne distinguent que des
+        groupes B1 à B14 dont la composition est inconnue. Ce choix modifie un peu la prime ; si vous ne savez pas quoi
+        choisir, gardez la valeur par défaut (B12, B1 et B2 regroupent chacun environ un quart des contrats).
+      </p>
+      <div class="form-group">
+        <label for="vehBrand">Groupe de marque</label>
+        <select id="vehBrand" formControlName="vehBrand" class="form-control">
+          <option *ngFor="let b of meta?.VehBrand" [value]="b">{{ brandLabel(b) }}</option>
+        </select>
+      </div>
+    </details>
+
+    <div class="actions">
+      <button class="act-btn" type="submit" [disabled]="loading || !meta">
+        {{ loading ? 'Calcul en cours…' : 'Simuler la prime' }} <span aria-hidden="true">↗</span>
+      </button>
+    </div>
+    <div class="alert-box error" *ngIf="error">{{ error }}</div>
+  </form>
+</article>
+
+<article class="panel" *ngIf="result as r">
+  <div class="panel-heading">
+    <div>
+      <span class="kicker">RÉSULTAT · SIMULATION N° {{ r.id }}</span>
+      <h3>Prime et marge</h3>
+    </div>
+    <span class="tag">{{ r.productName }} · stratégie {{ strategyLabel(r.strategie) | lowercase }} · chargement {{ r.chargement * 100 | fr: 0 }} %</span>
+  </div>
+
+  <div class="kpis">
+    <div class="kpi hero">
+      <span class="kicker">PROBABILITÉ DE SINISTRE (1 AN)</span>
+      <strong>{{ r.probabiliteSinistre1An * 100 | fr: 1 }} %</strong>
+      <p>≈ {{ r.frequenceAnnuelle | fr: 2 }} sinistre(s) attendu(s) par an</p>
+    </div>
+    <div class="kpi">
+      <span class="kicker">COÛT MOYEN D'UN SINISTRE</span>
+      <strong>{{ r.coutParSinistre | fr: 0 }} {{ r.devise === 'EUR' ? '€' : r.devise }}</strong>
+      <p>constant : le coût dépend peu du profil</p>
+    </div>
+    <div class="kpi">
+      <span class="kicker">PRIME PURE</span>
+      <strong>{{ r.primePure | fr: 2 }} {{ r.devise === 'EUR' ? '€' : r.devise }}</strong>
+      <p>fréquence × coût moyen</p>
+    </div>
+    <div class="kpi">
+      <span class="kicker">PRIME COMMERCIALE</span>
+      <strong>{{ r.primeCommerciale | fr: 2 }} {{ r.devise === 'EUR' ? '€' : r.devise }}</strong>
+      <p>prime pure × (1 + chargement)</p>
+    </div>
+    <div class="kpi">
+      <span class="kicker">TARIF DE RÉFÉRENCE</span>
+      <strong>{{ r.tarifReference | fr: 2 }} {{ r.devise === 'EUR' ? '€' : r.devise }}</strong>
+      <p>grille âge × bonus-malus, sans IA</p>
+    </div>
+    <div class="kpi" [class.pos]="r.marge >= 0" [class.neg]="r.marge < 0">
+      <span class="kicker">MARGE DE PRIME</span>
+      <strong>{{ r.marge | fr: 2 }} {{ r.devise === 'EUR' ? '€' : r.devise }}</strong>
+      <p>tarif de référence − prime pure</p>
+    </div>
+  </div>
+
+  <div class="panel-heading">
+    <div>
+      <span class="kicker">COMPARAISON</span>
+      <h3>Montants annuels</h3>
+    </div>
+  </div>
+  <div class="bars">
+    <div class="bar-row" *ngFor="let b of bars">
+      <span>{{ b.label }}</span>
+      <div class="track"><div class="fill" [ngClass]="b.css" [style.width.%]="b.pct"></div></div>
+      <span class="amount">{{ b.value | fr: 0 }} €</span>
+    </div>
+  </div>
+  <div class="panel-heading">
+    <div>
+      <span class="kicker">STRATÉGIES TARIFAIRES</span>
+      <h3>Même risque, trois façons de le facturer</h3>
+    </div>
+  </div>
+  <div class="kpis">
+    <div class="kpi" *ngFor="let s of strategyRows" [class.hero]="s.active">
+      <span class="kicker">{{ s.label | uppercase }}{{ s.active ? ' · CHOISIE' : '' }}</span>
+      <strong>{{ s.primeCommerciale | fr: 2 }} €</strong>
+      <p>chargement {{ s.chargement * 100 | fr: 0 }} % · marge commerciale {{ s.marge | fr: 2 }} €</p>
+    </div>
+  </div>
+  <p class="muted note">
+    Marge commerciale = prime facturée − prime pure. La prime pure ({{ r.primePure | fr: 2 }} €) ne change pas : seule la
+    façon de la facturer change.
+  </p>
+
+  <p class="muted note" *ngIf="r.marge < 0">
+    La marge est négative : avec ce profil, le tarif de référence est inférieur au coût attendu des sinistres.
+  </p>
+</article>
+
+<app-shap-explanation *ngIf="result && lastProfile" [profile]="lastProfile" [simulationId]="result.id"></app-shap-explanation>
