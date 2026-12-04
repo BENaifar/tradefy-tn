@@ -1,25 +1,31 @@
 <tx-drawer [open]="open" kicker="TRADE TICKET" [title]="title" (closed)="close()">
-  <div class="sim"><span class="tx-pill warn" title="Fills are simulated instantly by the server: a stand-in for the trading module">SIMULATED EXECUTION</span></div>
+  <div class="sim"><span class="tx-pill warn" title="Orders execute in the local simulation">SIMULATED EXECUTION</span></div>
 
   <!-- Done -->
   <div *ngIf="step === 'done' && result as r" class="done" role="status">
-    <p class="big">{{ filled?.side === 'BUY' ? 'Bought' : 'Sold' }} {{ filled?.quantity | qty }} {{ filled?.ticker }}</p>
-    <dl>
-      <div><dt>Shares held now</dt><dd class="num">{{ r.quantity | qty }}</dd></div>
-      <div><dt>Average cost</dt><dd class="num">{{ r.avgCost | money }}</dd></div>
-      <div><dt>Market value</dt><dd class="num">{{ r.marketValue | money }}</dd></div>
-      <div><dt>Realized P&amp;L</dt><dd class="num"><tx-delta [value]="r.realizedPnl" kind="money"></tx-delta></dd></div>
-    </dl>
+    <p class="big">{{ r.ticker }} · {{ r.status }}</p>
+    <p>Filled {{ r.filledQuantity }} of {{ r.quantity }} shares. Remaining {{ r.remainingQuantity }}.</p>
+    <p *ngIf="r.reason">{{ r.reason }}</p>
+    <small>Order {{ r.id }}</small>
     <div class="row">
       <button type="button" class="tx-btn primary" (click)="tradeAgain()">Trade again</button>
       <button type="button" class="tx-btn" (click)="viewPosition()">View position</button>
+      <a class="tx-btn" routerLink="/portfolio/orders" (click)="close()">View orders</a>
     </div>
   </div>
 
-  <ng-container *ngIf="step !== 'done'">
+  <section *ngIf="step === 'recover'" role="status">
+    <h3>Confirmation pending</h3>
+    <p>{{side}} {{qty}} {{ticker}}. The previous submission may already have reached the server.</p>
+    <p>{{formError}}</p>
+    <button type="button" class="tx-btn primary" [disabled]="pending" (click)="confirm()">Retry original submission</button>
+    <a class="tx-btn" routerLink="/portfolio/orders" (click)="close()">View orders</a>
+  </section>
+  <ng-container *ngIf="step === 'form' || step === 'review'">
     <div class="tx-alert err" *ngIf="formError" role="alert">{{ formError }}</div>
 
     <form [formGroup]="form" (ngSubmit)="review()" novalidate class="ticket">
+      <fieldset [disabled]="pending || step === 'review'" style="border:0;padding:0;margin:0;min-width:0;display:grid;gap:1rem">
       <!-- 1. Instrument -->
       <div class="tx-field">
         <label>Instrument</label>
@@ -36,6 +42,8 @@
           <small class="muted" *ngIf="quote">Limits {{ quote.lowerLimit | money: false }} – {{ quote.upperLimit | money: false }}</small>
         </ng-template>
       </div>
+
+      <app-order-book *ngIf="open && step === 'form' && tickerKnown" [ticker]="ticker" (pricePicked)="form.controls.price.setValue($event.toFixed(3))"></app-order-book>
 
       <!-- 2. Side -->
       <div class="tx-field">
@@ -67,10 +75,13 @@
 
       <!-- 4. Price -->
       <div class="tx-field">
-        <label for="tt-price">Price (optional)</label>
-        <input id="tt-price" class="tx-input" type="text" inputmode="decimal" autocomplete="off" placeholder="Empty = last price" formControlName="price" />
+        <label for="tt-price">Limit price (optional)</label>
+        <input id="tt-price" class="tx-input" type="text" inputmode="decimal" autocomplete="off" placeholder="Empty = market order" formControlName="price" />
         <small class="tx-field-error" *ngIf="controlError(form.controls.price) as e">{{ e }}</small>
       </div>
+
+      <app-buy-scenario *ngIf="open && step === 'form' && side === 'BUY'" [ticker]="ticker" [quantity]="qty"
+        [reference]="userPrice ?? quote?.last ?? null"></app-buy-scenario>
 
       <!-- 5. Estimate -->
       <section class="est" aria-label="Estimate">
@@ -87,9 +98,13 @@
         <div class="tx-alert warn" *ngIf="est.problem">{{ est.problem }}</div>
       </section>
 
+      </fieldset>
       <!-- 6. Review -->
       <div class="review" *ngIf="step === 'review'" role="group" aria-label="Review order">
         <p>{{ reviewText }}</p>
+        <p *ngIf="preview as p">Server estimate {{ p.estimatedPrice | money }} per share. Fee {{ p.estimatedFee | money }}.</p>
+        <p *ngFor="let warning of preview?.warnings">{{ warning }}</p>
+        <app-volatility-outlook *ngIf="side === 'BUY'" [ticker]="ticker"></app-volatility-outlook>
         <div class="row">
           <button type="button" class="tx-btn" (click)="back()" [disabled]="pending">Back</button>
           <button type="button" class="tx-btn" [class.buy]="side === 'BUY'" [class.sell]="side === 'SELL'" (click)="confirm()" [disabled]="pending">
@@ -98,7 +113,7 @@
         </div>
       </div>
       <div class="row" *ngIf="step === 'form'">
-        <button type="submit" class="tx-btn" [class.buy]="side === 'BUY'" [class.sell]="side === 'SELL'" [disabled]="!canReview">Review {{ side === 'BUY' ? 'buy' : 'sell' }}</button>
+        <button type="submit" class="tx-btn" [class.buy]="side === 'BUY'" [class.sell]="side === 'SELL'" [disabled]="pending || !canReview">Review {{ side === 'BUY' ? 'buy' : 'sell' }}</button>
       </div>
     </form>
   </ng-container>

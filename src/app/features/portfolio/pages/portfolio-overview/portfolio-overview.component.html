@@ -2,6 +2,7 @@
   <div class="tx-container">
     <tx-module-header kicker="PORTFOLIO" title="Portfolio"></tx-module-header>
     <tx-module-tabs [tabs]="tabs"></tx-module-tabs>
+    <a class="tx-btn sm" routerLink="/portfolio/orders">Open trading desk</a>
 
     <ng-container *ngIf="store.vm$ | async as vm">
       <tx-skeleton *ngIf="vm.loading && !vm.summary" [rows]="6" [height]="28"></tx-skeleton>

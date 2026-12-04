@@ -1,0 +1,13 @@
+.book { padding: 14px; border: 1px solid var(--tx-border); border-radius: 8px; background: var(--tx-panel-2); font-size: 0.72rem; }
+header { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 10px; small { color: var(--tx-muted); } }
+p { margin: 0; color: var(--tx-muted); }
+.head, .level { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 8px; padding: 5px 8px; font-variant-numeric: tabular-nums; }
+.head { color: var(--tx-muted); }
+.head span:not(:first-child), .level span:not(.price) { text-align: right; }
+.level { position: relative; width: 100%; border: 0; background: none; color: inherit; font: inherit; font-variant-numeric: tabular-nums; text-align: left; cursor: pointer;
+  &:hover:not(:disabled), &:focus-visible { background: rgba(255, 255, 255, 0.06); }
+  span { position: relative; }
+  i { position: absolute; inset: 1px 0 1px auto; opacity: 0.14; border-radius: 3px; } }
+.ask { .price { color: var(--neg); } i { background: var(--neg); } }
+.bid { .price { color: var(--pos); } i { background: var(--pos); } }
+.spread { padding: 8px; text-align: center; }

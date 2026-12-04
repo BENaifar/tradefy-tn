@@ -1,3 +1,7 @@
+import { BuyScenarioComponent } from './components/buy-scenario/buy-scenario.component';
+import { VolatilityOutlookComponent } from './components/volatility-outlook/volatility-outlook.component';
+import { OrderBookComponent } from './components/order-book/order-book.component';
+import { OrdersComponent } from './pages/orders/orders.component';
 import { NgModule } from '@angular/core';
 import { SharedUiModule } from '../../shared/ui/shared-ui.module';
 import { MarketDataModule } from '../market-data/market-data.module';
@@ -18,10 +22,11 @@ import { AdminPortfoliosComponent } from './components/admin-portfolios/admin-po
 /** Portfolio: cash, trades, positions, activity, allocation, performance and the leaderboard. */
 @NgModule({
   declarations: [
+    BuyScenarioComponent, OrdersComponent,
     PortfolioOverviewComponent, PositionsComponent, ActivityComponent, AllocationComponent, PerformanceComponent, LeaderboardComponent,
     TradeTicketComponent, PositionDrawerComponent, EquityCurveComponent, DashboardPortfolioStripComponent, DashboardModulesRowComponent, AdminPortfoliosComponent
   ],
-  imports: [SharedUiModule, MarketDataModule],
+  imports: [SharedUiModule, MarketDataModule, VolatilityOutlookComponent, OrderBookComponent],
   // Embedded in the old dashboard / admin pages (declared in AppModule).
   exports: [TradeTicketComponent, DashboardPortfolioStripComponent, DashboardModulesRowComponent, AdminPortfoliosComponent]
 })

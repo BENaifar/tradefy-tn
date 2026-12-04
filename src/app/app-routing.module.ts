@@ -1,3 +1,4 @@
+import { OrdersComponent } from './features/portfolio/pages/orders/orders.component';
 import { NgModule } from '@angular/core';
 import { RouterModule, Routes } from '@angular/router';
 import { LandingComponent } from './features/landing/landing.component';
@@ -37,6 +38,7 @@ const routes: Routes = [
   { path: 'chart', component: ChartComponent, canActivate: [AuthGuard] },          // last used ticker, else first watchlist ticker, else TJARI
   { path: 'chart/:ticker', component: ChartComponent, canActivate: [AuthGuard] },
   { path: 'watchlist', component: WatchlistComponent, canActivate: [AuthGuard] },
+  { path: 'portfolio/orders', component: OrdersComponent, canActivate: [AuthGuard] },
   { path: 'portfolio', component: PortfolioOverviewComponent, canActivate: [AuthGuard] },
   { path: 'portfolio/positions', component: PositionsComponent, canActivate: [AuthGuard] },
   { path: 'portfolio/activity', component: ActivityComponent, canActivate: [AuthGuard] },

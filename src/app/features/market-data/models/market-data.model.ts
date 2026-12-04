@@ -31,7 +31,7 @@ export interface MarketApiError {
   path: string;
 }
 
-export type AssetClass = 'EQUITY' | 'INDEX' | 'BOND';
+export type AssetClass = 'EQUITY' | 'INDEX' | 'BOND' | 'CURRENCY';
 export type Market = 'BVMT';
 export type MoverType = 'GAINERS' | 'LOSERS' | 'ACTIVE';
 export type CandleInterval = 'M5' | 'M15' | 'M30' | 'H1' | 'H2' | 'H4' | 'D1' | 'W1';

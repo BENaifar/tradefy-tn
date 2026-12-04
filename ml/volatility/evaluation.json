@@ -1,0 +1,98 @@
+{
+  "sklearn_version": "1.4.2",
+  "thresholds": {
+    "AAPL": 0.016905852165464683
+  },
+  "chosen_c": 0.1,
+  "validation_balanced_accuracy": {
+    "0.1": 0.38636363636363635,
+    "1.0": 0.375,
+    "10.0": 0.375
+  },
+  "splits": {
+    "train": {
+      "period": [
+        "2015-02-17",
+        "2016-03-31"
+      ],
+      "first_prediction": "2015-03-17",
+      "last_prediction": "2016-03-23",
+      "samples": 258,
+      "normal": 193,
+      "high": 65
+    },
+    "validation": {
+      "period": [
+        "2016-04-01",
+        "2016-08-31"
+      ],
+      "first_prediction": "2016-04-01",
+      "last_prediction": "2016-08-24",
+      "samples": 102,
+      "normal": 88,
+      "high": 14
+    },
+    "test": {
+      "period": [
+        "2016-09-01",
+        "2017-02-16"
+      ],
+      "first_prediction": "2016-09-01",
+      "last_prediction": "2017-02-09",
+      "samples": 111,
+      "normal": 97,
+      "high": 14
+    }
+  },
+  "test_metrics": {
+    "logistic_regression": {
+      "balanced_accuracy": 0.5758468335787923,
+      "high_precision": 0.23529411764705882,
+      "high_recall": 0.2857142857142857,
+      "confusion_matrix_normal_high": [
+        [
+          84,
+          13
+        ],
+        [
+          10,
+          4
+        ]
+      ]
+    },
+    "always_normal": {
+      "balanced_accuracy": 0.5,
+      "high_precision": 0.0,
+      "high_recall": 0.0,
+      "confusion_matrix_normal_high": [
+        [
+          97,
+          0
+        ],
+        [
+          14,
+          0
+        ]
+      ]
+    },
+    "recent_5_day_volatility": {
+      "balanced_accuracy": 0.5095729013254786,
+      "high_precision": 0.14285714285714285,
+      "high_recall": 0.14285714285714285,
+      "confusion_matrix_normal_high": [
+        [
+          85,
+          12
+        ],
+        [
+          12,
+          2
+        ]
+      ]
+    }
+  },
+  "model_version": "volatility-5d-v1-24630210e404",
+  "latest_predictions": {
+    "AAPL": "Normal"
+  }
+}

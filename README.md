@@ -68,23 +68,24 @@ src/app/
 
 ---
 
-## 4. How to Run
+## 4. Run the local trading simulator
 
-### Step 1: Start the Spring Boot Backend (Port 8082)
-From `C:\Users\PC\Desktop\PI5eme`:
+From the repository root, start Spring Boot in the first PowerShell window.
+
 ```powershell
-.\mvnw spring-boot:run
+.\backend\start-tradefy.cmd
 ```
-*(The backend runs on `http://localhost:8082` with PostgreSQL Neon database connected and default accounts seeded)*
 
-### Step 2: Start the Angular Frontend (Port 4200)
-From `C:\Users\PC\Desktop\pi5emeFront`:
+The local profile uses simulated prices and a private H2 database in `backend/data`. Spring Boot listens on port 8082. Stop any older Tradefy server using that port before starting this copy.
+
+From the same repository root in a second PowerShell window, start Angular.
+
 ```powershell
-npm start
+npm.cmd ci
+npm.cmd start
 ```
-Open your browser at `http://localhost:4200`.
 
----
+Open [Tradefy](http://localhost:4200), sign in, and open **Portfolio**. Use **Place a trade** to preview a market or limit order. Open **Trading orders** to see fills and status history, manage pending orders, and set position protection. Administrators can pause or resume simulated execution on that page.
 
 ## 5. Demo Credentials
 

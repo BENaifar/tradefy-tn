@@ -1,0 +1,11 @@
+:host { display: block; margin-block: 1rem; }
+section { padding: 1rem; border: 1px solid #394946; border-radius: .75rem; background: #101a18; color: #e6f1ec; }
+label { display: flex; justify-content: space-between; align-items: center; margin: .65rem 0; }
+input[type=number] { width: 7rem; background: #0b1211; color: inherit; border: 1px solid #54665f; border-radius: .3rem; padding: .4rem; }
+input[type=range], table { width: 100%; accent-color: #98ddbf; }
+caption, th, td { text-align: left; padding-block: .3rem; }
+p { font-size: .85rem; margin: .65rem 0; }
+.track { position: relative; height: .6rem; background: linear-gradient(90deg, transparent 49.8%, #84928c 50%, transparent 50.2%); margin: .3rem 0; }
+.track i { position: absolute; left: 50%; height: 100%; background: #90dbb5; }
+.track .loss { left: auto; right: 50%; background: #efa5a0; }
+.bar-row { display: grid; grid-template-columns: 3rem 1fr; align-items: center; }

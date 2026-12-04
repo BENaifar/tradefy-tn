@@ -1,0 +1,25 @@
+<button class="toggle tx-btn" type="button" (click)="toggle()" [attr.aria-expanded]="expanded">What-if simulator {{expanded ? '−' : '+'}}</button>
+<section *ngIf="expanded" aria-label="Buy scenario simulator">
+  <h4>{{ticker || 'Buy'}} · {{quantity}} shares</h4>
+  <p>Explore one buy and one sale at the prices below. The stop assumes a fill at your chosen price. These estimates do not place orders.</p>
+  <label>Assumed entry (TND)<input type="number" step=".001" min=".001" [(ngModel)]="entry" [ngModelOptions]="{standalone:true}" (ngModelChange)="calculate()"></label>
+  <button class="tx-btn sm" type="button" (click)="useReference()" [disabled]="!reference">Reset to ticket estimate</button>
+  <label>Target exit (TND)<input type="number" step=".001" min=".001" [(ngModel)]="target" [ngModelOptions]="{standalone:true}" (ngModelChange)="calculate()"></label>
+  <input aria-label="Adjust target exit" type="range" [min]="entry || .001" [max]="(entry || 1)*2" step=".001" [(ngModel)]="target" [ngModelOptions]="{standalone:true}" (ngModelChange)="calculate()">
+  <label>Stop exit (TND)<input type="number" step=".001" min=".001" [(ngModel)]="stop" [ngModelOptions]="{standalone:true}" (ngModelChange)="calculate()"></label>
+  <input aria-label="Adjust stop exit" type="range" min=".001" [max]="entry || 1" step=".001" [(ngModel)]="stop" [ngModelOptions]="{standalone:true}" (ngModelChange)="calculate()">
+  <p role="status" *ngIf="message">{{message}} <button type="button" *ngIf="message.startsWith('Estimate unavailable')" (click)="calculate()">Retry</button></p>
+  <ng-container *ngIf="result as r">
+    <table><caption>Estimated profit or loss (TND)</caption><thead><tr><th>Exit</th><th>Gross</th><th>Net after fees</th></tr></thead>
+      <tbody><tr><th>Target</th><td>{{r.target.grossPnl | number:'1.3-3'}}</td><td>{{r.target.netPnl | number:'1.3-3'}}</td></tr>
+      <tr><th>Stop</th><td>{{r.stop.grossPnl | number:'1.3-3'}}</td><td>{{r.stop.netPnl | number:'1.3-3'}}</td></tr></tbody></table>
+    <div class="bars" aria-hidden="true">
+      <div class="bar-row" *ngFor="let o of [r.target,r.stop]; let first = first">
+        <small>{{first ? 'Target' : 'Stop'}}</small>
+        <div class="track"><i [class.loss]="o.netPnl < 0" [style.width.%]="barWidth(o.netPnl,r)"></i></div>
+      </div>
+    </div>
+    <p>Break-even exit <strong>{{r.breakEven == null ? 'Outside price range' : (r.breakEven | money)}}</strong></p>
+    <p>Buy fee {{r.entryFee | money}} · Sale fee at target {{r.target.exitFee | money}} · Sale fee at stop {{r.stop.exitFee | money}}</p>
+  </ng-container>
+</section>

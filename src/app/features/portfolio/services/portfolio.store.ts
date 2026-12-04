@@ -24,6 +24,7 @@ const EMPTY_VM: PortfolioVm = { summary: null, buyingPower: null, positions: nul
  */
 @Injectable({ providedIn: 'root' })
 export class PortfolioStore {
+  private revision = 0;
   private readonly subject = new BehaviorSubject<PortfolioVm>(EMPTY_VM);
 
   /** While somebody watches `vm$`, live quote messages trigger a throttled silent refresh (≤ 1 per 30 s). */
@@ -43,7 +44,7 @@ export class PortfolioStore {
     auth: AuthService
   ) {
     // The next user on the same browser must never see the previous portfolio.
-    auth.currentUser$.subscribe(u => { if (!u) this.subject.next(EMPTY_VM); });
+    auth.currentUser$.subscribe(u => { if (!u) { this.revision++; this.subject.next(EMPTY_VM); } });
   }
 
   get value(): PortfolioVm { return this.subject.value; }
@@ -55,15 +56,16 @@ export class PortfolioStore {
   refresh(): Subscription { return this.fetch(false).subscribe(); }
 
   private fetch(silent: boolean): Observable<unknown> {
+    const revision = ++this.revision;
     if (!silent) this.subject.next({ ...this.subject.value, loading: true, error: null });
     return forkJoin({
       summary: this.portfolio.summary(),
       buyingPower: this.portfolio.buyingPower(),
       positions: this.positions.list('OPEN')
     }).pipe(
-      tap(r => this.subject.next({ ...r, loading: false, error: null })),
+      tap(r => { if (revision === this.revision) this.subject.next({ ...r, loading: false, error: null }); }),
       catchError((e: PortfolioApiError) => {
-        this.subject.next({ ...this.subject.value, loading: false, error: silent ? this.subject.value.error : e });
+        if (revision === this.revision) this.subject.next({ ...this.subject.value, loading: false, error: silent ? this.subject.value.error : e });
         return EMPTY;
       })
     );

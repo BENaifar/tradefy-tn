@@ -1,3 +1,7 @@
+import { HttpClient } from '@angular/common/http';
+import { AuthService } from '../../../../core/services/auth.service';
+import { environment } from '../../../../../environments/environment';
+import { toPortfolioError } from '../../errors/portfolio-error.handler';
 import { Component, OnDestroy, OnInit } from '@angular/core';
 import { FormControl, FormGroup, ValidationErrors, Validators } from '@angular/forms';
 import { Router } from '@angular/router';
@@ -10,8 +14,8 @@ import { TradePrefill, TradeTicketService } from '../../../../shared/ui/util/tra
 import { blockNonDigits, decimalValidator, integerValidator, parseDecimal } from '../../../../shared/ui/validators/tx-validators';
 import { QuoteResponse } from '../../../market-data/models/market-data.model';
 import { QuoteStore } from '../../../market-data/services/quote.store';
-import { PortfolioApiError, PositionResponse } from '../../models/portfolio.model';
-import { PortfolioService } from '../../services/portfolio.service';
+import { PortfolioApiError } from '../../models/portfolio.model';
+
 import { PortfolioStore, PortfolioVm } from '../../services/portfolio.store';
 
 /** The server computes the final amounts: these constants only drive the labelled estimate. */
@@ -28,10 +32,33 @@ interface Estimate {
   problem: string;
 }
 
-/**
- * Trade ticket drawer: an INSTANT simulated fill (`POST /api/portfolio/dev/execute`).
- * Nothing is optimistic: the backend answers, then the portfolio store refreshes.
- */
+interface TicketOrder {
+  ticker: string;
+  side: 'BUY' | 'SELL';
+  quantity: number;
+  type: 'LIMIT' | 'MARKET';
+  timeInForce: 'DAY' | 'GTC';
+  limitPrice?: number;
+}
+
+interface Preview {
+  allowed: boolean;
+  estimatedPrice: number;
+  estimatedFee: number;
+  errors: string[];
+  warnings: string[];
+}
+
+interface OrderResult {
+  id: string;
+  ticker: string;
+  status: string;
+  quantity: number;
+  filledQuantity: number;
+  remainingQuantity: number;
+  reason?: string;
+}
+
 @Component({
   selector: 'app-trade-ticket',
   templateUrl: './trade-ticket.component.html',
@@ -41,6 +68,7 @@ export class TradeTicketComponent implements OnInit, OnDestroy {
   open = false;
   readonly sideOptions: SegmentOption[] = [{ value: 'BUY', label: 'Buy' }, { value: 'SELL', label: 'Sell' }];
   form = new FormGroup({
+    validity: new FormControl<'DAY' | 'GTC'>('DAY', {nonNullable: true}),
     ticker: new FormControl<string>('', { nonNullable: true, validators: [Validators.required] }),
     side: new FormControl<'BUY' | 'SELL'>('BUY', { nonNullable: true }),
     quantity: new FormControl<string>('', { nonNullable: true, validators: [integerValidator(1)] }),
@@ -49,11 +77,14 @@ export class TradeTicketComponent implements OnInit, OnDestroy {
   quote: QuoteResponse | null = null;
   vm: PortfolioVm | null = null;
   est: Estimate = { price: null, gross: null, fee: null, total: null, cashAfter: null, sharesAfter: null, problem: '' };
-  step: 'form' | 'review' | 'done' = 'form';
+  step: 'form' | 'review' | 'recover' | 'done' = 'form';
   pending = false;
   formError = '';
-  result: PositionResponse | null = null;
-  filled: { side: "BUY" | "SELL"; ticker: string; quantity: number } | null = null;
+  result: OrderResult | null = null;
+  preview: Preview | null = null;
+  private reviewed: TicketOrder | null = null;
+  private orderKey = '';
+  private readonly ordersUrl = environment.apiUrl + '/trading/orders';
   readonly blockNonDigits = blockNonDigits;
   readonly controlError = controlError;
   readonly fmtMoney = fmtMoney;
@@ -66,9 +97,10 @@ export class TradeTicketComponent implements OnInit, OnDestroy {
     private state: TradeTicketService,
     private quotes: QuoteStore,
     private store: PortfolioStore,
-    private portfolio: PortfolioService,
+    private http: HttpClient,
     private toast: ToastService,
-    private router: Router
+    private router: Router,
+    private auth: AuthService
   ) {}
 
   ngOnInit(): void {
@@ -76,7 +108,7 @@ export class TradeTicketComponent implements OnInit, OnDestroy {
       if (s) this.show(s); else this.open = false;
     }));
     this.subs.add(this.store.vm$.subscribe(vm => { this.vm = vm; this.recompute(); }));
-    this.subs.add(this.form.valueChanges.subscribe(() => { this.formError = ''; this.recompute(); }));
+    this.subs.add(this.form.valueChanges.subscribe(() => { this.formError = ''; this.preview = null; this.reviewed = null; this.orderKey = ''; this.step = 'form'; this.recompute(); }));
     // exhaustMap: a second click while a request is pending is ignored.
     this.subs.add(this.submit$.pipe(exhaustMap(() => this.execute())).subscribe());
   }
@@ -90,12 +122,25 @@ export class TradeTicketComponent implements OnInit, OnDestroy {
     this.result = null;
     this.formError = '';
     this.form.reset({ ticker: p.ticker ?? '', side: p.side ?? 'BUY', quantity: p.quantity ? String(p.quantity) : '', price: '' });
-    this.watchQuote(p.ticker ?? '');
+    try {
+      const stored = localStorage.getItem(this.storageKey());
+      if (stored) {
+        const {key, order} = JSON.parse(stored) as {key: string; order: TicketOrder};
+        this.form.patchValue({ticker: order.ticker, side: order.side, quantity: String(order.quantity),
+          validity: order.timeInForce, price: order.limitPrice?.toString() ?? ''}, {emitEvent: false});
+        this.reviewed = order;
+        this.orderKey = key;
+        this.step = 'recover';
+      }
+    } catch {
+      this.formError = 'Order recovery storage is unavailable.';
+    }
+    this.watchQuote(this.ticker);
     this.store.ensureLoaded();
     this.store.refresh();
   }
 
-  close(): void { this.state.close(); }
+  close(): void { if (!this.pending) this.state.close(); }
 
   private watchQuote(ticker: string): void {
     this.quoteSub?.unsubscribe();
@@ -138,7 +183,7 @@ export class TradeTicketComponent implements OnInit, OnDestroy {
   get sharesHeld(): number { return this.vm?.positions?.find(p => p.ticker === this.ticker)?.quantity ?? 0; }
   get tickerKnown(): boolean { return !!this.ticker && this.quotes.has(this.ticker); }
   get canReview(): boolean { return this.form.valid && this.tickerKnown && this.qty > 0 && !this.est.problem; }
-  get title(): string { return this.step === 'done' ? 'Order filled' : 'Place a trade'; }
+  get title(): string { return this.step === 'done' ? 'Order result' : 'Place a trade'; }
 
   /** Whole shares for the quick chips (BUY: share of buying power, SELL: share of available shares). */
   chip(pct: number | 'max'): void {
@@ -190,8 +235,23 @@ export class TradeTicketComponent implements OnInit, OnDestroy {
   // ---------------------------------------------------------------- flow
   review(): void {
     this.form.markAllAsTouched();
-    if (!this.canReview) return;
-    this.step = 'review';
+    if (!this.canReview || this.pending) return;
+    const limit = this.userPrice;
+    const order: TicketOrder = { ticker: this.ticker, side: this.side, quantity: this.qty,
+      type: limit === null ? 'MARKET' : 'LIMIT', timeInForce: this.form.controls.validity.value,
+      ...(limit === null ? {} : { limitPrice: limit }) };
+    this.pending = true;
+    this.subs.add(this.http.post<{data: Preview}>(this.ordersUrl + '/preview', order).subscribe({
+      next: ({data}) => {
+        this.pending = false;
+        this.preview = data;
+        if (!data.allowed) { this.formError = data.errors.join(', '); return; }
+        this.reviewed = order;
+        this.orderKey ||= crypto.randomUUID();
+        this.step = 'review';
+      },
+      error: err => this.onError(toPortfolioError(err))
+    }));
   }
   back(): void { this.step = 'form'; this.formError = ''; }
   confirm(): void { if (!this.pending) this.submit$.next(); }
@@ -202,23 +262,57 @@ export class TradeTicketComponent implements OnInit, OnDestroy {
     return `${verb} ${this.qty} ${this.ticker} at ${at}${fmtMoney(this.est.price)} for ${at}${fmtMoney(this.est.total)}.`;
   }
 
+  private storageKey(): string {
+    const id = this.auth.currentUserValue?.id;
+    if (id == null) throw new Error('Sign in to submit an order.');
+    return 'tradefy.pending-order.' + id;
+  }
+
   private execute(): Observable<unknown> {
     this.pending = true;
     this.formError = '';
-    const price = this.userPrice;
-    const filled = { side: this.side, ticker: this.ticker, quantity: this.qty };
-    const body = { ticker: this.ticker, side: this.side, quantity: this.qty, ...(price !== null ? { price } : {}) };
-    return this.portfolio.execute(body).pipe(
-      tap(r => {
+    if (!this.reviewed) { this.pending = false; return EMPTY; }
+    let slot: string;
+    try {
+      slot = this.storageKey();
+      const stored = localStorage.getItem(slot);
+      if (stored && JSON.parse(stored).key !== this.orderKey) {
         this.pending = false;
-        this.result = r;
-        this.filled = filled;
+        this.show({});
+        return EMPTY;
+      }
+      localStorage.setItem(slot, JSON.stringify({key: this.orderKey, order: this.reviewed}));
+    } catch {
+      this.pending = false;
+      this.formError = 'Enable browser storage to safely submit or recover this order.';
+      return EMPTY;
+    }
+    const clearSubmission = () => {
+      const stored = localStorage.getItem(slot);
+      if (stored && JSON.parse(stored).key === this.orderKey) localStorage.removeItem(slot);
+    };
+    return this.http.post<{data: OrderResult}>(this.ordersUrl, this.reviewed, {
+      headers: { 'Idempotency-Key': this.orderKey }
+    }).pipe(
+      tap(({data}) => {
+        this.pending = false;
+        clearSubmission();
+        this.result = data;
         this.step = 'done';
-        this.toast.success(`${filled.side === 'BUY' ? 'Bought' : 'Sold'} ${filled.quantity} ${filled.ticker}`);
-        this.store.refresh(); // nothing optimistic: refresh after the backend answered
+        this.store.refresh();
       }),
-      // failures are handled inline and the form is kept
-      catchError((e: PortfolioApiError) => { this.onError(e); return EMPTY; })
+      catchError(err => {
+        const failure = toPortfolioError(err);
+        this.pending = false;
+        if ([400, 422].includes(failure.status)) {
+          clearSubmission();
+          this.onError(failure);
+        } else {
+          this.step = 'recover';
+          this.formError = failure.message;
+        }
+        return EMPTY;
+      })
     );
   }
 
