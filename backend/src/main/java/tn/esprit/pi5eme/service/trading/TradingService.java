@@ -85,8 +85,8 @@ public class TradingService {
     private void instrument(String ticker) {
         InstrumentResponse i=market.getInstrument(ticker);
         if(!i.isActive()) throw invalid("INACTIVE_INSTRUMENT","Instrument is inactive");
-        if(!"TND".equals(i.getCurrency()) || (i.getAssetClass()!=AssetClass.EQUITY && i.getAssetClass()!=AssetClass.CURRENCY))
-            throw invalid("UNSUPPORTED_INSTRUMENT","Only equities and currencies priced in TND are supported by this simulation");
+        if(!"TND".equals(i.getCurrency()) || i.getAssetClass()==AssetClass.INDEX)
+            throw invalid("UNSUPPORTED_INSTRUMENT","Only assets priced in TND can be traded, and indices cannot");
     }
     private String key(String k) {
         if(k==null || !k.matches("[A-Za-z0-9_.:-]{1,128}")) throw invalid("INVALID_IDEMPOTENCY_KEY","Use a 1-128 character idempotency key");

@@ -146,9 +146,9 @@ public class SimulatedProvider implements MarketDataProvider {
     }
 
     private void bootstrap() {
-        // Currencies use real rates (see CurrencyMarket), so they are never simulated.
+        // Only shares are simulated here; ExtraAssetsMarket prices everything else.
         List<Quote> stored = quoteRepository.findAllActiveWithInstrument().stream()
-                .filter(q -> q.getInstrument().getAssetClass() != AssetClass.CURRENCY).toList();
+                .filter(q -> q.getInstrument().getAssetClass() == AssetClass.EQUITY).toList();
         if (!stored.isEmpty()) {
             for (Quote q : stored) {
                 if (q.getLast() == null) {

@@ -6,7 +6,7 @@ import lombok.Setter;
 import java.math.BigDecimal;
 import java.time.Instant;
 
-/** Last published value of one unit of a foreign currency in TND. Kept so trading survives an API outage. */
+/** Last published value of one unit of a foreign currency or metal in TND. Kept so trading survives an API outage. */
 @Entity @Getter @Setter
 @Table(name = "trading_currency_rates")
 public class CurrencyRate {
