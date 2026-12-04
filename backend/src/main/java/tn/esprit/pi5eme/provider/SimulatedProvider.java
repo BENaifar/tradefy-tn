@@ -37,6 +37,9 @@ import java.util.concurrent.CompletableFuture;
 public class SimulatedProvider implements MarketDataProvider {
 
     private static final BigDecimal MIN_PRICE = new BigDecimal("0.001");
+    /** Share of the gap to the previous close recovered at each step, and the largest daily move. */
+    private static final BigDecimal PULL = new BigDecimal("0.02");
+    private static final BigDecimal MAX_MOVE = new BigDecimal("0.06");
     /** Distance from the last price to each side of the simulated spread (0.2 %, at least one tick). */
     private static final BigDecimal HALF_SPREAD = new BigDecimal("0.002");
 
@@ -113,6 +116,10 @@ public class SimulatedProvider implements MarketDataProvider {
     private RawQuote step(RawQuote q, LocalDate today, LocalTime now) {
         BigDecimal r = BigDecimal.valueOf(random.nextGaussian()).multiply(props.getSimulatedVolatility());
         BigDecimal newLast = q.last().multiply(BigDecimal.ONE.add(r));
+        BigDecimal close = MoneyUtils.isPositive(q.previousClose()) ? q.previousClose() : null;
+        if (close != null) {
+            newLast = withinDailyMove(newLast.add(close.subtract(q.last()).multiply(PULL)), close);
+        }
         if (q.upperLimit() != null && newLast.compareTo(q.upperLimit()) > 0) {
             newLast = q.upperLimit();
         }
@@ -129,6 +136,10 @@ public class SimulatedProvider implements MarketDataProvider {
                 .add(newLast.multiply(BigDecimal.valueOf(deltaVolume))));
         BigDecimal high = q.high() == null ? newLast : q.high().max(newLast);
         BigDecimal low = q.low() == null ? newLast : q.low().min(newLast);
+        if (close != null) {
+            high = withinDailyMove(high, close).max(newLast);
+            low = withinDailyMove(low, close).min(newLast);
+        }
         BigDecimal change = null;
         if (q.previousClose() != null && q.previousClose().signum() > 0) {
             change = MoneyUtils.percent(newLast.subtract(q.previousClose())
@@ -143,6 +154,11 @@ public class SimulatedProvider implements MarketDataProvider {
                 change, volume, turnover, MoneyUtils.money(bid), MoneyUtils.money(ask),
                 100 + random.nextInt(901), 100 + random.nextInt(901),
                 q.upperLimit(), q.lowerLimit(), today, now);
+    }
+
+    private static BigDecimal withinDailyMove(BigDecimal price, BigDecimal close) {
+        BigDecimal move = close.multiply(MAX_MOVE);
+        return price.max(close.subtract(move)).min(close.add(move));
     }
 
     private void bootstrap() {

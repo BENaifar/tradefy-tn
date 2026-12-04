@@ -54,7 +54,7 @@ class SimulatedProviderTest {
     }
 
     @Test
-    void hundredCallsStayWithinLimitsPositiveAndVolumeMonotonic() {
+    void manyCallsStayWithinLimitsPositiveAndVolumeMonotonic() {
         QuoteRepository repo = mock(QuoteRepository.class);
         when(repo.findAllActiveWithInstrument()).thenReturn(List.of());
         MarketDataProperties props = new MarketDataProperties();
@@ -62,7 +62,7 @@ class SimulatedProviderTest {
         SimulatedProvider p = new SimulatedProvider(repo, props, new BvmtQuoteMapper(), new ObjectMapper(), Clock.systemUTC(), null);
 
         Map<String, Long> lastVolume = new HashMap<>();
-        for (int n = 0; n < 100; n++) {
+        for (int n = 0; n < 2000; n++) {
             List<RawQuote> snapshot = p.fetchSnapshot();
             assertFalse(snapshot.isEmpty());
             for (RawQuote q : snapshot) {
@@ -72,6 +72,10 @@ class SimulatedProviderTest {
                 }
                 if (q.lowerLimit() != null) {
                     assertTrue(q.last().compareTo(q.lowerLimit()) >= 0, q.ticker());
+                }
+                if (q.previousClose() != null && q.previousClose().signum() > 0) {
+                    double move = Math.abs(q.last().doubleValue() - q.previousClose().doubleValue());
+                    assertTrue(move <= q.previousClose().doubleValue() * 0.06 + 0.001, q.ticker());
                 }
                 assertTrue(q.bid().compareTo(q.last()) <= 0 && q.last().compareTo(q.ask()) <= 0, q.ticker());
                 assertTrue(q.bidQty() > 0 && q.askQty() > 0, q.ticker());
