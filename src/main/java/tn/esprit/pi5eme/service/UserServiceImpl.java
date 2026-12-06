@@ -2,13 +2,16 @@ package tn.esprit.pi5eme.service;
 
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import tn.esprit.pi5eme.dto.ChangePasswordRequest;
+import tn.esprit.pi5eme.dto.PasswordResetLinkResponse;
 import tn.esprit.pi5eme.dto.UserCreateRequest;
 import tn.esprit.pi5eme.dto.UserResponse;
 import tn.esprit.pi5eme.dto.UserUpdateRequest;
+import tn.esprit.pi5eme.entity.PasswordResetToken;
 import tn.esprit.pi5eme.entity.User;
 import tn.esprit.pi5eme.exception.BadRequestException;
 import tn.esprit.pi5eme.exception.EmailAlreadyExistsException;
@@ -16,7 +19,11 @@ import tn.esprit.pi5eme.exception.ResourceNotFoundException;
 import tn.esprit.pi5eme.repository.PasswordResetTokenRepository;
 import tn.esprit.pi5eme.repository.UserRepository;
 
+import java.time.Instant;
+import java.time.temporal.ChronoUnit;
 import java.util.List;
+import java.util.Locale;
+import java.util.UUID;
 import java.util.stream.Collectors;
 
 @Service
@@ -24,9 +31,14 @@ import java.util.stream.Collectors;
 @Slf4j
 public class UserServiceImpl implements IUserService {
 
+    private static final long RESET_LINK_TTL_MINUTES = 15L;
+
     private final UserRepository userRepository;
     private final PasswordResetTokenRepository tokenRepository;
     private final PasswordEncoder passwordEncoder;
+
+    @Value("${app.frontend.reset-url:http://localhost:4200/reset-password}")
+    private String frontendResetUrl;
 
     @Override
     @Transactional(readOnly = true)
@@ -47,8 +59,8 @@ public class UserServiceImpl implements IUserService {
     @Override
     @Transactional
     public UserResponse createUser(UserCreateRequest request) {
-        String email = request.getEmail().trim().toLowerCase();
-        if (userRepository.existsByEmail(email)) {
+        String email = normalizeEmail(request.getEmail());
+        if (userRepository.existsByEmailIgnoreCase(email)) {
             throw new EmailAlreadyExistsException("A user with email " + email + " already exists");
         }
 
@@ -73,8 +85,8 @@ public class UserServiceImpl implements IUserService {
         User user = userRepository.findById(id)
                 .orElseThrow(() -> new ResourceNotFoundException("User not found with id: " + id));
 
-        String newEmail = request.getEmail().trim().toLowerCase();
-        if (!user.getEmail().equalsIgnoreCase(newEmail) && userRepository.existsByEmail(newEmail)) {
+        String newEmail = normalizeEmail(request.getEmail());
+        if (!user.getEmail().equalsIgnoreCase(newEmail) && userRepository.existsByEmailIgnoreCase(newEmail)) {
             throw new EmailAlreadyExistsException("Email " + newEmail + " is already taken by another user");
         }
 
@@ -129,21 +141,47 @@ public class UserServiceImpl implements IUserService {
     }
 
     @Override
+    @Transactional
+    public PasswordResetLinkResponse generatePasswordResetLink(Long id) {
+        User user = userRepository.findById(id)
+                .orElseThrow(() -> new ResourceNotFoundException("User not found with id: " + id));
+
+        String token = UUID.randomUUID().toString().replace("-", "");
+        Instant now = Instant.now();
+
+        PasswordResetToken resetToken = tokenRepository.findByUserId(user.getId())
+                .orElseGet(() -> PasswordResetToken.builder().user(user).build());
+        resetToken.setToken(token);
+        resetToken.setExpiryDate(now.plus(RESET_LINK_TTL_MINUTES, ChronoUnit.MINUTES));
+        resetToken.setCreatedAt(now);
+        resetToken.setUsed(false);
+
+        tokenRepository.saveAndFlush(resetToken);
+        log.info("Admin generated password reset link for user id={} ({})", user.getId(), user.getEmail());
+
+        String separator = frontendResetUrl.contains("?") ? "&" : "?";
+        return PasswordResetLinkResponse.builder()
+                .email(user.getEmail())
+                .token(token)
+                .resetUrl(frontendResetUrl + separator + "token=" + token)
+                .expiresInMinutes(RESET_LINK_TTL_MINUTES)
+                .build();
+    }
+
+    @Override
     @Transactional(readOnly = true)
     public UserResponse getCurrentUserProfile(String email) {
-        User user = userRepository.findByEmail(email.trim().toLowerCase())
-                .orElseThrow(() -> new ResourceNotFoundException("User not found with email: " + email));
+        User user = findByNormalizedEmail(email);
         return UserResponse.fromEntity(user);
     }
 
     @Override
     @Transactional
     public UserResponse updateCurrentUserProfile(String email, UserUpdateRequest request) {
-        User user = userRepository.findByEmail(email.trim().toLowerCase())
-                .orElseThrow(() -> new ResourceNotFoundException("User not found with email: " + email));
+        User user = findByNormalizedEmail(email);
 
-        String newEmail = request.getEmail().trim().toLowerCase();
-        if (!user.getEmail().equalsIgnoreCase(newEmail) && userRepository.existsByEmail(newEmail)) {
+        String newEmail = normalizeEmail(request.getEmail());
+        if (!user.getEmail().equalsIgnoreCase(newEmail) && userRepository.existsByEmailIgnoreCase(newEmail)) {
             throw new EmailAlreadyExistsException("Email " + newEmail + " is already taken by another user");
         }
 
@@ -160,8 +198,7 @@ public class UserServiceImpl implements IUserService {
     @Override
     @Transactional
     public void changePassword(String email, ChangePasswordRequest request) {
-        User user = userRepository.findByEmail(email.trim().toLowerCase())
-                .orElseThrow(() -> new ResourceNotFoundException("User not found with email: " + email));
+        User user = findByNormalizedEmail(email);
 
         if (!passwordEncoder.matches(request.getCurrentPassword(), user.getPassword())) {
             throw new BadRequestException("Current password does not match");
@@ -178,6 +215,16 @@ public class UserServiceImpl implements IUserService {
         user.setPassword(passwordEncoder.encode(request.getNewPassword()));
         userRepository.save(user);
         log.info("Password changed successfully for user: {}", user.getEmail());
+    }
+
+    private User findByNormalizedEmail(String email) {
+        String normalized = normalizeEmail(email);
+        return userRepository.findByEmailIgnoreCase(normalized)
+                .orElseThrow(() -> new ResourceNotFoundException("User not found with email: " + normalized));
+    }
+
+    private String normalizeEmail(String email) {
+        return email == null ? "" : email.trim().toLowerCase(Locale.ROOT);
     }
 }
 

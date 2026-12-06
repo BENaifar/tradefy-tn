@@ -1,0 +1,241 @@
+classDiagram
+    direction TB
+
+    %% ================= ENTITE EXTERNE AUTH =================
+    class User {
+        -Long id
+        -String email
+        -String firstName
+        -String lastName
+        -String password
+        -Role role
+        -boolean enabled
+        -boolean accountNonLocked
+        -LocalDateTime createdAt
+        -LocalDateTime updatedAt
+    }
+
+    %% ================= LES 8 ENTITES DU MODULE LEARNING =================
+    class LearningPath {
+        -Long id
+        -String title
+        -String description
+        -DifficultyLevel level
+        -PublishStatus status
+    }
+
+    class Course {
+        -Long id
+        -String code
+        -String title
+        -String description
+        -DifficultyLevel difficulty
+        -Integer duration
+        -Integer position
+        -PublishStatus status
+        -SkillCategory skillCategory
+    }
+
+    class Lesson {
+        -Long id
+        -String title
+        -String content
+        -String videoUrl
+        -String resourceUrl
+        -Integer position
+    }
+
+    class Quiz {
+        -Long id
+        -String title
+        -Integer duration
+        -BigDecimal passingScore
+    }
+
+    class Question {
+        -Long id
+        -String content
+        -QuestionType type
+        -DifficultyLevel difficulty
+        -String explanation
+        -SkillCategory skillCategory
+        -String optionA
+        -String optionB
+        -String optionC
+        -String optionD
+        -AnswerChoice correctOption
+    }
+
+    class Enrollment {
+        -Long id
+        -LocalDateTime enrollmentDate
+        -LocalDateTime completedAt
+        -LocalDateTime certifiedAt
+        -ProgressStatus status
+        -BigDecimal progress
+        -Set~Lesson~ completedLessons
+        -Map~String, PracticalExerciseAttempt~ practicalExerciseAttempts
+    }
+
+    class QuizAttempt {
+        -Long id
+        -Integer attemptNumber
+        -LocalDateTime startedAt
+        -LocalDateTime expiresAt
+        -LocalDateTime completedAt
+        -BigDecimal score
+        -QuizAttemptStatus status
+        -long shuffleSeed
+    }
+
+    class ScenarioSession {
+        -Long id
+        -String scenarioCode
+        -long seed
+        -BigDecimal initialBalance
+        -BigDecimal currentBalance
+        -BigDecimal finalBalance
+        -int currentStep
+        -ScenarioSessionStatus status
+        -LocalDateTime startedAt
+        -LocalDateTime completedAt
+        -BigDecimal profitLoss
+        -BigDecimal riskScore
+        -BigDecimal finalScore
+        -String feedback
+        -Long version
+    }
+
+    %% ================= OBJETS DE VALEUR (ELEMENT COLLECTION) =================
+    class QuizAttemptAnswer {
+        <<embeddable>>
+        -Long questionId
+        -AnswerChoice selectedOption
+        -boolean isCorrect
+    }
+
+    class ScenarioSessionDecision {
+        <<embeddable>>
+        -int stepIndex
+        -String choiceId
+        -String asset
+        -BigDecimal fees
+        -BigDecimal quantity
+        -BigDecimal executedPrice
+        -BigDecimal resultPnl
+        -boolean ruleMet
+        -BigDecimal riskScoreAtDecision
+        -LocalDateTime decisionTime
+    }
+
+    class PracticalExerciseAttempt {
+        <<embeddable>>
+        -String exerciseCode
+        -BigDecimal submittedAnswer
+        -boolean correct
+        -int xpAwarded
+        -LocalDateTime lastAttemptAt
+    }
+
+    %% ================= ENUMERATIONS =================
+    class DifficultyLevel {
+        <<enumeration>>
+        BEGINNER
+        INTERMEDIATE
+        ADVANCED
+        EXPERT
+    }
+
+    class PublishStatus {
+        <<enumeration>>
+        DRAFT
+        PUBLISHED
+        ARCHIVED
+    }
+
+    class SkillCategory {
+        <<enumeration>>
+        RISK_MANAGEMENT
+        TECHNICAL_ANALYSIS
+        FUNDAMENTAL_ANALYSIS
+        PORTFOLIO_MANAGEMENT
+        MARKET_BASICS
+        TRADING_PSYCHOLOGY
+    }
+
+    class AnswerChoice {
+        <<enumeration>>
+        A
+        B
+        C
+        D
+    }
+
+    class QuestionType {
+        <<enumeration>>
+        SINGLE_CHOICE
+        TRUE_FALSE
+        CASE_STUDY
+    }
+
+    class ProgressStatus {
+        <<enumeration>>
+        NOT_STARTED
+        IN_PROGRESS
+        COMPLETED
+    }
+
+    class QuizAttemptStatus {
+        <<enumeration>>
+        IN_PROGRESS
+        PASSED
+        FAILED
+        EXPIRED
+    }
+
+    class ScenarioSessionStatus {
+        <<enumeration>>
+        IN_PROGRESS
+        COMPLETED
+        LIQUIDATED
+        ABANDONED
+    }
+
+    class Role {
+        <<enumeration>>
+        ROLE_USER
+        ROLE_ADMIN
+    }
+
+    %% ================= RELATIONS STRUCTURELLES =================
+    LearningPath "1" <-- "0..*" Course : path_id (FK)
+    Course "1" <-- "0..*" Lesson : course_id (FK)
+    Course "1" <-- "0..1" Quiz : course_id (unique FK)
+    Quiz "1" <-- "0..*" Question : quiz_id (FK)
+
+    %% ================= RELATIONS AVEC L'UTILISATEUR (3 FKs) =================
+    User "1" <-- "0..*" Enrollment : FK 1 (user_id)
+    LearningPath "1" <-- "0..*" Enrollment : cible (path_id)
+    Enrollment "0..*" -- "0..*" Lesson : completedLessons (ManyToMany)
+    Enrollment "1" *-- "0..*" PracticalExerciseAttempt : practicalExerciseAttempts (@ElementCollection)
+
+    User "1" <-- "0..*" QuizAttempt : FK 2 (user_id)
+    Quiz "1" <-- "0..*" QuizAttempt : passe (quiz_id)
+    QuizAttempt "1" *-- "0..*" QuizAttemptAnswer : answers (@ElementCollection)
+
+    User "1" <-- "0..*" ScenarioSession : FK 3 (user_id)
+    ScenarioSession "1" *-- "0..*" ScenarioSessionDecision : decisions (@ElementCollection)
+
+    %% Liaisons aux Enums
+    Course ..> SkillCategory
+    Course ..> DifficultyLevel
+    Course ..> PublishStatus
+    Question ..> QuestionType
+    Question ..> DifficultyLevel
+    Question ..> SkillCategory
+    Question ..> AnswerChoice
+    Enrollment ..> ProgressStatus
+    QuizAttempt ..> QuizAttemptStatus
+    ScenarioSession ..> ScenarioSessionStatus
+    User ..> Role
+

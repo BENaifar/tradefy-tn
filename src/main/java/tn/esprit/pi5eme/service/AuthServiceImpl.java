@@ -3,6 +3,9 @@ package tn.esprit.pi5eme.service;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.security.authentication.AuthenticationManager;
+import org.springframework.security.authentication.BadCredentialsException;
+import org.springframework.security.authentication.DisabledException;
+import org.springframework.security.authentication.LockedException;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.crypto.password.PasswordEncoder;
@@ -23,6 +26,8 @@ import tn.esprit.pi5eme.security.UserDetailsImpl;
 
 import java.time.Instant;
 import java.time.temporal.ChronoUnit;
+import java.util.Locale;
+import java.util.Optional;
 import java.util.UUID;
 
 @Service
@@ -35,18 +40,20 @@ public class AuthServiceImpl implements IAuthService {
     private final PasswordEncoder passwordEncoder;
     private final AuthenticationManager authenticationManager;
     private final JwtUtils jwtUtils;
+    private final PasswordResetEmailService passwordResetEmailService;
 
     @Override
     @Transactional
     public UserResponse register(RegisterRequest request) {
-        if (userRepository.existsByEmail(request.getEmail().trim().toLowerCase())) {
+        String normalizedEmail = normalizeEmail(request.getEmail());
+        if (userRepository.existsByEmailIgnoreCase(normalizedEmail)) {
             throw new EmailAlreadyExistsException("An account with email " + request.getEmail() + " already exists");
         }
 
         User user = User.builder()
                 .firstName(request.getFirstName().trim())
                 .lastName(request.getLastName().trim())
-                .email(request.getEmail().trim().toLowerCase())
+                .email(normalizedEmail)
                 .password(passwordEncoder.encode(request.getPassword()))
                 .role(Role.ROLE_USER)
                 .enabled(true)
@@ -60,9 +67,10 @@ public class AuthServiceImpl implements IAuthService {
 
     @Override
     public AuthResponse login(LoginRequest request) {
+        String normalizedEmail = normalizeEmail(request.getEmail());
         Authentication authentication = authenticationManager.authenticate(
                 new UsernamePasswordAuthenticationToken(
-                        request.getEmail().trim().toLowerCase(),
+                        normalizedEmail,
                         request.getPassword()
                 )
         );
@@ -73,42 +81,87 @@ public class AuthServiceImpl implements IAuthService {
         User user = userRepository.findById(userPrincipal.getId())
                 .orElseThrow(() -> new ResourceNotFoundException("User not found"));
 
+        String refreshToken = jwtUtils.generateRefreshToken(
+                user.getEmail(), user.getId(), user.getRole().name());
+
         log.info("User logged in successfully: {}", user.getEmail());
 
         return AuthResponse.builder()
                 .token(jwt)
+                .refreshToken(refreshToken)
                 .tokenType("Bearer")
                 .expiresIn(jwtUtils.getExpirationDurationMs() / 1000)
+                .refreshExpiresIn(jwtUtils.getRefreshExpirationDurationMs() / 1000)
+                .user(UserResponse.fromEntity(user))
+                .build();
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public AuthResponse refreshToken(RefreshTokenRequest request) {
+        String email = jwtUtils.validateRefreshTokenAndGetEmail(request.getRefreshToken());
+        if (email == null || email.isBlank()) {
+            throw new BadCredentialsException("Invalid or expired refresh token");
+        }
+
+        User user = userRepository.findByEmailIgnoreCase(normalizeEmail(email))
+                .orElseThrow(() -> new BadCredentialsException("Session account not found"));
+
+        if (!user.isEnabled()) {
+            throw new DisabledException("User account is disabled");
+        }
+        if (!user.isAccountNonLocked()) {
+            throw new LockedException("User account is locked");
+        }
+
+        String newAccessToken = jwtUtils.generateTokenFromUsername(
+                user.getEmail(), user.getId(), user.getRole().name());
+        String newRefreshToken = jwtUtils.generateRefreshToken(
+                user.getEmail(), user.getId(), user.getRole().name());
+
+        log.info("Session token refreshed for userId={}", user.getId());
+
+        return AuthResponse.builder()
+                .token(newAccessToken)
+                .refreshToken(newRefreshToken)
+                .tokenType("Bearer")
+                .expiresIn(jwtUtils.getExpirationDurationMs() / 1000)
+                .refreshExpiresIn(jwtUtils.getRefreshExpirationDurationMs() / 1000)
                 .user(UserResponse.fromEntity(user))
                 .build();
     }
 
     @Override
     @Transactional
-    public String forgotPassword(ForgotPasswordRequest request) {
-        String email = request.getEmail().trim().toLowerCase();
-        User user = userRepository.findByEmail(email)
-                .orElseThrow(() -> new ResourceNotFoundException("No account found with email: " + email));
+    public void forgotPassword(ForgotPasswordRequest request) {
+        String email = normalizeEmail(request.getEmail());
+        Optional<User> userOpt = userRepository.findByEmailIgnoreCase(email);
+        if (userOpt.isEmpty()) return;
+        User user = userOpt.get();
 
-        // Invalidate or remove existing tokens for this user
-        tokenRepository.deleteByUser(user);
+        Optional<PasswordResetToken> existing = tokenRepository.findByUserId(user.getId());
+        if (existing.isPresent() && existing.get().getCreatedAt() != null
+                && existing.get().getCreatedAt().isAfter(Instant.now().minus(1, ChronoUnit.MINUTES))) return;
 
         // Generate 32-character secure reset token
         String token = UUID.randomUUID().toString().replace("-", "");
         Instant expiryDate = Instant.now().plus(15, ChronoUnit.MINUTES);
 
-        PasswordResetToken resetToken = PasswordResetToken.builder()
-                .token(token)
-                .user(user)
-                .expiryDate(expiryDate)
-                .used(false)
-                .build();
+        PasswordResetToken resetToken = existing.orElseGet(() -> PasswordResetToken.builder().user(user).build());
+        resetToken.setToken(token);
+        resetToken.setExpiryDate(expiryDate);
+        resetToken.setCreatedAt(Instant.now());
+        resetToken.setUsed(false);
 
-        tokenRepository.save(resetToken);
-
-        log.info("Password reset token generated for user {}: {}", email, token);
-        // In production, send via email. Here we return the token for immediate testing/API consumption.
-        return token;
+        tokenRepository.saveAndFlush(resetToken);
+        if (!passwordResetEmailService.send(user.getEmail(), token)) {
+            resetToken.setUsed(true);
+            tokenRepository.save(resetToken);
+            log.warn("Password reset email could not be sent for userId={} (SMTP unavailable). Use admin reset link endpoint POST /api/users/{}/password-reset-link.",
+                    user.getId(), user.getId());
+        } else {
+            log.info("Password reset email requested for account.");
+        }
     }
 
     @Override
@@ -118,7 +171,8 @@ public class AuthServiceImpl implements IAuthService {
             throw new BadRequestException("New password and confirm password do not match");
         }
 
-        PasswordResetToken resetToken = tokenRepository.findByToken(request.getToken())
+        String tokenValue = request.getToken() == null ? "" : request.getToken().trim();
+        PasswordResetToken resetToken = tokenRepository.findByToken(tokenValue)
                 .orElseThrow(() -> new InvalidTokenException("Invalid or non-existent password reset token"));
 
         if (resetToken.isUsed()) {
@@ -137,6 +191,10 @@ public class AuthServiceImpl implements IAuthService {
         tokenRepository.save(resetToken);
 
         log.info("Password successfully reset for user: {}", user.getEmail());
+    }
+
+    private String normalizeEmail(String email) {
+        return email == null ? "" : email.trim().toLowerCase(Locale.ROOT);
     }
 }
 

@@ -1,0 +1,291 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <title>Compte rendu - Module Learning Trading Academy</title>
+  <style>
+    @page {
+      size: A4;
+      margin: 16mm 17mm 17mm;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      color: #172033;
+      font: 10.5pt/1.48 "Segoe UI", Arial, sans-serif;
+      background: #fff;
+    }
+
+    h1, h2, h3, p { margin-top: 0; }
+    h1 { margin-bottom: 5px; font-size: 25pt; line-height: 1.12; color: #10264b; }
+    h2 { margin: 0 0 10px; font-size: 16pt; color: #123d72; }
+    h3 { margin: 13px 0 5px; font-size: 11pt; color: #163d68; }
+    p { margin-bottom: 8px; }
+    ul, ol { margin: 5px 0 10px; padding-left: 21px; }
+    li { margin: 3px 0; }
+
+    .cover {
+      padding: 22px 24px;
+      margin-bottom: 16px;
+      border-radius: 12px;
+      background: #eff5fc;
+      border-left: 6px solid #2369b2;
+    }
+
+    .eyebrow {
+      margin-bottom: 8px;
+      color: #2369b2;
+      font-size: 9pt;
+      font-weight: 700;
+      letter-spacing: 1.1px;
+      text-transform: uppercase;
+    }
+
+    .subtitle { margin: 6px 0 12px; color: #52627a; font-size: 12pt; }
+    .meta { color: #64748b; font-size: 9pt; }
+
+    .summary {
+      padding: 12px 15px;
+      margin: 12px 0;
+      border: 1px solid #cfe0f3;
+      border-radius: 8px;
+      background: #f7fbff;
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 9px;
+      margin: 10px 0 14px;
+    }
+
+    .card {
+      padding: 10px 12px;
+      border: 1px solid #dce5ef;
+      border-radius: 8px;
+      break-inside: avoid;
+    }
+
+    .card h3 { margin-top: 0; }
+    .tag {
+      display: inline-block;
+      padding: 2px 7px;
+      border-radius: 12px;
+      background: #e6f0fb;
+      color: #174e85;
+      font-size: 8.5pt;
+      font-weight: 700;
+    }
+
+    table {
+      width: 100%;
+      margin: 8px 0 12px;
+      border-collapse: collapse;
+      font-size: 9.2pt;
+    }
+
+    th, td {
+      padding: 7px 8px;
+      border: 1px solid #d9e2ec;
+      text-align: left;
+      vertical-align: top;
+    }
+
+    th { background: #edf4fb; color: #183b62; }
+    code {
+      padding: 1px 3px;
+      border-radius: 3px;
+      background: #f1f4f8;
+      font: 8.6pt Consolas, "Courier New", monospace;
+      overflow-wrap: anywhere;
+    }
+
+    .good { color: #14633d; font-weight: 700; }
+    .warning {
+      padding: 10px 12px;
+      border-left: 4px solid #d39a2f;
+      background: #fff8e9;
+      break-inside: avoid;
+    }
+
+    .quote {
+      padding: 12px 14px;
+      border-left: 4px solid #2369b2;
+      background: #f3f7fc;
+      font-style: italic;
+    }
+
+    .page-break { break-before: page; page-break-before: always; }
+    .small { color: #5b687a; font-size: 8.8pt; }
+    .footer {
+      margin-top: 16px;
+      padding-top: 7px;
+      border-top: 1px solid #d9e2ec;
+      color: #718096;
+      font-size: 8pt;
+    }
+  </style>
+</head>
+<body>
+  <section class="cover">
+    <div class="eyebrow">Trading Academy · Projet de fin d’études</div>
+    <h1>Compte rendu des travaux réalisés</h1>
+    <div class="subtitle">Module d’apprentissage — Frontend Angular, backend Spring Boot et modèle UML</div>
+    <div class="meta">Document de synthèse préparé le 13 novembre 2026</div>
+  </section>
+
+  <h2>1. Objectif et périmètre</h2>
+  <p>
+    Le travail a porté sur la fiabilisation du parcours d’apprentissage, la correction des informations
+    affichées à l’apprenant, la suppression d’une signature de certificat demandée, et la mise en
+    conformité du diagramme de classes avec les entités réellement présentes dans le backend.
+  </p>
+
+  <div class="summary">
+    <strong>En résumé :</strong> l’interface Angular présente les cours et les activités; l’API Spring Boot
+    gère les inscriptions, quiz, simulations et résultats; les entités JPA stockent les données.
+    Les recommandations du module reposent sur des règles explicables, et non sur un modèle de langage
+    ou un modèle d’apprentissage automatique entraîné.
+  </div>
+
+  <h3>Architecture fonctionnelle</h3>
+  <ol>
+    <li>L’apprenant consulte un parcours et ses cours dans le frontend Angular.</li>
+    <li>Le frontend appelle les API REST du backend Spring Boot pour charger les données et démarrer les activités.</li>
+    <li>Le backend enregistre la progression, les tentatives de quiz et les sessions de simulation via JPA.</li>
+    <li>Les résultats servent au calcul de la maîtrise et à l’application de règles de recommandation.</li>
+  </ol>
+  <p class="small">Dans l’environnement de développement observé : Angular sur le port 4200 et backend sur le port 8082.</p>
+
+  <h2>2. Corrections réalisées dans le module Learning</h2>
+  <div class="grid">
+    <div class="card">
+      <h3>Parcours, quiz et récompenses</h3>
+      <ul>
+        <li>Alignement de la récompense affichée avec la valeur backend : <strong>50 XP par leçon</strong>, au lieu de 25 XP dans certains libellés.</li>
+        <li>Le démarrage du quiz utilise l’identifiant du quiz, et non l’identifiant du cours.</li>
+        <li>Le bouton d’accès au quiz n’est proposé que lorsqu’un quiz existe réellement.</li>
+        <li>Réinitialisation de l’état de chargement du certificat lorsqu’aucun parcours n’est sélectionné.</li>
+      </ul>
+    </div>
+    <div class="card">
+      <h3>Gestion des erreurs et des sessions</h3>
+      <ul>
+        <li>Validation de l’onglet demandé par l’URL.</li>
+        <li>Les erreurs de reprise et de chargement des compétences sont présentées clairement; les données obsolètes ne sont pas conservées.</li>
+        <li>Les échecs de démarrage d’un scénario ou d’un exercice ne laissent plus l’écran bloqué en chargement.</li>
+        <li>Une étape de scénario absente produit une erreur visible.</li>
+        <li>Si l’abandon d’une session échoue, la session active est conservée à l’écran.</li>
+      </ul>
+    </div>
+  </div>
+
+  <h3>Certificat et copies actives</h3>
+  <p>
+    La signature contenant le nom de « Dr Sarah » et « ESPRIT FinTech » a été retirée du certificat.
+    La correction a été reportée dans la copie frontend identifiée comme celle qui servait l’application
+    sur le port 4200, puis recompilée. Les libellés des pages statiques du tableau de bord et de
+    l’administration ont également été alignés sur les 50 XP.
+  </p>
+  <p>
+    Le certificat est affiché/imprimable après validation du parcours, des quiz requis et des scénarios
+    obligatoires. L’envoi automatique par courriel n’est pas décrit comme un comportement implémenté.
+  </p>
+
+  <section class="page-break">
+    <h2>3. Diagnostic Angular et modèle de données UML</h2>
+    <h3>Diagnostics VS Code</h3>
+    <ul>
+      <li>Ajout de <code>rootDir: "./src"</code> dans la configuration TypeScript du frontend.</li>
+      <li>Correction des accès optionnels dans le template avec des alias qui préservent les contrôles de nullité Angular.</li>
+      <li>La compilation stricte confirme que les accès aux données du résumé des défis et aux tendances de compétences sont sûrs.</li>
+    </ul>
+
+    <h3>Diagramme de classes vérifié sur le code Java</h3>
+    <p>Le diagramme couvre les huit entités JPA du module Learning :</p>
+    <p>
+      <span class="tag">LearningPath</span>
+      <span class="tag">Course</span>
+      <span class="tag">Lesson</span>
+      <span class="tag">Quiz</span>
+      <span class="tag">Question</span>
+      <span class="tag">Enrollment</span>
+      <span class="tag">QuizAttempt</span>
+      <span class="tag">ScenarioSession</span>
+    </p>
+    <ul>
+      <li>Correction des champs des objets intégrés <code>QuizAttemptAnswer</code>, <code>ScenarioSessionDecision</code> et <code>PracticalExerciseAttempt</code>.</li>
+      <li>Ajout des champs d’inscription/certification, des exercices pratiques, et des relations de complétion des leçons.</li>
+      <li>Mise à jour des cardinalités et des références par clés étrangères; les trois relations vers <code>User</code> ont une suppression en cascade dans le code.</li>
+      <li>Correction des valeurs d’énumérations et ajout de <code>QuestionType</code>, <code>ProgressStatus</code> et <code>Role</code>, dont le statut de session <code>LIQUIDATED</code>.</li>
+      <li>Encodage des marqueurs UML dans les pages HTML pour éviter qu’ils soient interprétés comme des balises; le rendu Mermaid est maintenant visible.</li>
+      <li>Synchronisation du fichier source Mermaid, de la page HTML à la racine et de la page statique servie par le backend.</li>
+    </ul>
+
+    <h3>Fichiers principaux touchés</h3>
+    <table>
+      <thead>
+        <tr><th>Zone</th><th>Fichiers</th></tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td>Frontend Learning</td>
+          <td><code>front_extracted/tradefy-tn-front/src/app/features/learning/learning.component.ts</code><br>
+              <code>learning.component.html</code>, <code>learning.component.spec.ts</code>, <code>tsconfig.json</code></td>
+        </tr>
+        <tr>
+          <td>Pages statiques backend</td>
+          <td><code>src/main/resources/static/dashboard.html</code>, <code>admin.html</code>, <code>diagramme_de_classes.html</code></td>
+        </tr>
+        <tr>
+          <td>Diagramme UML</td>
+          <td><code>diagramme_de_classes.html</code> et <code>DIAGRAMME_DE_CLASSES_UML.mmd</code></td>
+        </tr>
+      </tbody>
+    </table>
+    <p class="small">
+      Le frontend actif sur le port 4200 provenait aussi de
+      <code>C:\Users\Admin\Downloads\tradefy-tn-front</code>; les corrections de certificat y ont été synchronisées.
+    </p>
+  </section>
+
+  <section class="page-break">
+    <h2>4. Vérifications et état des tests</h2>
+    <table>
+      <thead><tr><th>Vérification</th><th>Résultat</th></tr></thead>
+      <tbody>
+        <tr><td>Build de production Angular</td><td class="good">Réussi</td></tr>
+        <tr><td>Tests ciblés du composant Learning</td><td class="good">18 / 18 réussis</td></tr>
+        <tr><td>Diagnostics VS Code pour le template et tsconfig ciblés</td><td class="good">Aucune erreur signalée</td></tr>
+        <tr><td>Rendu du diagramme dans le navigateur (page principale et copie backend)</td><td class="good">SVG Mermaid généré</td></tr>
+        <tr><td>Synchronisation des ressources backend avec Maven Wrapper</td><td class="good">Réussie, tests Maven ignorés pour cette étape</td></tr>
+      </tbody>
+    </table>
+
+    <div class="warning">
+      <strong>Limite connue :</strong> lors d’une exécution antérieure de la suite Angular complète,
+      20 tests ont réussi et 3 tests hors du module Learning ont échoué : un test d’AppComponent
+      signalait <code>app-navbar</code> inconnu et deux tests Landing échouaient. Ces échecs n’ont pas
+      été corrigés dans le cadre des changements Learning, et la suite complète n’a pas été relancée
+      après les dernières corrections. Les tests backend complets ne sont pas déclarés comme exécutés.
+    </div>
+
+    <h2 style="margin-top: 20px">5. Résumé oral pour la présentation</h2>
+    <div class="quote">
+      « J’ai fiabilisé le module d’apprentissage de Trading Academy. Côté Angular, j’ai corrigé
+      l’accès aux quiz, les récompenses XP et plusieurs cas de chargement et d’erreur pour éviter
+      les écrans bloqués et les données obsolètes. Côté backend et données, j’ai aligné les libellés
+      sur la valeur réelle de 50 XP et vérifié le diagramme UML avec les entités JPA Spring.
+      J’ai aussi supprimé la signature demandée du certificat. Le build Angular et les 18 tests
+      ciblés du composant Learning passent. Les recommandations affichées reposent sur des règles
+      déterministes explicables, pas sur une IA générative entraînée. »
+    </div>
+
+    <div class="footer">
+      Compte rendu technique — Trading Academy · Module Learning · Préparé le 13 novembre 2026
+    </div>
+  </section>
+</body>
+</html>

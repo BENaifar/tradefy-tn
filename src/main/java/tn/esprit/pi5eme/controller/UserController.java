@@ -9,6 +9,7 @@ import org.springframework.security.core.Authentication;
 import org.springframework.web.bind.annotation.*;
 import tn.esprit.pi5eme.dto.ApiResponse;
 import tn.esprit.pi5eme.dto.ChangePasswordRequest;
+import tn.esprit.pi5eme.dto.PasswordResetLinkResponse;
 import tn.esprit.pi5eme.dto.UserCreateRequest;
 import tn.esprit.pi5eme.dto.UserResponse;
 import tn.esprit.pi5eme.dto.UserUpdateRequest;
@@ -103,6 +104,13 @@ public class UserController {
             Authentication authentication) {
         UserResponse response = userService.toggleUserStatus(id, authentication.getName());
         return ResponseEntity.ok(ApiResponse.success("User status toggled successfully", response));
+    }
+
+    @PostMapping("/{id}/password-reset-link")
+    @PreAuthorize("hasRole('ADMIN')")
+    public ResponseEntity<ApiResponse<PasswordResetLinkResponse>> generatePasswordResetLink(@PathVariable Long id) {
+        PasswordResetLinkResponse response = userService.generatePasswordResetLink(id);
+        return ResponseEntity.ok(ApiResponse.success("Password reset link generated successfully", response));
     }
 }
 

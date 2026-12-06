@@ -1,0 +1,414 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Trading Academy - Diagramme de Classes UML Officiel</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/mermaid@10/dist/mermaid.min.js"></script>
+    <style>
+        body { background-color: #0b0f17; color: #cbd5e1; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+        .card { background: #131d2e; border: 1px solid #1e293b; border-radius: 12px; }
+        @media print {
+            body { background: white !important; color: black !important; }
+            header, .no-print { display: none !important; }
+            #diagramWrapper { background: white !important; border: none !important; box-shadow: none !important; }
+            svg { max-width: 100% !important; height: auto !important; }
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+    <!-- Header & Action Bar -->
+    <header class="bg-gray-900 border-b border-gray-800 p-4 sticky top-0 z-50 flex flex-wrap items-center justify-between gap-4 shadow-xl">
+        <div class="flex items-center space-x-3">
+            <div class="w-10 h-10 rounded-lg bg-blue-600 flex items-center justify-center text-white text-xl shadow-lg shadow-blue-500/30">
+                <i class="fa-solid fa-sitemap"></i>
+            </div>
+            <div>
+                <h1 class="text-base font-bold text-white tracking-wide">DIAGRAMME DE CLASSES UML</h1>
+                <span class="text-xs text-blue-400 font-semibold">Trading Academy — Architecture des 8 Entités JPA</span>
+            </div>
+        </div>
+
+        <div class="flex items-center space-x-2">
+            <!-- Télécharger en SVG -->
+            <button onclick="downloadSvg()" class="px-3.5 py-2 bg-blue-600 hover:bg-blue-500 text-white rounded-lg text-xs font-semibold flex items-center space-x-2 transition shadow-lg shadow-blue-600/20 active:scale-95">
+                <i class="fa-solid fa-download"></i>
+                <span>Télécharger SVG (Vectoriel)</span>
+            </button>
+
+            <!-- Télécharger en PNG -->
+            <button onclick="downloadPng()" class="px-3.5 py-2 bg-emerald-600 hover:bg-emerald-500 text-white rounded-lg text-xs font-semibold flex items-center space-x-2 transition shadow-lg shadow-emerald-600/20 active:scale-95">
+                <i class="fa-solid fa-file-image"></i>
+                <span>Télécharger PNG (Haute Définition)</span>
+            </button>
+
+            <!-- Imprimer / Exporter PDF -->
+            <button onclick="window.print()" class="px-3.5 py-2 bg-gray-800 hover:bg-gray-700 text-gray-200 border border-gray-700 rounded-lg text-xs font-semibold flex items-center space-x-2 transition active:scale-95">
+                <i class="fa-solid fa-print"></i>
+                <span>Imprimer / PDF</span>
+            </button>
+
+            <!-- Ouvrir dans Mermaid Live -->
+            <button onclick="copyMermaidCode()" class="px-3 py-2 bg-purple-900/40 hover:bg-purple-800/60 text-purple-300 border border-purple-700/50 rounded-lg text-xs font-semibold flex items-center space-x-1.5 transition">
+                <i class="fa-solid fa-copy"></i>
+                <span id="copyBtnText">Copier Code</span>
+            </button>
+        </div>
+    </header>
+
+    <!-- Main Container -->
+    <main class="flex-1 p-6 flex flex-col items-center">
+        <!-- Status Banner -->
+        <div class="w-full max-w-7xl mb-4 flex justify-between items-center text-xs text-gray-400 px-2 no-print">
+            <div>
+                <span class="text-emerald-400 font-semibold"><i class="fa-solid fa-circle-check mr-1"></i>Conforme au code source :</span> 8 entités JPA du module Learning et 3 références utilisateur avec suppression en cascade.
+            </div>
+            <div>
+                Format recommandé pour rapport : <strong>SVG</strong> (qualité infinie sans pixelisation).
+            </div>
+        </div>
+
+        <!-- Diagram Canvas Container -->
+        <div id="diagramWrapper" class="card w-full max-w-7xl p-8 overflow-x-auto flex justify-center bg-gray-950/90 shadow-2xl">
+            <div id="mermaidDiagram" class="mermaid">
+classDiagram
+    direction TB
+
+    %% ================= ENTITE EXTERNE AUTH =================
+    class User {
+        -Long id
+        -String email
+        -String firstName
+        -String lastName
+        -String password
+        -Role role
+        -boolean enabled
+        -boolean accountNonLocked
+        -LocalDateTime createdAt
+        -LocalDateTime updatedAt
+    }
+
+    %% ================= LES 8 ENTITES DU MODULE LEARNING =================
+    class LearningPath {
+        -Long id
+        -String title
+        -String description
+        -DifficultyLevel level
+        -PublishStatus status
+    }
+
+    class Course {
+        -Long id
+        -String code
+        -String title
+        -String description
+        -DifficultyLevel difficulty
+        -Integer duration
+        -Integer position
+        -PublishStatus status
+        -SkillCategory skillCategory
+    }
+
+    class Lesson {
+        -Long id
+        -String title
+        -String content
+        -String videoUrl
+        -String resourceUrl
+        -Integer position
+    }
+
+    class Quiz {
+        -Long id
+        -String title
+        -Integer duration
+        -BigDecimal passingScore
+    }
+
+    class Question {
+        -Long id
+        -String content
+        -QuestionType type
+        -DifficultyLevel difficulty
+        -String explanation
+        -SkillCategory skillCategory
+        -String optionA
+        -String optionB
+        -String optionC
+        -String optionD
+        -AnswerChoice correctOption
+    }
+
+    class Enrollment {
+        -Long id
+        -LocalDateTime enrollmentDate
+        -LocalDateTime completedAt
+        -LocalDateTime certifiedAt
+        -ProgressStatus status
+        -BigDecimal progress
+        -Set~Lesson~ completedLessons
+        -Map~String, PracticalExerciseAttempt~ practicalExerciseAttempts
+    }
+
+    class QuizAttempt {
+        -Long id
+        -Integer attemptNumber
+        -LocalDateTime startedAt
+        -LocalDateTime expiresAt
+        -LocalDateTime completedAt
+        -BigDecimal score
+        -QuizAttemptStatus status
+        -long shuffleSeed
+    }
+
+    class ScenarioSession {
+        -Long id
+        -String scenarioCode
+        -long seed
+        -BigDecimal initialBalance
+        -BigDecimal currentBalance
+        -BigDecimal finalBalance
+        -int currentStep
+        -ScenarioSessionStatus status
+        -LocalDateTime startedAt
+        -LocalDateTime completedAt
+        -BigDecimal profitLoss
+        -BigDecimal riskScore
+        -BigDecimal finalScore
+        -String feedback
+        -Long version
+    }
+
+    %% ================= OBJETS DE VALEUR (ELEMENT COLLECTION) =================
+    class QuizAttemptAnswer {
+        &lt;&lt;embeddable&gt;&gt;
+        -Long questionId
+        -AnswerChoice selectedOption
+        -boolean isCorrect
+    }
+
+    class ScenarioSessionDecision {
+        &lt;&lt;embeddable&gt;&gt;
+        -int stepIndex
+        -String choiceId
+        -String asset
+        -BigDecimal fees
+        -BigDecimal quantity
+        -BigDecimal executedPrice
+        -BigDecimal resultPnl
+        -boolean ruleMet
+        -BigDecimal riskScoreAtDecision
+        -LocalDateTime decisionTime
+    }
+
+    class PracticalExerciseAttempt {
+        &lt;&lt;embeddable&gt;&gt;
+        -String exerciseCode
+        -BigDecimal submittedAnswer
+        -boolean correct
+        -int xpAwarded
+        -LocalDateTime lastAttemptAt
+    }
+
+    %% ================= ENUMERATIONS =================
+    class DifficultyLevel {
+        &lt;&lt;enumeration&gt;&gt;
+        BEGINNER
+        INTERMEDIATE
+        ADVANCED
+        EXPERT
+    }
+
+    class PublishStatus {
+        &lt;&lt;enumeration&gt;&gt;
+        DRAFT
+        PUBLISHED
+        ARCHIVED
+    }
+
+    class SkillCategory {
+        &lt;&lt;enumeration&gt;&gt;
+        RISK_MANAGEMENT
+        TECHNICAL_ANALYSIS
+        FUNDAMENTAL_ANALYSIS
+        PORTFOLIO_MANAGEMENT
+        MARKET_BASICS
+        TRADING_PSYCHOLOGY
+    }
+
+    class AnswerChoice {
+        &lt;&lt;enumeration&gt;&gt;
+        A
+        B
+        C
+        D
+    }
+
+    class QuestionType {
+        &lt;&lt;enumeration&gt;&gt;
+        SINGLE_CHOICE
+        TRUE_FALSE
+        CASE_STUDY
+    }
+
+    class ProgressStatus {
+        &lt;&lt;enumeration&gt;&gt;
+        NOT_STARTED
+        IN_PROGRESS
+        COMPLETED
+    }
+
+    class QuizAttemptStatus {
+        &lt;&lt;enumeration&gt;&gt;
+        IN_PROGRESS
+        PASSED
+        FAILED
+        EXPIRED
+    }
+
+    class ScenarioSessionStatus {
+        &lt;&lt;enumeration&gt;&gt;
+        IN_PROGRESS
+        COMPLETED
+        LIQUIDATED
+        ABANDONED
+    }
+
+    class Role {
+        &lt;&lt;enumeration&gt;&gt;
+        ROLE_USER
+        ROLE_ADMIN
+    }
+
+    %% ================= RELATIONS STRUCTURELLES =================
+    LearningPath "1" <-- "0..*" Course : path_id (FK)
+    Course "1" <-- "0..*" Lesson : course_id (FK)
+    Course "1" <-- "0..1" Quiz : course_id (unique FK)
+    Quiz "1" <-- "0..*" Question : quiz_id (FK)
+
+    %% ================= RELATIONS AVEC L'UTILISATEUR (3 FKs) =================
+    User "1" <-- "0..*" Enrollment : FK 1 (user_id)
+    LearningPath "1" <-- "0..*" Enrollment : cible (path_id)
+    Enrollment "0..*" -- "0..*" Lesson : completedLessons (ManyToMany)
+    Enrollment "1" *-- "0..*" PracticalExerciseAttempt : practicalExerciseAttempts (@ElementCollection)
+
+    User "1" <-- "0..*" QuizAttempt : FK 2 (user_id)
+    Quiz "1" <-- "0..*" QuizAttempt : passe (quiz_id)
+    QuizAttempt "1" *-- "0..*" QuizAttemptAnswer : answers (@ElementCollection)
+
+    User "1" <-- "0..*" ScenarioSession : FK 3 (user_id)
+    ScenarioSession "1" *-- "0..*" ScenarioSessionDecision : decisions (@ElementCollection)
+
+    %% Liaisons aux Enums
+    Course ..> SkillCategory
+    Course ..> DifficultyLevel
+    Course ..> PublishStatus
+    Question ..> QuestionType
+    Question ..> DifficultyLevel
+    Question ..> SkillCategory
+    Question ..> AnswerChoice
+    Enrollment ..> ProgressStatus
+    QuizAttempt ..> QuizAttemptStatus
+    ScenarioSession ..> ScenarioSessionStatus
+    User ..> Role
+            </div>
+        </div>
+    </main>
+
+    <!-- Hidden Canvas for PNG Export -->
+    <canvas id="exportCanvas" class="hidden"></canvas>
+
+    <script>
+        mermaid.initialize({
+            startOnLoad: true,
+            theme: 'dark',
+            securityLevel: 'loose',
+            themeVariables: {
+                primaryColor: '#1e3a8a',
+                primaryTextColor: '#f8fafc',
+                primaryBorderColor: '#3b82f6',
+                lineColor: '#60a5fa',
+                secondaryColor: '#064e3b',
+                tertiaryColor: '#111827'
+            }
+        });
+
+        // 1. Download as SVG
+        function downloadSvg() {
+            const svgElement = document.querySelector('#mermaidDiagram svg');
+            if (!svgElement) {
+                alert("Le diagramme n'est pas encore prêt. Patientez quelques secondes.");
+                return;
+            }
+            const serializer = new XMLSerializer();
+            let source = serializer.serializeToString(svgElement);
+
+            // Add standard XML namespace
+            if (!source.match(/^<svg[^>]+xmlns="http\:\/\/www\.w3\.org\/2000\/svg"/)) {
+                source = source.replace(/^<svg/, '<svg xmlns="http://www.w3.org/2000/svg"');
+            }
+
+            const blob = new Blob([source], { type: "image/svg+xml;charset=utf-8" });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement("a");
+            a.href = url;
+            a.download = "Diagramme_de_Classes_Trading_Academy.svg";
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            URL.revokeObjectURL(url);
+        }
+
+        // 2. Download as High-Resolution PNG
+        function downloadPng() {
+            const svgElement = document.querySelector('#mermaidDiagram svg');
+            if (!svgElement) {
+                alert("Le diagramme n'est pas encore prêt.");
+                return;
+            }
+
+            const serializer = new XMLSerializer();
+            const svgString = serializer.serializeToString(svgElement);
+            const svgBlob = new Blob([svgString], { type: "image/svg+xml;charset=utf-8" });
+            const URL_OBJ = window.URL || window.webkitURL || window;
+            const blobURL = URL_OBJ.createObjectURL(svgBlob);
+
+            const image = new Image();
+            image.onload = function() {
+                const canvas = document.createElement('canvas');
+                // High definition scale (x2)
+                const scale = 2;
+                canvas.width = svgElement.getBoundingClientRect().width * scale;
+                canvas.height = svgElement.getBoundingClientRect().height * scale;
+                const context = canvas.getContext('2d');
+                context.fillStyle = "#0b0f17";
+                context.fillRect(0, 0, canvas.width, canvas.height);
+                context.drawImage(image, 0, 0, canvas.width, canvas.height);
+
+                const png = canvas.toDataURL("image/png");
+                const a = document.createElement("a");
+                a.href = png;
+                a.download = "Diagramme_de_Classes_Trading_Academy.png";
+                document.body.appendChild(a);
+                a.click();
+                document.body.removeChild(a);
+                URL_OBJ.revokeObjectURL(blobURL);
+            };
+            image.src = blobURL;
+        }
+
+        // 3. Copy Raw Mermaid Syntax
+        function copyMermaidCode() {
+            const code = document.querySelector('#mermaidDiagram').getAttribute('data-mermaid-src') || document.querySelector('#mermaidDiagram').innerText;
+            navigator.clipboard.writeText(code).then(() => {
+                const btn = document.getElementById('copyBtnText');
+                btn.innerText = "Copié !";
+                setTimeout(() => { btn.innerText = "Copier Code"; }, 2000);
+            });
+        }
+    </script>
+</body>
+</html>
