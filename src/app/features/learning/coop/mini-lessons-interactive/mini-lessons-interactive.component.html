@@ -1,0 +1,241 @@
+<div class="ml-shell" role="region" aria-label="Mini-leçons interactives Tradefy">
+  <div class="ml-header">
+    <div>
+      <span class="ml-eyebrow">TRADEFY INTERACTIVE ACADEMY</span>
+      <h4>Découvrir, manipuler et comprendre</h4>
+    </div>
+    <button type="button" class="ml-close" (click)="closed.emit()" *ngIf="closed.observed">Fermer</button>
+  </div>
+
+  <div class="ml-tabs" role="tablist">
+    <button type="button" [class.active]="activeTopic === 'STOP_LOSS'" (click)="selectTopic('STOP_LOSS')">1. Stop-Loss</button>
+    <button type="button" [class.active]="activeTopic === 'CANDLES'" (click)="selectTopic('CANDLES')">2. Bougies Japonaises</button>
+    <button type="button" [class.active]="activeTopic === 'ORDER_BOOK'" (click)="selectTopic('ORDER_BOOK')">3. Carnet d'Ordres</button>
+  </div>
+
+  <!-- =========================================================
+       PARCOURS PILOTE F : LE STOP-LOSS (100 € -> 95 €)
+       ========================================================= -->
+  <div *ngIf="activeTopic === 'STOP_LOSS'" class="ml-body">
+    <div class="mission-intro-card">
+      <strong>Mission : protégez votre capital</strong>
+      <p>Vous achetez une unité fictive à <strong>100 €</strong>. Déplacez la ligne de protection (Stop-Loss) pour observer l'impact sur votre perte maximale théorique.</p>
+    </div>
+
+    <div class="sl-visual-box">
+      <svg viewBox="0 0 400 112" class="sl-svg" aria-label="Graphique interactif d'achat à 100 euros et ligne Stop-Loss">
+        <line x1="20" [attr.y1]="slEntryY" x2="380" [attr.y2]="slEntryY" stroke="#f4f6f8" stroke-width="2" stroke-dasharray="4 3" />
+        <text x="24" [attr.y]="slEntryY - 6" fill="#f4f6f8" font-size="11">Prix d'achat : 100.00 €</text>
+
+        <rect x="20" [attr.y]="slEntryY" width="360" [attr.height]="slStopY - slEntryY" fill="rgba(251, 191, 36, 0.08)" />
+
+        <line x1="20" [attr.y1]="slStopY" x2="380" [attr.y2]="slStopY" stroke="#4ade80" stroke-width="2.5" />
+        <text x="24" [attr.y]="slStopY + 13" fill="#4ade80" font-size="11">Stop-Loss : {{ slStopEur }}.00 € (Perte théorique : {{ slTheoreticalLossEur }} €)</text>
+      </svg>
+    </div>
+
+    <div class="sl-controls">
+      <label>
+        Déplacer votre Stop-Loss : <strong>{{ slStopEur }} €</strong> (Distance : -{{ slDistancePercent }}%)
+        <input type="range" min="80" max="99" step="1" [(ngModel)]="slStopEur" aria-label="Niveau du Stop-Loss en euros" />
+      </label>
+    </div>
+
+    <div class="sl-metrics">
+      <div><span>Prix d'achat</span><strong>100.00 €</strong></div>
+      <div><span>Stop-Loss choisi</span><strong>{{ slStopEur }}.00 €</strong></div>
+      <div><span>Perte théorique (1 unité)</span><strong class="warn">{{ slTheoreticalLossEur }} €</strong></div>
+    </div>
+
+    <!-- Coach Pédagogique + Audio Discret -->
+    <div class="coach-inline-box">
+      <div class="coach-inline-head">
+        <span>Accompagnement Coach TradeX</span>
+        <div class="coach-inline-actions">
+          <button type="button" class="btn-subtle" (click)="toggleSpeakExplanation(slCoachExplanation)">
+            {{ isSpeaking ? 'Arrêter la lecture' : 'Écouter l\'explication' }}
+          </button>
+          <button type="button" class="btn-subtle" (click)="slShowHint = !slShowHint">
+            {{ slShowHint ? 'Masquer l\'indice' : 'Indice' }}
+          </button>
+          <button type="button" class="btn-subtle" (click)="slShowTheory = !slShowTheory">
+            {{ slShowTheory ? 'Masquer la définition' : 'Définition' }}
+          </button>
+        </div>
+      </div>
+      <p>{{ slCoachExplanation }}</p>
+      <p class="ml-note" *ngIf="slShowHint">
+        Indice : la perte théorique pour 1 unité (hors frais) correspond à la distance entre 100 € et votre niveau de Stop-Loss.
+      </p>
+      <p class="ml-note" *ngIf="slShowTheory">
+        Définition : un ordre Stop-Loss ferme automatiquement votre position si le marché atteint le seuil fixé. Attention : en cas de forte volatilité ou d'écart de cotation (gap), un Stop-Loss ne garantit pas toujours le prix exact d'exécution.
+      </p>
+    </div>
+
+    <!-- Mini-Défi d'Entraînement (Hors Quiz Officiel) -->
+    <div class="training-challenge-box">
+      <span class="challenge-kicker">MINI-DÉFI D'ENTRAÎNEMENT (NON NOTÉ)</span>
+      <p><strong>Situation :</strong> Vous achetez une unité fictive à 100 € et souhaitez fixer un Stop-Loss correspondant à une perte théorique de <strong>5 €</strong> (hors frais). Quel niveau choisissez-vous ?</p>
+      <div class="challenge-choices">
+        <button type="button" *ngFor="let p of [95, 90, 105, 85]"
+                [class.selected]="slChallengeGuess === p"
+                [class.ok]="slChallengeGuess === p && slChallengeCorrect === true"
+                [class.ko]="slChallengeGuess === p && slChallengeCorrect === false"
+                (click)="answerStopLossChallenge(p)">
+          {{ p }} €
+        </button>
+      </div>
+      <div *ngIf="slChallengeCorrect === true" class="feedback-box ok">
+        <strong>Compétence acquise :</strong> Vous avez correctement identifié le niveau de protection à 95 € à partir du risque demandé (100 € − 5 € = 95 €).
+      </div>
+      <div *ngIf="slChallengeCorrect === false" class="feedback-box ko">
+        <strong>Ce niveau n'est pas celui attendu.</strong>
+        <p>Regardons ensemble la distance : si vous achetez à 100 € et acceptez une perte maximale de 5 €, le seuil de sortie se situe 5 € en dessous du prix d'entrée (100 − 5).</p>
+        <button type="button" class="btn-subtle" (click)="retryStopLossChallenge()">Réessayer</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- =========================================================
+       PARCOURS G : LES BOUGIES JAPONAISES (CLIC + 2 ACTIVITÉS)
+       ========================================================= -->
+  <div *ngIf="activeTopic === 'CANDLES'" class="ml-body">
+    <div class="mission-intro-card">
+      <strong>Comprendre une bougie au-delà de sa couleur</strong>
+      <p>Observez la formation étape par étape puis cliquez sur une partie de la bougie pour voir son rôle.</p>
+    </div>
+
+    <div class="candle-toolbar">
+      <button type="button" class="ml-btn" (click)="playCandleFormation()" *ngIf="!candleAnimating">Animer la formation</button>
+      <button type="button" class="ml-btn" (click)="pauseCandleFormation()" *ngIf="candleAnimating">Pause</button>
+      <button type="button" class="ml-btn" [class.active]="candleType === 'BULLISH'" (click)="candleType = 'BULLISH'; candleCloseCorrect = null; candleDirectionCorrect = null">Clôture &gt; Ouverture</button>
+      <button type="button" class="ml-btn" [class.active]="candleType === 'BEARISH'" (click)="candleType = 'BEARISH'; candleCloseCorrect = null; candleDirectionCorrect = null">Clôture &lt; Ouverture</button>
+    </div>
+
+    <div class="candle-stage-box">
+      <svg viewBox="0 0 260 155" class="candle-svg" aria-label="Bougie japonaise interactive">
+        <!-- Mèche haute -->
+        <line *ngIf="candleStage >= 2" x1="130" y1="16" x2="130" y2="45"
+              [attr.stroke]="candleType === 'BULLISH' ? '#4ade80' : '#f87171'" stroke-width="3"
+              class="clickable-part" (click)="inspectCandlePart('UPPER_WICK')" />
+        <!-- Mèche basse -->
+        <line *ngIf="candleStage >= 2" x1="130" y1="105" x2="130" y2="138"
+              [attr.stroke]="candleType === 'BULLISH' ? '#4ade80' : '#f87171'" stroke-width="3"
+              class="clickable-part" (click)="inspectCandlePart('LOWER_WICK')" />
+        <!-- Corps -->
+        <rect *ngIf="candleStage >= 3" x="106" y="45" width="48" height="60" rx="3"
+              [attr.fill]="candleType === 'BULLISH' ? '#4ade80' : '#f87171'"
+              class="clickable-part" (click)="inspectCandlePart('BODY')" />
+        <!-- Ouverture -->
+        <circle *ngIf="candleStage >= 1" cx="130" [attr.cy]="candleType === 'BULLISH' ? 105 : 45" r="5" fill="#ffffff"
+                class="clickable-part" (click)="inspectCandlePart('OPEN')" />
+        <!-- Clôture -->
+        <circle *ngIf="candleStage >= 4" cx="130" [attr.cy]="candleType === 'BULLISH' ? 45 : 105" r="5" fill="#fbbf24"
+                class="clickable-part" (click)="inspectCandlePart('CLOSE')" />
+
+        <text x="165" [attr.y]="candleType === 'BULLISH' ? 109 : 49" fill="#ffffff" font-size="10">Ouverture</text>
+        <text x="165" [attr.y]="candleType === 'BULLISH' ? 49 : 109" fill="#fbbf24" font-size="10">Clôture</text>
+      </svg>
+
+      <div class="candle-legend">
+        <div class="coach-inline-box">
+          <div class="coach-inline-head">
+            <span>Explication de l'élément sélectionné</span>
+            <button type="button" class="btn-subtle" (click)="toggleSpeakExplanation(candlePartExplanation)">
+              {{ isSpeaking ? 'Arrêter' : 'Écouter' }}
+            </button>
+          </div>
+          <p>{{ candlePartExplanation }}</p>
+        </div>
+
+        <div class="part-quick-btns">
+          <button type="button" class="btn-subtle" (click)="inspectCandlePart('UPPER_WICK')">Mèche haute</button>
+          <button type="button" class="btn-subtle" (click)="inspectCandlePart('BODY')">Corps</button>
+          <button type="button" class="btn-subtle" (click)="inspectCandlePart('LOWER_WICK')">Mèche basse</button>
+          <button type="button" class="btn-subtle" (click)="inspectCandlePart('OPEN')">Ouverture</button>
+          <button type="button" class="btn-subtle" (click)="inspectCandlePart('CLOSE')">Clôture</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="training-challenge-box">
+      <span class="challenge-kicker">ACTIVITÉ 1 &amp; 2 — IDENTIFIER LA STRUCTURE</span>
+      <p>1. Sur la bougie affichée ci-dessus, où se situe le <strong>prix de clôture</strong> ?</p>
+      <div class="challenge-choices">
+        <button type="button" [class.selected]="candleCloseGuess === 'TOP_BODY'" (click)="answerCandleClose('TOP_BODY')">En haut du corps</button>
+        <button type="button" [class.selected]="candleCloseGuess === 'BOTTOM_BODY'" (click)="answerCandleClose('BOTTOM_BODY')">En bas du corps</button>
+        <button type="button" [class.selected]="candleCloseGuess === 'UPPER_WICK'" (click)="answerCandleClose('UPPER_WICK')">Au sommet de la mèche</button>
+      </div>
+      <div *ngIf="candleCloseCorrect !== null" class="feedback-box" [class.ok]="candleCloseCorrect" [class.ko]="!candleCloseCorrect">
+        {{ candleCloseCorrect ? 'Exact : vous avez repéré la clôture grâce à la relation entre ouverture et clôture.' : 'Pas tout à fait : observez le repère jaune (Clôture) par rapport au repère blanc (Ouverture), sans vous limiter à la couleur.' }}
+      </div>
+
+      <p style="margin-top: 12px;">2. Selon la position de la clôture par rapport à l'ouverture, cette bougie est-elle <strong>haussière ou baissière</strong> ?</p>
+      <div class="challenge-choices">
+        <button type="button" [class.selected]="candleDirectionGuess === 'BULLISH'" (click)="answerCandleDirection('BULLISH')">Haussière (Clôture &gt; Ouverture)</button>
+        <button type="button" [class.selected]="candleDirectionGuess === 'BEARISH'" (click)="answerCandleDirection('BEARISH')">Baissière (Clôture &lt; Ouverture)</button>
+      </div>
+      <div *ngIf="candleDirectionCorrect !== null" class="feedback-box" [class.ok]="candleDirectionCorrect" [class.ko]="!candleDirectionCorrect">
+        {{ candleDirectionCorrect ? 'Bonne analyse : une bougie est haussière lorsque le prix de clôture dépasse le prix d\'ouverture.' : 'À revoir : comparez la hauteur de la clôture par rapport à celle de l\'ouverture.' }}
+      </div>
+    </div>
+  </div>
+
+  <!-- =========================================================
+       PARCOURS H : LE CARNET D'ORDRES (BID, ASK, SPREAD, LIQUIDITÉ)
+       ========================================================= -->
+  <div *ngIf="activeTopic === 'ORDER_BOOK'" class="ml-body">
+    <div class="mission-intro-card">
+      <strong>Exemple pédagogique simulé — Carnet d'Ordres</strong>
+      <p>Vous souhaitez acheter un actif. Cliquez sur un niveau du carnet ou lancez la démonstration pour voir comment un gros ordre consomme plusieurs prix vendeurs.</p>
+    </div>
+
+    <div class="ob-sim-controls">
+      <label>
+        Volume hypothétique d'achat : <strong>{{ hypotheticalOrderLots }} unités</strong>
+        <input type="range" min="30" max="420" step="30" [(ngModel)]="hypotheticalOrderLots" />
+      </label>
+      <button type="button" class="btn-subtle" (click)="toggleLiquidityDemo()">
+        {{ obAnimating ? 'Pause démonstration' : 'Animer la consommation' }}
+      </button>
+      <div class="ob-summary-pills">
+        <span>Spread : <strong>{{ obSpreadEur }} €</strong></span>
+        <span>Prix moyen : <strong>{{ obEstimatedAvgPrice.toFixed(2) }} €</strong></span>
+      </div>
+    </div>
+
+    <div class="ob-sim-grid">
+      <div class="ob-sim-col bids">
+        <div class="ob-col-title">BIDS — Acheteurs (Meilleur : {{ obBids[0].price.toFixed(2) }} €)</div>
+        <div class="ob-sim-row clickable-row" *ngFor="let b of obBids" (click)="inspectOrderBookSide('BID', b.price, b.volume)">
+          <span>{{ b.price.toFixed(2) }} €</span>
+          <span>{{ b.volume }} u.</span>
+        </div>
+      </div>
+      <div class="ob-sim-col asks">
+        <div class="ob-col-title">ASKS — Vendeurs (Meilleur : {{ obAsks[0].price.toFixed(2) }} €)</div>
+        <div class="ob-sim-row clickable-row" *ngFor="let a of obAsks; let i = index" (click)="inspectOrderBookSide('ASK', a.price, a.volume)">
+          <span>{{ a.price.toFixed(2) }} €</span>
+          <span>{{ a.volume }} u. <em *ngIf="getAskConsumption(a.volume, i) > 0">(-{{ getAskConsumption(a.volume, i) }})</em></span>
+        </div>
+      </div>
+    </div>
+
+    <p class="ml-note" *ngIf="selectedObLevelInfo">{{ selectedObLevelInfo }}</p>
+
+    <div class="training-challenge-box">
+      <span class="challenge-kicker">DÉFI SPREAD — CALCUL MATHÉMATIQUE</span>
+      <p>Parmi ces quatre carnets fictifs, lequel présente un <strong>spread égal à 0.50 €</strong> ?</p>
+      <div class="challenge-choices-col">
+        <button type="button" *ngFor="let c of spreadCases"
+                [class.selected]="obSpreadChallengeGuess === c.key"
+                (click)="answerSpreadChallenge(c.key)">
+          <strong>{{ c.key }}.</strong> {{ c.label }}
+        </button>
+      </div>
+      <div *ngIf="obSpreadChallengeCorrect !== null" class="feedback-box" [class.ok]="obSpreadChallengeCorrect" [class.ko]="!obSpreadChallengeCorrect">
+        {{ obSpreadChallengeCorrect ? 'Exact : 100.00 € (Ask) − 99.50 € (Bid) = 0.50 € de spread.' : 'À revoir : calculez la différence Ask − Bid pour chaque carnet afin de trouver 0.50 €.' }}
+      </div>
+    </div>
+  </div>
+</div>

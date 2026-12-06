@@ -1,0 +1,1596 @@
+<div class="admin-shell" [class.sidebar-open]="sidebarOpen" [class.sidebar-collapsed]="sidebarCollapsed">
+  <a class="skip-link" href="#admin-content">Skip to admin content</a>
+
+  <!-- TOAST NOTIFICATION (Success & Error) -->
+  <div *ngIf="toastMessage" class="toast-banner" [class.toast-error]="toastIsError">
+    <svg *ngIf="!toastIsError" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>
+    <svg *ngIf="toastIsError" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+    <span>{{ toastMessage }}</span>
+  </div>
+
+  <aside id="admin-sidebar" class="admin-sidebar" aria-label="Admin navigation">
+    <div class="brand-row">
+      <a routerLink="/" class="brand" aria-label="TradeX public home">
+        <span class="brand-mark"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 17L10 11L14 15L21 7M15 7H21V13"/></svg></span>
+        <strong>TRADE<span>X</span></strong>
+      </a>
+      <span class="admin-badge">ADMIN</span>
+    </div>
+
+    <nav class="admin-nav">
+      <span class="nav-label">TRADING ACADEMY</span>
+      <button type="button" [class.active]="activeView === 'academy-stats'" (click)="setView('academy-stats')">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="7" height="9"/><rect x="14" y="3" width="7" height="5"/><rect x="14" y="12" width="7" height="9"/><rect x="3" y="16" width="7" height="5"/></svg>
+        <span>Tableau de Bord</span><small>LIVE</small>
+      </button>
+      <button type="button" [class.active]="activeView === 'academy-courses'" (click)="setView('academy-courses')">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
+        <span>Parcours &amp; Cours</span><small>{{ adminPaths.length }}</small>
+      </button>
+      <button type="button" [class.active]="activeView === 'candidates'" (click)="setView('candidates')">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/></svg>
+        <span>Candidats 360°</span><small>{{ learningStats?.totalCandidates ?? users.length }}</small>
+      </button>
+      <button type="button" [class.active]="activeView === 'challenges-admin'" (click)="setView('challenges-admin')">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+        <span>Défis &amp; Compétitions</span><small>{{ adminChallenges.length || (learningStats?.challenges?.length ?? 0) }}</small>
+      </button>
+
+      <span class="nav-label secondary-label">SYSTEM &amp; USERS</span>
+      <button type="button" [class.active]="activeView === 'users'" (click)="setView('users')">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3"/><path d="M3 20C3.5 16.5 5.5 15 9 15S14.5 16.5 15 20M16 6A3 3 0 0 1 16 12M17 15C19.5 15.4 20.7 17 21 20"/></svg>
+        <span>Utilisateurs</span><small>{{ users.length }}</small>
+      </button>
+      <button type="button" [class.active]="activeView === 'home'" (click)="setView('home')">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11L12 3L21 11V21H15V15H9V21H3Z"/></svg>
+        <span>Plateforme Home</span><small>CORE</small>
+      </button>
+
+      <div class="sidebar-shortcuts">
+        <a routerLink="/learning" [queryParams]="{ preview: 'student' }" class="shortcut-btn student-link" title="Prévisualiser la vue Apprenant">
+          <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg>
+          <span>Aperçu Vue Étudiant</span>
+        </a>
+      </div>
+    </nav>
+
+    <div class="admin-profile">
+      <span class="avatar">{{ initials }}</span>
+      <span>
+        <strong>{{ admin?.firstName }} {{ admin?.lastName }}</strong>
+        <small class="role-pill">● ROLE_ADMIN Connecté</small>
+      </span>
+      <button type="button" (click)="logout()" aria-label="Sign out">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 4H5V20H10M14 8L18 12L14 16M8 12H18"/></svg>
+      </button>
+    </div>
+  </aside>
+
+  <button *ngIf="sidebarOpen" type="button" class="sidebar-scrim" (click)="closeSidebar()" aria-label="Close navigation"></button>
+
+  <div class="admin-main">
+    <header class="admin-topbar">
+      <div class="topbar-leading">
+        <button type="button" class="menu-button" (click)="toggleSidebar()" aria-controls="admin-sidebar" [attr.aria-expanded]="sidebarExpanded" aria-label="Toggle admin navigation">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7H20M4 12H20M4 17H20"/></svg>
+        </button>
+        <div>
+          <span class="system-tag">BACK-OFFICE &bull; TRADING ACADEMY ADMIN</span>
+          <h1>{{ pageTitle }}</h1>
+        </div>
+      </div>
+      <div class="topbar-meta">
+        <div class="topbar-actions">
+          <button type="button" class="btn-refresh" (click)="loadAcademyStats()" title="Actualiser les données temps réel">
+            <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2"><path d="M23 4v6h-6"/><path d="M1 20v-6h6"/><path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"/></svg>
+            <span>Actualiser Données</span>
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <main id="admin-content" class="admin-content">
+
+      <!-- =================================================================== -->
+      <!-- VIEW 1: COCKPIT DÉCISIONNEL & ANALYTICS (Données 100% réelles)      -->
+      <!-- =================================================================== -->
+      <section *ngIf="activeView === 'academy-stats'" class="academy-cockpit">
+        <!-- HEADER COMPACT ET PROFESSIONNEL -->
+        <div class="overview-header">
+          <div class="header-titles">
+            <h2>Vue d'ensemble</h2>
+            <p class="overview-subtitle">Tableau de bord administrateur &bull; Supervision pédagogique et analytique en temps réel</p>
+          </div>
+          <div class="header-sync-cluster">
+            <div class="sync-meta">
+              <span class="sync-status-dot"></span>
+              <span class="sync-time-text">Dernière synchronisation : {{ lastSyncTime || 'À l\'instant' }}</span>
+            </div>
+            <button type="button" class="btn-refresh-subtle" (click)="loadAcademyStats()" [disabled]="loadingAcademy" title="Actualiser les indicateurs">
+              <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" [class.spinning]="loadingAcademy"><path d="M23 4v6h-6"/><path d="M1 20v-6h6"/><path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"/></svg>
+              <span>Actualiser</span>
+            </button>
+          </div>
+        </div>
+
+        <div *ngIf="academyError" class="error-banner">{{ academyError }}</div>
+
+        <!-- 4 KPI PRINCIPAUX - DESIGN COMPACT ET ÉQUILIBRÉ AVEC TOUCHES VERT/ROUGE -->
+        <div class="kpi-grid-compact">
+          <!-- KPI 1 : ÉTUDIANTS / CANDIDATS -->
+          <article class="kpi-card-v2 border-accent-blue">
+            <div class="kpi-card-header">
+              <span class="kpi-title-compact">ÉTUDIANTS INSCRITS</span>
+              <div class="kpi-icon-pill icon-pill-blue">
+                <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+              </div>
+            </div>
+            <div class="kpi-value-row">
+              <strong class="kpi-number">{{ learningStats?.totalCandidates ?? users.length }}</strong>
+              <span class="kpi-badge-subtle badge-green">▲ +{{ new7d }} (7j)</span>
+            </div>
+            <div class="kpi-card-sub">
+              <span>{{ learningStats?.learners?.totalEnrolled ?? 0 }} inscrits aux parcours &bull; {{ learningStats?.activeCandidates ?? active7d }} actifs</span>
+            </div>
+          </article>
+
+          <!-- KPI 2 : PROGRESSION GLOBALE -->
+          <article class="kpi-card-v2 border-accent-blue">
+            <div class="kpi-card-header">
+              <span class="kpi-title-compact">PROGRESSION GLOBALE</span>
+              <div class="kpi-icon-pill icon-pill-blue">
+                <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 10v6M2 10l10-5 10 5-10 5z"/><path d="M6 12v5c3 3 9 3 12 0v-5"/></svg>
+              </div>
+            </div>
+            <div class="kpi-value-row">
+              <strong class="kpi-number">{{ completionRate }}%</strong>
+              <span class="kpi-badge-subtle badge-green">{{ certifiedCount }} certifié(s)</span>
+            </div>
+            <div class="kpi-card-sub">
+              <div class="kpi-mini-bar">
+                <div class="kpi-mini-fill fill-blue" [style.width.%]="completionRate"></div>
+              </div>
+            </div>
+          </article>
+
+          <!-- KPI 3 : RÉUSSITE AUX QUIZ -->
+          <article class="kpi-card-v2 border-accent-blue">
+            <div class="kpi-card-header">
+              <span class="kpi-title-compact">RÉUSSITE AUX QUIZ</span>
+              <div class="kpi-icon-pill icon-pill-blue">
+                <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2"><polyline points="9 11 12 14 22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>
+              </div>
+            </div>
+            <div class="kpi-value-row">
+              <strong class="kpi-number">{{ quizSuccessRate }}%</strong>
+              <span class="kpi-badge-subtle" [class.badge-green]="quizSuccessRate >= 70" [class.badge-red]="quizSuccessRate < 70">
+                {{ quizSuccessRate >= 70 ? '▲ Conforme' : '▼ À renforcer' }}
+              </span>
+            </div>
+            <div class="kpi-card-sub">
+              <span>{{ totalQuizAttempts }} passages &bull; {{ learningStats?.totalQuizzes ?? 0 }} quiz actifs</span>
+            </div>
+          </article>
+
+          <!-- KPI 4 : XP MOYEN & ENGAGEMENT -->
+          <article class="kpi-card-v2 border-accent-blue">
+            <div class="kpi-card-header">
+              <span class="kpi-title-compact">XP MOYEN &amp; ENGAGEMENT</span>
+              <div class="kpi-icon-pill icon-pill-blue">
+                <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
+              </div>
+            </div>
+            <div class="kpi-value-row">
+              <strong class="kpi-number">{{ averageXp }} <span class="kpi-unit">XP</span></strong>
+              <span class="kpi-badge-subtle badge-blue">{{ learningStats?.scenarios?.totalCompleted ?? 0 }} simulations</span>
+            </div>
+            <div class="kpi-card-sub">
+              <span>{{ learningStats?.totalChallengeParticipations ?? 0 }} défis &bull; {{ learningStats?.totalLessons ?? 0 }} leçons</span>
+            </div>
+          </article>
+        </div>
+
+        <!-- =================================================================== -->
+        <!-- SECTION VISUELLE DES GRAPHIQUES (DONUT GAUGE + TREND CURVE CHART)   -->
+        <!-- =================================================================== -->
+        <div class="visual-cockpit-row" *ngIf="learningStats">
+          <!-- CARTE GAUCHE : RADIAL DONUT GAUGE & BREAKDOWN -->
+          <article class="cockpit-card donut-card">
+            <div class="card-top-header">
+              <div>
+                <h4>Performance Académique</h4>
+                <p class="card-caption">Taux de complétion et validation des 30 derniers jours</p>
+              </div>
+              <span class="badge-tag green-tag">+{{ completionRate }}% complétion</span>
+            </div>
+
+            <div class="donut-and-bars-flex">
+              <!-- CIRCULAR DONUT GAUGE WITH SUBTLE EMERALD ACCENT -->
+              <div class="circular-gauge-wrap">
+                <svg viewBox="0 0 140 140" width="130" height="130" class="gauge-svg">
+                  <!-- Background ring -->
+                  <circle cx="70" cy="70" r="54" fill="none" stroke="rgba(255, 255, 255, 0.08)" stroke-width="12"></circle>
+                  <!-- Progress ring -->
+                  <circle cx="70" cy="70" r="54" fill="none"
+                          stroke="url(#donutGradV2)"
+                          stroke-width="12"
+                          stroke-linecap="round"
+                          [style.strokeDasharray]="donutCircumference"
+                          [style.strokeDashoffset]="donutOffset"
+                          class="donut-progress-animated">
+                  </circle>
+                  <defs>
+                    <linearGradient id="donutGradV2" x1="0%" y1="0%" x2="100%" y2="100%">
+                      <stop offset="0%" stop-color="#3b82f6" />
+                      <stop offset="100%" stop-color="#10b981" />
+                    </linearGradient>
+                  </defs>
+                </svg>
+                <div class="gauge-center-content">
+                  <strong class="gauge-number">{{ completionRate }}%</strong>
+                  <span class="gauge-badge-trend">+{{ new7d }} (7j)</span>
+                </div>
+              </div>
+
+              <!-- 3 PROGRESS BARS -->
+              <div class="gauge-side-metrics">
+                <div class="metric-progress-item">
+                  <div class="metric-meta-line">
+                    <span class="m-label">Réussite Quiz</span>
+                    <strong class="m-val" [class.text-emerald]="quizSuccessRate >= 70">{{ quizSuccessRate }}%</strong>
+                  </div>
+                  <div class="m-bar-track">
+                    <div class="m-bar-fill fill-emerald" [style.width.%]="quizSuccessRate"></div>
+                  </div>
+                </div>
+
+                <div class="metric-progress-item">
+                  <div class="metric-meta-line">
+                    <span class="m-label">Avancement Parcours</span>
+                    <strong class="m-val">{{ completionRate }}%</strong>
+                  </div>
+                  <div class="m-bar-track">
+                    <div class="m-bar-fill fill-blue" [style.width.%]="completionRate"></div>
+                  </div>
+                </div>
+
+                <div class="metric-progress-item">
+                  <div class="metric-meta-line">
+                    <span class="m-label">Simulateur de Marché</span>
+                    <strong class="m-val">{{ globalSimulationRate }}%</strong>
+                  </div>
+                  <div class="m-bar-track">
+                    <div class="m-bar-fill fill-blue" [style.width.%]="globalSimulationRate"></div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </article>
+
+          <!-- CARTE DROITE : AREA & LINE CURVE ANALYTICS (COMME LE MODÈLE) -->
+          <article class="cockpit-card curve-card">
+            <div class="card-top-header">
+              <div>
+                <h4>Activité &amp; Évolution Apprenants</h4>
+                <p class="card-caption">Courbe de progression et flux d'assiduité sur la plateforme</p>
+              </div>
+              <div class="period-pills-row">
+                <button type="button" class="btn-period-pill" [class.active]="selectedAnalyticsPeriod === '7D'" (click)="selectedAnalyticsPeriod = '7D'">7 Jours</button>
+                <button type="button" class="btn-period-pill" [class.active]="selectedAnalyticsPeriod === '30D'" (click)="selectedAnalyticsPeriod = '30D'">30 Jours</button>
+              </div>
+            </div>
+
+            <!-- SVG LINE & AREA CHART -->
+            <div class="svg-trend-chart-container">
+              <!-- HIGHLIGHT TOOLTIP PIN -->
+              <div class="floating-chart-tag">
+                <span class="tag-title">Activité Récente</span>
+                <strong class="tag-value">{{ active7d }} apprenant(s) actif(s)</strong>
+              </div>
+
+              <svg viewBox="0 0 500 150" class="curve-chart-svg" preserveAspectRatio="none">
+                <defs>
+                  <!-- Gradient for the area fill -->
+                  <linearGradient id="areaGrad" x1="0" y1="0" x2="0" y2="1">
+                    <stop offset="0%" stop-color="#3b82f6" stop-opacity="0.35" />
+                    <stop offset="100%" stop-color="#3b82f6" stop-opacity="0.0" />
+                  </linearGradient>
+                </defs>
+
+                <!-- Grid lines horizontal -->
+                <line x1="30" y1="30" x2="470" y2="30" stroke="rgba(255,255,255,0.05)" stroke-dasharray="4"></line>
+                <line x1="30" y1="75" x2="470" y2="75" stroke="rgba(255,255,255,0.05)" stroke-dasharray="4"></line>
+                <line x1="30" y1="120" x2="470" y2="120" stroke="rgba(255,255,255,0.05)" stroke-dasharray="4"></line>
+
+                <!-- Area Fill -->
+                <path [attr.d]="trendAreaD" fill="url(#areaGrad)"></path>
+
+                <!-- Line Stroke -->
+                <path [attr.d]="trendPathD" fill="none" stroke="#3b82f6" stroke-width="3" stroke-linecap="round"></path>
+
+                <!-- Dots on Points -->
+                <g *ngFor="let pt of trendPoints; let isLast = last">
+                  <circle [attr.cx]="pt.x" [attr.cy]="pt.y" r="5" fill="#0d111a" stroke="#60a5fa" stroke-width="2.5" class="chart-point-dot"></circle>
+                  <circle *ngIf="isLast" [attr.cx]="pt.x" [attr.cy]="pt.y" r="8" fill="none" stroke="#3b82f6" stroke-width="1.5" class="pulse-point"></circle>
+                </g>
+              </svg>
+
+              <!-- X AXIS LABELS -->
+              <div class="chart-x-axis">
+                <div class="x-label-item" *ngFor="let pt of trendPoints">
+                  <span class="x-day">{{ pt.label }}</span>
+                  <small class="x-date">{{ pt.date }}</small>
+                </div>
+              </div>
+            </div>
+          </article>
+        </div>
+
+        <!-- STATISTIQUES SECONDAIRES : INVENTAIRE STRUCTURÉ -->
+        <div class="inventory-overview-bar" *ngIf="learningStats">
+          <div class="inv-group">
+            <span class="inv-group-title">CATALOGUE</span>
+            <div class="inv-items-inline">
+              <span class="inv-item"><strong>{{ learningStats.publishedPaths ?? 0 }}</strong>/{{ learningStats.totalPaths ?? 0 }} parcours</span>
+              <span class="inv-sep">&bull;</span>
+              <span class="inv-item"><strong>{{ learningStats.totalCourses ?? 0 }}</strong> cours</span>
+              <span class="inv-sep">&bull;</span>
+              <span class="inv-item"><strong>{{ learningStats.totalLessons ?? 0 }}</strong> leçons</span>
+            </div>
+          </div>
+          <div class="inv-divider"></div>
+          <div class="inv-group">
+            <span class="inv-group-title">ÉVALUATIONS</span>
+            <div class="inv-items-inline">
+              <span class="inv-item"><strong>{{ learningStats.totalQuizzes ?? 0 }}</strong> quiz</span>
+              <span class="inv-sep">&bull;</span>
+              <span class="inv-item"><strong>{{ learningStats.totalQuestions ?? 0 }}</strong> questions</span>
+            </div>
+          </div>
+          <div class="inv-divider"></div>
+          <div class="inv-group">
+            <span class="inv-group-title">SIMULATIONS</span>
+            <div class="inv-items-inline">
+              <span class="inv-item text-green"><strong>{{ learningStats.scenarios.totalCompleted }}</strong> réussies</span>
+              <span class="inv-sep">&bull;</span>
+              <span class="inv-item text-muted"><strong>{{ learningStats.scenarios.totalAbandoned }}</strong> abandons</span>
+            </div>
+          </div>
+          <div class="inv-divider"></div>
+          <div class="inv-group">
+            <span class="inv-group-title">DIPLÔMES</span>
+            <div class="inv-items-inline">
+              <span class="inv-item text-gold"><strong>{{ certifiedCount }}</strong> délivrés</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- 2-COLUMN MAIN ANALYTICS GRID -->
+        <div class="analytics-grid">
+          <!-- LEFT COLUMN: TOP 5 FAILED QUESTIONS + ANONYMOUS RECENT ACTIVITY -->
+          <div class="left-stack">
+            <!-- Points de Blocage : Graphique Barres Horizontales des Erreurs -->
+            <article class="panel failure-panel">
+              <div class="panel-heading">
+                <div class="heading-lead">
+                  <svg viewBox="0 0 24 24" width="20" height="20" class="warn-icon" fill="none" stroke="currentColor" stroke-width="2"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+                  <div>
+                    <h3>Points de Blocage &bull; Taux d'Échec par Question</h3>
+                    <p class="panel-sub">Histogramme horizontal des questions générant le plus d'erreurs aux quiz</p>
+                  </div>
+                </div>
+                <div class="diagnostic-tag-wrap">
+                  <span class="diagnostic-pill">Moyenne : {{ averageMissRate }}% d'erreur</span>
+                </div>
+              </div>
+
+              <div *ngIf="loadingAcademy" class="panel-loading">Analyse des questions en cours…</div>
+              <div *ngIf="!loadingAcademy && !learningStats?.quizzes?.mostMissedQuestions?.length" class="panel-empty">
+                Aucun point de blocage identifié dans les évaluations récentes.
+              </div>
+
+              <!-- BAR CHART HORIZONTAL AVEC GRADIENT ROUGE/AMBER SELON GRAVITÉ -->
+              <div class="failure-barchart" *ngIf="learningStats?.quizzes?.mostMissedQuestions?.length">
+                <div class="failure-chart-row" *ngFor="let item of learningStats?.quizzes?.mostMissedQuestions | slice:0:5; let idx = index">
+                  <div class="chart-row-meta">
+                    <div class="chart-meta-left">
+                      <span class="q-rank">#{{ idx + 1 }}</span>
+                      <span class="q-id">Q#{{ item.questionId }}</span>
+                      <span class="category-chip">{{ formatSkillCategoryLabel(item.skillCategory) }}</span>
+                    </div>
+                    <div class="chart-meta-right">
+                      <span class="severity-pill" [class.severity-critical]="item.missRate >= 50" [class.severity-warn]="item.missRate < 50">
+                        {{ item.missRate }}% échec
+                      </span>
+                    </div>
+                  </div>
+
+                  <!-- BAR VISUALIZATION (ROUGE SI CRITIQUE >=50%, ORANGE/AMBER SINON) -->
+                  <div class="error-bar-track">
+                    <div class="error-bar-fill"
+                         [class.fill-critical]="item.missRate >= 50"
+                         [class.fill-warn]="item.missRate < 50"
+                         [style.width.%]="item.missRate">
+                      <span class="bar-inner-label" *ngIf="item.missRate >= 25">{{ item.missRate }}%</span>
+                    </div>
+                  </div>
+
+                  <p class="question-snippet" title="{{ item.text || item.texte }}">
+                    {{ item.text || item.texte }}
+                  </p>
+                </div>
+              </div>
+            </article>
+
+            <!-- Activité Pédagogique Récente : Graphique & Timeline Chronologique des Scores (VERT SUCCÈS / ROUGE ÉCHEC) -->
+            <article class="panel activity-panel">
+              <div class="panel-heading">
+                <div>
+                  <h3>Activité Récente &bull; Chronologie des Scores</h3>
+                  <p class="panel-sub">Visualisation graphique des dernières tentatives et sessions évaluées</p>
+                </div>
+                <div class="activity-top-actions">
+                  <div class="activity-kpi-pill">
+                    <span class="akpi-label">Moyenne :</span>
+                    <strong class="akpi-val" [class.text-emerald]="averageRecentScore >= 70">{{ averageRecentScore }}%</strong>
+                  </div>
+                  <div class="view-toggle-buttons">
+                    <button type="button" class="btn-toggle-view" [class.active]="activityDisplayMode === 'chart'" (click)="activityDisplayMode = 'chart'" title="Vue Graphique">📊 Graphique</button>
+                    <button type="button" class="btn-toggle-view" [class.active]="activityDisplayMode === 'list'" (click)="activityDisplayMode = 'list'" title="Vue Liste">📋 Liste</button>
+                  </div>
+                </div>
+              </div>
+
+              <div *ngIf="!learningStats?.recentActivity?.length" class="panel-empty">Aucune activité récente enregistrée.</div>
+
+              <!-- 1. VUE GRAPHIQUE DES SCORES RÉCENTS (HISTOGRAMME AVEC CODE COULEUR VERT/ROUGE/BLEU) -->
+              <div class="activity-scores-chart" *ngIf="activityDisplayMode === 'chart' && learningStats?.recentActivity?.length">
+                <div class="scores-bars-container">
+                  <div class="score-bar-col" *ngFor="let ev of recentEventsWithScores; let i = index">
+                    <!-- Score bubble above column (Vert si >=70%, Rouge si <30%, Bleu sinon) -->
+                    <span class="score-bubble"
+                          [class.bubble-pass]="ev.score !== null && ev.score !== undefined && ev.score >= 70"
+                          [class.bubble-fail]="ev.score !== null && ev.score !== undefined && ev.score < 30"
+                          [class.bubble-blue]="ev.score === null || ev.score === undefined || (ev.score >= 30 && ev.score < 70)">
+                      {{ ev.score !== null && ev.score !== undefined ? (ev.score + '%') : 'N/A' }}
+                    </span>
+
+                    <!-- Bar Track & Fill (Vert / Rouge / Bleu) -->
+                    <div class="bar-col-track">
+                      <div class="bar-col-fill"
+                           [class.fill-pass]="ev.score !== null && ev.score !== undefined && ev.score >= 70"
+                           [class.fill-fail]="ev.score !== null && ev.score !== undefined && ev.score < 30"
+                           [class.fill-blue]="ev.score === null || ev.score === undefined || (ev.score >= 30 && ev.score < 70)"
+                           [style.height.%]="getEventScoreHeight(ev.score)">
+                      </div>
+                    </div>
+
+                    <!-- Column Footer -->
+                    <div class="bar-col-footer">
+                      <span class="event-type-chip badge-quiz">{{ formatEventTypeShort(ev.type) }}</span>
+                      <small class="event-time-short">{{ ev.timestamp | date:'shortTime' }}</small>
+                    </div>
+                  </div>
+                </div>
+
+                <!-- Legend & Summary bar -->
+                <div class="chart-summary-strip">
+                  <div class="chart-legend-chips">
+                    <span class="l-chip l-green"><span class="l-dot"></span>≥70% Réussi</span>
+                    <span class="l-chip l-red"><span class="l-dot"></span>&lt;30% Échec</span>
+                    <span class="l-chip l-blue"><span class="l-dot"></span>En cours / Neutre</span>
+                  </div>
+                  <span class="total-events-text">{{ learningStats?.recentActivity?.length || 0 }} événements analysés</span>
+                </div>
+              </div>
+
+              <!-- 2. VUE LISTE CHRONOLOGIQUE CLASSIQUE AVEC TOUCHES VERT/ROUGE -->
+              <div class="activity-list" *ngIf="activityDisplayMode === 'list' && learningStats?.recentActivity?.length">
+                <div class="activity-row" *ngFor="let ev of learningStats?.recentActivity | slice:0:8">
+                  <span class="ev-type badge-quiz">{{ ev.type }}</span>
+                  <div class="ev-body">
+                    <strong>{{ ev.title }}</strong>
+                    <small>
+                      <span [class.text-emerald]="ev.status === 'PASSED' || ev.status === 'COMPLETED' || ((ev.score ?? -1) >= 70)"
+                            [class.text-rose]="ev.status === 'FAILED' || ev.status === 'EXPIRED' || ((ev.score ?? 100) < 30 && ev.score !== null && ev.score !== undefined)">
+                        {{ ev.status }}
+                      </span>
+                      <ng-container *ngIf="ev.score !== null && ev.score !== undefined">
+                        &bull; Score <strong [class.text-emerald]="ev.score >= 70" [class.text-rose]="ev.score < 30">{{ ev.score }}%</strong>
+                      </ng-container>
+                    </small>
+                  </div>
+                  <span class="ev-time">{{ ev.timestamp | date:'short' }}</span>
+                </div>
+              </div>
+            </article>
+          </div>
+
+          <!-- RIGHT COLUMN: PATH BREAKDOWN + COURSES MATRIX + SCENARIOS + LEVELS -->
+          <div class="right-stack">
+            <!-- Paths Breakdown with Circular Progress Chart & Conversion Funnel -->
+            <article class="panel path-performance-panel">
+              <div class="panel-heading">
+                <div>
+                  <h3>Performance &amp; Conversion par Parcours</h3>
+                  <p class="panel-sub">Taux de complétion et passage vers la certification officielle</p>
+                </div>
+              </div>
+
+              <div class="paths-visual-list">
+                <div class="path-visual-card" *ngFor="let p of learningStats?.paths || []" (click)="inspectPathStats(p.pathId)">
+                  <div class="path-ring-wrap">
+                    <svg viewBox="0 0 64 64" width="56" height="56" class="mini-radial-svg">
+                      <circle cx="32" cy="32" r="26" fill="none" stroke="rgba(255, 255, 255, 0.08)" stroke-width="5"></circle>
+                      <circle cx="32" cy="32" r="26" fill="none"
+                              stroke="url(#ringGrad)"
+                              stroke-width="5"
+                              stroke-linecap="round"
+                              stroke-dasharray="163.36"
+                              [style.strokeDashoffset]="getPathOffset(p.completionRate)"
+                              class="radial-progress-ring">
+                      </circle>
+                      <defs>
+                        <linearGradient id="ringGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                          <stop offset="0%" stop-color="#2563eb" />
+                          <stop offset="100%" stop-color="#10b981" />
+                        </linearGradient>
+                      </defs>
+                    </svg>
+                    <span class="ring-center-pct">{{ p.completionRate }}%</span>
+                  </div>
+
+                  <div class="path-visual-body">
+                    <div class="path-title-line">
+                      <strong>{{ p.title }}</strong>
+                      <span class="path-id-tag">Parcours #{{ p.pathId }}</span>
+                    </div>
+                    <!-- FUNNEL STEPS -->
+                    <div class="path-funnel-mini">
+                      <div class="f-item">
+                        <span class="f-num">{{ p.enrolled }}</span>
+                        <span class="f-label">Inscrits</span>
+                      </div>
+                      <span class="f-arrow">→</span>
+                      <div class="f-item">
+                        <span class="f-num text-blue">{{ (p.enrolled || 0) - (p.certifiedCount || 0) }}</span>
+                        <span class="f-label">En cours</span>
+                      </div>
+                      <span class="f-arrow">→</span>
+                      <div class="f-item highlight">
+                        <span class="f-num text-emerald">{{ p.certifiedCount }}</span>
+                        <span class="f-label">Diplômés</span>
+                      </div>
+                    </div>
+                  </div>
+
+                  <button type="button" class="btn-inspect-pill" title="Inspecter les cours et quiz">
+                    <span>Détails</span>
+                    <svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2"><path d="M7 17l9.2-9.2M17 17V8H8"/></svg>
+                  </button>
+                </div>
+                <div *ngIf="!learningStats?.paths?.length" class="empty-matrix">Aucun parcours enregistré.</div>
+              </div>
+            </article>
+
+            <!-- Courses Matrix : Dual-Bar Comparison (Leçons vs Quiz avec Vert/Rouge) -->
+            <article class="panel matrix-panel">
+              <div class="panel-heading">
+                <div>
+                  <h3>Matrice Pédagogique : Progression vs Réussite Quiz</h3>
+                  <p class="panel-sub">Comparatif visuel entre leçons suivies et validation des acquis au quiz</p>
+                </div>
+                <div class="matrix-chart-legend">
+                  <span class="legend-chip legend-lessons"><span class="legend-dot"></span>Avancement</span>
+                  <span class="legend-chip legend-quiz-ok"><span class="legend-dot"></span>≥70% Validé</span>
+                  <span class="legend-chip legend-quiz-alert"><span class="legend-dot"></span>&lt;70% À revoir</span>
+                </div>
+              </div>
+
+              <div class="courses-comparison-deck">
+                <div class="course-comparison-card" *ngFor="let c of learningStats?.courses || []">
+                  <div class="c-header-row">
+                    <div class="c-title-group">
+                      <strong>{{ c.title }}</strong>
+                      <span class="c-id-chip">Cours #{{ c.courseId }}</span>
+                    </div>
+                    <span class="quiz-status-pill"
+                          [class.status-pass]="c.quizPassRate >= 70"
+                          [class.status-alert]="c.quizPassRate < 70">
+                      {{ c.quizPassRate >= 70 ? (c.quizPassRate + '% succès') : (c.quizPassRate + '% alert') }}
+                    </span>
+                  </div>
+
+                  <!-- COMPARATIVE DUAL BARS -->
+                  <div class="dual-bars-container">
+                    <!-- BAR 1: LESSON PROGRESS (BLEU TRADEFY) -->
+                    <div class="bar-metric-row">
+                      <span class="bar-label">Avancement leçons</span>
+                      <div class="bar-track-outer">
+                        <div class="bar-fill-lesson fill-blue" [style.width.%]="c.averageLessonProgress"></div>
+                      </div>
+                      <strong class="bar-val-text">{{ c.averageLessonProgress }}%</strong>
+                    </div>
+
+                    <!-- BAR 2: QUIZ PASS RATE (VERT SI >=70%, ROUGE SI <70%) -->
+                    <div class="bar-metric-row">
+                      <span class="bar-label">Validation quiz</span>
+                      <div class="bar-track-outer">
+                        <div class="bar-fill-quiz"
+                             [class.fill-quiz-pass]="c.quizPassRate >= 70"
+                             [class.fill-quiz-alert]="c.quizPassRate < 70"
+                             [style.width.%]="c.quizPassRate"></div>
+                      </div>
+                      <strong class="bar-val-text"
+                              [class.text-emerald]="c.quizPassRate >= 70"
+                              [class.text-rose]="c.quizPassRate < 70">{{ c.quizPassRate }}%</strong>
+                    </div>
+                  </div>
+                </div>
+
+                <div *ngIf="!learningStats?.courses?.length" class="empty-matrix">Aucun cours disponible.</div>
+              </div>
+            </article>
+
+            <!-- Level Distribution : Real Histogram Chart -->
+            <article class="panel level-panel">
+              <div class="panel-heading">
+                <div>
+                  <h3>Histogramme des Niveaux d'Expertise (XP)</h3>
+                  <p class="panel-sub">Distribution réelle des traders selon leur rang de progression globale</p>
+                </div>
+                <span class="meta-tag">XP RÉEL &bull; 5 PALIERS</span>
+              </div>
+
+              <div class="levels-histogram-chart">
+                <div class="histogram-bars-row">
+                  <div class="hist-col-wrap" *ngFor="let lvl of [1, 2, 3, 4, 5]">
+                    <div class="col-count-tag" [class.has-count]="getLevelCount(lvl) > 0">
+                      {{ getLevelCount(lvl) }}
+                    </div>
+                    <div class="hist-bar-outer">
+                      <div class="hist-bar-inner"
+                           [style.height.%]="((getLevelCount(lvl) || 0) / maxLevelCount) * 100"
+                           [class.active-col]="getLevelCount(lvl) > 0">
+                      </div>
+                    </div>
+                    <div class="hist-col-footer">
+                      <strong class="lvl-title">Niv. {{ lvl }}</strong>
+                      <small class="lvl-rank-name">{{ getLevelRankTitle(lvl) }}</small>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <div class="level-footer">
+                <span>Total évalué : <strong>{{ totalLearnersWithLevels }} apprenant(s)</strong></span>
+                <span class="gold-indicator">XP Moyen : <strong>{{ averageXp }} XP</strong></span>
+              </div>
+            </article>
+
+            <!-- Scenarios Performance -->
+            <article class="panel" *ngIf="learningStats?.scenarios?.byScenario?.length">
+              <div class="panel-heading">
+                <div>
+                  <h3>Simulateur de Marché : Performance par Scénario</h3>
+                  <p>Sessions terminées, taux de réussite et score moyen.</p>
+                </div>
+              </div>
+              <div class="scenarios-mini-list">
+                <div class="path-stat-row" *ngFor="let s of learningStats?.scenarios?.byScenario">
+                  <div>
+                    <strong>{{ s.code }}</strong>
+                    <small>{{ s.completed }} terminée(s) &bull; {{ s.abandoned }} abandonnée(s)</small>
+                  </div>
+                  <span class="pass-pill" [class.pass-ok]="s.passRate >= 70" [class.pass-fail]="s.passRate < 70">
+                    {{ s.passRate }}% ({{ s.averageScore }}/100)
+                  </span>
+                </div>
+              </div>
+            </article>
+          </div>
+        </div>
+
+        <!-- Path Detail Stats Modal -->
+        <div class="course-inspection-overlay" *ngIf="selectedPathDetailStats" (click)="selectedPathDetailStats = null">
+          <div class="course-inspection-modal" (click)="$event.stopPropagation()">
+            <div class="modal-header">
+              <div>
+                <span class="category-badge">STATISTIQUES PARCOURS #{{ selectedPathDetailStats.pathId }}</span>
+                <h3>{{ selectedPathDetailStats.title }}</h3>
+              </div>
+              <button type="button" class="close-btn" (click)="selectedPathDetailStats = null">✕</button>
+            </div>
+            <div class="modal-body">
+              <div class="inventory-strip" style="margin-bottom: 16px;">
+                <div class="inv-pill"><span>Inscrits :</span><strong>{{ selectedPathDetailStats.enrolled }}</strong></div>
+                <div class="inv-pill"><span>Complétion :</span><strong>{{ selectedPathDetailStats.completionRate }}%</strong></div>
+                <div class="inv-pill"><span>Certifiés :</span><strong>{{ selectedPathDetailStats.certifiedCount }}</strong></div>
+              </div>
+              <h4>Cours du Parcours</h4>
+              <div class="inspection-lessons">
+                <div class="lesson-row" *ngFor="let c of selectedPathDetailStats.courses" style="justify-content: space-between;">
+                  <strong>{{ c.title }}</strong>
+                  <span>Leçons: {{ c.averageLessonProgress }}% &bull; Quiz: {{ c.quizPassRate }}%</span>
+                </div>
+              </div>
+              <h4 style="margin-top: 16px;">Quiz associés</h4>
+              <div class="inspection-lessons">
+                <div class="lesson-row" *ngFor="let q of selectedPathDetailStats.quizzes" style="justify-content: space-between;">
+                  <strong>{{ q.title }}</strong>
+                  <span>{{ q.attempts }} tentative(s) &bull; Moyenne {{ q.averageScore }}% &bull; Réussite {{ q.passRate }}%</span>
+                </div>
+                <div *ngIf="!selectedPathDetailStats.quizzes?.length" class="empty-sub">Aucune statistique quiz disponible.</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- =================================================================== -->
+      <!-- VIEW 2: CURRICULUM CRUD (Parcours, Cours, Leçons, Quiz & Ordre)     -->
+      <!-- =================================================================== -->
+      <section *ngIf="activeView === 'academy-courses'" class="courses-admin-view">
+        <div class="page-intro">
+          <div>
+            <span class="eyebrow"><i></i> CURRICULUM MANAGEMENT (ROLE_ADMIN)</span>
+            <h2>Gestion des Parcours, Cours, Leçons &amp; Quiz</h2>
+            <p>Création, édition, réorganisation, publication, archivage et contrôle de la banque de questions (réponses visibles admin uniquement).</p>
+          </div>
+          <div style="display: flex; gap: 10px; align-items: center;">
+            <button type="button" class="btn-create-admin" (click)="showCreatePathForm = !showCreatePathForm">
+              {{ showCreatePathForm ? '✕ Fermer' : '+ Nouveau Parcours' }}
+            </button>
+            <button type="button" class="silver-button" (click)="loadAdminPaths()">
+              <span>Actualiser</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Formulaire Création Parcours -->
+        <div *ngIf="showCreatePathForm" class="admin-form-card">
+          <h4>Créer un Nouveau Parcours d'Apprentissage (Statut initial : BROUILLON)</h4>
+          <div class="admin-form-grid">
+            <input type="text" [(ngModel)]="newPath.title" placeholder="Titre du parcours" class="admin-input">
+            <select [(ngModel)]="newPath.level" class="admin-input">
+              <option value="BEGINNER">BEGINNER (Débutant)</option>
+              <option value="INTERMEDIATE">INTERMEDIATE (Intermédiaire)</option>
+              <option value="ADVANCED">ADVANCED (Avancé)</option>
+              <option value="EXPERT">EXPERT</option>
+            </select>
+            <input type="text" [(ngModel)]="newPath.description" placeholder="Description pédagogique du parcours" class="admin-input full-span">
+          </div>
+          <div class="admin-form-actions">
+            <button type="button" class="btn-create-admin" (click)="submitNewPath()">Enregistrer le Parcours</button>
+          </div>
+        </div>
+
+        <div class="paths-admin-grid">
+          <article class="panel path-card" *ngFor="let path of adminPaths">
+            <div class="path-card-top">
+              <div>
+                <div style="display: flex; gap: 8px; align-items: center; margin-bottom: 6px;">
+                  <span class="category-badge">{{ path.level }}</span>
+                  <span class="status-pill-xs" [class.archived]="path.status === 'ARCHIVED'">{{ path.status }}</span>
+                </div>
+                <h3>{{ path.title }}</h3>
+                <p class="path-desc">{{ path.description }}</p>
+              </div>
+              <div class="path-publish-action" style="display: flex; gap: 6px; align-items: center; flex-wrap: wrap;">
+                <button type="button" class="btn-publish" [class.is-published]="path.isPublished" (click)="togglePublishPath(path, $event)">
+                  <span class="status-dot-sm"></span>
+                  {{ path.isPublished ? 'Publié' : 'Publier' }}
+                </button>
+                <button type="button" class="btn-edit-sm" (click)="startEditPath(path, $event)" title="Modifier le parcours">✎</button>
+                <button *ngIf="path.status !== 'ARCHIVED'" type="button" class="btn-archive-sm" (click)="archivePath(path, $event)" title="Archiver le parcours">📦</button>
+                <button *ngIf="!path.isPublished" type="button" class="btn-delete-sm" (click)="deletePath(path.id, $event)" title="Supprimer ce parcours">🗑</button>
+              </div>
+            </div>
+
+            <!-- Edition Inline Parcours -->
+            <div *ngIf="editingPathId === path.id" class="admin-form-card inner-form">
+              <h5>Modifier le Parcours</h5>
+              <div class="admin-form-grid">
+                <input type="text" [(ngModel)]="editPathForm.title" placeholder="Titre" class="admin-input">
+                <select [(ngModel)]="editPathForm.level" class="admin-input">
+                  <option value="BEGINNER">BEGINNER</option>
+                  <option value="INTERMEDIATE">INTERMEDIATE</option>
+                  <option value="ADVANCED">ADVANCED</option>
+                  <option value="EXPERT">EXPERT</option>
+                </select>
+                <input type="text" [(ngModel)]="editPathForm.description" placeholder="Description" class="admin-input full-span">
+              </div>
+              <div class="admin-form-actions">
+                <button type="button" class="btn-ghost-sm" (click)="editingPathId = null">Annuler</button>
+                <button type="button" class="btn-create-admin" (click)="submitEditPath(path.id)">Sauvegarder</button>
+              </div>
+            </div>
+
+            <!-- List of Courses inside this Path -->
+            <div class="path-courses-list">
+              <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px;">
+                <h4 style="margin: 0;">Cours intégrés ({{ path.courses?.length || 0 }}) :</h4>
+                <button type="button" class="btn-add-sub" (click)="openCreateCourseForm(path)">+ Ajouter un Cours</button>
+              </div>
+
+              <!-- Formulaire Création Cours -->
+              <div *ngIf="showCreateCourseForPathId === path.id" class="admin-form-card inner-form">
+                <h5>Nouveau Cours dans "{{ path.title }}"</h5>
+                <div class="admin-form-grid">
+                  <input type="text" [(ngModel)]="newCourse.title" placeholder="Titre du cours" class="admin-input">
+                  <select [(ngModel)]="newCourse.skillCategory" class="admin-input">
+                    <option value="MARKET_BASICS">MARKET_BASICS</option>
+                    <option value="RISK_MANAGEMENT">RISK_MANAGEMENT</option>
+                    <option value="TECHNICAL_ANALYSIS">TECHNICAL_ANALYSIS</option>
+                    <option value="FUNDAMENTAL_ANALYSIS">FUNDAMENTAL_ANALYSIS</option>
+                    <option value="PORTFOLIO_MANAGEMENT">PORTFOLIO_MANAGEMENT</option>
+                    <option value="TRADING_PSYCHOLOGY">TRADING_PSYCHOLOGY</option>
+                  </select>
+                  <select [(ngModel)]="newCourse.difficulty" class="admin-input">
+                    <option value="BEGINNER">BEGINNER</option>
+                    <option value="INTERMEDIATE">INTERMEDIATE</option>
+                    <option value="ADVANCED">ADVANCED</option>
+                    <option value="EXPERT">EXPERT</option>
+                  </select>
+                  <input type="number" [(ngModel)]="newCourse.duration" placeholder="Durée (min)" class="admin-input">
+                  <input type="text" [(ngModel)]="newCourse.description" placeholder="Description courte" class="admin-input full-span">
+                </div>
+                <div class="admin-form-actions">
+                  <button type="button" class="btn-ghost-sm" (click)="showCreateCourseForPathId = null">Annuler</button>
+                  <button type="button" class="btn-create-admin" (click)="submitNewCourse(path.id)">Créer le Cours</button>
+                </div>
+              </div>
+
+              <ng-container *ngFor="let course of path.courses; let cIdx = index">
+                <div class="admin-course-item" (click)="inspectCourse(course.id, course.title, path.id)">
+                  <div class="course-brief">
+                    <span class="c-order">#{{ course.position || course.orderIndex || (cIdx + 1) }}</span>
+                    <div>
+                      <strong>{{ course.title }}</strong>
+                      <small>{{ course.duration || course.estimatedMinutes || 45 }} min &bull; {{ course.skillCategory }} &bull; {{ course.lessonCount || 0 }} leçon(s) &bull; {{ course.status }}</small>
+                    </div>
+                  </div>
+                  <div class="course-actions">
+                    <button type="button" class="btn-order-sm" [disabled]="cIdx === 0" (click)="moveCourse(path, cIdx, -1, $event)" title="Monter">↑</button>
+                    <button type="button" class="btn-order-sm" [disabled]="cIdx === (path.courses?.length || 0) - 1" (click)="moveCourse(path, cIdx, 1, $event)" title="Descendre">↓</button>
+                    <button type="button" class="btn-publish-sm" [class.is-published]="course.isPublished" (click)="togglePublishCourse(course, $event)">
+                      {{ course.isPublished ? 'En ligne' : 'Brouillon' }}
+                    </button>
+                    <button type="button" class="btn-edit-sm" (click)="startEditCourse(course, path.id, $event)" title="Modifier le cours">✎</button>
+                    <button *ngIf="course.status !== 'ARCHIVED'" type="button" class="btn-archive-sm" (click)="archiveCourse(course, $event)" title="Archiver le cours">📦</button>
+                    <button *ngIf="!course.isPublished" type="button" class="btn-delete-sm" (click)="deleteCourse(course.id, $event)" title="Supprimer le cours">🗑</button>
+                    <button type="button" class="btn-inspect">Gérer Leçons &amp; Quiz ↗</button>
+                  </div>
+                </div>
+
+                <!-- Edition Inline Cours -->
+                <div *ngIf="editingCourseId === course.id" class="admin-form-card inner-form" (click)="$event.stopPropagation()">
+                  <h5>Modifier "{{ course.title }}"</h5>
+                  <div class="admin-form-grid">
+                    <input type="text" [(ngModel)]="editCourseForm.title" placeholder="Titre" class="admin-input">
+                    <select [(ngModel)]="editCourseForm.skillCategory" class="admin-input">
+                      <option value="MARKET_BASICS">MARKET_BASICS</option>
+                      <option value="RISK_MANAGEMENT">RISK_MANAGEMENT</option>
+                      <option value="TECHNICAL_ANALYSIS">TECHNICAL_ANALYSIS</option>
+                      <option value="FUNDAMENTAL_ANALYSIS">FUNDAMENTAL_ANALYSIS</option>
+                      <option value="PORTFOLIO_MANAGEMENT">PORTFOLIO_MANAGEMENT</option>
+                      <option value="TRADING_PSYCHOLOGY">TRADING_PSYCHOLOGY</option>
+                    </select>
+                    <select [(ngModel)]="editCourseForm.difficulty" class="admin-input">
+                      <option value="BEGINNER">BEGINNER</option>
+                      <option value="INTERMEDIATE">INTERMEDIATE</option>
+                      <option value="ADVANCED">ADVANCED</option>
+                      <option value="EXPERT">EXPERT</option>
+                    </select>
+                    <input type="number" [(ngModel)]="editCourseForm.duration" placeholder="Durée (min)" class="admin-input">
+                    <input type="text" [(ngModel)]="editCourseForm.description" placeholder="Description" class="admin-input full-span">
+                  </div>
+                  <div class="admin-form-actions">
+                    <button type="button" class="btn-ghost-sm" (click)="editingCourseId = null">Annuler</button>
+                    <button type="button" class="btn-create-admin" (click)="submitEditCourse(course.id)">Enregistrer</button>
+                  </div>
+                </div>
+              </ng-container>
+            </div>
+          </article>
+        </div>
+
+        <!-- Course Inspection & Edition Modal -->
+        <div class="course-inspection-overlay" *ngIf="selectedCourseId" (click)="selectedCourseId = null">
+          <div class="course-inspection-modal" (click)="$event.stopPropagation()">
+            <div class="modal-header">
+              <div>
+                <span class="category-badge">GESTION DU COURS #{{ selectedCourseId }}</span>
+                <h3>{{ selectedCourseTitle }}</h3>
+              </div>
+              <button type="button" class="close-btn" (click)="selectedCourseId = null">✕</button>
+            </div>
+
+            <div class="modal-body">
+              <div class="inspector-section">
+                <div style="display: flex; justify-content: space-between; align-items: center;">
+                  <h4 style="margin: 0;">1. Leçons Pédagogiques ({{ selectedCourseLessons.length }})</h4>
+                  <button type="button" class="btn-add-sub" (click)="showAddLessonForm = !showAddLessonForm">
+                    {{ showAddLessonForm ? '✕ Fermer' : '+ Ajouter une Leçon' }}
+                  </button>
+                </div>
+
+                <!-- Form Ajout Leçon (avec videoUrl & resourceUrl) -->
+                <div *ngIf="showAddLessonForm" class="admin-form-card inner-form" style="margin-top: 12px;">
+                  <div class="admin-form-grid">
+                    <input type="text" [(ngModel)]="newLesson.title" placeholder="Titre de la leçon" class="admin-input">
+                    <input type="number" [(ngModel)]="newLesson.position" placeholder="Position" class="admin-input">
+                    <input type="url" [(ngModel)]="newLesson.videoUrl" placeholder="URL Vidéo (optionnel, https://...)" class="admin-input">
+                    <input type="url" [(ngModel)]="newLesson.resourceUrl" placeholder="URL Ressource PDF/Doc (optionnel, https://...)" class="admin-input">
+                    <textarea [(ngModel)]="newLesson.content" rows="4" placeholder="Contenu détaillé de la leçon..." class="admin-input full-span"></textarea>
+                  </div>
+                  <div class="admin-form-actions">
+                    <button type="button" class="btn-create-admin" (click)="submitNewLesson()">Enregistrer la Leçon</button>
+                  </div>
+                </div>
+
+                <div class="inspection-lessons" *ngIf="selectedCourseLessons.length" style="margin-top: 12px;">
+                  <ng-container *ngFor="let l of selectedCourseLessons; let lIdx = index">
+                    <div class="lesson-row" style="justify-content: space-between; align-items: flex-start;">
+                      <div style="display: flex; gap: 12px; align-items: flex-start;">
+                        <span class="l-pos">Leçon {{ l.position }}</span>
+                        <div>
+                          <strong>{{ l.title }}</strong>
+                          <p>{{ l.contentSummary || (l.content | slice:0:120) }}…</p>
+                          <div style="display: flex; gap: 8px; margin-top: 4px; flex-wrap: wrap;">
+                            <small *ngIf="l.videoUrl" class="badge-tag blue-tag">🎬 Vidéo liée</small>
+                            <small *ngIf="l.resourceUrl" class="badge-tag green-tag">📄 Support lié</small>
+                          </div>
+                        </div>
+                      </div>
+                      <div style="display: flex; gap: 6px;">
+                        <button type="button" class="btn-order-sm" [disabled]="lIdx === 0" (click)="moveLesson(lIdx, -1)" title="Monter">↑</button>
+                        <button type="button" class="btn-order-sm" [disabled]="lIdx === selectedCourseLessons.length - 1" (click)="moveLesson(lIdx, 1)" title="Descendre">↓</button>
+                        <button type="button" class="btn-edit-sm" (click)="startEditLesson(l)" title="Modifier la leçon">✎</button>
+                        <button type="button" class="btn-delete-sm" (click)="deleteLesson(l.id)" title="Supprimer la leçon">🗑</button>
+                      </div>
+                    </div>
+
+                    <!-- Edit Lesson Inline -->
+                    <div *ngIf="editingLessonId === l.id" class="admin-form-card inner-form">
+                      <h5>Modifier Leçon {{ l.position }}</h5>
+                      <div class="admin-form-grid">
+                        <input type="text" [(ngModel)]="editLessonForm.title" placeholder="Titre" class="admin-input">
+                        <input type="number" [(ngModel)]="editLessonForm.position" placeholder="Position" class="admin-input">
+                        <input type="url" [(ngModel)]="editLessonForm.videoUrl" placeholder="URL Vidéo (optionnel)" class="admin-input">
+                        <input type="url" [(ngModel)]="editLessonForm.resourceUrl" placeholder="URL Ressource (optionnel)" class="admin-input">
+                        <textarea [(ngModel)]="editLessonForm.content" rows="4" placeholder="Contenu détaillé..." class="admin-input full-span"></textarea>
+                      </div>
+                      <div class="admin-form-actions">
+                        <button type="button" class="btn-ghost-sm" (click)="editingLessonId = null">Annuler</button>
+                        <button type="button" class="btn-create-admin" (click)="submitEditLesson(l.id)">Sauvegarder</button>
+                      </div>
+                    </div>
+                  </ng-container>
+                </div>
+                <div *ngIf="!selectedCourseLessons.length" class="empty-sub">Aucune leçon chargée pour ce cours.</div>
+
+                <!-- SECTION 2 : QUIZ & QUESTIONS -->
+                <div style="display: flex; justify-content: space-between; align-items: center; margin-top: 24px;">
+                  <h4 style="margin: 0;">2. Quiz d'évaluation &amp; Banque de Questions</h4>
+                  <div style="display: flex; gap: 8px;">
+                    <button *ngIf="!selectedCourseQuiz" type="button" class="btn-add-sub" (click)="showCreateQuizForm = !showCreateQuizForm">+ Créer le Quiz</button>
+                    <button *ngIf="selectedCourseQuiz" type="button" class="btn-edit-sm" (click)="startEditQuiz()">✎ Paramètres Quiz</button>
+                    <button *ngIf="selectedCourseQuiz" type="button" class="btn-delete-sm" (click)="deleteQuiz()" title="Supprimer le quiz">🗑 Quiz</button>
+                    <button *ngIf="selectedCourseQuiz" type="button" class="btn-add-sub" (click)="showAddQuestionForm = !showAddQuestionForm">
+                      {{ showAddQuestionForm ? '✕ Fermer' : '+ Ajouter une Question' }}
+                    </button>
+                  </div>
+                </div>
+
+                <!-- Form Création Quiz -->
+                <div *ngIf="showCreateQuizForm && !selectedCourseQuiz" class="admin-form-card inner-form" style="margin-top: 12px;">
+                  <div class="admin-form-grid">
+                    <input type="text" [(ngModel)]="newQuiz.title" placeholder="Titre du quiz" class="admin-input">
+                    <input type="number" [(ngModel)]="newQuiz.duration" placeholder="Durée (minutes)" class="admin-input">
+                    <input type="number" [(ngModel)]="newQuiz.passingScore" placeholder="Score minimum (%)" class="admin-input">
+                  </div>
+                  <div class="admin-form-actions">
+                    <button type="button" class="btn-create-admin" (click)="submitNewQuiz()">Créer le Quiz</button>
+                  </div>
+                </div>
+
+                <!-- Form Modification Quiz -->
+                <div *ngIf="editingQuizMode && selectedCourseQuiz" class="admin-form-card inner-form" style="margin-top: 12px;">
+                  <h5>Modifier les paramètres du Quiz</h5>
+                  <div class="admin-form-grid">
+                    <input type="text" [(ngModel)]="editQuizForm.title" placeholder="Titre" class="admin-input">
+                    <input type="number" [(ngModel)]="editQuizForm.duration" placeholder="Durée (min)" class="admin-input">
+                    <input type="number" [(ngModel)]="editQuizForm.passingScore" placeholder="Seuil (%)" class="admin-input">
+                  </div>
+                  <div class="admin-form-actions">
+                    <button type="button" class="btn-ghost-sm" (click)="editingQuizMode = false">Annuler</button>
+                    <button type="button" class="btn-create-admin" (click)="submitEditQuiz()">Enregistrer Quiz</button>
+                  </div>
+                </div>
+
+                <!-- Form Ajout Question -->
+                <div *ngIf="showAddQuestionForm && selectedCourseQuiz" class="admin-form-card inner-form" style="margin-top: 12px;">
+                  <h5>Nouvelle Question</h5>
+                  <div class="admin-form-grid">
+                    <input type="text" [(ngModel)]="newQuestion.content" placeholder="Énoncé de la question" class="admin-input full-span">
+                    <select [(ngModel)]="newQuestion.type" class="admin-input">
+                      <option value="SINGLE_CHOICE">SINGLE_CHOICE (QCM)</option>
+                      <option value="TRUE_FALSE">TRUE_FALSE (Vrai/Faux)</option>
+                      <option value="CASE_STUDY">CASE_STUDY (Cas pratique)</option>
+                    </select>
+                    <select [(ngModel)]="newQuestion.difficulty" class="admin-input">
+                      <option value="BEGINNER">BEGINNER</option>
+                      <option value="INTERMEDIATE">INTERMEDIATE</option>
+                      <option value="ADVANCED">ADVANCED</option>
+                      <option value="EXPERT">EXPERT</option>
+                    </select>
+                    <select [(ngModel)]="newQuestion.skillCategory" class="admin-input">
+                      <option value="MARKET_BASICS">MARKET_BASICS</option>
+                      <option value="RISK_MANAGEMENT">RISK_MANAGEMENT</option>
+                      <option value="TECHNICAL_ANALYSIS">TECHNICAL_ANALYSIS</option>
+                      <option value="FUNDAMENTAL_ANALYSIS">FUNDAMENTAL_ANALYSIS</option>
+                      <option value="PORTFOLIO_MANAGEMENT">PORTFOLIO_MANAGEMENT</option>
+                      <option value="TRADING_PSYCHOLOGY">TRADING_PSYCHOLOGY</option>
+                    </select>
+                    <select [(ngModel)]="newQuestion.correctOption" class="admin-input">
+                      <option value="A">Bonne réponse : A</option>
+                      <option value="B">Bonne réponse : B</option>
+                      <option value="C">Bonne réponse : C</option>
+                      <option value="D">Bonne réponse : D</option>
+                    </select>
+                    <input type="text" [(ngModel)]="newQuestion.optionA" placeholder="Option A" class="admin-input">
+                    <input type="text" [(ngModel)]="newQuestion.optionB" placeholder="Option B" class="admin-input">
+                    <input type="text" [(ngModel)]="newQuestion.optionC" placeholder="Option C (optionnel)" class="admin-input">
+                    <input type="text" [(ngModel)]="newQuestion.optionD" placeholder="Option D (optionnel)" class="admin-input">
+                    <input type="text" [(ngModel)]="newQuestion.explanation" placeholder="Explication pédagogique" class="admin-input full-span">
+                  </div>
+                  <div class="admin-form-actions">
+                    <button type="button" class="btn-create-admin" (click)="submitNewQuestion()">Ajouter la Question</button>
+                  </div>
+                </div>
+
+                <div class="quiz-info-card" *ngIf="selectedCourseQuiz" style="margin-top: 12px;">
+                  <strong>{{ selectedCourseQuiz.title }}</strong>
+                  <p>Durée : {{ selectedCourseQuiz.duration }} min &bull; Seuil : {{ selectedCourseQuiz.passingScore }}% &bull; {{ selectedCourseQuiz.questions?.length || 0 }} question(s)</p>
+                  <div *ngIf="selectedCourseQuiz.questions?.length" class="admin-questions-list">
+                    <ng-container *ngFor="let q of selectedCourseQuiz.questions; let qIdx = index">
+                      <div class="admin-question-item">
+                        <div style="display: flex; justify-content: space-between; align-items: flex-start; gap: 8px;">
+                          <strong>Q{{ qIdx + 1 }} [{{ q.type }}]. {{ q.content }}</strong>
+                          <div style="display: flex; gap: 4px; flex-shrink: 0;">
+                            <button type="button" class="btn-order-sm" [disabled]="qIdx === 0" (click)="moveQuestion(qIdx, -1)">↑</button>
+                            <button type="button" class="btn-order-sm" [disabled]="qIdx === selectedCourseQuiz.questions.length - 1" (click)="moveQuestion(qIdx, 1)">↓</button>
+                            <button type="button" class="btn-edit-sm" (click)="startEditQuestion(q)">✎</button>
+                            <button type="button" class="btn-delete-sm" (click)="deleteQuestion(q.id)">🗑</button>
+                          </div>
+                        </div>
+                        <small style="color: #10b981; font-weight: 700;">Bonne réponse : {{ q.correctOption }} — {{ q.explanation }}</small>
+                      </div>
+
+                      <!-- Edit Question Inline -->
+                      <div *ngIf="editingQuestionId === q.id" class="admin-form-card inner-form">
+                        <h5>Modifier Question #{{ qIdx + 1 }}</h5>
+                        <div class="admin-form-grid">
+                          <input type="text" [(ngModel)]="editQuestionForm.content" placeholder="Énoncé" class="admin-input full-span">
+                          <select [(ngModel)]="editQuestionForm.type" class="admin-input">
+                            <option value="SINGLE_CHOICE">SINGLE_CHOICE</option>
+                            <option value="TRUE_FALSE">TRUE_FALSE</option>
+                            <option value="CASE_STUDY">CASE_STUDY</option>
+                          </select>
+                          <select [(ngModel)]="editQuestionForm.correctOption" class="admin-input">
+                            <option value="A">Bonne réponse : A</option>
+                            <option value="B">Bonne réponse : B</option>
+                            <option value="C">Bonne réponse : C</option>
+                            <option value="D">Bonne réponse : D</option>
+                          </select>
+                          <input type="text" [(ngModel)]="editQuestionForm.optionA" placeholder="Option A" class="admin-input">
+                          <input type="text" [(ngModel)]="editQuestionForm.optionB" placeholder="Option B" class="admin-input">
+                          <input type="text" [(ngModel)]="editQuestionForm.optionC" placeholder="Option C" class="admin-input">
+                          <input type="text" [(ngModel)]="editQuestionForm.optionD" placeholder="Option D" class="admin-input">
+                          <input type="text" [(ngModel)]="editQuestionForm.explanation" placeholder="Explication" class="admin-input full-span">
+                        </div>
+                        <div class="admin-form-actions">
+                          <button type="button" class="btn-ghost-sm" (click)="editingQuestionId = null">Annuler</button>
+                          <button type="button" class="btn-create-admin" (click)="submitEditQuestion(q.id)">Sauvegarder</button>
+                        </div>
+                      </div>
+                    </ng-container>
+                  </div>
+                </div>
+                <div *ngIf="!selectedCourseQuiz" class="empty-sub">Aucun quiz configuré pour ce cours.</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- =================================================================== -->
+      <!-- VIEW 3: CANDIDATS 360° (Lecture Seule, Sans Effet de Bord XP)        -->
+      <!-- =================================================================== -->
+      <section *ngIf="activeView === 'candidates'" class="candidates-view">
+        <div class="page-intro">
+          <div>
+            <span class="eyebrow"><i></i> SUPERVISION PÉDAGOGIQUE EN LECTURE SEULE</span>
+            <h2>Dossiers Candidats 360°</h2>
+            <p>Consultez la progression, les formations, les résultats de quiz, l'XP, les certifications et les défis de chaque candidat sans modifier son XP.</p>
+          </div>
+          <div class="filter-bar">
+            <input type="text" [(ngModel)]="candidateSearch" (keyup.enter)="loadCandidates()" placeholder="Rechercher par nom ou email..." class="admin-input">
+            <select [(ngModel)]="candidateEnabledFilter" (change)="loadCandidates()" class="admin-input">
+              <option value="ALL">Tous les statuts</option>
+              <option value="ENABLED">Actifs uniquement</option>
+              <option value="DISABLED">Désactivés uniquement</option>
+            </select>
+            <button type="button" class="btn-create-admin" (click)="loadCandidates()">Filtrer</button>
+          </div>
+        </div>
+
+        <div class="panel user-table-wrap">
+          <div *ngIf="loadingCandidates" class="panel-loading">Chargement des candidats...</div>
+          <table *ngIf="!loadingCandidates">
+            <thead>
+              <tr>
+                <th>Candidat</th>
+                <th>Parcours</th>
+                <th>Progression</th>
+                <th>Leçons / Quiz / Sim.</th>
+                <th>Certificats</th>
+                <th>XP &amp; Niveau</th>
+                <th class="align-right">Dossier 360°</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr *ngFor="let c of candidatesList">
+                <td>
+                  <div class="table-user">
+                    <span>
+                      <strong>{{ c.fullName }}</strong>
+                      <small>{{ c.email }} &bull; <span [style.color]="c.enabled ? '#10b981' : '#f87171'">{{ c.enabled ? 'Actif' : 'Désactivé' }}</span></small>
+                    </span>
+                  </div>
+                </td>
+                <td>{{ c.enrolledPathsCount }} parcours ({{ c.completedCoursesCount }} cours)</td>
+                <td>
+                  <div class="progress-col">
+                    <div class="bar-wrap"><div class="bar-fill" [style.width.%]="c.averageProgressionPercent"></div></div>
+                    <span class="pct">{{ c.averageProgressionPercent }}%</span>
+                  </div>
+                </td>
+                <td>{{ c.completedLessonsCount }}L / {{ c.passedQuizzesCount }}Q / {{ c.completedScenariosCount }}S</td>
+                <td>{{ c.certificationsCount }}</td>
+                <td><strong>{{ c.totalXp }} XP</strong> <small>(Niv. {{ c.currentLevel }})</small></td>
+                <td class="align-right">
+                  <button type="button" class="btn-inspect" (click)="inspectCandidate(c.userId)">Ouvrir 360° ↗</button>
+                </td>
+              </tr>
+              <tr *ngIf="!candidatesList.length">
+                <td colspan="7" class="empty-sub">Aucun candidat ne correspond aux critères de recherche.</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <!-- Candidate 360 Modal -->
+        <div class="course-inspection-overlay" *ngIf="selectedCandidateDetail" (click)="selectedCandidateDetail = null">
+          <div class="course-inspection-modal wide-modal candidate-360-modal" (click)="$event.stopPropagation()">
+            <!-- MODAL HEADER -->
+            <div class="modal-header candidate-header">
+              <div class="candidate-header-left">
+                <div class="header-badges-row">
+                  <span class="category-badge gold-badge">DOSSIER 360° APPRENANT</span>
+                  <span class="user-email-chip">{{ selectedCandidateDetail.email }}</span>
+                  <span class="user-status-chip" [class.status-active]="selectedCandidateDetail.enabled">
+                    {{ selectedCandidateDetail.enabled ? '● Compte Actif' : '○ Compte Verrouillé' }}
+                  </span>
+                </div>
+                <div class="candidate-title-row">
+                  <h3>{{ selectedCandidateDetail.fullName }}</h3>
+                  <span class="level-pill gold-glow">
+                    🏆 Niveau {{ selectedCandidateDetail.currentLevel }} &bull; {{ getLevelRankTitle(selectedCandidateDetail.currentLevel) }} ({{ selectedCandidateDetail.totalXp }} XP)
+                  </span>
+                </div>
+              </div>
+              <button type="button" class="close-btn" (click)="selectedCandidateDetail = null" title="Fermer le dossier">✕</button>
+            </div>
+
+            <div class="modal-body candidate-body">
+              <!-- XP BREAKDOWN TILES -->
+              <div class="c360-section">
+                <span class="section-micro-title">RÉPARTITION DU CAPITAL D'EXPÉRIENCE (XP)</span>
+                <div class="xp-tiles-grid">
+                  <div class="xp-tile">
+                    <span class="tile-icon">📖</span>
+                    <div class="tile-content">
+                      <span class="tile-label">Leçons Terminées</span>
+                      <strong>{{ selectedCandidateDetail.lessonsXp }} XP</strong>
+                      <small>{{ selectedCandidateDetail.completedLessonsCount }} leçon(s)</small>
+                    </div>
+                  </div>
+                  <div class="xp-tile">
+                    <span class="tile-icon">❓</span>
+                    <div class="tile-content">
+                      <span class="tile-label">Quiz Réussis</span>
+                      <strong>{{ selectedCandidateDetail.quizzesXp }} XP</strong>
+                      <small>{{ selectedCandidateDetail.passedQuizzesCount }} validé(s)</small>
+                    </div>
+                  </div>
+                  <div class="xp-tile">
+                    <span class="tile-icon">📈</span>
+                    <div class="tile-content">
+                      <span class="tile-label">Simulateur</span>
+                      <strong>{{ selectedCandidateDetail.scenariosXp }} XP</strong>
+                      <small>{{ selectedCandidateDetail.completedScenariosCount }} session(s)</small>
+                    </div>
+                  </div>
+                  <div class="xp-tile">
+                    <span class="tile-icon">🧮</span>
+                    <div class="tile-content">
+                      <span class="tile-label">Exercices Chiffrés</span>
+                      <strong>{{ selectedCandidateDetail.practicalExercisesXp }} XP</strong>
+                      <small>Cas de salle</small>
+                    </div>
+                  </div>
+                  <div class="xp-tile">
+                    <span class="tile-icon">🎓</span>
+                    <div class="tile-content">
+                      <span class="tile-label">Bonus Parcours</span>
+                      <strong>{{ selectedCandidateDetail.pathsBonusXp }} XP</strong>
+                      <small>Validation globale</small>
+                    </div>
+                  </div>
+                  <div class="xp-tile highlight-xp">
+                    <span class="tile-icon">⚡</span>
+                    <div class="tile-content">
+                      <span class="tile-label">Défis &amp; Arène</span>
+                      <strong>{{ selectedCandidateDetail.challengesBonusXp }} XP</strong>
+                      <small>Podiums &amp; Quotidien</small>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <!-- 2-COLUMNS: BADGES & SKILLS -->
+              <div class="c360-grid-2col">
+                <!-- BADGES OBTENUS -->
+                <div class="c360-card">
+                  <div class="card-header-line">
+                    <h4>🏅 Badges &amp; Trophées Obtenus</h4>
+                    <span class="count-badge">{{ selectedCandidateDetail.earnedBadges.length }}</span>
+                  </div>
+                  <div class="badges-chips-cloud" *ngIf="selectedCandidateDetail.earnedBadges.length">
+                    <div class="c360-badge-chip" *ngFor="let b of selectedCandidateDetail.earnedBadges">
+                      <span class="b-icon">{{ formatBadgeInfo(b).icon }}</span>
+                      <span class="b-text">{{ formatBadgeInfo(b).label }}</span>
+                    </div>
+                  </div>
+                  <div *ngIf="selectedCandidateDetail.earnedBadges.length === 0" class="empty-sub">
+                    Aucun badge encore débloqué par cet apprenant.
+                  </div>
+                </div>
+
+                <!-- MAÎTRISE PAR COMPÉTENCE -->
+                <div class="c360-card">
+                  <div class="card-header-line">
+                    <h4>🎯 Maîtrise par Compétence</h4>
+                    <span class="count-badge">{{ skillEntries.length }} domaines</span>
+                  </div>
+                  <div class="skills-bars-list" *ngIf="skillEntries.length">
+                    <div class="skill-bar-row" *ngFor="let s of skillEntries">
+                      <div class="skill-label-row">
+                        <span class="skill-name">{{ formatSkillName(s.key) }}</span>
+                        <strong class="skill-pct" [class.highlight-pct]="s.value > 0">{{ s.value }}%</strong>
+                      </div>
+                      <div class="skill-track">
+                        <div class="skill-fill" [style.width.%]="s.value" [class.fill-active]="s.value > 0"></div>
+                      </div>
+                    </div>
+                  </div>
+                  <div *ngIf="!skillEntries.length" class="empty-sub">
+                    Évaluation des compétences en cours de calcul.
+                  </div>
+                </div>
+              </div>
+
+              <!-- FORMATIONS & CERTIFICATIONS -->
+              <div class="c360-section">
+                <div class="card-header-line">
+                  <h4>📚 Formations &amp; Parcours Inscrits</h4>
+                  <span class="count-badge">{{ selectedCandidateDetail.enrollments.length }}</span>
+                </div>
+                <div class="enrollments-cards-grid" *ngIf="selectedCandidateDetail.enrollments.length">
+                  <div class="enrollment-card" *ngFor="let e of selectedCandidateDetail.enrollments">
+                    <div class="e-main-info">
+                      <strong class="e-title">{{ e.pathTitle }}</strong>
+                      <div class="e-meta-row">
+                        <span class="e-lessons-count">{{ e.completedLessonsCount }}/{{ e.totalLessonsCount }} leçons complétées</span>
+                        <span class="status-tag" [class.status-in-progress]="e.status === 'IN_PROGRESS'" [class.status-completed]="e.status === 'COMPLETED'">
+                          {{ formatEnrollmentStatus(e.status) }}
+                        </span>
+                      </div>
+                    </div>
+                    <div class="e-right-progress">
+                      <span class="e-cert-tag" *ngIf="e.certified">🎓 Certifié</span>
+                      <div class="e-progress-bar-wrap">
+                        <div class="e-progress-fill" [style.width.%]="e.progressPercent"></div>
+                      </div>
+                      <strong class="e-pct-text">{{ e.progressPercent }}%</strong>
+                    </div>
+                  </div>
+                </div>
+                <div *ngIf="selectedCandidateDetail.enrollments.length === 0" class="empty-sub">
+                  Aucune inscription à un parcours pour le moment.
+                </div>
+              </div>
+
+              <!-- TENTATIVES DE QUIZ -->
+              <div class="c360-section">
+                <div class="card-header-line">
+                  <h4>📝 Tentatives &amp; Évaluations de Quiz</h4>
+                  <span class="count-badge">{{ selectedCandidateDetail.quizAttempts.length }}</span>
+                </div>
+                <div class="quiz-attempts-deck" *ngIf="selectedCandidateDetail.quizAttempts.length">
+                  <div class="quiz-attempt-row" *ngFor="let q of selectedCandidateDetail.quizAttempts">
+                    <div class="q-titles-box">
+                      <strong class="q-name">{{ q.quizTitle }}</strong>
+                      <small class="q-course-meta">
+                        <span>{{ q.courseTitle }}</span>
+                        <span class="dot-sep">&bull;</span>
+                        <span>{{ q.startedAt | date:'medium' }}</span>
+                      </small>
+                    </div>
+                    <div class="q-result-badge">
+                      <span class="pass-pill" [class.pass-ok]="formatQuizStatus(q.status).isOk" [class.pass-fail]="!formatQuizStatus(q.status).isOk">
+                        {{ formatQuizStatus(q.status).label }} ({{ q.score }}%)
+                      </span>
+                    </div>
+                  </div>
+                </div>
+                <div *ngIf="selectedCandidateDetail.quizAttempts.length === 0" class="empty-sub">
+                  Aucune tentative de quiz enregistrée.
+                </div>
+              </div>
+
+              <!-- 2-COLUMNS: CHALLENGE PERFORMANCE & RECENT ACTIVITIES -->
+              <div class="c360-grid-2col">
+                <!-- PERFORMANCE DÉFIS -->
+                <div class="c360-card" *ngIf="selectedCandidateDetail.challengeSummary">
+                  <div class="card-header-line">
+                    <h4>⚔️ Performance Arène &amp; Défis</h4>
+                  </div>
+                  <div class="challenge-kpi-row">
+                    <div class="c-kpi-box">
+                      <span class="c-kpi-label">Série Active / Record</span>
+                      <strong class="c-kpi-val">{{ selectedCandidateDetail.challengeSummary.currentDailyStreak }}j <small class="text-dim">/ {{ selectedCandidateDetail.challengeSummary.bestDailyStreak }}j</small></strong>
+                    </div>
+                    <div class="c-kpi-box">
+                      <span class="c-kpi-label">Défis Validés</span>
+                      <strong class="c-kpi-val emerald">{{ selectedCandidateDetail.challengeSummary.totalChallengesCompleted }} <small class="text-dim">({{ selectedCandidateDetail.challengeSummary.distinctChallengesCompleted }} distincts)</small></strong>
+                    </div>
+                    <div class="c-kpi-box full">
+                      <span class="c-kpi-label">Bonus XP Arène (Engagement + Podiums)</span>
+                      <strong class="c-kpi-val gold">+{{ selectedCandidateDetail.challengeSummary.totalEngagementBonusXp + selectedCandidateDetail.challengeSummary.totalPodiumBonusXp }} XP</strong>
+                    </div>
+                  </div>
+                </div>
+
+                <!-- ACTIVITÉ RÉCENTE -->
+                <div class="c360-card">
+                  <div class="card-header-line">
+                    <h4>⏱️ Historique d'Activité Récente</h4>
+                    <span class="count-badge">{{ selectedCandidateDetail.recentActivities.length }}</span>
+                  </div>
+                  <div class="activity-timeline-list" *ngIf="selectedCandidateDetail.recentActivities.length">
+                    <div class="activity-timeline-item" *ngFor="let a of selectedCandidateDetail.recentActivities | slice:0:8">
+                      <span class="act-type-tag">{{ a.type }}</span>
+                      <div class="act-text-box">
+                        <strong>{{ a.title }}</strong>
+                        <small>{{ a.status }} &bull; {{ a.timestamp | date:'short' }}</small>
+                      </div>
+                    </div>
+                  </div>
+                  <div *ngIf="selectedCandidateDetail.recentActivities.length === 0" class="empty-sub">
+                    Aucune activité récente.
+                  </div>
+                </div>
+              </div>
+
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- =================================================================== -->
+      <!-- VIEW 4: DÉFIS & COMPÉTITIONS ADMIN                                  -->
+      <!-- =================================================================== -->
+      <section *ngIf="activeView === 'challenges-admin'" class="challenges-admin-view">
+        <div class="page-intro">
+          <div>
+            <span class="eyebrow"><i></i> ARÈNE &amp; COMPÉTITIONS</span>
+            <h2>Gestion &amp; Supervision des Défis</h2>
+            <p>Activez, mettez en pause ou calibrez les paramètres des défis et inspectez les participations réelles des candidats.</p>
+          </div>
+          <div style="display: flex; gap: 10px; align-items: center; flex-wrap: wrap;">
+            <div class="challenge-cat-filters">
+              <button type="button" class="cat-pill" [class.active]="challengeCategoryFilter === 'ALL'" (click)="challengeCategoryFilter = 'ALL'">Tous ({{ adminChallenges.length }})</button>
+              <button type="button" class="cat-pill" [class.active]="challengeCategoryFilter === 'WEEKLY'" (click)="challengeCategoryFilter = 'WEEKLY'">Hebdo</button>
+              <button type="button" class="cat-pill" [class.active]="challengeCategoryFilter === 'DAILY'" (click)="challengeCategoryFilter = 'DAILY'">Quotidien</button>
+              <button type="button" class="cat-pill" [class.active]="challengeCategoryFilter === 'DUEL'" (click)="challengeCategoryFilter = 'DUEL'">Duel 1v1</button>
+              <button type="button" class="cat-pill" [class.active]="challengeCategoryFilter === 'THEMATIC'" (click)="challengeCategoryFilter = 'THEMATIC'">Thématique</button>
+            </div>
+            <button type="button" class="silver-button" (click)="loadAdminChallenges()">Actualiser les Défis</button>
+          </div>
+        </div>
+
+        <div class="challenges-admin-grid">
+          <article class="panel challenge-admin-card" *ngFor="let ch of filteredAdminChallenges">
+            <div class="challenge-card-header">
+              <div class="challenge-card-info">
+                <div class="challenge-badges-row">
+                  <span class="category-badge">{{ ch.category }}</span>
+                  <span class="badge-tag blue-tag">{{ ch.themeBadge }}</span>
+                  <span class="badge-tag orange-tag">{{ ch.difficulty }}</span>
+                </div>
+                <h3>{{ ch.title }}</h3>
+                <p class="challenge-desc">{{ ch.description }}</p>
+              </div>
+              <div class="challenge-card-actions">
+                <button type="button" class="btn-publish" [class.is-published]="ch.active" (click)="toggleChallengeActive(ch)">
+                  <span class="status-dot-sm"></span>
+                  {{ ch.active ? 'Actif' : 'En Pause' }}
+                </button>
+                <button type="button" class="btn-edit-sm" (click)="startEditChallenge(ch)">✎ Config</button>
+                <button type="button" class="btn-inspect" (click)="inspectChallengeParticipations(ch)">Participations ({{ ch.totalSessions }})</button>
+              </div>
+            </div>
+
+            <div class="challenge-kpi-strip">
+              <div class="ckpi-box">
+                <span>PARTICIPANTS</span>
+                <strong>{{ ch.totalParticipants }}</strong>
+              </div>
+              <div class="ckpi-box">
+                <span>TAUX RÉUSSITE</span>
+                <strong class="emerald">{{ ch.passRate }}%</strong>
+              </div>
+              <div class="ckpi-box">
+                <span>SCORE MOYEN</span>
+                <strong>{{ ch.averageScore }}/100</strong>
+              </div>
+              <div class="ckpi-box">
+                <span>OBJECTIF / RISQUE MAX</span>
+                <strong>{{ ch.targetScore }}% / {{ ch.maxRiskAllowed }}%</strong>
+              </div>
+              <div class="ckpi-box">
+                <span>BONUS XP (FIN / 1ER)</span>
+                <strong class="amber">+{{ ch.completionBonusXp }} / +{{ ch.firstPlaceBonusXp }} XP</strong>
+              </div>
+            </div>
+
+            <!-- Form Edition Défi -->
+            <div *ngIf="editingChallengeCode === ch.code" class="admin-form-card inner-form" style="margin-top: 14px;">
+              <h5>Configurer le défi {{ ch.code }}</h5>
+              <div class="admin-form-grid">
+                <input type="text" [(ngModel)]="editChallengeForm.title" placeholder="Titre" class="admin-input">
+                <select [(ngModel)]="editChallengeForm.difficulty" class="admin-input">
+                  <option value="BEGINNER">BEGINNER</option>
+                  <option value="INTERMEDIATE">INTERMEDIATE</option>
+                  <option value="ADVANCED">ADVANCED</option>
+                  <option value="EXPERT">EXPERT</option>
+                </select>
+                <input type="number" [(ngModel)]="editChallengeForm.targetScore" placeholder="Score cible" class="admin-input">
+                <input type="number" [(ngModel)]="editChallengeForm.maxRiskAllowed" placeholder="Risque max (%)" class="admin-input">
+                <input type="number" [(ngModel)]="editChallengeForm.completionBonusXp" placeholder="XP complétion" class="admin-input">
+                <input type="number" [(ngModel)]="editChallengeForm.firstPlaceBonusXp" placeholder="XP 1er podium" class="admin-input">
+                <input type="text" [(ngModel)]="editChallengeForm.description" placeholder="Description" class="admin-input full-span">
+              </div>
+              <div class="admin-form-actions">
+                <button type="button" class="btn-ghost-sm" (click)="editingChallengeCode = null">Annuler</button>
+                <button type="button" class="btn-create-admin" (click)="submitEditChallenge(ch.code)">Enregistrer</button>
+              </div>
+            </div>
+          </article>
+        </div>
+
+        <!-- Participations Modal -->
+        <div class="course-inspection-overlay" *ngIf="selectedChallengeForParticipations" (click)="selectedChallengeForParticipations = null">
+          <div class="course-inspection-modal wide-modal" (click)="$event.stopPropagation()">
+            <div class="modal-header">
+              <div>
+                <span class="category-badge">PARTICIPATIONS &bull; {{ selectedChallengeForParticipations.code }}</span>
+                <h3>{{ selectedChallengeForParticipations.title }}</h3>
+              </div>
+              <button type="button" class="close-btn" (click)="selectedChallengeForParticipations = null">✕</button>
+            </div>
+            <div class="modal-body">
+              <div *ngIf="loadingParticipations" class="panel-loading">Chargement...</div>
+              <div class="inspection-lessons" *ngIf="!loadingParticipations">
+                <div class="lesson-row" *ngFor="let p of selectedChallengeParticipations" style="justify-content: space-between;">
+                  <div>
+                    <strong>{{ p.candidateName }}</strong>
+                    <small>{{ p.email }} &bull; {{ p.startedAt | date:'short' }}</small>
+                  </div>
+                  <div style="display: flex; gap: 10px; align-items: center;">
+                    <span>Score: <strong>{{ p.finalScore }}/100</strong></span>
+                    <span>Risque: <strong>{{ p.riskScore }}%</strong></span>
+                    <span class="pass-pill" [class.pass-ok]="p.status === 'COMPLETED'" [class.pass-fail]="p.status !== 'COMPLETED'">{{ p.status }}</span>
+                  </div>
+                </div>
+                <div *ngIf="!selectedChallengeParticipations.length" class="empty-sub">Aucune participation enregistrée pour ce défi.</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- =================================================================== -->
+      <!-- VIEW 5: USER DIRECTORY & CRUD                                       -->
+      <!-- =================================================================== -->
+      <section *ngIf="activeView === 'users'" class="users-view">
+        <div class="page-intro compact">
+          <div><span class="eyebrow">IDENTITY MANAGEMENT</span><h2>Gestion des Comptes Utilisateurs</h2><p>Créez, activez/désactivez ou supprimez des comptes.</p></div>
+          <div style="display: flex; gap: 10px;">
+            <button type="button" class="btn-create-admin" (click)="showCreateUserForm = !showCreateUserForm">
+              {{ showCreateUserForm ? '✕ Fermer' : '+ Nouvel Utilisateur' }}
+            </button>
+            <button type="button" class="silver-button" (click)="loadUsers()">Actualiser</button>
+          </div>
+        </div>
+
+        <div *ngIf="showCreateUserForm" class="admin-form-card">
+          <h4>Créer un Compte Utilisateur</h4>
+          <div class="admin-form-grid">
+            <input type="text" [(ngModel)]="newUser.firstName" placeholder="Prénom" class="admin-input">
+            <input type="text" [(ngModel)]="newUser.lastName" placeholder="Nom" class="admin-input">
+            <input type="email" [(ngModel)]="newUser.email" placeholder="Email" class="admin-input">
+            <input type="password" [(ngModel)]="newUser.password" placeholder="Mot de passe robuste" class="admin-input">
+            <select [(ngModel)]="newUser.role" class="admin-input">
+              <option value="ROLE_USER">ROLE_USER (Étudiant / Trader)</option>
+              <option value="ROLE_ADMIN">ROLE_ADMIN (Administrateur)</option>
+            </select>
+          </div>
+          <div class="admin-form-actions">
+            <button type="button" class="btn-create-admin" (click)="submitCreateUser()">Créer le Compte</button>
+          </div>
+        </div>
+
+        <div *ngIf="errorMessage" class="error-banner">{{ errorMessage }}</div>
+        <div class="panel user-table-wrap">
+          <table>
+            <thead><tr><th>Utilisateur</th><th>Rôle</th><th>Statut</th><th>Créé le</th><th class="align-right">Actions</th></tr></thead>
+            <tbody>
+              <tr *ngFor="let user of users">
+                <td><div class="table-user"><span class="user-avatar">{{ user.firstName.charAt(0) }}{{ user.lastName.charAt(0) }}</span><span><strong>{{ user.firstName }} {{ user.lastName }}</strong><small>{{ user.email }}</small></span></div></td>
+                <td><span class="role">{{ user.role === 'ROLE_ADMIN' ? 'ADMIN' : 'USER' }}</span></td>
+                <td><span class="state" [class.disabled]="!user.enabled"><i></i>{{ user.enabled ? 'Active' : 'Disabled' }}</span></td>
+                <td>{{ user.createdAt | date:'mediumDate' }}</td>
+                <td class="align-right">
+                  <button type="button" class="access-button" [disabled]="user.id === admin?.id" (click)="toggleUser(user)">{{ user.enabled ? 'Disable' : 'Enable' }}</button>
+                  <button type="button" class="btn-delete-sm" style="margin-left: 6px;" [disabled]="user.id === admin?.id" (click)="deleteUserAccount(user)" title="Supprimer le compte">🗑</button>
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- =================================================================== -->
+      <!-- VIEW 6: COMMAND OVERVIEW                                            -->
+      <!-- =================================================================== -->
+      <section *ngIf="activeView === 'home'" class="home-view">
+        <div class="page-intro">
+          <div><span class="eyebrow"><i></i> PLATFORM OPERATIONS</span><h2>Bonjour, {{ admin?.firstName || 'Administrateur' }}.</h2><p>Pilotez les utilisateurs, les contenus pédagogiques, les défis et l'analytique Tradefy TN.</p></div>
+          <button type="button" class="silver-button" (click)="setView('academy-stats')">Ouvrir Cockpit Analytics <span>↗</span></button>
+        </div>
+
+        <div class="stats-grid">
+          <article><span>TOTAL USERS</span><strong>{{ users.length }}</strong><small>Comptes enregistrés</small></article>
+          <article><span>ACTIVE ACCESS</span><strong>{{ activeUsers }}</strong><small>Comptes actifs</small></article>
+          <article><span>ADMINISTRATORS</span><strong>{{ adminCount }}</strong><small>Identités privilégiées</small></article>
+          <article><span>LOCKED</span><strong>{{ lockedUsers }}</strong><small>À vérifier</small></article>
+        </div>
+      </section>
+
+    </main>
+  </div>
+</div>

@@ -1,0 +1,79 @@
+<div class="vq-card" *ngIf="activity">
+  <div class="vq-header">
+    <span class="vq-badge">{{ activity.type }} • DÉFI PRATIQUE</span>
+    <h4>{{ activity.title }}</h4>
+    <p class="vq-question">{{ activity.question }}</p>
+  </div>
+
+  <!-- Type A / B : Mini graphique interactif -->
+  <div *ngIf="activity.type === 'CANDLE' || activity.type === 'STOP_LOSS'" class="vq-chart-box">
+    <app-trading-chart
+      [asset]="activity.asset"
+      [currentPrice]="activity.currentPrice"
+      [stepIndex]="2"
+      [totalSteps]="3"
+      [situation]="activity.situation"
+      [sessionId]="77"
+      [chartHeight]="340"
+      [chartContext]="'quiz'"
+      [pedagogicalLevel]="'essential'"
+      [revealAnswers]="submitted">
+    </app-trading-chart>
+  </div>
+
+  <!-- Type C : Carnet d'ordres Bid / Ask -->
+  <div *ngIf="activity.type === 'ORDER_BOOK' && activity.orderBook" class="vq-orderbook">
+    <div class="ob-col asks">
+      <div class="ob-title">ASKS (Vendeurs)</div>
+      <div class="ob-row" *ngFor="let a of activity.orderBook.asks">
+        <span class="ob-price">{{ a.price.toFixed(4) }}</span>
+        <span class="ob-vol">{{ a.volume }} lots</span>
+      </div>
+    </div>
+    <div class="ob-col bids">
+      <div class="ob-title">BIDS (Acheteurs)</div>
+      <div class="ob-row" *ngFor="let b of activity.orderBook.bids">
+        <span class="ob-price">{{ b.price.toFixed(4) }}</span>
+        <span class="ob-vol">{{ b.volume }} lots</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- Type D : Réordonnancement d'étapes -->
+  <div *ngIf="activity.type === 'ORDER_STEPS' && orderedSteps.length > 0" class="vq-steps-order">
+    <div class="step-row" *ngFor="let st of orderedSteps; let i = index">
+      <span class="step-num">{{ i + 1 }}</span>
+      <span class="step-text">{{ st }}</span>
+      <div class="step-controls" *ngIf="!submitted">
+        <button type="button" (click)="moveStep(i, -1)" [disabled]="i === 0" aria-label="Monter">↑</button>
+        <button type="button" (click)="moveStep(i, 1)" [disabled]="i === orderedSteps.length - 1"
+          aria-label="Descendre">↓</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Options A / B / C / D -->
+  <div class="vq-options">
+    <button type="button" *ngFor="let opt of activity.options" class="vq-opt-btn"
+      [class.selected]="selectedKey === opt.key" [class.correct]="submitted && opt.key === activity.correctKey"
+      [class.wrong]="submitted && selectedKey === opt.key && opt.key !== activity.correctKey"
+      (click)="selectOption(opt.key)" [disabled]="submitted">
+      <span class="opt-key">{{ opt.key }}</span>
+      <span class="opt-label">{{ opt.label }}</span>
+    </button>
+  </div>
+
+  <div class="vq-actions">
+    <button type="button" class="vq-submit-btn" *ngIf="!submitted" [disabled]="!selectedKey" (click)="submitAnswer()">
+      Valider ma réponse
+    </button>
+    <button type="button" class="vq-retry-btn" *ngIf="submitted" (click)="resetActivity()">
+      Recommencer ce mini-défi
+    </button>
+  </div>
+
+  <div *ngIf="submitted" class="vq-feedback" [class.ok]="isCorrect" [class.ko]="!isCorrect">
+    <strong>{{ isCorrect ? 'Bonne analyse' : 'Analyse à revoir' }}</strong>
+    <p>{{ activity.explanation }}</p>
+  </div>
+</div>

@@ -1,0 +1,160 @@
+.replay-shell {
+  background: #0a0a0a;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  border-radius: 12px;
+  padding: 16px;
+  color: #ffffff;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  transition: opacity 0.22s ease, transform 0.22s ease;
+}
+
+.replay-topbar {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 12px;
+  flex-wrap: wrap;
+  .replay-eyebrow {
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 1.4px;
+    color: #c7cbd1;
+    display: block;
+  }
+  h4 { margin: 2px 0 0; font-size: 15px; color: #ffffff; }
+  .replay-top-actions { display: flex; gap: 8px; flex-wrap: wrap; }
+}
+
+.scene-stepper {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 6px;
+  .scene-dot {
+    height: 28px;
+    border-radius: 6px;
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    background: #111111;
+    color: rgba(255, 255, 255, 0.55);
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.18s ease;
+    &.done { background: rgba(74, 222, 128, 0.08); border-color: rgba(74, 222, 128, 0.35); color: #4ade80; }
+    &.active { background: #ffffff; border-color: #ffffff; color: #000000; }
+  }
+}
+
+.replay-chart-container {
+  position: relative;
+  border-radius: 8px;
+  overflow: hidden;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  background: #080a0e;
+  .replay-chart-canvas { width: 100%; height: 300px; }
+}
+
+.replay-scene-overlay {
+  position: absolute;
+  top: 10px;
+  left: 10px;
+  right: 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  pointer-events: none;
+  .overlay-pill {
+    background: rgba(10, 10, 10, 0.92);
+    border: 1px solid rgba(255, 255, 255, 0.22);
+    border-radius: 8px;
+    padding: 6px 10px;
+    font-size: 12px;
+    color: #ffffff;
+    &.rm { border-color: rgba(74, 222, 128, 0.35); }
+  }
+}
+
+.replay-coach-box {
+  background: #111111;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-radius: 8px;
+  padding: 10px 12px;
+  .coach-tag {
+    display: inline-block;
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    color: #c7cbd1;
+    margin-bottom: 4px;
+  }
+  p { margin: 0; font-size: 13px; color: rgba(255, 255, 255, 0.9); line-height: 1.5; }
+}
+
+.replay-outcome-card {
+  border-radius: 8px;
+  padding: 12px;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  background: #111111;
+  &.ok { border-color: rgba(74, 222, 128, 0.35); }
+  &.ko { border-color: rgba(251, 191, 36, 0.4); }
+  .outcome-metrics {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 8px;
+    text-align: center;
+    span { display: block; font-size: 11px; color: rgba(255, 255, 255, 0.55); }
+    strong { font-size: 14px; color: #ffffff; }
+    .pos { color: #4ade80; }
+    .neg { color: #fbbf24; }
+  }
+  .learning-takeaway {
+    margin-top: 10px;
+    padding-top: 10px;
+    border-top: 1px solid rgba(255, 255, 255, 0.08);
+    font-size: 13px;
+    p { margin: 4px 0 8px; color: rgba(255, 255, 255, 0.78); }
+    .takeaway-actions { display: flex; gap: 8px; flex-wrap: wrap; }
+  }
+}
+
+.action-pill {
+  background: rgba(255, 255, 255, 0.08);
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  color: #ffffff;
+  border-radius: 8px;
+  padding: 6px 12px;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+  &.warn { background: rgba(251, 191, 36, 0.1); border-color: rgba(251, 191, 36, 0.35); color: #fbbf24; }
+}
+
+.replay-controls {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+  justify-content: center;
+}
+
+.ctrl-btn {
+  background: rgba(255, 255, 255, 0.06);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  color: #ffffff;
+  border-radius: 8px;
+  padding: 7px 12px;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.15s ease;
+  &:hover:not(:disabled) { background: rgba(255, 255, 255, 0.12); }
+  &:focus-visible { outline: 2px solid #ffffff; outline-offset: 2px; }
+  &:disabled { opacity: 0.4; cursor: not-allowed; }
+  &.primary { background: #ffffff; border-color: transparent; color: #000000; }
+  &.active { border-color: #ffffff; color: #ffffff; background: rgba(255, 255, 255, 0.14); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .replay-shell, .scene-dot, .ctrl-btn { transition: none !important; }
+}
