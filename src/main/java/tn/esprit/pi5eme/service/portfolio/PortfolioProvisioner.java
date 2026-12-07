@@ -33,7 +33,9 @@ public class PortfolioProvisioner {
     public Portfolio getOrCreate(Long userId) {
         return portfolioRepository.findByUserId(userId).orElseGet(() -> {
             users.lockForPortfolio(userId);
-            return portfolioRepository.findByUserId(userId).orElseGet(() -> create(userId));
+            // Locking read: under REPEATABLE READ a plain re-read would reuse the old snapshot and miss
+            // the portfolio created by the concurrent request that held the lock (duplicate key on user_id).
+            return portfolioRepository.findByUserIdForUpdate(userId).orElseGet(() -> create(userId));
         });
     }
 
