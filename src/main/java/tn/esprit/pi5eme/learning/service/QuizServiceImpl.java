@@ -52,14 +52,14 @@ public class QuizServiceImpl {
     public QuizPlayResponse startQuiz(Long quizId) {
         User currentUser = authenticatedUserService.getCurrentUser();
         Quiz quiz = quizRepository.findById(quizId)
-                .orElseThrow(() -> new ResourceNotFoundException("Quiz introuvable avec l'identifiant: " + quizId));
+                .orElseThrow(() -> new ResourceNotFoundException("Quiz not found with ID: " + quizId));
 
         // Phase A : Verification d'acces via CourseAccessPolicy unique (403 si cours verrouille, 404 si DRAFT)
         courseAccessPolicy.assertCanAccess(currentUser.getId(), quiz.getCourse());
 
         List<Question> questions = questionRepository.findByQuizIdOrderByIdAsc(quiz.getId());
         if (questions.isEmpty()) {
-            throw new BadRequestException("Ce quiz ne comporte encore aucune question.");
+            throw new BadRequestException("This quiz has no questions yet.");
         }
 
         LocalDateTime now = LocalDateTime.now();
@@ -70,7 +70,7 @@ public class QuizServiceImpl {
         for (QuizAttempt existing : userQuizAttempts) {
             if (existing.getStatus() == QuizAttemptStatus.IN_PROGRESS) {
                 if (existing.getExpiresAt() != null && !now.isAfter(existing.getExpiresAt())) {
-                    log.info("Reprise de la tentative de quiz active #{} pour userId={}", existing.getId(), currentUser.getId());
+                    log.info("Resuming active quiz attempt #{} for userId={}", existing.getId(), currentUser.getId());
                     return buildQuizPlayResponse(existing, quiz, questions);
                 } else {
                     existing.setStatus(QuizAttemptStatus.EXPIRED);
@@ -91,7 +91,7 @@ public class QuizServiceImpl {
         if (maxAttemptsPer24h > 0 && attemptsLast24h.size() >= maxAttemptsPer24h) {
             LocalDateTime nextAllowedAt = attemptsLast24h.get(0).getStartedAt().plusHours(24);
             throw new ConflictException(String.format(
-                    "Limite maximale de %d tentatives par 24h atteinte pour ce quiz. Prochaine tentative autorisee a partir du %s.",
+                    "Maximum of %d attempts per 24h reached for this quiz. Next attempt allowed from %s.",
                     maxAttemptsPer24h, nextAllowedAt));
         }
 
@@ -103,7 +103,7 @@ public class QuizServiceImpl {
                 LocalDateTime nextAllowedAt = refTime.plusMinutes(cooldownMinutes);
                 if (now.isBefore(nextAllowedAt)) {
                     throw new ConflictException(String.format(
-                            "Delai minimum de %d minutes requis entre deux tentatives de quiz. Prochaine tentative autorisee a partir du %s.",
+                            "A minimum wait of %d minutes is required between two quiz attempts. Next attempt allowed from %s.",
                             cooldownMinutes, nextAllowedAt));
                 }
             }
@@ -125,7 +125,7 @@ public class QuizServiceImpl {
                 .build();
 
         QuizAttempt savedAttempt = quizAttemptRepository.save(attempt);
-        log.info("Tentative de quiz #{} demarree par userId={} pour le quiz {}",
+        log.info("Quiz attempt #{} started by userId={} for quiz {}",
                 nextAttemptNumber, currentUser.getId(), quiz.getTitle());
 
         return buildQuizPlayResponse(savedAttempt, quiz, questions);
@@ -165,14 +165,14 @@ public class QuizServiceImpl {
     public QuizResultResponse submitQuizAttempt(Long attemptId, QuizSubmissionRequest request) {
         User currentUser = authenticatedUserService.getCurrentUser();
         QuizAttempt attempt = quizAttemptRepository.findByIdWithQuizAndCourse(attemptId)
-                .orElseThrow(() -> new ResourceNotFoundException("Tentative de quiz introuvable: " + attemptId));
+                .orElseThrow(() -> new ResourceNotFoundException("Quiz attempt not found: " + attemptId));
 
         if (!attempt.getUser().getId().equals(currentUser.getId())) {
-            throw new AccessDeniedException("Acces refuse : vous ne pouvez soumettre que vos propres tentatives.");
+            throw new AccessDeniedException("Access denied: you can only submit your own attempts.");
         }
 
         if (attempt.getStatus() != QuizAttemptStatus.IN_PROGRESS) {
-            throw new BadRequestException("Cette tentative a deja ete cloturee avec le statut: " + attempt.getStatus());
+            throw new BadRequestException("This attempt has already been closed with status: " + attempt.getStatus());
         }
 
         LocalDateTime now = LocalDateTime.now();
@@ -181,7 +181,7 @@ public class QuizServiceImpl {
             attempt.setScore(BigDecimal.ZERO);
             attempt.setCompletedAt(now);
             quizAttemptRepository.save(attempt);
-            throw new BadRequestException("Le temps imparti pour ce quiz est ecoule. La tentative a expire (statut EXPIRED).");
+            throw new BadRequestException("The time allowed for this quiz is up. The attempt has expired (status EXPIRED).");
         }
 
         List<Question> questions = questionRepository.findByQuizIdOrderByIdAsc(attempt.getQuiz().getId());
@@ -193,10 +193,10 @@ public class QuizServiceImpl {
         for (QuizSubmissionRequest.QuestionAnswerRequest answerReq : request.getAnswers()) {
             Long questionId = answerReq.getQuestionId();
             if (!quizQuestionIds.contains(questionId)) {
-                throw new BadRequestException("La question " + questionId + " n'appartient pas à ce quiz.");
+                throw new BadRequestException("Question " + questionId + " does not belong to this quiz.");
             }
             if (submittedAnswers.containsKey(questionId)) {
-                throw new BadRequestException("La question " + questionId + " a été soumise plusieurs fois.");
+                throw new BadRequestException("Question " + questionId + " was submitted more than once.");
             }
             submittedAnswers.put(questionId, answerReq.getSelectedOption());
         }
@@ -271,14 +271,14 @@ public class QuizServiceImpl {
     public QuizResultResponse getQuizAttemptResult(Long attemptId) {
         User currentUser = authenticatedUserService.getCurrentUser();
         QuizAttempt attempt = quizAttemptRepository.findByIdWithQuizAndCourse(attemptId)
-                .orElseThrow(() -> new ResourceNotFoundException("Tentative de quiz introuvable: " + attemptId));
+                .orElseThrow(() -> new ResourceNotFoundException("Quiz attempt not found: " + attemptId));
 
         if (!attempt.getUser().getId().equals(currentUser.getId())) {
-            throw new AccessDeniedException("Acces refuse : vous ne pouvez consulter que vos propres resultats.");
+            throw new AccessDeniedException("Access denied: you can only view your own results.");
         }
 
         if (attempt.getStatus() == QuizAttemptStatus.IN_PROGRESS) {
-            throw new BadRequestException("Cette tentative est toujours en cours. Les corrections ne sont pas encore disponibles.");
+            throw new BadRequestException("This attempt is still in progress. The answers are not available yet.");
         }
 
         List<Question> questions = questionRepository.findByQuizIdOrderByIdAsc(attempt.getQuiz().getId());

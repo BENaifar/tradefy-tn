@@ -34,19 +34,19 @@ public class LearningPathController {
     @GetMapping("/paths")
     public ResponseEntity<ApiResponse<List<LearningPathResponse>>> getAvailablePaths() {
         List<LearningPathResponse> paths = pathService.getAvailablePaths();
-        return ResponseEntity.ok(ApiResponse.success("Parcours d'apprentissage recuperes avec succes", paths));
+        return ResponseEntity.ok(ApiResponse.success("Learning paths retrieved successfully", paths));
     }
 
     @GetMapping("/paths/{id}")
     public ResponseEntity<ApiResponse<LearningPathResponse>> getPathById(@PathVariable Long id) {
         LearningPathResponse path = pathService.getPathById(id);
-        return ResponseEntity.ok(ApiResponse.success("Details du parcours recuperes avec succes", path));
+        return ResponseEntity.ok(ApiResponse.success("Path details retrieved successfully", path));
     }
 
     @GetMapping("/paths/{id}/certificate")
     public ResponseEntity<ApiResponse<PathCertificateResponse>> getPathCertificate(@PathVariable Long id) {
         PathCertificateResponse certificate = certificationService.getCertificate(id);
-        return ResponseEntity.ok(ApiResponse.success("Certificat officiel genere avec succes", certificate));
+        return ResponseEntity.ok(ApiResponse.success("Official certificate generated successfully", certificate));
     }
 
     @GetMapping(value = "/paths/{id}/certificate/pdf", produces = MediaType.APPLICATION_PDF_VALUE)
@@ -69,8 +69,8 @@ public class LearningPathController {
     public ResponseEntity<ApiResponse<CertificateVerificationResponse>> verifyCertificate(@PathVariable String code) {
         CertificateVerificationResponse verification = certificationService.verifyCertificate(code);
         String msg = verification.isValid()
-                ? "Certificat authentique et verifie"
-                : "Certificat invalide ou introuvable";
+                ? "Authentic, verified certificate"
+                : "Invalid or unknown certificate";
         return ResponseEntity.ok(ApiResponse.success(msg, verification));
     }
 
@@ -78,7 +78,7 @@ public class LearningPathController {
     public ResponseEntity<ApiResponse<EnrollmentResponse>> enroll(@Valid @RequestBody EnrollmentRequest request) {
         EnrollmentResponse response = pathService.enrollCurrentUSer(request);
         return new ResponseEntity<>(
-                ApiResponse.success("Inscription au parcours validee avec succes", response),
+                ApiResponse.success("Path enrolment confirmed successfully", response),
                 HttpStatus.CREATED
         );
     }
@@ -86,31 +86,31 @@ public class LearningPathController {
     @GetMapping("/my-enrollments")
     public ResponseEntity<ApiResponse<List<EnrollmentResponse>>> getMyEnrollments() {
         List<EnrollmentResponse> enrollments = pathService.getMyEnrollments();
-        return ResponseEntity.ok(ApiResponse.success("Liste de vos inscriptions recuperee avec succes", enrollments));
+        return ResponseEntity.ok(ApiResponse.success("Your enrolments retrieved successfully", enrollments));
     }
 
     @GetMapping("/courses/{id}")
     public ResponseEntity<ApiResponse<CourseDetailResponse>> getCourseById(@PathVariable Long id) {
         CourseDetailResponse course = pathService.getCourseById(id);
-        return ResponseEntity.ok(ApiResponse.success("Details du cours recuperes avec succes", course));
+        return ResponseEntity.ok(ApiResponse.success("Course details retrieved successfully", course));
     }
 
     @GetMapping("/paths/{pathId}/courses")
     public ResponseEntity<ApiResponse<List<CourseSummaryResponse>>> getCoursesByPath(@PathVariable Long pathId) {
         List<CourseSummaryResponse> courses = pathService.getCoursesByPath(pathId);
-        return ResponseEntity.ok(ApiResponse.success("Cours du parcours recuperes avec succes", courses));
+        return ResponseEntity.ok(ApiResponse.success("Path courses retrieved successfully", courses));
     }
 
     @GetMapping("/lessons/{id}")
     public ResponseEntity<ApiResponse<LessonResponse>> getLessonById(@PathVariable Long id) {
         LessonResponse lesson = lessonService.getLessonById(id);
-        return ResponseEntity.ok(ApiResponse.success("Contenu de la lecon recupere avec succes", lesson));
+        return ResponseEntity.ok(ApiResponse.success("Lesson content retrieved successfully", lesson));
     }
 
     @PostMapping("/lessons/{id}/complete")
     public ResponseEntity<ApiResponse<LessonResponse>> completeLesson(@PathVariable Long id) {
         LessonResponse lesson = lessonService.completeLesson(id);
-        return ResponseEntity.ok(ApiResponse.success("Lecon validee avec succes. Votre progression a ete mise a jour.", lesson));
+        return ResponseEntity.ok(ApiResponse.success("Lesson completed successfully. Your progress has been updated.", lesson));
     }
 }
 

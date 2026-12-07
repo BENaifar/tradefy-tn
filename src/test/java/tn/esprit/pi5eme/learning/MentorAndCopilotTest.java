@@ -65,7 +65,7 @@ class MentorAndCopilotTest {
                         .content(objectMapper.writeValueAsString(orderbookReq)))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.data.intent").value("ORDERBOOK_LIQUIDITY"))
-                .andExpect(jsonPath("$.data.mentorReply", containsString("Spread Bid-Ask")))
+                .andExpect(jsonPath("$.data.mentorReply", containsString("Spread")))
                 .andExpect(jsonPath("$.data.suggestedFollowUps", hasSize(greaterThanOrEqualTo(2))));
 
         // 2. Calculateur Position Sizing
@@ -76,8 +76,8 @@ class MentorAndCopilotTest {
                         .content(objectMapper.writeValueAsString(calcReq)))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.data.intent").value("CALCUL_POSITION_SIZING"))
-                .andExpect(jsonPath("$.data.mentorReply", containsString("25 unités")))
-                .andExpect(jsonPath("$.data.mentorReply", containsString("150,00")));
+                .andExpect(jsonPath("$.data.mentorReply", containsString("25 units")))
+                .andExpect(jsonPath("$.data.mentorReply", containsString("150.00")));
 
         // 3. Relance multi-tours sur le carnet d'ordres
         MentorChatRequest followUpReq = new MentorChatRequest(
@@ -102,7 +102,7 @@ class MentorAndCopilotTest {
                         .content(objectMapper.writeValueAsString(diagReq)))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.data.intent").value("PROFILE_DIAGNOSIS"))
-                .andExpect(jsonPath("$.data.mentorReply", containsString("Discipline Cognitive")));
+                .andExpect(jsonPath("$.data.mentorReply", containsString("Cognitive Discipline")));
 
         // 5. Non-collision mots courts : "Explique" ne doit pas matcher "xp", "semaine" ne doit pas matcher "ema"
         MentorChatRequest explainReq = new MentorChatRequest("Explique le carnet d'ordres et le spread");
@@ -176,7 +176,7 @@ class MentorAndCopilotTest {
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(objectMapper.writeValueAsString(compReq)))
                 .andExpect(status().isOk())
-                .andExpect(jsonPath("$.data.display_text", containsString("Sans Spoiler")));
+                .andExpect(jsonPath("$.data.display_text", containsString("No Spoilers")));
 
         SimulatorCoachRequest orderbookSimReq = SimulatorCoachRequest.builder()
                 .action("ASK")
@@ -192,7 +192,7 @@ class MentorAndCopilotTest {
                         .content(objectMapper.writeValueAsString(orderbookSimReq)))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.data.fallback_used").value(true))
-                .andExpect(jsonPath("$.data.display_text", containsString("Carnet L2")));
+                .andExpect(jsonPath("$.data.display_text", containsString("Level 2")));
 
         SimulatorCoachRequest decisionFeedbackReq = SimulatorCoachRequest.builder()
                 .action("DECISION_FEEDBACK")

@@ -21,7 +21,7 @@ public class PracticalExerciseController {
 
     @GetMapping("/me")
     public ResponseEntity<ApiResponse<List<PracticalExerciseStatusResponse>>> getMyProgress() {
-        return ResponseEntity.ok(ApiResponse.success("Progression des exercices récupérée", exerciseService.getMyProgress()));
+        return ResponseEntity.ok(ApiResponse.success("Exercise progress retrieved", exerciseService.getMyProgress()));
     }
 
     @PostMapping("/{code}/submit")
@@ -29,6 +29,6 @@ public class PracticalExerciseController {
             @PathVariable String code,
             @Valid @RequestBody PracticalExerciseSubmissionRequest request) {
         PracticalExerciseResponse result = exerciseService.submit(code, request.getAnswer());
-        return ResponseEntity.ok(ApiResponse.success("Réponse de l'exercice corrigée", result));
+        return ResponseEntity.ok(ApiResponse.success("Exercise answer marked", result));
     }
 }

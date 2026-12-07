@@ -161,7 +161,7 @@ public class ChallengeServiceImpl {
             LocalDateTime referenceTime) {
 
         ChallengeCatalog.ChallengeDefinition def = ChallengeCatalog.findByCode(challengeCode)
-                .orElseThrow(() -> new ResourceNotFoundException("Defi introuvable avec le code: " + challengeCode));
+                .orElseThrow(() -> new ResourceNotFoundException("Challenge not found with code: " + challengeCode));
 
         LocalDateTime now = referenceTime != null ? referenceTime : LocalDateTime.now();
         ChallengeCatalog.IsoWeekPeriod period = resolvePeriodForChallenge(def, periodKey, now);
@@ -308,11 +308,11 @@ public class ChallengeServiceImpl {
         int podiumXp = computeWeeklyPodiumXp(userId, allCompleted, now);
 
         List<String> milestones = new ArrayList<>();
-        if (eng.distinctCompletedScenarios >= 1) milestones.add("Premier defi releve (+20 XP)");
-        if (eng.distinctImprovedScenarios >= 1) milestones.add("Progression de +10 pts sur un defi (+25 XP)");
-        if (eng.distinctLowRiskScenarios >= 1) milestones.add("Bouclier du capital : drawdown <= 2% sans penalite (+25 XP)");
-        if (streakStats.bestStreak >= 3) milestones.add("Serie de 3 jours actifs (+30 XP)");
-        if (streakStats.bestStreak >= 7) milestones.add("Serie de 7 jours actifs (+75 XP)");
+        if (eng.distinctCompletedScenarios >= 1) milestones.add("First challenge completed (+20 XP)");
+        if (eng.distinctImprovedScenarios >= 1) milestones.add("+10 points improvement on a challenge (+25 XP)");
+        if (eng.distinctLowRiskScenarios >= 1) milestones.add("Capital shield: drawdown <= 2% with no penalty (+25 XP)");
+        if (streakStats.bestStreak >= 3) milestones.add("3-day active streak (+30 XP)");
+        if (streakStats.bestStreak >= 7) milestones.add("7-day active streak (+75 XP)");
         if (podiumXp > 0) milestones.add("Podium hebdomadaire remporte (+" + podiumXp + " XP)");
 
         Map<String, ChallengeCatalog.ChallengeDefinition> byScenario = ChallengeCatalog.getAll().stream()
@@ -370,10 +370,10 @@ public class ChallengeServiceImpl {
     public ChallengeDuelComparisonResponse getChallengeDuelComparison(String challengeCode) {
         User currentUser = authenticatedUserService.getCurrentUser();
         ChallengeCatalog.ChallengeDefinition def = ChallengeCatalog.findByCode(challengeCode)
-                .orElseThrow(() -> new ResourceNotFoundException("Defi introuvable: " + challengeCode));
+                .orElseThrow(() -> new ResourceNotFoundException("Challenge not found: " + challengeCode));
 
         MarketScenarioCatalog.ScenarioDefinition scen = MarketScenarioCatalog.findByCode(def.getTargetScenarioCode())
-                .orElseThrow(() -> new ResourceNotFoundException("Scenario introuvable: " + def.getTargetScenarioCode()));
+                .orElseThrow(() -> new ResourceNotFoundException("Scenario not found: " + def.getTargetScenarioCode()));
 
         List<ScenarioSession> sessions = scenarioSessionRepository
                 .findByScenarioCodeAndStatusWithUser(def.getTargetScenarioCode(), ScenarioSessionStatus.COMPLETED);
@@ -406,18 +406,18 @@ public class ChallengeServiceImpl {
                         .build();
 
         String winner = "PENDING";
-        String summary = "Terminez ce defi pour comparer votre discipline, risque et PnL en duel equitable.";
+        String summary = "Complete this challenge to compare your discipline, risk and PnL in a fair duel.";
         if (playerMetrics != null) {
             int cmp = playerMetrics.getFinalScore().compareTo(opponentMetrics.getFinalScore());
             if (cmp > 0) {
                 winner = "PLAYER";
-                summary = "Victoire en duel ! Vous surpassez " + opponentMetrics.getPseudo()
+                summary = "Duel won! You outperform " + opponentMetrics.getPseudo()
                         + " (" + playerMetrics.getFinalScore() + " vs " + opponentMetrics.getFinalScore() + ").";
             } else if (cmp < 0) {
                 winner = "OPPONENT";
-                summary = opponentMetrics.getPseudo() + " conserve l'avantage ("
+                summary = opponentMetrics.getPseudo() + " keeps the lead ("
                         + opponentMetrics.getFinalScore() + " vs " + playerMetrics.getFinalScore()
-                        + "). Ameliorez votre discipline ou reduisez votre drawdown pour reprendre la tete.";
+                        + "). Improve your discipline or reduce your drawdown to retake the lead.";
             } else {
                 winner = "DRAW";
                 summary = "Egalite parfaite (" + playerMetrics.getFinalScore() + "/100).";
@@ -440,7 +440,7 @@ public class ChallengeServiceImpl {
     public ChallengeLeaderboardComparisonResponse compareWithLeader(String challengeCode, String periodKey) {
         User currentUser = authenticatedUserService.getCurrentUser();
         ChallengeCatalog.ChallengeDefinition def = ChallengeCatalog.findByCode(challengeCode)
-                .orElseThrow(() -> new ResourceNotFoundException("Defi introuvable avec le code: " + challengeCode));
+                .orElseThrow(() -> new ResourceNotFoundException("Challenge not found with code: " + challengeCode));
 
         LocalDateTime now = nowInZone();
         ChallengeCatalog.IsoWeekPeriod period = resolvePeriodForChallenge(def, periodKey, now);
@@ -460,15 +460,15 @@ public class ChallengeServiceImpl {
         boolean userParticipated = myRankedOpt.isPresent();
         BigDecimal leaderScore = leader != null && leader.session.getFinalScore() != null ? leader.session.getFinalScore() : null;
         BigDecimal myScore = myRankedOpt.map(r -> r.session.getFinalScore()).orElse(null);
-        String leaderPseudo = leader != null ? leader.pseudo : "Aucun participant";
+        String leaderPseudo = leader != null ? leader.pseudo : "No participants";
 
         List<DecisionComparisonStep> comparisonSteps = new ArrayList<>();
         String summaryMessage;
 
         if (!userParticipated) {
-            summaryMessage = "Vous n'avez pas encore terminé ce défi cette semaine. Participez pour comparer vos décisions avec le leader !";
+            summaryMessage = "You haven't completed this challenge yet this week. Take part to compare your decisions with the leader!";
         } else if (leader != null && leader.userId.equals(currentUser.getId())) {
-            summaryMessage = "Félicitations ! Vous êtes actuellement le leader de ce défi (#1).";
+            summaryMessage = "Congratulations! You are currently leading this challenge (#1).";
             if (scenDef != null && myRankedOpt.get().session.getDecisions() != null) {
                 for (ScenarioSessionDecision dec : myRankedOpt.get().session.getDecisions()) {
                     comparisonSteps.add(DecisionComparisonStep.builder()
@@ -480,12 +480,12 @@ public class ChallengeServiceImpl {
                             .myPnl(dec.getResultPnl())
                             .leaderPnl(dec.getResultPnl())
                             .identical(true)
-                            .educationalMessage("Décision de référence exécutée par vous-même.")
+                            .educationalMessage("Benchmark decision made by you.")
                             .build());
                 }
             }
         } else if (leader != null) {
-            summaryMessage = "Comparaison entre votre meilleure session (" + myScore + "/100) et le leader " + leaderPseudo + " (" + leaderScore + "/100).";
+            summaryMessage = "Comparison between your best session (" + myScore + "/100) and the leader " + leaderPseudo + " (" + leaderScore + "/100).";
             Map<Integer, ScenarioSessionDecision> myDecMap = new HashMap<>();
             if (myRankedOpt.get().session.getDecisions() != null) {
                 for (ScenarioSessionDecision d : myRankedOpt.get().session.getDecisions()) {
@@ -506,11 +506,11 @@ public class ChallengeServiceImpl {
                 boolean identical = myDec != null && lDec != null && Objects.equals(myDec.getChoiceId(), lDec.getChoiceId());
                 String msg;
                 if (identical) {
-                    msg = "Accord parfait à l'étape " + i + " : vous avez sélectionné la même décision que le leader.";
+                    msg = "Perfect match at step " + i + ": you chose the same decision as the leader.";
                 } else if (myDec != null && lDec != null) {
-                    msg = "Divergence à l'étape " + i + " : votre choix (" + myDec.getChoiceId() + ") différait du leader (" + lDec.getChoiceId() + "). Le leader a privilégié une gestion de risque plus stricte.";
+                    msg = "Difference at step " + i + ": your choice (" + myDec.getChoiceId() + ") differed from the leader's (" + lDec.getChoiceId() + "). The leader favoured stricter risk management.";
                 } else {
-                    msg = "Données partielles pour cette étape.";
+                    msg = "Partial data for this step.";
                 }
 
                 comparisonSteps.add(DecisionComparisonStep.builder()
@@ -526,7 +526,7 @@ public class ChallengeServiceImpl {
                         .build());
             }
         } else {
-            summaryMessage = "Aucun leader enregistré pour cette période.";
+            summaryMessage = "No leader recorded for this period.";
         }
 
         return ChallengeLeaderboardComparisonResponse.builder()

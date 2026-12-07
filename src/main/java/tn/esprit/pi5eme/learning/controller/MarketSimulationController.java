@@ -35,7 +35,7 @@ public class MarketSimulationController {
     public ResponseEntity<ApiResponse<List<ScenarioDefinitionResponse>>> getAvailableScenarios() {
         List<ScenarioDefinitionResponse> scenarios = marketSimulationService.getAvailableScenarios(null);
         return ResponseEntity
-                .ok(ApiResponse.success("Catalogue des scenarios pedagogiques recupere avec succes", scenarios));
+                .ok(ApiResponse.success("Training scenario catalogue retrieved successfully", scenarios));
     }
 
     /**
@@ -45,7 +45,7 @@ public class MarketSimulationController {
     public ResponseEntity<ApiResponse<List<ScenarioDefinitionResponse>>> getAvailableExercises() {
         List<ScenarioDefinitionResponse> exercises = marketSimulationService.getAvailableScenarios(ScenarioType.EXERCISE);
         return ResponseEntity
-                .ok(ApiResponse.success("Catalogue des exercices pratiques recupere avec succes", exercises));
+                .ok(ApiResponse.success("Practical exercise catalogue retrieved successfully", exercises));
     }
 
     /**
@@ -55,7 +55,7 @@ public class MarketSimulationController {
     public ResponseEntity<ApiResponse<ScenarioSessionResponse>> startExercise(@PathVariable String id) {
         ScenarioSessionResponse session = marketSimulationService.startExerciseSession(id);
         return new ResponseEntity<>(
-                ApiResponse.success("Session d'exercice pratique demarree avec succes", session),
+                ApiResponse.success("Practical exercise session started successfully", session),
                 HttpStatus.CREATED);
     }
 
@@ -66,7 +66,7 @@ public class MarketSimulationController {
     public ResponseEntity<ApiResponse<ScenarioDefinitionResponse>> getScenarioByCode(@PathVariable String code) {
         ScenarioDefinitionResponse scenario = marketSimulationService.getScenarioByCode(code);
         return ResponseEntity
-                .ok(ApiResponse.success("Details du scenario pedagogique recuperes avec succes", scenario));
+                .ok(ApiResponse.success("Training scenario details retrieved successfully", scenario));
     }
 
     /**
@@ -77,7 +77,7 @@ public class MarketSimulationController {
     public ResponseEntity<ApiResponse<ScenarioSessionResponse>> startScenario(@PathVariable String code) {
         ScenarioSessionResponse session = marketSimulationService.startScenarioSession(new StartScenarioRequest(code));
         return new ResponseEntity<>(
-                ApiResponse.success("Session de scenario pedagogique demarree avec succes", session),
+                ApiResponse.success("Training scenario session started successfully", session),
                 HttpStatus.CREATED);
     }
 
@@ -88,7 +88,7 @@ public class MarketSimulationController {
     @GetMapping({"/sessions/{id}", "/sessions/{id}/current-step"})
     public ResponseEntity<ApiResponse<ScenarioStepResponse>> getCurrentStep(@PathVariable Long id) {
         ScenarioStepResponse step = marketSimulationService.getCurrentStep(id);
-        return ResponseEntity.ok(ApiResponse.success("Etape courante du scenario recuperee avec succes", step));
+        return ResponseEntity.ok(ApiResponse.success("Current scenario step retrieved successfully", step));
     }
 
     /**
@@ -101,7 +101,7 @@ public class MarketSimulationController {
             @RequestParam(name = "reviewAtEnd", defaultValue = "false") boolean reviewAtEnd,
             @Valid @RequestBody ScenarioDecisionRequest request) {
         ScenarioDecisionFeedbackResponse feedback = marketSimulationService.submitDecision(id, request, reviewAtEnd);
-        return ResponseEntity.ok(ApiResponse.success("Decision pedagogique appliquee avec succes", feedback));
+        return ResponseEntity.ok(ApiResponse.success("Decision applied successfully", feedback));
     }
 
     /**
@@ -110,7 +110,7 @@ public class MarketSimulationController {
     @PostMapping("/sessions/{id}/finish")
     public ResponseEntity<ApiResponse<ScenarioSessionResponse>> finishSession(@PathVariable Long id) {
         ScenarioSessionResponse response = marketSimulationService.finishSession(id);
-        return ResponseEntity.ok(ApiResponse.success("Session pedagogique finalisee avec succes", response));
+        return ResponseEntity.ok(ApiResponse.success("Training session finalised successfully", response));
     }
 
     /**
@@ -128,7 +128,7 @@ public class MarketSimulationController {
     @GetMapping("/sessions/{id}/result")
     public ResponseEntity<ApiResponse<ScenarioSessionResponse>> getSessionResult(@PathVariable Long id) {
         ScenarioSessionResponse response = marketSimulationService.getSessionResult(id);
-        return ResponseEntity.ok(ApiResponse.success("Bilan detaille du scenario recupere avec succes", response));
+        return ResponseEntity.ok(ApiResponse.success("Detailed scenario review retrieved successfully", response));
     }
 
     /**
@@ -138,6 +138,6 @@ public class MarketSimulationController {
     public ResponseEntity<ApiResponse<Page<ScenarioSessionResponse>>> getMySimulationHistory(
             @PageableDefault(size = 10, sort = "startedAt", direction = Sort.Direction.DESC) Pageable pageable) {
         Page<ScenarioSessionResponse> history = marketSimulationService.getMySimulationHistory(pageable);
-        return ResponseEntity.ok(ApiResponse.success("Historique des sessions recupere avec succes", history));
+        return ResponseEntity.ok(ApiResponse.success("Session history retrieved successfully", history));
     }
 }

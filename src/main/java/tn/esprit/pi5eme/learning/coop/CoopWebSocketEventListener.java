@@ -37,7 +37,7 @@ public class CoopWebSocketEventListener {
         if (userId != null) {
             tradingRoomService.markConnected(userId, false);
             matchmakingService.handlePlayerDisconnect(userId);
-            log.debug("[WS] Deconnexion STOMP detectee pour userId={}", userId);
+            log.debug("[WS] STOMP disconnection detected for userId={}", userId);
         }
     }
 

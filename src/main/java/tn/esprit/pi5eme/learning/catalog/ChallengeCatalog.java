@@ -111,15 +111,15 @@ public final class ChallengeCatalog {
         }
 
         private static String formatWeekLabel(LocalDate monday, LocalDate sunday) {
-            java.time.format.DateTimeFormatter monthYearFormatter = java.time.format.DateTimeFormatter.ofPattern("MMMM yyyy", Locale.FRENCH);
-            java.time.format.DateTimeFormatter fullMonthFormatter = java.time.format.DateTimeFormatter.ofPattern("d MMMM", Locale.FRENCH);
+            java.time.format.DateTimeFormatter monthYearFormatter = java.time.format.DateTimeFormatter.ofPattern("MMMM yyyy", Locale.ENGLISH);
+            java.time.format.DateTimeFormatter fullMonthFormatter = java.time.format.DateTimeFormatter.ofPattern("d MMMM", Locale.ENGLISH);
 
             if (monday.getMonth() == sunday.getMonth() && monday.getYear() == sunday.getYear()) {
-                return "Semaine du " + monday.getDayOfMonth() + " au " + sunday.getDayOfMonth() + " " + sunday.format(monthYearFormatter);
+                return "Week of " + sunday.format(java.time.format.DateTimeFormatter.ofPattern("MMMM", Locale.ENGLISH)) + " " + monday.getDayOfMonth() + "–" + sunday.getDayOfMonth() + ", " + sunday.getYear();
             } else if (monday.getYear() == sunday.getYear()) {
-                return "Semaine du " + monday.format(fullMonthFormatter) + " au " + sunday.format(java.time.format.DateTimeFormatter.ofPattern("d MMMM yyyy", Locale.FRENCH));
+                return "Week of " + monday.format(fullMonthFormatter) + " – " + sunday.format(java.time.format.DateTimeFormatter.ofPattern("d MMMM yyyy", Locale.ENGLISH));
             } else {
-                return "Semaine du " + monday.format(java.time.format.DateTimeFormatter.ofPattern("d MMMM yyyy", Locale.FRENCH)) + " au " + sunday.format(java.time.format.DateTimeFormatter.ofPattern("d MMMM yyyy", Locale.FRENCH));
+                return "Week of " + monday.format(java.time.format.DateTimeFormatter.ofPattern("d MMMM yyyy", Locale.ENGLISH)) + " – " + sunday.format(java.time.format.DateTimeFormatter.ofPattern("d MMMM yyyy", Locale.ENGLISH));
             }
         }
 
@@ -174,13 +174,13 @@ public final class ChallengeCatalog {
             // --- WEEKLY ---
             ChallengeDefinition.builder()
                     .code("CHALLENGE_WEEKLY_RISK")
-                    .title("Defi Hebdomadaire : Maitrise du Risque (Position Sizing)")
-                    .description("Obtenez le meilleur score de discipline et de gestion du risque sur l'exercice de dimensionnement de position durant la semaine ISO courante.")
+                    .title("Weekly Challenge: Risk Mastery (Position Sizing)")
+                    .description("Achieve the best discipline and risk management score on the position sizing exercise during the current ISO week.")
                     .category("WEEKLY")
-                    .themeBadge("Maitre du Risque")
+                    .themeBadge("Risk Master")
                     .difficulty(DifficultyLevel.INTERMEDIATE)
-                    .objectiveSummary("Atteindre un score >= 75/100 avec discipline optimale sur 3 trades.")
-                    .riskConstraintSummary("Risque <= 2% par position et Stop-Loss obligatoire.")
+                    .objectiveSummary("Reach a score >= 75/100 with optimal discipline over 3 trades.")
+                    .riskConstraintSummary("Risk <= 2% per position and a mandatory stop-loss.")
                     .targetScore(new BigDecimal("75.00"))
                     .maxRiskAllowed(new BigDecimal("25.00"))
                     .targetScenarioCode("EXERCISE_RISK_SIZING")
@@ -191,13 +191,13 @@ public final class ChallengeCatalog {
                     .build(),
             ChallengeDefinition.builder()
                     .code("CHALLENGE_WEEKLY_DIVERSIFICATION")
-                    .title("Defi Hebdomadaire : Allocation et Diversification Multi-Actifs")
-                    .description("Construisez l'allocation la plus resiliente entre actions, obligations, matieres premieres et devises durant la semaine ISO courante.")
+                    .title("Weekly Challenge: Multi-Asset Allocation and Diversification")
+                    .description("Build the most resilient allocation across equities, bonds, commodities and currencies during the current ISO week.")
                     .category("WEEKLY")
                     .themeBadge("Allocation")
                     .difficulty(DifficultyLevel.INTERMEDIATE)
-                    .objectiveSummary("Equilibrer rendement et correlation inter-actifs (score >= 70/100).")
-                    .riskConstraintSummary("Exposition mono-actif plafonnee et drawdown controle (< 5%).")
+                    .objectiveSummary("Balance return and cross-asset correlation (score >= 70/100).")
+                    .riskConstraintSummary("Capped single-asset exposure and controlled drawdown (< 5%).")
                     .targetScore(new BigDecimal("70.00"))
                     .maxRiskAllowed(new BigDecimal("30.00"))
                     .targetScenarioCode("EXERCISE_ASSET_DIVERSIFICATION")
@@ -208,13 +208,13 @@ public final class ChallengeCatalog {
                     .build(),
             ChallengeDefinition.builder()
                     .code("CHALLENGE_WEEKLY_TREND")
-                    .title("Defi Hebdomadaire : Suivi de Tendance Avance")
-                    .description("Exploitez une tendance directionnelle soutenue avec un controle strict du drawdown sur la simulation avancee de suivi de tendance.")
+                    .title("Weekly Challenge: Advanced Trend Following")
+                    .description("Ride a sustained directional trend with strict drawdown control in the advanced trend-following simulation.")
                     .category("WEEKLY")
                     .themeBadge("Trend Pro")
                     .difficulty(DifficultyLevel.ADVANCED)
-                    .objectiveSummary("Capturer la tendance directionnelle sur 3 etapes sans surexposition.")
-                    .riskConstraintSummary("Trailing Stop actif et aucune entree sans protection.")
+                    .objectiveSummary("Capture the directional trend over 3 steps without over-exposure.")
+                    .riskConstraintSummary("Trailing stop active and no unprotected entries.")
                     .targetScore(new BigDecimal("75.00"))
                     .maxRiskAllowed(new BigDecimal("30.00"))
                     .targetScenarioCode("SIMULATION_TREND_FOLLOWING")
@@ -226,12 +226,12 @@ public final class ChallengeCatalog {
             // --- DAILY ---
             ChallengeDefinition.builder()
                     .code("CHALLENGE_DAILY_DETECTIVE")
-                    .title("Defi Quotidien : Le Detective des Signaux")
-                    .description("Sprint rapide quotidien : interpretez RSI, volume au carnet et divergence baissiere pour prendre les bonnes decisions.")
+                    .title("Daily Challenge: The Signal Detective")
+                    .description("A quick daily sprint: interpret the RSI, order book volume and bearish divergence to make the right decisions.")
                     .category("DAILY")
-                    .themeBadge("Quotidien")
+                    .themeBadge("Daily")
                     .difficulty(DifficultyLevel.INTERMEDIATE)
-                    .objectiveSummary("Boucler le sprint quotidien en 3 decisions justes (score >= 70).")
+                    .objectiveSummary("Complete the daily sprint with 3 correct decisions (score >= 70).")
                     .riskConstraintSummary("Exposition max 15%, Stop-Loss systematique.")
                     .targetScore(new BigDecimal("70.00"))
                     .maxRiskAllowed(new BigDecimal("25.00"))
@@ -244,13 +244,13 @@ public final class ChallengeCatalog {
             // --- DUEL ---
             ChallengeDefinition.builder()
                     .code("CHALLENGE_DUEL_STRATEGIST")
-                    .title("Duel de Trading 1v1 : Arene du Stratege")
-                    .description("Affrontez un autre candidat (ou la reference institutionnelle) sur l'arbitrage LONG/SHORT : discipline, risque et drawdown comparent vos performances.")
+                    .title("1v1 Trading Duel: Strategist Arena")
+                    .description("Take on another candidate (or the institutional benchmark) in LONG/SHORT arbitrage: discipline, risk and drawdown decide who performs better.")
                     .category("DUEL")
                     .themeBadge("Duel 1v1")
                     .difficulty(DifficultyLevel.ADVANCED)
-                    .objectiveSummary("Surclasser votre adversaire sur le score composite 40/30/30.")
-                    .riskConstraintSummary("Un seul ecart de Stop-Loss entraine une penalite bloquante sur le PnL.")
+                    .objectiveSummary("Outscore your opponent on the 40/30/30 composite score.")
+                    .riskConstraintSummary("A single stop-loss breach triggers a blocking PnL penalty.")
                     .targetScore(new BigDecimal("75.00"))
                     .maxRiskAllowed(new BigDecimal("25.00"))
                     .targetScenarioCode("CHALLENGE_SCENARIO_STRATEGIST")
@@ -262,13 +262,13 @@ public final class ChallengeCatalog {
             // --- THEMATIC ---
             ChallengeDefinition.builder()
                     .code("CHALLENGE_THEME_RISK_MASTER")
-                    .title("Le Maitre du Risque : Bouclier du Capital")
-                    .description("Defi thematique dedie a la survie du portefeuille : zero violation de Stop-Loss et sizing strict.")
+                    .title("The Risk Master: Capital Shield")
+                    .description("A themed challenge dedicated to portfolio survival: zero stop-loss breaches and strict sizing.")
                     .category("THEMATIC")
-                    .themeBadge("Protection Capital")
+                    .themeBadge("Capital Protection")
                     .difficulty(DifficultyLevel.BEGINNER)
-                    .objectiveSummary("Valider 100% des regles de taille de position avec drawdown < 2%.")
-                    .riskConstraintSummary("Aucune position > 25% et Stop-Loss obligatoire.")
+                    .objectiveSummary("Meet 100% of the position sizing rules with drawdown < 2%.")
+                    .riskConstraintSummary("No position > 25% and a mandatory stop-loss.")
                     .targetScore(new BigDecimal("80.00"))
                     .maxRiskAllowed(new BigDecimal("20.00"))
                     .targetScenarioCode("EXERCISE_RISK_SIZING")
@@ -279,13 +279,13 @@ public final class ChallengeCatalog {
                     .build(),
             ChallengeDefinition.builder()
                     .code("CHALLENGE_THEME_SURVIVOR")
-                    .title("Le Survivant : Tempete de Haute Volatilite")
-                    .description("Defi thematique sous choc de liquidite (Flash Crash) : protegez votre compte contre la liquidation et evitez les ordres paniques.")
+                    .title("The Survivor: High-Volatility Storm")
+                    .description("A themed challenge under a liquidity shock (flash crash): protect your account from liquidation and avoid panic orders.")
                     .category("THEMATIC")
-                    .themeBadge("Haute Volatilite")
+                    .themeBadge("High Volatility")
                     .difficulty(DifficultyLevel.ADVANCED)
-                    .objectiveSummary("Terminer le crash sans liquidation et maintenir un score >= 75.")
-                    .riskConstraintSummary("Drawdown critique max < 5%, interdiction de moyenniser a la baisse.")
+                    .objectiveSummary("Get through the crash without liquidation and keep a score >= 75.")
+                    .riskConstraintSummary("Critical max drawdown < 5%; averaging down is forbidden.")
                     .targetScore(new BigDecimal("75.00"))
                     .maxRiskAllowed(new BigDecimal("25.00"))
                     .targetScenarioCode("SIMULATION_FLASH_CRASH")
@@ -296,13 +296,13 @@ public final class ChallengeCatalog {
                     .build(),
             ChallengeDefinition.builder()
                     .code("CHALLENGE_THEME_DISCIPLINED")
-                    .title("Le Trader Discipline : Plan & Execution Froide")
-                    .description("Defi thematique anti-FOMO : sachez attendre le breakout confirme sans ceder a l'impatience.")
+                    .title("The Disciplined Trader: Plan & Cool Execution")
+                    .description("An anti-FOMO themed challenge: learn to wait for a confirmed breakout without giving in to impatience.")
                     .category("THEMATIC")
-                    .themeBadge("Plan Strict")
+                    .themeBadge("Strict Plan")
                     .difficulty(DifficultyLevel.INTERMEDIATE)
-                    .objectiveSummary("Respecter 100% des confirmations techniques avant entree.")
-                    .riskConstraintSummary("Zero entree anticipee et prise de profit sur objectif.")
+                    .objectiveSummary("Respect 100% of technical confirmations before entering.")
+                    .riskConstraintSummary("Zero early entries and profit-taking at the target.")
                     .targetScore(new BigDecimal("80.00"))
                     .maxRiskAllowed(new BigDecimal("20.00"))
                     .targetScenarioCode("EXERCISE_BREAKOUT_CONFIRMATION")
@@ -333,11 +333,11 @@ public final class ChallengeCatalog {
      */
     public static String formatPseudo(User user) {
         if (user == null) {
-            return "Apprenant A.";
+            return "Learner A.";
         }
         String first = user.getFirstName() != null && !user.getFirstName().isBlank()
                 ? user.getFirstName().trim()
-                : "Apprenant";
+                : "Learner";
         String lastInitial = user.getLastName() != null && !user.getLastName().isBlank()
                 ? (Character.toUpperCase(user.getLastName().trim().charAt(0)) + ".")
                 : "A.";

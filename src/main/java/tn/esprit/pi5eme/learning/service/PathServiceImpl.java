@@ -62,7 +62,7 @@ public class PathServiceImpl {
     public LearningPathResponse getPathById(Long pathId) {
         User currentUser = authenticatedUserService.getCurrentUser();
         LearningPath path = learningPathRepository.findByIdAndStatus(pathId, PublishStatus.PUBLISHED)
-                .orElseThrow(() -> new ResourceNotFoundException("Parcours d'apprentissage introuvable avec l'identifiant: " + pathId));
+                .orElseThrow(() -> new ResourceNotFoundException("Learning path not found with ID: " + pathId));
 
         return mapPathToResponse(path, currentUser, loadAllQuestionsMap());
     }
@@ -71,10 +71,10 @@ public class PathServiceImpl {
     public EnrollmentResponse enrollCurrentUSer(EnrollmentRequest request) {
         User currentUser = authenticatedUserService.getCurrentUser();
         LearningPath path = learningPathRepository.findByIdAndStatus(request.getPathId(), PublishStatus.PUBLISHED)
-                .orElseThrow(() -> new ResourceNotFoundException("Parcours introuvable ou non publie: " + request.getPathId()));
+                .orElseThrow(() -> new ResourceNotFoundException("Path not found or not published: " + request.getPathId()));
 
         if (enrollmentRepository.existsByUserIdAndPathId(currentUser.getId(), path.getId())) {
-            throw new BadRequestException("Vous etes deja inscrit a ce parcours: " + path.getTitle());
+            throw new BadRequestException("You are already enrolled in this path: " + path.getTitle());
         }
 
         Enrollment enrollment = Enrollment.builder()
@@ -87,7 +87,7 @@ public class PathServiceImpl {
                 .build();
 
         Enrollment saved = enrollmentRepository.save(enrollment);
-        log.info("Utilisateur userId={} inscrit avec succes au parcours {}", currentUser.getId(), path.getTitle());
+        log.info("User userId={} enrolled successfully in path {}", currentUser.getId(), path.getTitle());
 
         return mapEnrollmentToResponse(saved);
     }
@@ -104,7 +104,7 @@ public class PathServiceImpl {
     public CourseDetailResponse getCourseById(Long courseId) {
         User currentUser = authenticatedUserService.getCurrentUser();
         Course course = courseRepository.findById(courseId)
-                .orElseThrow(() -> new ResourceNotFoundException("Cours introuvable avec l'identifiant: " + courseId));
+                .orElseThrow(() -> new ResourceNotFoundException("Course not found with ID: " + courseId));
 
         courseAccessPolicy.assertCanAccess(currentUser.getId(), course);
         UnlockConditionsResponse unlockConditions = courseAccessPolicy.buildUnlockConditions(currentUser.getId(), course);
@@ -165,7 +165,7 @@ public class PathServiceImpl {
                     .type("QUIZ")
                     .id(quizId)
                     .code(String.valueOf(quizId))
-                    .title(quiz != null ? quiz.getTitle() : "Quiz d'évaluation")
+                    .title(quiz != null ? quiz.getTitle() : "Assessment quiz")
                     .position(checklistPos++)
                     .status(quizStatus)
                     .durationMinutes(quiz != null ? quiz.getDuration() : 15)
@@ -223,7 +223,7 @@ public class PathServiceImpl {
     public List<CourseSummaryResponse> getCoursesByPath(Long pathId) {
         User currentUser = authenticatedUserService.getCurrentUser();
         learningPathRepository.findByIdAndStatus(pathId, PublishStatus.PUBLISHED)
-                .orElseThrow(() -> new ResourceNotFoundException("Parcours introuvable ou non publie: " + pathId));
+                .orElseThrow(() -> new ResourceNotFoundException("Path not found or not published: " + pathId));
         List<Course> courses = courseRepository.findByPathIdAndStatusOrderByPositionAsc(pathId, PublishStatus.PUBLISHED);
         Map<Long, Question> allQuestions = loadAllQuestionsMap();
 

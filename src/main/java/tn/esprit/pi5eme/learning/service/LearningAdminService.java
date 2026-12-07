@@ -61,7 +61,7 @@ public class LearningAdminService {
     @Transactional(readOnly = true)
     public LearningPathResponse getPathByIdForAdmin(Long id) {
         LearningPath path = learningPathRepository.findById(id)
-                .orElseThrow(() -> new ResourceNotFoundException("Parcours introuvable avec l'identifiant: " + id));
+                .orElseThrow(() -> new ResourceNotFoundException("Path not found with ID: " + id));
         return mapPathAdmin(path);
     }
 
@@ -70,7 +70,7 @@ public class LearningAdminService {
         User admin = authenticatedUserService.getCurrentUser();
         PublishStatus targetStatus = request.getStatus() != null ? request.getStatus() : PublishStatus.DRAFT;
         if (targetStatus == PublishStatus.PUBLISHED) {
-            throw new BadRequestException("Publication refusee : un parcours nouvellement cree sans cours publie ne peut pas etre cree directement en statut PUBLISHED.");
+            throw new BadRequestException("Publication refused: a newly created path with no published course cannot be created directly as PUBLISHED.");
         }
 
         LearningPath path = LearningPath.builder()
@@ -80,7 +80,7 @@ public class LearningAdminService {
                 .status(targetStatus)
                 .build();
         LearningPath saved = learningPathRepository.save(path);
-        log.info("[ADMIN-LEARNING] Creation du parcours id={} titre='{}' statut={} par adminId={}",
+        log.info("[ADMIN-LEARNING] Path created id={} title='{}' status={} by adminId={}",
                 saved.getId(), saved.getTitle(), saved.getStatus(), admin.getId());
         return mapPathAdmin(saved);
     }
@@ -89,7 +89,7 @@ public class LearningAdminService {
     public LearningPathResponse updatePath(Long id, PathRequest request) {
         User admin = authenticatedUserService.getCurrentUser();
         LearningPath path = learningPathRepository.findById(id)
-                .orElseThrow(() -> new ResourceNotFoundException("Parcours introuvable avec l'identifiant: " + id));
+                .orElseThrow(() -> new ResourceNotFoundException("Path not found with ID: " + id));
 
         if (request.getStatus() == PublishStatus.PUBLISHED && path.getStatus() != PublishStatus.PUBLISHED) {
             assertPathCompleteForPublication(path);
@@ -102,7 +102,7 @@ public class LearningAdminService {
             path.setStatus(request.getStatus());
         }
         LearningPath saved = learningPathRepository.save(path);
-        log.info("[ADMIN-LEARNING] Mise a jour du parcours id={} titre='{}' statut={} par adminId={}",
+        log.info("[ADMIN-LEARNING] Path updated id={} title='{}' status={} by adminId={}",
                 saved.getId(), saved.getTitle(), saved.getStatus(), admin.getId());
         return mapPathAdmin(saved);
     }
@@ -111,13 +111,13 @@ public class LearningAdminService {
     public LearningPathResponse publishPath(Long id) {
         User admin = authenticatedUserService.getCurrentUser();
         LearningPath path = learningPathRepository.findById(id)
-                .orElseThrow(() -> new ResourceNotFoundException("Parcours introuvable avec l'identifiant: " + id));
+                .orElseThrow(() -> new ResourceNotFoundException("Path not found with ID: " + id));
 
         assertPathCompleteForPublication(path);
 
         path.setStatus(PublishStatus.PUBLISHED);
         LearningPath saved = learningPathRepository.save(path);
-        log.info("[ADMIN-LEARNING] Publication du parcours id={} titre='{}' par adminId={}",
+        log.info("[ADMIN-LEARNING] Path published id={} title='{}' by adminId={}",
                 saved.getId(), saved.getTitle(), admin.getId());
         return mapPathAdmin(saved);
     }
@@ -126,10 +126,10 @@ public class LearningAdminService {
     public LearningPathResponse unpublishPath(Long id) {
         User admin = authenticatedUserService.getCurrentUser();
         LearningPath path = learningPathRepository.findById(id)
-                .orElseThrow(() -> new ResourceNotFoundException("Parcours introuvable avec l'identifiant: " + id));
+                .orElseThrow(() -> new ResourceNotFoundException("Path not found with ID: " + id));
         path.setStatus(PublishStatus.DRAFT);
         LearningPath saved = learningPathRepository.save(path);
-        log.info("[ADMIN-LEARNING] Depublication (DRAFT) du parcours id={} titre='{}' par adminId={}",
+        log.info("[ADMIN-LEARNING] Path unpublished (DRAFT) id={} title='{}' by adminId={}",
                 saved.getId(), saved.getTitle(), admin.getId());
         return mapPathAdmin(saved);
     }
@@ -138,10 +138,10 @@ public class LearningAdminService {
     public LearningPathResponse archivePath(Long id) {
         User admin = authenticatedUserService.getCurrentUser();
         LearningPath path = learningPathRepository.findById(id)
-                .orElseThrow(() -> new ResourceNotFoundException("Parcours introuvable avec l'identifiant: " + id));
+                .orElseThrow(() -> new ResourceNotFoundException("Path not found with ID: " + id));
         path.setStatus(PublishStatus.ARCHIVED);
         LearningPath saved = learningPathRepository.save(path);
-        log.info("[ADMIN-LEARNING] Archivage (ARCHIVED) du parcours id={} titre='{}' par adminId={}",
+        log.info("[ADMIN-LEARNING] Path archived (ARCHIVED) id={} title='{}' by adminId={}",
                 saved.getId(), saved.getTitle(), admin.getId());
         return mapPathAdmin(saved);
     }
@@ -150,18 +150,18 @@ public class LearningAdminService {
     public void deletePath(Long id) {
         User admin = authenticatedUserService.getCurrentUser();
         LearningPath path = learningPathRepository.findById(id)
-                .orElseThrow(() -> new ResourceNotFoundException("Parcours introuvable avec l'identifiant: " + id));
+                .orElseThrow(() -> new ResourceNotFoundException("Path not found with ID: " + id));
 
         if (enrollmentRepository.existsByPathId(id) || quizAttemptRepository.existsByQuizCoursePathId(id)) {
             throw new ConflictException(
-                    "Suppression refusee : ce parcours est deja utilise par des inscriptions ou des tentatives d'apprenants. Utilisez plutot l'archivage (PATCH /api/admin/learning/paths/" + id + "/archive).");
+                    "Deletion refused: this path is already used by learner enrolments or attempts. Archive it instead (PATCH /api/admin/learning/paths/" + id + "/archive).");
         }
 
         List<Course> courses = courseRepository.findByPathIdOrderByPositionAsc(id);
         for (Course course : courses) {
             if (isCourseUsed(course)) {
                 throw new ConflictException(
-                        "Suppression refusee : le cours '" + course.getTitle() + "' de ce parcours est deja utilise. Archivez plutot le parcours.");
+                        "Deletion refused: the course '" + course.getTitle() + "' in this path is already in use. Archive the path instead.");
             }
         }
 
@@ -170,7 +170,7 @@ public class LearningAdminService {
             courseRepository.delete(course);
         }
         learningPathRepository.delete(path);
-        log.info("[ADMIN-LEARNING] Suppression du parcours id={} titre='{}' par adminId={}",
+        log.info("[ADMIN-LEARNING] Path deleted id={} title='{}' by adminId={}",
                 id, path.getTitle(), admin.getId());
     }
 
@@ -181,7 +181,7 @@ public class LearningAdminService {
     @Transactional(readOnly = true)
     public List<CourseSummaryResponse> getCoursesByPathForAdmin(Long pathId) {
         if (!learningPathRepository.existsById(pathId)) {
-            throw new ResourceNotFoundException("Parcours introuvable avec l'identifiant: " + pathId);
+            throw new ResourceNotFoundException("Path not found with ID: " + pathId);
         }
         return courseRepository.findByPathIdOrderByPositionAsc(pathId).stream()
                 .map(this::mapCourseAdmin)
@@ -191,7 +191,7 @@ public class LearningAdminService {
     @Transactional(readOnly = true)
     public CourseDetailResponse getCourseByIdForAdmin(Long id) {
         Course course = courseRepository.findById(id)
-                .orElseThrow(() -> new ResourceNotFoundException("Cours introuvable avec l'identifiant: " + id));
+                .orElseThrow(() -> new ResourceNotFoundException("Course not found with ID: " + id));
         List<Lesson> lessons = lessonRepository.findByCourseIdOrderByPositionAsc(course.getId());
         List<LessonSummaryResponse> lessonSummaries = lessons.stream()
                 .map(l -> LessonSummaryResponse.builder()
@@ -226,15 +226,15 @@ public class LearningAdminService {
     public CourseSummaryResponse createCourse(CourseRequest request) {
         User admin = authenticatedUserService.getCurrentUser();
         LearningPath path = learningPathRepository.findById(request.getPathId())
-                .orElseThrow(() -> new ResourceNotFoundException("Parcours introuvable avec l'identifiant: " + request.getPathId()));
+                .orElseThrow(() -> new ResourceNotFoundException("Path not found with ID: " + request.getPathId()));
 
         PublishStatus targetStatus = request.getStatus() != null ? request.getStatus() : PublishStatus.DRAFT;
         if (targetStatus == PublishStatus.PUBLISHED) {
-            throw new BadRequestException("Publication refusee : un cours nouvellement cree sans lecon ni quiz ne peut pas etre cree directement en statut PUBLISHED.");
+            throw new BadRequestException("Publication refused: a newly created course with no lesson or quiz cannot be created directly as PUBLISHED.");
         }
 
         if (courseRepository.findByPathIdAndPosition(path.getId(), request.getPosition()).isPresent()) {
-            throw new ConflictException("Un cours existe deja a la position " + request.getPosition() + " dans ce parcours.");
+            throw new ConflictException("A course already exists at position " + request.getPosition() + " in this path.");
         }
 
         Course course = Course.builder()
@@ -249,7 +249,7 @@ public class LearningAdminService {
                 .status(targetStatus)
                 .build();
         Course saved = courseRepository.save(course);
-        log.info("[ADMIN-LEARNING] Creation du cours id={} titre='{}' statut={} pathId={} par adminId={}",
+        log.info("[ADMIN-LEARNING] Course created id={} title='{}' status={} pathId={} by adminId={}",
                 saved.getId(), saved.getTitle(), saved.getStatus(), path.getId(), admin.getId());
         return mapCourseAdmin(saved);
     }
@@ -258,13 +258,13 @@ public class LearningAdminService {
     public CourseSummaryResponse updateCourse(Long id, CourseRequest request) {
         User admin = authenticatedUserService.getCurrentUser();
         Course course = courseRepository.findById(id)
-                .orElseThrow(() -> new ResourceNotFoundException("Cours introuvable avec l'identifiant: " + id));
+                .orElseThrow(() -> new ResourceNotFoundException("Course not found with ID: " + id));
         LearningPath path = learningPathRepository.findById(request.getPathId())
-                .orElseThrow(() -> new ResourceNotFoundException("Parcours introuvable avec l'identifiant: " + request.getPathId()));
+                .orElseThrow(() -> new ResourceNotFoundException("Path not found with ID: " + request.getPathId()));
 
         Optional<Course> existingAtPos = courseRepository.findByPathIdAndPosition(path.getId(), request.getPosition());
         if (existingAtPos.isPresent() && !existingAtPos.get().getId().equals(id)) {
-            throw new ConflictException("Un autre cours occupe deja la position " + request.getPosition() + " dans ce parcours.");
+            throw new ConflictException("Another course already occupies position " + request.getPosition() + " in this path.");
         }
 
         if (request.getStatus() == PublishStatus.PUBLISHED && course.getStatus() != PublishStatus.PUBLISHED) {
@@ -283,7 +283,7 @@ public class LearningAdminService {
             course.setStatus(request.getStatus());
         }
         Course saved = courseRepository.save(course);
-        log.info("[ADMIN-LEARNING] Mise a jour du cours id={} titre='{}' statut={} par adminId={}",
+        log.info("[ADMIN-LEARNING] Course updated id={} title='{}' status={} by adminId={}",
                 saved.getId(), saved.getTitle(), saved.getStatus(), admin.getId());
         return mapCourseAdmin(saved);
     }
@@ -292,7 +292,7 @@ public class LearningAdminService {
     public List<CourseSummaryResponse> reorderCourses(Long pathId, ReorderRequest request) {
         User admin = authenticatedUserService.getCurrentUser();
         if (!learningPathRepository.existsById(pathId)) {
-            throw new ResourceNotFoundException("Parcours introuvable avec l'identifiant: " + pathId);
+            throw new ResourceNotFoundException("Path not found with ID: " + pathId);
         }
 
         List<Course> courses = courseRepository.findByPathIdOrderByPositionAsc(pathId);
@@ -300,12 +300,12 @@ public class LearningAdminService {
 
         Set<Long> uniqueRequested = new HashSet<>(orderedIds);
         if (uniqueRequested.size() != orderedIds.size()) {
-            throw new BadRequestException("La liste de reordonnancement contient des identifiants de cours dupliques.");
+            throw new BadRequestException("The reorder list contains duplicate course IDs.");
         }
 
         Set<Long> actualIds = courses.stream().map(Course::getId).collect(Collectors.toSet());
         if (!actualIds.equals(uniqueRequested)) {
-            throw new BadRequestException("La liste orderedIds doit contenir exactement tous les identifiants des cours du parcours (attendus: " + actualIds + ").");
+            throw new BadRequestException("The orderedIds list must contain exactly all the course IDs of the path (expected: " + actualIds + ").");
         }
 
         Map<Long, Course> courseMap = courses.stream().collect(Collectors.toMap(Course::getId, c -> c));
@@ -320,7 +320,7 @@ public class LearningAdminService {
         }
         courseRepository.saveAllAndFlush(courses);
 
-        log.info("[ADMIN-LEARNING] Reordonnancement des cours du parcours id={} (ordre={}) par adminId={}",
+        log.info("[ADMIN-LEARNING] Courses reordered for path id={} (order={}) by adminId={}",
                 pathId, orderedIds, admin.getId());
 
         return courseRepository.findByPathIdOrderByPositionAsc(pathId).stream()
@@ -332,13 +332,13 @@ public class LearningAdminService {
     public CourseSummaryResponse publishCourse(Long id) {
         User admin = authenticatedUserService.getCurrentUser();
         Course course = courseRepository.findById(id)
-                .orElseThrow(() -> new ResourceNotFoundException("Cours introuvable avec l'identifiant: " + id));
+                .orElseThrow(() -> new ResourceNotFoundException("Course not found with ID: " + id));
 
         assertCourseCompleteForPublication(course);
 
         course.setStatus(PublishStatus.PUBLISHED);
         Course saved = courseRepository.save(course);
-        log.info("[ADMIN-LEARNING] Publication du cours id={} titre='{}' par adminId={}",
+        log.info("[ADMIN-LEARNING] Course published id={} title='{}' by adminId={}",
                 saved.getId(), saved.getTitle(), admin.getId());
         return mapCourseAdmin(saved);
     }
@@ -347,10 +347,10 @@ public class LearningAdminService {
     public CourseSummaryResponse unpublishCourse(Long id) {
         User admin = authenticatedUserService.getCurrentUser();
         Course course = courseRepository.findById(id)
-                .orElseThrow(() -> new ResourceNotFoundException("Cours introuvable avec l'identifiant: " + id));
+                .orElseThrow(() -> new ResourceNotFoundException("Course not found with ID: " + id));
         course.setStatus(PublishStatus.DRAFT);
         Course saved = courseRepository.save(course);
-        log.info("[ADMIN-LEARNING] Depublication (DRAFT) du cours id={} titre='{}' par adminId={}",
+        log.info("[ADMIN-LEARNING] Course unpublished (DRAFT) id={} title='{}' by adminId={}",
                 saved.getId(), saved.getTitle(), admin.getId());
         return mapCourseAdmin(saved);
     }
@@ -359,10 +359,10 @@ public class LearningAdminService {
     public CourseSummaryResponse archiveCourse(Long id) {
         User admin = authenticatedUserService.getCurrentUser();
         Course course = courseRepository.findById(id)
-                .orElseThrow(() -> new ResourceNotFoundException("Cours introuvable avec l'identifiant: " + id));
+                .orElseThrow(() -> new ResourceNotFoundException("Course not found with ID: " + id));
         course.setStatus(PublishStatus.ARCHIVED);
         Course saved = courseRepository.save(course);
-        log.info("[ADMIN-LEARNING] Archivage (ARCHIVED) du cours id={} titre='{}' par adminId={}",
+        log.info("[ADMIN-LEARNING] Course archived (ARCHIVED) id={} title='{}' by adminId={}",
                 saved.getId(), saved.getTitle(), admin.getId());
         return mapCourseAdmin(saved);
     }
@@ -371,16 +371,16 @@ public class LearningAdminService {
     public void deleteCourse(Long id) {
         User admin = authenticatedUserService.getCurrentUser();
         Course course = courseRepository.findById(id)
-                .orElseThrow(() -> new ResourceNotFoundException("Cours introuvable avec l'identifiant: " + id));
+                .orElseThrow(() -> new ResourceNotFoundException("Course not found with ID: " + id));
 
         if (isCourseUsed(course)) {
             throw new ConflictException(
-                    "Suppression refusee : ce cours est deja utilise par des inscriptions, tentatives de quiz ou sessions d'apprenants. Utilisez plutot l'archivage (PATCH /api/admin/learning/courses/" + id + "/archive).");
+                    "Deletion refused: this course is already used by learner enrolments, quiz attempts or sessions. Archive it instead (PATCH /api/admin/learning/courses/" + id + "/archive).");
         }
 
         deleteCourseChildren(course);
         courseRepository.delete(course);
-        log.info("[ADMIN-LEARNING] Suppression du cours id={} titre='{}' par adminId={}",
+        log.info("[ADMIN-LEARNING] Course deleted id={} title='{}' by adminId={}",
                 id, course.getTitle(), admin.getId());
     }
 
@@ -391,7 +391,7 @@ public class LearningAdminService {
     @Transactional(readOnly = true)
     public List<LessonResponse> getLessonsByCourseForAdmin(Long courseId) {
         if (!courseRepository.existsById(courseId)) {
-            throw new ResourceNotFoundException("Cours introuvable avec l'identifiant: " + courseId);
+            throw new ResourceNotFoundException("Course not found with ID: " + courseId);
         }
         return lessonRepository.findByCourseIdOrderByPositionAsc(courseId).stream()
                 .map(this::mapLessonAdmin)
@@ -401,7 +401,7 @@ public class LearningAdminService {
     @Transactional(readOnly = true)
     public LessonResponse getLessonByIdForAdmin(Long id) {
         Lesson lesson = lessonRepository.findById(id)
-                .orElseThrow(() -> new ResourceNotFoundException("Lecon introuvable avec l'identifiant: " + id));
+                .orElseThrow(() -> new ResourceNotFoundException("Lesson not found with ID: " + id));
         return mapLessonAdmin(lesson);
     }
 
@@ -409,10 +409,10 @@ public class LearningAdminService {
     public LessonResponse createLesson(LessonRequest request) {
         User admin = authenticatedUserService.getCurrentUser();
         Course course = courseRepository.findById(request.getCourseId())
-                .orElseThrow(() -> new ResourceNotFoundException("Cours introuvable avec l'identifiant: " + request.getCourseId()));
+                .orElseThrow(() -> new ResourceNotFoundException("Course not found with ID: " + request.getCourseId()));
 
         if (lessonRepository.findByCourseIdAndPosition(course.getId(), request.getPosition()).isPresent()) {
-            throw new ConflictException("Une lecon existe deja a la position " + request.getPosition() + " dans ce cours.");
+            throw new ConflictException("A lesson already exists at position " + request.getPosition() + " in this course.");
         }
 
         Lesson lesson = Lesson.builder()
@@ -424,7 +424,7 @@ public class LearningAdminService {
                 .course(course)
                 .build();
         Lesson saved = lessonRepository.save(lesson);
-        log.info("[ADMIN-LEARNING] Creation de la lecon id={} titre='{}' courseId={} par adminId={}",
+        log.info("[ADMIN-LEARNING] Lesson created id={} title='{}' courseId={} by adminId={}",
                 saved.getId(), saved.getTitle(), course.getId(), admin.getId());
         return mapLessonAdmin(saved);
     }
@@ -433,13 +433,13 @@ public class LearningAdminService {
     public LessonResponse updateLesson(Long id, LessonRequest request) {
         User admin = authenticatedUserService.getCurrentUser();
         Lesson lesson = lessonRepository.findById(id)
-                .orElseThrow(() -> new ResourceNotFoundException("Lecon introuvable avec l'identifiant: " + id));
+                .orElseThrow(() -> new ResourceNotFoundException("Lesson not found with ID: " + id));
         Course course = courseRepository.findById(request.getCourseId())
-                .orElseThrow(() -> new ResourceNotFoundException("Cours introuvable avec l'identifiant: " + request.getCourseId()));
+                .orElseThrow(() -> new ResourceNotFoundException("Course not found with ID: " + request.getCourseId()));
 
         Optional<Lesson> existingAtPos = lessonRepository.findByCourseIdAndPosition(course.getId(), request.getPosition());
         if (existingAtPos.isPresent() && !existingAtPos.get().getId().equals(id)) {
-            throw new ConflictException("Une autre lecon occupe deja la position " + request.getPosition() + " dans ce cours.");
+            throw new ConflictException("Another lesson already occupies position " + request.getPosition() + " in this course.");
         }
 
         lesson.setTitle(request.getTitle().trim());
@@ -449,7 +449,7 @@ public class LearningAdminService {
         lesson.setPosition(request.getPosition());
         lesson.setCourse(course);
         Lesson saved = lessonRepository.save(lesson);
-        log.info("[ADMIN-LEARNING] Mise a jour de la lecon id={} titre='{}' par adminId={}",
+        log.info("[ADMIN-LEARNING] Lesson updated id={} title='{}' by adminId={}",
                 saved.getId(), saved.getTitle(), admin.getId());
         return mapLessonAdmin(saved);
     }
@@ -458,7 +458,7 @@ public class LearningAdminService {
     public List<LessonResponse> reorderLessons(Long courseId, ReorderRequest request) {
         User admin = authenticatedUserService.getCurrentUser();
         if (!courseRepository.existsById(courseId)) {
-            throw new ResourceNotFoundException("Cours introuvable avec l'identifiant: " + courseId);
+            throw new ResourceNotFoundException("Course not found with ID: " + courseId);
         }
 
         List<Lesson> lessons = lessonRepository.findByCourseIdOrderByPositionAsc(courseId);
@@ -466,12 +466,12 @@ public class LearningAdminService {
 
         Set<Long> uniqueRequested = new HashSet<>(orderedIds);
         if (uniqueRequested.size() != orderedIds.size()) {
-            throw new BadRequestException("La liste de reordonnancement contient des identifiants de lecons dupliques.");
+            throw new BadRequestException("The reorder list contains duplicate lesson IDs.");
         }
 
         Set<Long> actualIds = lessons.stream().map(Lesson::getId).collect(Collectors.toSet());
         if (!actualIds.equals(uniqueRequested)) {
-            throw new BadRequestException("La liste orderedIds doit contenir exactement tous les identifiants des lecons du cours (attendus: " + actualIds + ").");
+            throw new BadRequestException("The orderedIds list must contain exactly all the lesson IDs of the course (expected: " + actualIds + ").");
         }
 
         Map<Long, Lesson> lessonMap = lessons.stream().collect(Collectors.toMap(Lesson::getId, l -> l));
@@ -486,7 +486,7 @@ public class LearningAdminService {
         }
         lessonRepository.saveAllAndFlush(lessons);
 
-        log.info("[ADMIN-LEARNING] Reordonnancement des lecons du cours id={} (ordre={}) par adminId={}",
+        log.info("[ADMIN-LEARNING] Lessons reordered for course id={} (order={}) by adminId={}",
                 courseId, orderedIds, admin.getId());
 
         return lessonRepository.findByCourseIdOrderByPositionAsc(courseId).stream()
@@ -498,16 +498,16 @@ public class LearningAdminService {
     public void deleteLesson(Long id) {
         User admin = authenticatedUserService.getCurrentUser();
         Lesson lesson = lessonRepository.findById(id)
-                .orElseThrow(() -> new ResourceNotFoundException("Lecon introuvable avec l'identifiant: " + id));
+                .orElseThrow(() -> new ResourceNotFoundException("Lesson not found with ID: " + id));
 
         if (enrollmentRepository.existsByCompletedLessonsId(id)) {
             throw new ConflictException(
-                    "Suppression refusee : cette lecon a deja ete validee par des apprenants inscrits. Archivez plutot le cours associe (PATCH /api/admin/learning/courses/"
+                    "Deletion refused: enrolled learners have already completed this lesson. Archive the related course instead (PATCH /api/admin/learning/courses/"
                             + lesson.getCourse().getId() + "/archive).");
         }
 
         lessonRepository.delete(lesson);
-        log.info("[ADMIN-LEARNING] Suppression de la lecon id={} titre='{}' par adminId={}",
+        log.info("[ADMIN-LEARNING] Lesson deleted id={} title='{}' by adminId={}",
                 id, lesson.getTitle(), admin.getId());
     }
 
@@ -518,17 +518,17 @@ public class LearningAdminService {
     @Transactional(readOnly = true)
     public QuizResponse getQuizByCourseForAdmin(Long courseId) {
         if (!courseRepository.existsById(courseId)) {
-            throw new ResourceNotFoundException("Cours introuvable avec l'identifiant: " + courseId);
+            throw new ResourceNotFoundException("Course not found with ID: " + courseId);
         }
         Quiz quiz = quizRepository.findByCourseId(courseId)
-                .orElseThrow(() -> new ResourceNotFoundException("Aucun quiz trouve pour le cours id=" + courseId));
+                .orElseThrow(() -> new ResourceNotFoundException("No quiz found for course id=" + courseId));
         return mapQuizAdmin(quiz);
     }
 
     @Transactional(readOnly = true)
     public QuizResponse getQuizByIdForAdmin(Long id) {
         Quiz quiz = quizRepository.findById(id)
-                .orElseThrow(() -> new ResourceNotFoundException("Quiz introuvable avec l'identifiant: " + id));
+                .orElseThrow(() -> new ResourceNotFoundException("Quiz not found with ID: " + id));
         return mapQuizAdmin(quiz);
     }
 
@@ -536,10 +536,10 @@ public class LearningAdminService {
     public QuizResponse createQuiz(QuizRequest request) {
         User admin = authenticatedUserService.getCurrentUser();
         Course course = courseRepository.findById(request.getCourseId())
-                .orElseThrow(() -> new ResourceNotFoundException("Cours introuvable avec l'identifiant: " + request.getCourseId()));
+                .orElseThrow(() -> new ResourceNotFoundException("Course not found with ID: " + request.getCourseId()));
 
         if (quizRepository.findByCourseId(course.getId()).isPresent()) {
-            throw new ConflictException("Un quiz existe deja pour le cours id=" + course.getId() + " (regle : un seul quiz par cours).");
+            throw new ConflictException("A quiz already exists for course id=" + course.getId() + " (rule: one quiz per course).");
         }
 
         Quiz quiz = Quiz.builder()
@@ -549,7 +549,7 @@ public class LearningAdminService {
                 .course(course)
                 .build();
         Quiz saved = quizRepository.save(quiz);
-        log.info("[ADMIN-LEARNING] Creation du quiz id={} titre='{}' courseId={} par adminId={}",
+        log.info("[ADMIN-LEARNING] Quiz created id={} title='{}' courseId={} by adminId={}",
                 saved.getId(), saved.getTitle(), course.getId(), admin.getId());
         return mapQuizAdmin(saved);
     }
@@ -558,13 +558,13 @@ public class LearningAdminService {
     public QuizResponse updateQuiz(Long id, QuizRequest request) {
         User admin = authenticatedUserService.getCurrentUser();
         Quiz quiz = quizRepository.findById(id)
-                .orElseThrow(() -> new ResourceNotFoundException("Quiz introuvable avec l'identifiant: " + id));
+                .orElseThrow(() -> new ResourceNotFoundException("Quiz not found with ID: " + id));
         Course course = courseRepository.findById(request.getCourseId())
-                .orElseThrow(() -> new ResourceNotFoundException("Cours introuvable avec l'identifiant: " + request.getCourseId()));
+                .orElseThrow(() -> new ResourceNotFoundException("Course not found with ID: " + request.getCourseId()));
 
         Optional<Quiz> existingForCourse = quizRepository.findByCourseId(course.getId());
         if (existingForCourse.isPresent() && !existingForCourse.get().getId().equals(id)) {
-            throw new ConflictException("Un autre quiz est deja associe au cours id=" + course.getId() + " (regle : un seul quiz par cours).");
+            throw new ConflictException("Another quiz is already linked to course id=" + course.getId() + " (rule: one quiz per course).");
         }
 
         quiz.setTitle(request.getTitle().trim());
@@ -572,7 +572,7 @@ public class LearningAdminService {
         quiz.setPassingScore(request.getPassingScore());
         quiz.setCourse(course);
         Quiz saved = quizRepository.save(quiz);
-        log.info("[ADMIN-LEARNING] Mise a jour du quiz id={} titre='{}' par adminId={}",
+        log.info("[ADMIN-LEARNING] Quiz updated id={} title='{}' by adminId={}",
                 saved.getId(), saved.getTitle(), admin.getId());
         return mapQuizAdmin(saved);
     }
@@ -581,25 +581,25 @@ public class LearningAdminService {
     public void deleteQuiz(Long id) {
         User admin = authenticatedUserService.getCurrentUser();
         Quiz quiz = quizRepository.findById(id)
-                .orElseThrow(() -> new ResourceNotFoundException("Quiz introuvable avec l'identifiant: " + id));
+                .orElseThrow(() -> new ResourceNotFoundException("Quiz not found with ID: " + id));
 
         if (quizAttemptRepository.existsByQuizId(id)) {
             throw new ConflictException(
-                    "Suppression refusee : ce quiz possede deja des tentatives d'apprenants. Archivez plutot le cours associe (PATCH /api/admin/learning/courses/"
+                    "Deletion refused: this quiz already has learner attempts. Archive the related course instead (PATCH /api/admin/learning/courses/"
                             + quiz.getCourse().getId() + "/archive).");
         }
 
         List<Question> questions = questionRepository.findByQuizIdOrderByIdAsc(id);
         questionRepository.deleteAll(questions);
         quizRepository.delete(quiz);
-        log.info("[ADMIN-LEARNING] Suppression du quiz id={} titre='{}' par adminId={}",
+        log.info("[ADMIN-LEARNING] Quiz deleted id={} title='{}' by adminId={}",
                 id, quiz.getTitle(), admin.getId());
     }
 
     @Transactional(readOnly = true)
     public List<QuestionResponse> getQuestionsByQuizForAdmin(Long quizId) {
         if (!quizRepository.existsById(quizId)) {
-            throw new ResourceNotFoundException("Quiz introuvable avec l'identifiant: " + quizId);
+            throw new ResourceNotFoundException("Quiz not found with ID: " + quizId);
         }
         return questionRepository.findByQuizIdOrderByIdAsc(quizId).stream()
                 .map(this::mapQuestionAdmin)
@@ -609,7 +609,7 @@ public class LearningAdminService {
     @Transactional(readOnly = true)
     public QuestionResponse getQuestionByIdForAdmin(Long id) {
         Question question = questionRepository.findById(id)
-                .orElseThrow(() -> new ResourceNotFoundException("Question introuvable avec l'identifiant: " + id));
+                .orElseThrow(() -> new ResourceNotFoundException("Question not found with ID: " + id));
         return mapQuestionAdmin(question);
     }
 
@@ -617,7 +617,7 @@ public class LearningAdminService {
     public QuestionResponse createQuestion(QuestionRequest request) {
         User admin = authenticatedUserService.getCurrentUser();
         Quiz quiz = quizRepository.findById(request.getQuizId())
-                .orElseThrow(() -> new ResourceNotFoundException("Quiz introuvable avec l'identifiant: " + request.getQuizId()));
+                .orElseThrow(() -> new ResourceNotFoundException("Quiz not found with ID: " + request.getQuizId()));
 
         validateCorrectOptionPopulated(request);
 
@@ -635,7 +635,7 @@ public class LearningAdminService {
                 .quiz(quiz)
                 .build();
         Question saved = questionRepository.save(question);
-        log.info("[ADMIN-LEARNING] Creation de la question id={} quizId={} par adminId={}",
+        log.info("[ADMIN-LEARNING] Question created id={} quizId={} by adminId={}",
                 saved.getId(), quiz.getId(), admin.getId());
         return mapQuestionAdmin(saved);
     }
@@ -644,9 +644,9 @@ public class LearningAdminService {
     public QuestionResponse updateQuestion(Long id, QuestionRequest request) {
         User admin = authenticatedUserService.getCurrentUser();
         Question question = questionRepository.findById(id)
-                .orElseThrow(() -> new ResourceNotFoundException("Question introuvable avec l'identifiant: " + id));
+                .orElseThrow(() -> new ResourceNotFoundException("Question not found with ID: " + id));
         Quiz quiz = quizRepository.findById(request.getQuizId())
-                .orElseThrow(() -> new ResourceNotFoundException("Quiz introuvable avec l'identifiant: " + request.getQuizId()));
+                .orElseThrow(() -> new ResourceNotFoundException("Quiz not found with ID: " + request.getQuizId()));
 
         validateCorrectOptionPopulated(request);
 
@@ -662,7 +662,7 @@ public class LearningAdminService {
         question.setCorrectOption(request.getCorrectOption());
         question.setQuiz(quiz);
         Question saved = questionRepository.save(question);
-        log.info("[ADMIN-LEARNING] Mise a jour de la question id={} quizId={} par adminId={}",
+        log.info("[ADMIN-LEARNING] Question updated id={} quizId={} by adminId={}",
                 saved.getId(), quiz.getId(), admin.getId());
         return mapQuestionAdmin(saved);
     }
@@ -671,12 +671,12 @@ public class LearningAdminService {
     public List<QuestionResponse> reorderQuestions(Long quizId, ReorderRequest request) {
         User admin = authenticatedUserService.getCurrentUser();
         if (!quizRepository.existsById(quizId)) {
-            throw new ResourceNotFoundException("Quiz introuvable avec l'identifiant: " + quizId);
+            throw new ResourceNotFoundException("Quiz not found with ID: " + quizId);
         }
 
         if (quizAttemptRepository.existsByQuizId(quizId)) {
             throw new ConflictException(
-                    "Reordonnancement refuse : ce quiz possede deja des tentatives d'apprenants referencant les identifiants de questions.");
+                    "Reordering refused: this quiz already has learner attempts that reference the question IDs.");
         }
 
         List<Question> questions = questionRepository.findByQuizIdOrderByIdAsc(quizId);
@@ -684,12 +684,12 @@ public class LearningAdminService {
 
         Set<Long> uniqueRequested = new HashSet<>(orderedIds);
         if (uniqueRequested.size() != orderedIds.size()) {
-            throw new BadRequestException("La liste de reordonnancement contient des identifiants de questions dupliques.");
+            throw new BadRequestException("The reorder list contains duplicate question IDs.");
         }
 
         Set<Long> actualIds = questions.stream().map(Question::getId).collect(Collectors.toSet());
         if (!actualIds.equals(uniqueRequested)) {
-            throw new BadRequestException("La liste orderedIds doit contenir exactement tous les identifiants des questions du quiz (attendus: " + actualIds + ").");
+            throw new BadRequestException("The orderedIds list must contain exactly all the question IDs of the quiz (expected: " + actualIds + ").");
         }
 
         Map<Long, Question> questionById = questions.stream().collect(Collectors.toMap(Question::getId, q -> q));
@@ -728,7 +728,7 @@ public class LearningAdminService {
         }
         questionRepository.saveAllAndFlush(questions);
 
-        log.info("[ADMIN-LEARNING] Reordonnancement des questions du quiz id={} (ordre={}) par adminId={}",
+        log.info("[ADMIN-LEARNING] Questions reordered for quiz id={} (order={}) by adminId={}",
                 quizId, orderedIds, admin.getId());
 
         return questionRepository.findByQuizIdOrderByIdAsc(quizId).stream()
@@ -740,16 +740,16 @@ public class LearningAdminService {
     public void deleteQuestion(Long id) {
         User admin = authenticatedUserService.getCurrentUser();
         Question question = questionRepository.findById(id)
-                .orElseThrow(() -> new ResourceNotFoundException("Question introuvable avec l'identifiant: " + id));
+                .orElseThrow(() -> new ResourceNotFoundException("Question not found with ID: " + id));
 
         Long quizId = question.getQuiz().getId();
         if (quizAttemptRepository.existsByQuizId(quizId)) {
             throw new ConflictException(
-                    "Suppression refusee : le quiz associe possede deja des tentatives d'apprenants. Archivez plutot le cours associe.");
+                    "Deletion refused: the related quiz already has learner attempts. Archive the related course instead.");
         }
 
         questionRepository.delete(question);
-        log.info("[ADMIN-LEARNING] Suppression de la question id={} par adminId={}", id, admin.getId());
+        log.info("[ADMIN-LEARNING] Question deleted id={} by adminId={}", id, admin.getId());
     }
 
     // =========================================================================
@@ -900,7 +900,7 @@ public class LearningAdminService {
                 .sum();
         List<AdminPlatformActivityItemResponse> recentActivity = buildGlobalRecentActivity(allEnrollments);
 
-        log.info("[ADMIN-LEARNING] Consultation des statistiques globales par adminId={}", admin.getId());
+        log.info("[ADMIN-LEARNING] Overall statistics viewed by adminId={}", admin.getId());
 
         return AdminLearningStatsResponse.builder()
                 .learners(learnerStats)
@@ -951,7 +951,7 @@ public class LearningAdminService {
     @Transactional(readOnly = true)
     public AdminCandidateDetailResponse getCandidateDetailForAdmin(Long userId) {
         User user = userRepository.findById(userId)
-                .orElseThrow(() -> new ResourceNotFoundException("Candidat introuvable avec l'identifiant: " + userId));
+                .orElseThrow(() -> new ResourceNotFoundException("Candidate not found with ID: " + userId));
 
         UserProgressResponse progress = progressionService.getUserProgressForAdmin(user);
         List<Enrollment> enrollments = enrollmentRepository.findAllByUserIdWithPath(userId);
@@ -971,7 +971,7 @@ public class LearningAdminService {
                     LocalDateTime certifiedAt = certified ? certificationService.getPathCompletionDate(userId, p.getId()) : e.getCertifiedAt();
                     return CandidateEnrollmentItemResponse.builder()
                             .pathId(p != null ? p.getId() : null)
-                            .pathTitle(p != null ? p.getTitle() : "Parcours")
+                            .pathTitle(p != null ? p.getTitle() : "Path")
                             .status(e.getStatus() != null ? e.getStatus().name() : null)
                             .progressPercent(e.getProgress() != null ? e.getProgress() : zeroScale2())
                             .completedLessonsCount(e.getCompletedLessons() != null ? e.getCompletedLessons().size() : 0)
@@ -1045,7 +1045,7 @@ public class LearningAdminService {
     @Transactional(readOnly = true)
     public List<AdminChallengeParticipationResponse> getChallengeParticipationsForAdmin(String challengeCode) {
         ChallengeCatalog.ChallengeDefinition def = ChallengeCatalog.findByCode(challengeCode)
-                .orElseThrow(() -> new ResourceNotFoundException("Defi introuvable: " + challengeCode));
+                .orElseThrow(() -> new ResourceNotFoundException("Challenge not found: " + challengeCode));
 
         List<ScenarioSession> sessions = scenarioSessionRepository.findAll().stream()
                 .filter(s -> s.getScenarioCode() != null && s.getScenarioCode().equalsIgnoreCase(def.getTargetScenarioCode()))
@@ -1073,7 +1073,7 @@ public class LearningAdminService {
     @Transactional
     public AdminChallengeOverviewResponse updateChallengeConfigForAdmin(String challengeCode, AdminChallengeConfigRequest req) {
         ChallengeCatalog.ChallengeDefinition def = ChallengeCatalog.findByCode(challengeCode)
-                .orElseThrow(() -> new ResourceNotFoundException("Defi introuvable: " + challengeCode));
+                .orElseThrow(() -> new ResourceNotFoundException("Challenge not found: " + challengeCode));
 
         ChallengeCatalog.ChallengeRuntimeConfig cfg = ChallengeCatalog.ChallengeRuntimeConfig.builder()
                 .title(req.getTitle())
@@ -1091,7 +1091,7 @@ public class LearningAdminService {
                 .build();
 
         ChallengeCatalog.updateConfig(def.getCode(), cfg);
-        log.info("[ADMIN-LEARNING] Mise a jour configuration defi code={} active={}", def.getCode(), req.getActive());
+        log.info("[ADMIN-LEARNING] Challenge configuration updated code={} active={}", def.getCode(), req.getActive());
         return buildChallengeOverviews().stream()
                 .filter(c -> c.getCode().equalsIgnoreCase(def.getCode()))
                 .findFirst()
@@ -1208,7 +1208,7 @@ public class LearningAdminService {
             if (e.getEnrollmentDate() != null) {
                 feed.add(AdminPlatformActivityItemResponse.builder()
                         .type("ENROLLMENT")
-                        .title("Inscription : " + (e.getPath() != null ? e.getPath().getTitle() : "Parcours"))
+                        .title("Enrolment: " + (e.getPath() != null ? e.getPath().getTitle() : "Path"))
                         .status(e.getStatus() != null ? e.getStatus().name() : "IN_PROGRESS")
                         .score(e.getProgress())
                         .timestamp(e.getEnrollmentDate())
@@ -1255,7 +1255,7 @@ public class LearningAdminService {
                         .type("ENROLLMENT")
                         .userId(userId)
                         .candidateName(candidateName)
-                        .title("Inscription : " + (e.getPath() != null ? e.getPath().getTitle() : "Parcours"))
+                        .title("Enrolment: " + (e.getPath() != null ? e.getPath().getTitle() : "Path"))
                         .status(e.getStatus() != null ? e.getStatus().name() : null)
                         .score(e.getProgress())
                         .timestamp(e.getEnrollmentDate())
@@ -1306,7 +1306,7 @@ public class LearningAdminService {
     public PathDetailStatsResponse getPathDetailStats(Long pathId) {
         User admin = authenticatedUserService.getCurrentUser();
         LearningPath path = learningPathRepository.findById(pathId)
-                .orElseThrow(() -> new ResourceNotFoundException("Parcours introuvable avec l'identifiant: " + pathId));
+                .orElseThrow(() -> new ResourceNotFoundException("Path not found with ID: " + pathId));
 
         Map<Long, Long> enrolledByPath = new HashMap<>();
         for (Object[] row : enrollmentRepository.countEnrollmentsByPathGrouped()) {
@@ -1362,7 +1362,7 @@ public class LearningAdminService {
 
         ScenarioStatsGroupResponse scenarioGroup = buildScenarioStatsGroup(scenarioCodesForPath);
 
-        log.info("[ADMIN-LEARNING] Consultation des statistiques detaillees du parcours id={} par adminId={}",
+        log.info("[ADMIN-LEARNING] Detailed statistics viewed for path id={} by adminId={}",
                 pathId, admin.getId());
 
         return PathDetailStatsResponse.builder()
@@ -1664,7 +1664,7 @@ public class LearningAdminService {
     private void validateCorrectOptionPopulated(QuestionRequest request) {
         AnswerChoice choice = request.getCorrectOption();
         if (choice == null) {
-            throw new BadRequestException("La bonne reponse (correctOption) est obligatoire.");
+            throw new BadRequestException("The correct answer (correctOption) is required.");
         }
         String selectedText = switch (choice) {
             case A -> request.getOptionA();
@@ -1674,7 +1674,7 @@ public class LearningAdminService {
         };
         if (selectedText == null || selectedText.isBlank()) {
             throw new BadRequestException(
-                    "Validation refusee : la bonne reponse indiquee (" + choice + ") correspond a un choix vide ou non renseigne.");
+                    "Validation refused: the specified correct answer (" + choice + ") points to an empty or missing option.");
         }
     }
 
@@ -1682,17 +1682,17 @@ public class LearningAdminService {
         long lessonCount = lessonRepository.countByCourseId(course.getId());
         if (lessonCount == 0) {
             throw new BadRequestException(
-                    "Publication refusee : le cours '" + course.getTitle() + "' est incomplet (il doit contenir au moins une lecon).");
+                    "Publication refused: the course '" + course.getTitle() + "' is incomplete (it must contain at least one lesson).");
         }
         Optional<Quiz> quizOpt = quizRepository.findByCourseId(course.getId());
         if (quizOpt.isEmpty()) {
             throw new BadRequestException(
-                    "Publication refusee : le cours '" + course.getTitle() + "' est incomplet (il doit posseder un quiz d'evaluation).");
+                    "Publication refused: the course '" + course.getTitle() + "' is incomplete (it must have an assessment quiz).");
         }
         List<Question> questions = questionRepository.findByQuizIdOrderByIdAsc(quizOpt.get().getId());
         if (questions.isEmpty()) {
             throw new BadRequestException(
-                    "Publication refusee : le quiz du cours '" + course.getTitle() + "' est incomplet (il doit contenir au moins une question).");
+                    "Publication refused: the quiz for course '" + course.getTitle() + "' is incomplete (it must contain at least one question).");
         }
     }
 
@@ -1700,7 +1700,7 @@ public class LearningAdminService {
         List<Course> publishedCourses = courseRepository.findByPathIdAndStatusOrderByPositionAsc(path.getId(), PublishStatus.PUBLISHED);
         if (publishedCourses.isEmpty()) {
             throw new BadRequestException(
-                    "Publication refusee : le parcours '" + path.getTitle() + "' doit contenir au moins un cours publie (PUBLISHED).");
+                    "Publication refused: the path '" + path.getTitle() + "' must contain at least one published course (PUBLISHED).");
         }
         for (Course course : publishedCourses) {
             assertCourseCompleteForPublication(course);

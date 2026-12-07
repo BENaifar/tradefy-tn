@@ -132,17 +132,17 @@ public class LearningCertificationServiceImpl {
     public PathCertificateResponse getCertificate(Long pathId) {
         User currentUser = authenticatedUserService.getCurrentUser();
         LearningPath path = learningPathRepository.findById(pathId)
-                .orElseThrow(() -> new ResourceNotFoundException("Parcours introuvable avec l'identifiant: " + pathId));
+                .orElseThrow(() -> new ResourceNotFoundException("Path not found with ID: " + pathId));
 
         if (!hasCompletedPath(currentUser.getId(), pathId)) {
-            log.warn("Tentative d'acces au certificat refusee pour userId={} sur pathId={}", currentUser.getId(),
+            log.warn("Certificate access attempt refused for userId={} on pathId={}", currentUser.getId(),
                     pathId);
             throw new AccessDeniedException(
-                    "Parcours non termine (incomplet) : inscrivez-vous, terminez les leçons publiées, réussissez chaque quiz présent et chaque scénario obligatoire pour obtenir le certificat.");
+                    "Path not completed: enrol, finish the published lessons, and pass every quiz and every required scenario to earn the certificate.");
         }
 
         Enrollment enrollment = enrollmentRepository.findByUserIdAndPathId(currentUser.getId(), pathId)
-                .orElseThrow(() -> new AccessDeniedException("Inscription au parcours requise pour obtenir le certificat."));
+                .orElseThrow(() -> new AccessDeniedException("You must enrol in the path to earn the certificate."));
         if (enrollment.getCertifiedAt() == null) {
             enrollment.setCertifiedAt(LocalDateTime.now());
             enrollmentRepository.save(enrollment);
@@ -153,11 +153,11 @@ public class LearningCertificationServiceImpl {
 
         String learnerName = (currentUser.getFirstName() != null ? currentUser.getFirstName() : "") + " "
                 + (currentUser.getLastName() != null ? currentUser.getLastName() : "");
-        learnerName = learnerName.trim().isEmpty() ? "Apprenant" : learnerName.trim();
+        learnerName = learnerName.trim().isEmpty() ? "Learner" : learnerName.trim();
 
         String deterministicCode = generateCertificateCode(currentUser.getId(), pathId, completedAt);
 
-        log.info("Certificat genere pour userId={} sur parcours '{}'", currentUser.getId(), path.getTitle());
+        log.info("Certificate generated for userId={} on path '{}'", currentUser.getId(), path.getTitle());
 
         return PathCertificateResponse.builder()
                 .learnerName(learnerName)
@@ -269,7 +269,7 @@ public class LearningCertificationServiceImpl {
     private String formatLearnerDisplayName(User user) {
         String firstName = user.getFirstName() != null && !user.getFirstName().isBlank()
                 ? user.getFirstName().trim()
-                : "Apprenant";
+                : "Learner";
         String lastInitial = "";
         if (user.getLastName() != null && !user.getLastName().isBlank()) {
             lastInitial = " " + Character.toUpperCase(user.getLastName().trim().charAt(0)) + ".";

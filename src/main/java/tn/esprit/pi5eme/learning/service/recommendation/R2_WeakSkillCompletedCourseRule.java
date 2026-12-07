@@ -46,29 +46,29 @@ public class R2_WeakSkillCompletedCourseRule implements RecommendationRule {
                             .targetType("QUIZ")
                             .targetId(course.getId())
                             .targetCode(null)
-                            .title("Repasser le Quiz : " + course.getTitle())
-                            .targetTitle("Repasser le Quiz : " + course.getTitle())
+                            .title("Retake the Quiz: " + course.getTitle())
+                            .targetTitle("Retake the Quiz: " + course.getTitle())
                             .priority(2)
                             .targetedSkill(cat)
                             .currentMasteryScore(detail.getMastery())
-                            .reason(String.format("Ton score de maîtrise est de %s %% sur %s malgré la complétion du cours. Repasser le quiz permettra de consolider tes réflexes (seuil requis : 75 %%).",
+                            .reason(String.format("Your mastery score is %s%% in %s despite completing the course. Retaking the quiz will help consolidate your reflexes (required threshold: 75%%).",
                                     detail.getMastery(), cat))
                             .factors(List.of(
                                     RecommendationFactorResponse.builder()
-                                            .name("Score de maîtrise résiduel")
+                                            .name("Remaining mastery score")
                                             .value(detail.getMastery())
                                             .threshold(BigDecimal.valueOf(75.00))
                                             .impact(FactorImpact.HIGH)
                                             .build(),
                                     RecommendationFactorResponse.builder()
-                                            .name("Complétion du cours")
+                                            .name("Course completion")
                                             .value(BigDecimal.valueOf(100.00))
                                             .threshold(BigDecimal.valueOf(100.00))
                                             .impact(FactorImpact.MEDIUM)
                                             .build()
                             ))
-                            .expectedBenefit("Amélioration du score de rétention et ancrage des réflexes d'analyse sur " + cat + ".")
-                            .whatIf("Repasser le quiz évitera que ces lacunes ne vous pénalisent lors des scénarios de simulation avancés.")
+                            .expectedBenefit("Better retention and stronger analysis reflexes in " + cat + ".")
+                            .whatIf("Retaking the quiz will stop these gaps from holding you back in the advanced simulation scenarios.")
                             .build());
                 }
             }

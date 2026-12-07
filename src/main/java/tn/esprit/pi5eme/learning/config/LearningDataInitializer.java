@@ -43,16 +43,16 @@ public class LearningDataInitializer implements CommandLineRunner {
                 // Keep demo learner/session fixtures opt-in, while allowing the learning
                 // catalogue to receive idempotent course additions on existing databases.
                 if (learningPathRepository.count() == 0 && !seedDemoData) {
-                        log.info("Catalogue Learning vide : les donnees de demonstration restent desactivees.");
+                        log.info("Learning catalogue empty: demo data remains disabled.");
                         return;
                 }
                 if (learningPathRepository.count() == 0) {
-                        log.info("Initialisation du catalogue de formation de la Trading Academy...");
+                        log.info("Initialising the Trading Academy training catalogue...");
 
                         // 1. Parcours Fondamental
                         LearningPath path1 = learningPathRepository.save(LearningPath.builder()
-                                        .title("Trading Academy : Fondations de Salle de Marche")
-                                        .description("Parcours professionnel certifiant pour maitriser la microstructure des marches et la gestion du risque.")
+                                        .title("Trading Academy: Trading Floor Foundations")
+                                        .description("A certified professional path to master market microstructure and risk management.")
                                         .level(DifficultyLevel.BEGINNER)
                                         .status(PublishStatus.PUBLISHED)
                                         .build());
@@ -60,8 +60,8 @@ public class LearningDataInitializer implements CommandLineRunner {
                         // 2. Cours 1 : Microstructure (Position 1, debloque d'office)
                         Course course1 = courseRepository.save(Course.builder()
                                         .code("COURSE_MARKET_BASICS")
-                                        .title("Microstructure des Marches et Carnet d'Ordres")
-                                        .description("Fonctionnement du carnet d'ordres, dynamique des prix, spread et slippage.")
+                                        .title("Market Microstructure and the Order Book")
+                                        .description("How the order book works, price dynamics, spread and slippage.")
                                         .difficulty(DifficultyLevel.BEGINNER)
                                         .duration(45)
                                         .status(PublishStatus.PUBLISHED)
@@ -71,23 +71,23 @@ public class LearningDataInitializer implements CommandLineRunner {
                                         .build());
 
                         lessonRepository.save(Lesson.builder()
-                                        .title("Mecanismes du Carnet d'Ordres et Liquidite")
-                                        .content("Le carnet d'ordres centralise en continu les intentions d'achat (Bid) et de vente (Ask). Le meilleur Bid represente le prix le plus eleve qu'un acheteur est pret a payer.")
+                                        .title("Order Book Mechanics and Liquidity")
+                                        .content("The order book continuously centralises buying intentions (Bid) and selling intentions (Ask). The best Bid is the highest price a buyer is willing to pay.")
                                         .resourceUrl("https://academy.esprit.tn/resources/order_book_guide.pdf")
                                         .position(1)
                                         .course(course1)
                                         .build());
 
                         lessonRepository.save(Lesson.builder()
-                                        .title("Ordres a Cours Limite vs Ordres au Marche")
-                                        .content("Un ordre au marche execute immediatement au meilleur prix disponible mais consomme de la liquidite. Un ordre a cours limite apporte de la liquidite au carnet.")
+                                        .title("Limit Orders vs Market Orders")
+                                        .content("A market order executes immediately at the best available price but consumes liquidity. A limit order adds liquidity to the book.")
                                         .resourceUrl("https://academy.esprit.tn/resources/orders_cheatsheet.pdf")
                                         .position(2)
                                         .course(course1)
                                         .build());
 
                         Quiz quiz1 = quizRepository.save(Quiz.builder()
-                                        .title("Evaluation : Microstructure et Carnet d'Ordres")
+                                        .title("Assessment: Microstructure and the Order Book")
                                         .duration(15)
                                         .passingScore(new BigDecimal("75.00"))
                                         .course(course1)
@@ -95,85 +95,85 @@ public class LearningDataInitializer implements CommandLineRunner {
 
                         // 6 questions pour MARKET_BASICS (Difficultes variees)
                         questionRepository.save(Question.builder()
-                                        .content("Que represente le Spread dans un carnet d'ordres ?")
+                                        .content("What does the spread represent in an order book?")
                                         .type(QuestionType.SINGLE_CHOICE)
                                         .difficulty(DifficultyLevel.BEGINNER)
-                                        .explanation("Le spread est la difference exacte entre le cours le plus bas auquel un vendeur accepte de vendre (Ask) et le cours le plus haut qu'un acheteur offre (Bid).")
+                                        .explanation("The spread is the exact difference between the lowest price at which a seller agrees to sell (Ask) and the highest price a buyer offers (Bid).")
                                         .skillCategory(SkillCategory.MARKET_BASICS)
-                                        .optionA("La moyenne des volumes echanges")
-                                        .optionB("L'ecart entre le meilleur prix vendeur (Ask) et le meilleur prix acheteur (Bid)")
-                                        .optionC("Le montant des commissions de courtage")
-                                        .optionD("La volatilite quotidienne de l'actif")
+                                        .optionA("The average traded volume")
+                                        .optionB("The gap between the best selling price (Ask) and the best buying price (Bid)")
+                                        .optionC("The amount of brokerage commissions")
+                                        .optionD("The asset's daily volatility")
                                         .correctOption(AnswerChoice.B)
                                         .quiz(quiz1)
                                         .build());
 
                         questionRepository.save(Question.builder()
-                                        .content("Quel ordre apporte de la liquidite au carnet de cotation ?")
+                                        .content("Which order adds liquidity to the order book?")
                                         .type(QuestionType.SINGLE_CHOICE)
                                         .difficulty(DifficultyLevel.BEGINNER)
-                                        .explanation("Un ordre limite se place dans le carnet d'ordres en attente d'une contrepartie : il fournit donc de la liquidite (Maker).")
+                                        .explanation("A limit order rests in the order book while it waits for a counterparty, so it provides liquidity (Maker).")
                                         .skillCategory(SkillCategory.MARKET_BASICS)
-                                        .optionA("L'ordre au marche (Market Order)")
-                                        .optionB("L'ordre Stop Loss declenche")
-                                        .optionC("L'ordre a cours limite (Limit Order)")
-                                        .optionD("L'ordre d'annulation")
+                                        .optionA("The market order")
+                                        .optionB("The triggered stop-loss order")
+                                        .optionC("The limit order")
+                                        .optionD("The cancellation order")
                                         .correctOption(AnswerChoice.C)
                                         .quiz(quiz1)
                                         .build());
 
                         questionRepository.save(Question.builder()
-                                        .content("Quel est l'impact d'un ordre au marche (Market Order) agressif de grande taille ?")
+                                        .content("What is the impact of a large, aggressive market order?")
                                         .type(QuestionType.SINGLE_CHOICE)
                                         .difficulty(DifficultyLevel.INTERMEDIATE)
-                                        .explanation("Un ordre agressif de grande taille consomme la liquidite disponible sur plusieurs niveaux de prix, provoquant un glissement de cours (slippage).")
+                                        .explanation("A large aggressive order consumes the available liquidity across several price levels, causing the price to slip (slippage).")
                                         .skillCategory(SkillCategory.MARKET_BASICS)
-                                        .optionA("Il ameliore le spread")
-                                        .optionB("Il provoque un slippage en consommant plusieurs niveaux du carnet")
-                                        .optionC("Il est execute obligatoirement au cours de cloture de la veille")
-                                        .optionD("Il annule les ordres limites en attente")
+                                        .optionA("It tightens the spread")
+                                        .optionB("It causes slippage by consuming several levels of the book")
+                                        .optionC("It must be executed at the previous day's closing price")
+                                        .optionD("It cancels pending limit orders")
                                         .correctOption(AnswerChoice.B)
                                         .quiz(quiz1)
                                         .build());
 
                         questionRepository.save(Question.builder()
-                                        .content("Dans un marche d'actions ou de devises, que designe la 'profondeur de marche' (Market Depth) ?")
+                                        .content("In an equity or currency market, what does 'market depth' refer to?")
                                         .type(QuestionType.SINGLE_CHOICE)
                                         .difficulty(DifficultyLevel.INTERMEDIATE)
-                                        .explanation("La profondeur mesure le volume total d'ordres limites presents a differents niveaux de prix au-dessus du Ask et en-dessous du Bid.")
+                                        .explanation("Depth measures the total volume of limit orders resting at different price levels above the Ask and below the Bid.")
                                         .skillCategory(SkillCategory.MARKET_BASICS)
-                                        .optionA("Le nombre total d'instruments cotes")
-                                        .optionB("La quantite de titres disponibles a l'achat et a la vente a differents niveaux de prix")
-                                        .optionC("L'amplitude de variation maximale autorisee en une seance")
-                                        .optionD("Le pourcentage de positions a effet de levier")
+                                        .optionA("The total number of listed instruments")
+                                        .optionB("The quantity of securities available to buy and sell at different price levels")
+                                        .optionC("The maximum price range allowed in a single session")
+                                        .optionD("The percentage of leveraged positions")
                                         .correctOption(AnswerChoice.B)
                                         .quiz(quiz1)
                                         .build());
 
                         questionRepository.save(Question.builder()
-                                        .content("Qu'est-ce qu'une manipulation de carnet de type 'Spoofing' ?")
+                                        .content("What is 'spoofing' order book manipulation?")
                                         .type(QuestionType.SINGLE_CHOICE)
                                         .difficulty(DifficultyLevel.ADVANCED)
-                                        .explanation("Le spoofing consiste a placer de faux ordres de grande taille sans intention de les executer, dans le but d'induire en erreur les autres acteurs sur la pression acheteuse ou vendeuse.")
+                                        .explanation("Spoofing means placing large fake orders with no intention of executing them, in order to mislead other participants about buying or selling pressure.")
                                         .skillCategory(SkillCategory.MARKET_BASICS)
-                                        .optionA("Placer de faux ordres volumineux sans intention d'execution pour fausser la perception de la liquidite")
-                                        .optionB("Acheter et vendre simultanement le meme actif sur deux plateformes pour arbitrer")
-                                        .optionC("Cloturer automatiquement une position a perte")
-                                        .optionD("Calculer le prix moyen pondere par le volume (VWAP)")
+                                        .optionA("Placing large fake orders with no intention to execute, to distort the perception of liquidity")
+                                        .optionB("Buying and selling the same asset simultaneously on two platforms to arbitrage")
+                                        .optionC("Automatically closing a losing position")
+                                        .optionD("Calculating the volume-weighted average price (VWAP)")
                                         .correctOption(AnswerChoice.A)
                                         .quiz(quiz1)
                                         .build());
 
                         questionRepository.save(Question.builder()
-                                        .content("Quel phenomene observe-t-on lors d'une 'chasse a la liquidite' (Stop Hunt) sous un support cle ?")
+                                        .content("What happens during a 'liquidity grab' (stop hunt) below a key support?")
                                         .type(QuestionType.SINGLE_CHOICE)
                                         .difficulty(DifficultyLevel.ADVANCED)
-                                        .explanation("Le cours casse brievement le support pour declencher les Stop-Loss vendeurs des traders particuliers, permettant aux operateurs institutionnels d'absorber la liquidite a prix avantageux.")
+                                        .explanation("Price briefly breaks the support to trigger retail traders' sell stop-losses, allowing institutional players to absorb that liquidity at a favourable price.")
                                         .skillCategory(SkillCategory.MARKET_BASICS)
-                                        .optionA("Une cloture definitive de la cotation de l'actif")
-                                        .optionB("Une meche basse qui declenche les ordres Stop-Loss avant une vive reintegration du support")
-                                        .optionC("Une baisse automatique des taux directeurs")
-                                        .optionD("Une annulation des ordres d'achat par la chambre de compensation")
+                                        .optionA("The asset is permanently delisted")
+                                        .optionB("A lower wick that triggers stop-loss orders before price sharply reclaims the support")
+                                        .optionC("An automatic cut in policy rates")
+                                        .optionD("The clearing house cancels buy orders")
                                         .correctOption(AnswerChoice.B)
                                         .quiz(quiz1)
                                         .build());
@@ -181,8 +181,8 @@ public class LearningDataInitializer implements CommandLineRunner {
                         // 3. Cours 2 : Gestion du Risque (Position 2, necessite quiz 1 valide)
                         Course course2 = courseRepository.save(Course.builder()
                                         .code("COURSE_RISK_MANAGEMENT")
-                                        .title("Gestion du Risque et Money Management")
-                                        .description("Maitrise du dimensionnement de position (Position Sizing), des Stop-Loss et du ratio Risk/Reward.")
+                                        .title("Risk and Money Management")
+                                        .description("Mastering position sizing, stop-losses and the risk/reward ratio.")
                                         .difficulty(DifficultyLevel.INTERMEDIATE)
                                         .duration(60)
                                         .status(PublishStatus.PUBLISHED)
@@ -192,15 +192,15 @@ public class LearningDataInitializer implements CommandLineRunner {
                                         .build());
 
                         lessonRepository.save(Lesson.builder()
-                                        .title("La Regle d'Or des 1% de Risque par Trade")
-                                        .content("Ne risquez jamais plus de 1% a 2% de votre capital total sur une seule transaction, quelle que soit votre conviction.")
+                                        .title("The Golden Rule: 1% Risk per Trade")
+                                        .content("Never risk more than 1% to 2% of your total capital on a single trade, however strong your conviction.")
                                         .resourceUrl("https://academy.esprit.tn/resources/risk_sizing_calculator.xlsx")
                                         .position(1)
                                         .course(course2)
                                         .build());
 
                         Quiz quiz2 = quizRepository.save(Quiz.builder()
-                                        .title("Evaluation : Gestion du Risque Avancee")
+                                        .title("Assessment: Advanced Risk Management")
                                         .duration(20)
                                         .passingScore(new BigDecimal("75.00"))
                                         .course(course2)
@@ -208,85 +208,85 @@ public class LearningDataInitializer implements CommandLineRunner {
 
                         // 6 questions pour RISK_MANAGEMENT (Difficultes variees)
                         questionRepository.save(Question.builder()
-                                        .content("Sur un compte de 100 000 EUR avec une regle stricte de 1% de risque par trade, quelle est votre perte maximale admissible ?")
+                                        .content("On a EUR 100,000 account with a strict 1% risk-per-trade rule, what is your maximum acceptable loss?")
                                         .type(QuestionType.SINGLE_CHOICE)
                                         .difficulty(DifficultyLevel.BEGINNER)
-                                        .explanation("1% de 100 000 EUR equivaut a 1 000 EUR de perte maximale acceptee sur le trade en cas de toucher du Stop-Loss.")
+                                        .explanation("1% of EUR 100,000 equals a maximum accepted loss of EUR 1,000 on the trade if the stop-loss is hit.")
                                         .skillCategory(SkillCategory.RISK_MANAGEMENT)
-                                        .optionA("500 EUR")
-                                        .optionB("1 000 EUR")
-                                        .optionC("2 500 EUR")
-                                        .optionD("10 000 EUR")
+                                        .optionA("EUR 500")
+                                        .optionB("EUR 1,000")
+                                        .optionC("EUR 2,500")
+                                        .optionD("EUR 10,000")
                                         .correctOption(AnswerChoice.B)
                                         .quiz(quiz2)
                                         .build());
 
                         questionRepository.save(Question.builder()
-                                        .content("Si votre capital est de 50 000 EUR, que vous visez un gain de 1 500 EUR avec un risque de 500 EUR, quel est votre ratio Risk/Reward ?")
+                                        .content("If your capital is EUR 50,000 and you target a EUR 1,500 gain while risking EUR 500, what is your risk/reward ratio?")
                                         .type(QuestionType.SINGLE_CHOICE)
                                         .difficulty(DifficultyLevel.BEGINNER)
-                                        .explanation("Le ratio Risk/Reward compare le gain espere (1500 EUR) au risque encouru (500 EUR), soit un ratio favorable de 1:3.")
+                                        .explanation("The risk/reward ratio compares the expected gain (EUR 1,500) with the risk taken (EUR 500): a favourable 1:3 ratio.")
                                         .skillCategory(SkillCategory.RISK_MANAGEMENT)
                                         .optionA("1:1")
                                         .optionB("1:2")
-                                        .optionC("1:3 (Gain potentiel 3 fois superieur au risque)")
-                                        .optionD("3:1 (Perte potentielle 3 fois superieure au gain)")
+                                        .optionC("1:3 (potential gain three times the risk)")
+                                        .optionD("3:1 (potential loss three times the gain)")
                                         .correctOption(AnswerChoice.C)
                                         .quiz(quiz2)
                                         .build());
 
                         questionRepository.save(Question.builder()
-                                        .content("Que mesure le 'Drawdown maximal' (Maximum Drawdown) d'un compte de trading ?")
+                                        .content("What does a trading account's 'maximum drawdown' measure?")
                                         .type(QuestionType.SINGLE_CHOICE)
                                         .difficulty(DifficultyLevel.INTERMEDIATE)
-                                        .explanation("Le Drawdown maximal mesure la plus forte baisse en pourcentage depuis un pic historique de capital jusqu'au creux suivant, avant rebond.")
+                                        .explanation("Maximum drawdown measures the largest percentage decline from a capital peak to the following trough, before a recovery.")
                                         .skillCategory(SkillCategory.RISK_MANAGEMENT)
-                                        .optionA("La perte maximale historique entre le sommet le plus haut et le creux le plus bas")
-                                        .optionB("Le rendement mensuel moyen du portefeuille")
-                                        .optionC("Le volume de commissions annuel reverse au broker")
-                                        .optionD("Le nombre de trades consecutifs gagnants")
+                                        .optionA("The largest historical loss between the highest peak and the lowest trough")
+                                        .optionB("The portfolio's average monthly return")
+                                        .optionC("The annual amount of commissions paid to the broker")
+                                        .optionD("The number of consecutive winning trades")
                                         .correctOption(AnswerChoice.A)
                                         .quiz(quiz2)
                                         .build());
 
                         questionRepository.save(Question.builder()
-                                        .content("Pourquoi l'effet de levier excessif est-il considere comme un accelerateur de ruine ?")
+                                        .content("Why is excessive leverage considered an accelerator of ruin?")
                                         .type(QuestionType.SINGLE_CHOICE)
                                         .difficulty(DifficultyLevel.INTERMEDIATE)
-                                        .explanation("Un fort levier reduit la marge disponible requise : une variation minime adverse declenche un appel de marge et la liquidation automatique.")
+                                        .explanation("High leverage reduces the required margin: a minimal adverse move triggers a margin call and automatic liquidation.")
                                         .skillCategory(SkillCategory.RISK_MANAGEMENT)
-                                        .optionA("Parce qu'il augmente artificiellement les taux directeurs de la banque centrale")
-                                        .optionB("Parce qu'une faible variation defavorable suffit a liquider l'ensemble de la marge du compte")
-                                        .optionC("Parce qu'il interdit le placement d'ordres Stop-Loss protecteurs")
-                                        .optionD("Parce qu'il ralentit la vitesse d'execution des ordres limites")
+                                        .optionA("Because it artificially raises the central bank's policy rates")
+                                        .optionB("Because a small adverse move is enough to wipe out the account's entire margin")
+                                        .optionC("Because it prevents placing protective stop-loss orders")
+                                        .optionD("Because it slows down the execution of limit orders")
                                         .correctOption(AnswerChoice.B)
                                         .quiz(quiz2)
                                         .build());
 
                         questionRepository.save(Question.builder()
-                                        .content("Comment calculer la taille optimale de position en actions pour un risque de 500 EUR avec entree a 50 EUR et Stop-Loss a 48 EUR ?")
+                                        .content("How do you calculate the optimal position size in shares for a EUR 500 risk, with an entry at EUR 50 and a stop-loss at EUR 48?")
                                         .type(QuestionType.SINGLE_CHOICE)
                                         .difficulty(DifficultyLevel.ADVANCED)
-                                        .explanation("Risque par action = 50 - 48 = 2 EUR. Nombre d'actions = Risque total / Risque par action = 500 / 2 = 250 actions.")
+                                        .explanation("Risk per share = 50 - 48 = EUR 2. Number of shares = total risk / risk per share = 500 / 2 = 250 shares.")
                                         .skillCategory(SkillCategory.RISK_MANAGEMENT)
-                                        .optionA("100 actions")
-                                        .optionB("250 actions (500 EUR de risque / 2 EUR de risque par action)")
-                                        .optionC("500 actions")
-                                        .optionD("1 000 actions")
+                                        .optionA("100 shares")
+                                        .optionB("250 shares (EUR 500 of risk / EUR 2 of risk per share)")
+                                        .optionC("500 shares")
+                                        .optionD("1,000 shares")
                                         .correctOption(AnswerChoice.B)
                                         .quiz(quiz2)
                                         .build());
 
                         questionRepository.save(Question.builder()
-                                        .content("Quelle est la reaction disciplinaire imperative a adopter lors d'une serie de 4 pertes consecutives ?")
+                                        .content("What disciplined response is essential after a streak of 4 consecutive losses?")
                                         .type(QuestionType.SINGLE_CHOICE)
                                         .difficulty(DifficultyLevel.ADVANCED)
-                                        .explanation("En cas de serie noire, la discipline de gestion exige de reduire la taille des positions par trade (voire faire une pause) pour eviter le trading de revanche.")
+                                        .explanation("During a losing streak, risk discipline requires reducing position size per trade (or even taking a break) to avoid revenge trading.")
                                         .skillCategory(SkillCategory.RISK_MANAGEMENT)
-                                        .optionA("Doubler la taille de la position suivante pour se refaire rapidement (Martingale)")
-                                        .optionB("Reduire la taille de position de moitie et analyser rigoureusement le respect du plan de trading")
-                                        .optionC("Supprimer le Stop-Loss pour donner plus d'air au marche")
-                                        .optionD("Changer de strategie et passer en levier maximal sur un actif tres volatil")
+                                        .optionA("Double the next position size to win it back quickly (martingale)")
+                                        .optionB("Halve the position size and rigorously review adherence to the trading plan")
+                                        .optionC("Remove the stop-loss to give the market more room")
+                                        .optionD("Switch strategy and use maximum leverage on a highly volatile asset")
                                         .correctOption(AnswerChoice.B)
                                         .quiz(quiz2)
                                         .build());
@@ -294,8 +294,8 @@ public class LearningDataInitializer implements CommandLineRunner {
                         // 4. Cours 3 : Les classes d'actifs (Position 3, necessite Cours 2 valide)
                         Course course3 = courseRepository.save(Course.builder()
                                         .code("COURSE_ASSET_CLASSES")
-                                        .title("Les classes d'actifs")
-                                        .description("Maitrise des quatre grandes classes d'actifs financiers (actions, obligations, matieres premieres, devises), correlations et diversification de portefeuille.")
+                                        .title("Asset Classes")
+                                        .description("Mastering the four major financial asset classes (equities, bonds, commodities, currencies), correlations and portfolio diversification.")
                                         .difficulty(DifficultyLevel.INTERMEDIATE)
                                         .duration(60)
                                         .status(PublishStatus.PUBLISHED)
@@ -305,133 +305,133 @@ public class LearningDataInitializer implements CommandLineRunner {
                                         .build());
 
                         lessonRepository.save(Lesson.builder()
-                                        .title("Les Actions (Equities) : Propriete, Dividendes et Valorisation")
-                                        .content("Les actions representent une part de propriete dans le capital d'une societe. Leur performance combine le versement de dividendes et l'appreciation du cours, en contrepartie d'un risque de volatilite lie aux resultats de l'entreprise et au cycle economique.")
+                                        .title("Equities: Ownership, Dividends and Valuation")
+                                        .content("Shares represent an ownership stake in a company's capital. Their performance combines dividend payments and price appreciation, in exchange for volatility risk linked to the company's results and the economic cycle.")
                                         .resourceUrl("https://academy.esprit.tn/resources/equities_guide.pdf")
                                         .position(1)
                                         .course(course3)
                                         .build());
 
                         lessonRepository.save(Lesson.builder()
-                                        .title("Les Obligations (Fixed Income) : Taux d'Interet, Coupon et Duration")
-                                        .content("Les obligations sont des titres de creance emis par des Etats ou des entreprises. Leur valeur sur le marche secondaire evolue en sens inverse des taux d'interet selon leur duration, tout en exposant le porteur au risque de credit de l'emetteur.")
+                                        .title("Bonds (Fixed Income): Interest Rates, Coupon and Duration")
+                                        .content("Bonds are debt securities issued by governments or companies. Their value on the secondary market moves inversely to interest rates according to their duration, while exposing the holder to the issuer's credit risk.")
                                         .resourceUrl("https://academy.esprit.tn/resources/fixed_income_duration.pdf")
                                         .position(2)
                                         .course(course3)
                                         .build());
 
                         lessonRepository.save(Lesson.builder()
-                                        .title("Les Matieres Premieres (Commodities) : Or, Energie et Couverture contre l'Inflation")
-                                        .content("Les matieres premieres regroupent les metaux precieux (Or, Argent), l'energie (Petrole Brent/WTI, Gaz) et les produits agricoles. Elles constituent un rempart historique contre les chocs d'inflation et les tensions geopolitiques.")
+                                        .title("Commodities: Gold, Energy and Inflation Hedging")
+                                        .content("Commodities include precious metals (gold, silver), energy (Brent/WTI oil, gas) and agricultural products. Historically, they have been a bulwark against inflation shocks and geopolitical tensions.")
                                         .resourceUrl("https://academy.esprit.tn/resources/commodities_inflation.pdf")
                                         .position(3)
                                         .course(course3)
                                         .build());
 
                         lessonRepository.save(Lesson.builder()
-                                        .title("Les Devises (Forex) : Parites de Change, Differentiels de Taux et Banques Centrales")
-                                        .content("Le marche des changes (Forex) cote les devises par paires (ex: EUR/USD, USD/JPY). Les mouvements sont gouvernes par les differentiels de taux directeurs des banques centrales, l'inflation relative et les flux de valeurs refuges.")
+                                        .title("Currencies (Forex): Exchange Rates, Rate Differentials and Central Banks")
+                                        .content("The foreign exchange market (Forex) quotes currencies in pairs (e.g. EUR/USD, USD/JPY). Moves are driven by central bank policy rate differentials, relative inflation and safe-haven flows.")
                                         .resourceUrl("https://academy.esprit.tn/resources/forex_macro_drivers.pdf")
                                         .position(4)
                                         .course(course3)
                                         .build());
 
                         lessonRepository.save(Lesson.builder()
-                                        .title("Les Crypto-Actifs (Digital Assets) : Blockchain, Bitcoin et Gestion du Risque Asymetrique")
-                                        .content("Les crypto-actifs constituent une classe d'actifs emergente decentralisee, caracterisee par une cotation continue 24/7 et une forte volatilite. Utilise comme reserve de valeur alternative (l'or numerique pour Bitcoin) ou comme carburant d'ecosystemes applicatifs (Ethereum), l'investissement en actifs numeriques requiert un dimensionnement strict (1 a 5% d'allocation maximale) et une comprehension des risques technologiques et de liquidite.")
+                                        .title("Crypto-Assets (Digital Assets): Blockchain, Bitcoin and Asymmetric Risk Management")
+                                        .content("Crypto-assets are an emerging, decentralised asset class, characterised by continuous 24/7 trading and high volatility. Whether used as an alternative store of value (digital gold, in Bitcoin's case) or as the fuel of application ecosystems (Ethereum), investing in digital assets requires strict sizing (1 to 5% maximum allocation) and an understanding of technological and liquidity risks.")
                                         .resourceUrl("https://academy.esprit.tn/resources/crypto_risk_management.pdf")
                                         .position(5)
                                         .course(course3)
                                         .build());
 
                         Quiz quiz3 = quizRepository.save(Quiz.builder()
-                                        .title("Evaluation : Les classes d'actifs et Diversification")
+                                        .title("Assessment: Asset Classes and Diversification")
                                         .duration(20)
                                         .passingScore(new BigDecimal("75.00"))
                                         .course(course3)
                                         .build());
 
-                        // 6 questions avec explications pour le cours "Les classes d'actifs"
+                        // 6 questions avec explications pour le cours "Asset Classes"
                         questionRepository.save(Question.builder()
-                                        .content("Quelle est la difference fondamentale entre une action et une obligation ?")
+                                        .content("What is the fundamental difference between a share and a bond?")
                                         .type(QuestionType.SINGLE_CHOICE)
                                         .difficulty(DifficultyLevel.BEGINNER)
-                                        .explanation("L'action confere un droit de propriete sur le capital et des dividendes variables, tandis que l'obligation est un titre de creance donnant droit au remboursement du nominal et a un coupon contractuel.")
+                                        .explanation("A share grants an ownership right in the capital and variable dividends, whereas a bond is a debt security entitling the holder to repayment of the principal and a contractual coupon.")
                                         .skillCategory(SkillCategory.PORTFOLIO_MANAGEMENT)
-                                        .optionA("L'action garantit le capital investi alors que l'obligation ne verse aucun interet")
-                                        .optionB("L'action est un titre de propriete a revenu variable tandis que l'obligation est un titre de creance")
-                                        .optionC("L'obligation est cotee uniquement sur le marche des devises")
-                                        .optionD("Il n'existe aucune difference juridique ou financiere entre les deux")
+                                        .optionA("A share guarantees the capital invested, whereas a bond pays no interest")
+                                        .optionB("A share is a variable-income ownership security, whereas a bond is a debt security")
+                                        .optionC("A bond is listed only on the currency market")
+                                        .optionD("There is no legal or financial difference between the two")
                                         .correctOption(AnswerChoice.B)
                                         .quiz(quiz3)
                                         .build());
 
                         questionRepository.save(Question.builder()
-                                        .content("Comment evolue le prix d'une obligation a taux fixe existante lorsque les taux d'interet du marche montent fortement ?")
+                                        .content("How does the price of an existing fixed-rate bond change when market interest rates rise sharply?")
                                         .type(QuestionType.SINGLE_CHOICE)
                                         .difficulty(DifficultyLevel.BEGINNER)
-                                        .explanation("Lorsque les nouveaux emprunts offrent des taux plus eleves, les anciennes obligations a coupon plus faible perdent de la valeur : le prix d'une obligation varie en sens inverse des taux d'interet.")
+                                        .explanation("When new issues offer higher rates, older bonds with a lower coupon lose value: a bond's price moves inversely to interest rates.")
                                         .skillCategory(SkillCategory.PORTFOLIO_MANAGEMENT)
-                                        .optionA("Le prix de l'obligation baisse mecaniquement en raison de la relation inverse prix/taux")
-                                        .optionB("Le prix de l'obligation augmente proportionnellement a la hausse des taux")
-                                        .optionC("Le prix d'une obligation reste fixe jusqu'a son echeance sur le marche secondaire")
-                                        .optionD("Le coupon annuel est automatiquement double par l'emetteur")
+                                        .optionA("The bond's price mechanically falls because of the inverse price/yield relationship")
+                                        .optionB("The bond's price rises in proportion to the rate increase")
+                                        .optionC("A bond's price stays fixed on the secondary market until maturity")
+                                        .optionD("The issuer automatically doubles the annual coupon")
                                         .correctOption(AnswerChoice.A)
                                         .quiz(quiz3)
                                         .build());
 
                         questionRepository.save(Question.builder()
-                                        .content("Quel role joue traditionnellement l'Or (matiere premiere precieuse) dans une allocation multi-classes d'actifs ?")
+                                        .content("What role does gold (a precious commodity) traditionally play in a multi-asset allocation?")
                                         .type(QuestionType.SINGLE_CHOICE)
                                         .difficulty(DifficultyLevel.INTERMEDIATE)
-                                        .explanation("L'or est un actif reel sans risque de defaut d'emetteur, utilise comme valeur refuge en periode de crise systemique et de perte de pouvoir d'achat des monnaies fiduciaires.")
+                                        .explanation("Gold is a real asset with no issuer default risk, used as a safe haven during systemic crises and when fiat currencies lose purchasing power.")
                                         .skillCategory(SkillCategory.PORTFOLIO_MANAGEMENT)
-                                        .optionA("Fournir un dividende trimestriel garanti par les banques centrales")
-                                        .optionB("Augmenter le risque de change sur les actions technologiques")
-                                        .optionC("Servir de valeur refuge et de couverture contre l'inflation et les crises geopolitiques")
-                                        .optionD("Remplacer les liquidites de court terme sans aucune volatilite")
+                                        .optionA("Providing a quarterly dividend guaranteed by central banks")
+                                        .optionB("Increasing currency risk on technology stocks")
+                                        .optionC("Acting as a safe haven and a hedge against inflation and geopolitical crises")
+                                        .optionD("Replacing short-term cash with no volatility at all")
                                         .correctOption(AnswerChoice.C)
                                         .quiz(quiz3)
                                         .build());
 
                         questionRepository.save(Question.builder()
-                                        .content("Sur le marche des devises (Forex), quel facteur macroeconomique favorise l'appreciation d'une devise par rapport a une autre ?")
+                                        .content("On the currency market (Forex), which macroeconomic factor supports a currency's appreciation against another?")
                                         .type(QuestionType.SINGLE_CHOICE)
                                         .difficulty(DifficultyLevel.INTERMEDIATE)
-                                        .explanation("Un relevement des taux directeurs par la banque centrale attire les flux de capitaux internationaux a la recherche de rendement (Carry Trade), soutenant la demande pour cette devise.")
+                                        .explanation("A central bank rate hike attracts international capital flows seeking yield (carry trade), supporting demand for that currency.")
                                         .skillCategory(SkillCategory.PORTFOLIO_MANAGEMENT)
-                                        .optionA("Une baisse durable des taux directeurs vers zero")
-                                        .optionB("Un differentiel de taux d'interet reel positif soutenu par une politique monetaire restrictive")
-                                        .optionC("Une hyperinflation domestique non maitrisee")
-                                        .optionD("La fermeture definitive de la balance commerciale")
+                                        .optionA("A lasting cut in policy rates towards zero")
+                                        .optionB("A positive real interest rate differential backed by restrictive monetary policy")
+                                        .optionC("Uncontrolled domestic hyperinflation")
+                                        .optionD("The permanent closure of the trade balance")
                                         .correctOption(AnswerChoice.B)
                                         .quiz(quiz3)
                                         .build());
 
                         questionRepository.save(Question.builder()
-                                        .content("Selon la theorie moderne du portefeuille, comment la diversification entre classes d'actifs reduit-elle le risque global ?")
+                                        .content("According to modern portfolio theory, how does diversification across asset classes reduce overall risk?")
                                         .type(QuestionType.SINGLE_CHOICE)
                                         .difficulty(DifficultyLevel.ADVANCED)
-                                        .explanation("En combinant des classes d'actifs faiblement ou negativement correlees (ex: actions, obligations souveraines, or), la volatilite globale du portefeuille est inferieure a la moyenne ponderee des volatilites individuelles.")
+                                        .explanation("By combining asset classes with low or negative correlation (e.g. equities, sovereign bonds, gold), the portfolio's overall volatility is lower than the weighted average of the individual volatilities.")
                                         .skillCategory(SkillCategory.PORTFOLIO_MANAGEMENT)
-                                        .optionA("En combinant des classes d'actifs presentant des correlations faibles ou negatives entre elles")
-                                        .optionB("En concentrant 100% du capital sur les actions du meme secteur")
-                                        .optionC("En choisissant uniquement des actifs ayant une correlation parfaite egale a +1.0")
-                                        .optionD("En supprimant tous les ordres Stop-Loss sur le portefeuille")
+                                        .optionA("By combining asset classes with low or negative correlations to one another")
+                                        .optionB("By concentrating 100% of the capital in shares from the same sector")
+                                        .optionC("By choosing only assets with a perfect correlation of +1.0")
+                                        .optionD("By removing every stop-loss order in the portfolio")
                                         .correctOption(AnswerChoice.A)
                                         .quiz(quiz3)
                                         .build());
 
                         questionRepository.save(Question.builder()
-                                        .content("Lors d'un choc d'inflation energetique accompagne d'une hausse des taux, quelle classe d'actifs tend a surperformer les obligations a longue duration ?")
+                                        .content("During an energy inflation shock combined with rising rates, which asset class tends to outperform long-duration bonds?")
                                         .type(QuestionType.SINGLE_CHOICE)
                                         .difficulty(DifficultyLevel.ADVANCED)
-                                        .explanation("Les obligations longues subissent de plein fouet la remontee des taux, tandis que les matieres premieres (energie, metaux) captent directement la hausse des prix physiques.")
+                                        .explanation("Long-dated bonds take the full brunt of rising rates, while commodities (energy, metals) directly capture the rise in physical prices.")
                                         .skillCategory(SkillCategory.PORTFOLIO_MANAGEMENT)
-                                        .optionA("Les obligations a 30 ans a taux fixe nul")
-                                        .optionB("Les matieres premieres reelles (energie et metaux precieux)")
-                                        .optionC("Les emprunts d'Etat a rendement negatif")
-                                        .optionD("Les actions surendettees sans pouvoir de fixation des prix")
+                                        .optionA("30-year bonds with a zero fixed rate")
+                                        .optionB("Real commodities (energy and precious metals)")
+                                        .optionC("Negative-yield government bonds")
+                                        .optionD("Over-indebted stocks with no pricing power")
                                         .correctOption(AnswerChoice.B)
                                         .quiz(quiz3)
                                         .build());
@@ -444,7 +444,7 @@ public class LearningDataInitializer implements CommandLineRunner {
                         // variees (reussies, ratees, abandonnees)
                         seedAdvancedDemoLearner(path1, course1, course2, course3, quiz1, quiz2, quiz3);
 
-                        log.info("Catalogue Trading Academy initialise avec succes (2 parcours dont 1 DRAFT, 10 cours, 20 lecons, 10 quiz, 52 questions, 1 apprenant de demo avance).");
+                        log.info("Trading Academy catalogue initialised successfully (2 paths including 1 DRAFT, 10 courses, 20 lessons, 10 quizzes, 52 questions, 1 advanced demo learner).");
                 }
                 // Also runs on existing databases so course additions appear without recreating the catalogue.
                 seedAdditionalPublishedCourses();
@@ -455,56 +455,56 @@ public class LearningDataInitializer implements CommandLineRunner {
 
         private void seedAdditionalPublishedCourses() {
                 LearningPath path = learningPathRepository.findByStatusOrderByIdAsc(PublishStatus.PUBLISHED).stream()
-                                .filter(candidate -> "Trading Academy : Fondations de Salle de Marche"
+                                .filter(candidate -> "Trading Academy: Trading Floor Foundations"
                                                 .equalsIgnoreCase(candidate.getTitle()))
                                 .findFirst()
                                 .orElse(null);
                 if (path == null) {
-                        log.warn("Ajout des cours avance ignore : parcours publie des fondations introuvable.");
+                        log.warn("Advanced courses skipped: the published foundations path was not found.");
                         return;
                 }
 
                 List<SeedCourse> additions = List.of(
-                                new SeedCourse("COURSE_TREND_STRUCTURE", "Tendance et structure du marche",
-                                                "Lire les sommets et creux, distinguer tendance et range, puis construire une hypothese de marche.",
+                                new SeedCourse("COURSE_TREND_STRUCTURE", "Market Trend and Structure",
+                                                "Read highs and lows, tell a trend from a range, then build a market hypothesis.",
                                                 DifficultyLevel.BEGINNER, 45, SkillCategory.TECHNICAL_ANALYSIS,
-                                                "Identifier une tendance", "Une tendance haussiere se caracterise par des sommets et des creux globalement ascendants. Une tendance baissiere presente des sommets et des creux descendants. Une succession de mouvements sans direction nette correspond plutot a un range.",
-                                                "Supports, resistances et invalidation", "Un support et une resistance sont des zones de reaction potentielles, pas des niveaux garantis. Une cassure doit etre observee avec son contexte et peut etre invalidee par une reintegration rapide de la zone.",
+                                                "Identifying a Trend", "An uptrend is characterised by generally rising highs and lows. A downtrend shows falling highs and lows. A series of moves with no clear direction is more likely a range.",
+                                                "Support, Resistance and Invalidation", "Support and resistance are potential reaction zones, not guaranteed levels. A breakout must be assessed in its context and can be invalidated if price quickly moves back inside the zone.",
                                                 List.of(
-                                                                q("Dans une tendance haussiere reguliere, que font generalement les creux successifs ?", "Des creux ascendants indiquent que les acheteurs interviennent progressivement plus haut.", "Ils montent", "Ils descendent", "Ils restent toujours identiques", "Ils disparaissent", AnswerChoice.A),
-                                                                q("Un prix oscille entre deux bornes sans progression durable. Quel regime de marche decrit le mieux cette situation ?", "Une oscillation horizontale entre deux zones correspond a un range.", "Une tendance haussiere", "Un range", "Une tendance baissiere", "Une absence de cotation", AnswerChoice.B),
-                                                                q("Comment faut-il traiter un support sur un graphique ?", "Un support est une zone d'interet, pas une garantie que le prix rebondira.", "Comme une garantie de rebond", "Comme une zone d'interet a confirmer", "Comme un ordre d'achat automatique", "Comme une resistance superieure", AnswerChoice.B),
-                                                                q("Quel element invalide le plus clairement une hypothese de cassure haussiere ?", "Une reintegration rapide sous la zone de cassure contredit l'hypothese de continuation.", "Une acceleration au-dessus de la zone", "Une reintegration rapide sous la zone", "Un volume confirme", "Un nouveau sommet", AnswerChoice.B))),
-                                new SeedCourse("COURSE_CANDLESTICK_PRICE_ACTION", "Bougies japonaises et confirmation de signal",
-                                                "Interpreter le corps et les meches des bougies sans confondre une figure visuelle avec une certitude.",
+                                                                q("In a steady uptrend, what do successive lows generally do?", "Rising lows show that buyers are stepping in at progressively higher prices.", "They rise", "They fall", "They always stay the same", "They disappear", AnswerChoice.A),
+                                                                q("A price oscillates between two bounds with no lasting progress. Which market regime best describes this situation?", "A horizontal oscillation between two zones is a range.", "An uptrend", "A range", "A downtrend", "No trading at all", AnswerChoice.B),
+                                                                q("How should you treat a support level on a chart?", "A support is a zone of interest, not a guarantee that price will bounce.", "As a guaranteed bounce", "As a zone of interest to be confirmed", "As an automatic buy order", "As a higher resistance", AnswerChoice.B),
+                                                                q("Which element most clearly invalidates a bullish breakout hypothesis?", "A quick move back below the breakout zone contradicts the continuation hypothesis.", "Acceleration above the zone", "A quick move back below the zone", "Confirmed volume", "A new high", AnswerChoice.B))),
+                                new SeedCourse("COURSE_CANDLESTICK_PRICE_ACTION", "Candlesticks and Signal Confirmation",
+                                                "Interpret candle bodies and wicks without mistaking a visual pattern for a certainty.",
                                                 DifficultyLevel.BEGINNER, 45, SkillCategory.TECHNICAL_ANALYSIS,
-                                                "Lire le langage des bougies", "Le corps d'une bougie represente l'ecart entre ouverture et cloture. Les meches montrent les extremes atteints pendant la periode. Une bougie doit toujours etre lue dans son contexte.",
-                                                "Confirmation et faux signaux", "Une figure de retournement ne suffit pas a elle seule pour entrer en position. Le niveau, la cloture, le volume et le risque de faux signal doivent etre examines avant toute decision.",
+                                                "Reading the Language of Candlesticks", "A candle's body represents the gap between the open and the close. The wicks show the extremes reached during the period. A candle must always be read in context.",
+                                                "Confirmation and False Signals", "A reversal pattern alone is not enough to open a position. The level, the close, the volume and the risk of a false signal must be examined before any decision.",
                                                 List.of(
-                                                                q("Que represente le corps d'une bougie japonaise ?", "Le corps relie le prix d'ouverture au prix de cloture de la periode.", "Le plus haut et le plus bas", "L'ouverture et la cloture", "Le volume total", "Le spread uniquement", AnswerChoice.B),
-                                                                q("Que montrent principalement les meches d'une bougie ?", "Les meches indiquent les prix extremes atteints pendant la periode.", "Les prix extremes atteints", "Le prix de cloture du mois", "Le nombre d'ordres limites", "Le rendement garanti", AnswerChoice.A),
-                                                                q("Une bougie de retournement apparait seule, loin d'un niveau important. Quelle attitude est la plus prudente ?", "Une figure seule ne suffit pas ; le contexte et la confirmation comptent.", "Entrer avec tout le capital", "Attendre une confirmation et evaluer le risque", "Ignorer le stop-loss", "Augmenter l'effet de levier", AnswerChoice.B),
-                                                                q("Pourquoi une cassure intraperiodique peut-elle etre un faux signal ?", "Le prix peut depasser un niveau puis cloturer de nouveau a l'interieur de la zone.", "Parce qu'une bougie n'a jamais de cloture", "Parce que le prix peut reintegrer la zone avant la cloture", "Parce que le volume n'existe pas", "Parce qu'un support ne peut pas casser", AnswerChoice.B))),
-                                new SeedCourse("COURSE_PORTFOLIO_CONSTRUCTION", "Construire un portefeuille diversifie",
-                                                "Relier allocation, diversification, correlations et reequilibrage a un objectif de risque.",
+                                                                q("What does the body of a candlestick represent?", "The body connects the period's opening price to its closing price.", "The high and the low", "The open and the close", "The total volume", "The spread only", AnswerChoice.B),
+                                                                q("What do a candle's wicks mainly show?", "The wicks show the extreme prices reached during the period.", "The extreme prices reached", "The month's closing price", "The number of limit orders", "The guaranteed return", AnswerChoice.A),
+                                                                q("A reversal candle appears on its own, far from any important level. What is the most prudent approach?", "A pattern alone is not enough; context and confirmation matter.", "Go in with all your capital", "Wait for confirmation and assess the risk", "Ignore the stop-loss", "Increase leverage", AnswerChoice.B),
+                                                                q("Why can an intra-period breakout be a false signal?", "Price can break through a level and then close back inside the zone.", "Because a candle never has a close", "Because price can move back inside the zone before the close", "Because volume does not exist", "Because a support can never break", AnswerChoice.B))),
+                                new SeedCourse("COURSE_PORTFOLIO_CONSTRUCTION", "Building a Diversified Portfolio",
+                                                "Link allocation, diversification, correlations and rebalancing to a risk objective.",
                                                 DifficultyLevel.INTERMEDIATE, 50, SkillCategory.PORTFOLIO_MANAGEMENT,
-                                                "Allocation et diversification", "L'allocation repartit le capital entre categories d'actifs selon un objectif et une tolerance au risque. Diversifier plusieurs actifs fortement correles peut reduire moins le risque qu'on ne le pense.",
-                                                "Correlation et reequilibrage", "La correlation mesure la tendance de deux actifs a evoluer ensemble. Le reequilibrage ramene periodiquement le portefeuille vers ses poids cibles et doit tenir compte des couts et de l'horizon.",
+                                                "Allocation and Diversification", "Allocation spreads capital across asset categories according to an objective and a risk tolerance. Diversifying across several highly correlated assets may reduce risk less than you think.",
+                                                "Correlation and Rebalancing", "Correlation measures how much two assets tend to move together. Rebalancing periodically brings the portfolio back to its target weights and must take costs and the time horizon into account.",
                                                 List.of(
-                                                                q("Quel est l'objectif principal de la diversification entre actifs peu correles ?", "Les actifs peu correles peuvent reduire les fluctuations globales du portefeuille.", "Garantir un profit", "Reduire la concentration et le risque global", "Supprimer tout risque de marche", "Multiplier les transactions", AnswerChoice.B),
-                                                                q("Deux actifs ont une correlation proche de +1. Que peut-on en deduire ?", "Ils ont tendance a evoluer dans le meme sens, donc leur combinaison diversifie moins.", "Ils evoluent souvent dans le meme sens", "Ils evoluent toujours en sens oppose", "L'un est sans risque", "Leur rendement est garanti", AnswerChoice.A),
-                                                                q("A quoi sert le reequilibrage d'un portefeuille ?", "Il ramene les poids des positions vers les objectifs d'allocation definis.", "A poursuivre chaque actif qui monte", "A restaurer les poids cibles du portefeuille", "A garantir que toutes les positions gagnent", "A remplacer le plan de risque", AnswerChoice.B),
-                                                                q("Que faut-il definir avant de choisir une allocation ?", "Les objectifs, l'horizon et la tolerance au risque encadrent l'allocation.", "Le dernier actif a la mode", "L'horizon et la tolerance au risque", "Le rendement maximal garanti", "Le nombre de graphiques ouverts", AnswerChoice.B))),
-                                new SeedCourse("COURSE_TRADING_JOURNAL", "Psychologie du trader et journal de decision",
-                                                "Reconnaitre les biais, respecter un plan et apprendre de ses decisions avec un journal structure.",
+                                                                q("What is the main goal of diversifying across weakly correlated assets?", "Weakly correlated assets can reduce the portfolio's overall fluctuations.", "Guarantee a profit", "Reduce concentration and overall risk", "Eliminate all market risk", "Trade more often", AnswerChoice.B),
+                                                                q("Two assets have a correlation close to +1. What can you infer?", "They tend to move in the same direction, so combining them diversifies less.", "They often move in the same direction", "They always move in opposite directions", "One of them is risk-free", "Their return is guaranteed", AnswerChoice.A),
+                                                                q("What is portfolio rebalancing for?", "It brings position weights back to the defined allocation targets.", "Chasing every asset that rises", "Restoring the portfolio's target weights", "Guaranteeing that every position wins", "Replacing the risk plan", AnswerChoice.B),
+                                                                q("What must you define before choosing an allocation?", "Objectives, time horizon and risk tolerance frame the allocation.", "The latest trendy asset", "The time horizon and risk tolerance", "The maximum guaranteed return", "The number of open charts", AnswerChoice.B))),
+                                new SeedCourse("COURSE_TRADING_JOURNAL", "Trader Psychology and the Decision Journal",
+                                                "Recognise biases, stick to a plan and learn from your decisions with a structured journal.",
                                                 DifficultyLevel.BEGINNER, 40, SkillCategory.TRADING_PSYCHOLOGY,
-                                                "Biais et discipline", "Le FOMO pousse a entrer par peur de rater un mouvement. La revanche pousse a augmenter le risque apres une perte. Les reconnaitre aide a interrompre une decision impulsive.",
-                                                "Journal et revue de methode", "Un journal utile consigne le contexte, la these, le risque prevu, le signal d'invalidation et le respect du plan. La qualite d'une decision se mesure selon la methode, pas seulement selon son resultat.",
+                                                "Biases and Discipline", "FOMO pushes you to enter for fear of missing a move. Revenge pushes you to increase risk after a loss. Recognising them helps you interrupt an impulsive decision.",
+                                                "Journal and Method Review", "A useful journal records the context, the thesis, the planned risk, the invalidation signal and adherence to the plan. The quality of a decision is measured by the method, not only by its outcome.",
                                                 List.of(
-                                                                q("Le FOMO pousse principalement le trader a...", "Le FOMO est la peur de manquer un mouvement et conduit souvent a une entree precipitee.", "Attendre un signal conforme", "Entrer par peur de manquer le mouvement", "Reduire son exposition selon le plan", "Tenir un journal", AnswerChoice.B),
-                                                                q("Que signifie le trading de revanche ?", "Le trader prend un risque supplementaire pour tenter de recuperer rapidement une perte.", "Respecter une limite de perte", "Augmenter le risque pour recuperer une perte", "Diversifier son portefeuille", "Attendre une confirmation", AnswerChoice.B),
-                                                                q("Quelle information rend un journal de trading le plus utile ?", "Noter la these, le risque et le signal d'invalidation permet une revue exploitable.", "Uniquement le profit final", "La these, le risque et l'invalidation prevus", "Le nombre de couleurs du graphique", "Les predictions d'autres traders", AnswerChoice.B),
-                                                                q("Une decision conforme au plan se termine par une perte. Comment l'evaluer ?", "Une perte ne rend pas automatiquement mauvaise une decision prise selon une methode coherente.", "Comme une erreur certaine", "Selon le respect du plan et le risque, pas uniquement le PnL", "Comme une raison de doubler la prochaine position", "Comme une preuve que les regles sont inutiles", AnswerChoice.B)))
+                                                                q("FOMO mainly pushes a trader to...", "FOMO is the fear of missing a move, and it often leads to a rushed entry.", "Wait for a valid signal", "Enter for fear of missing the move", "Reduce exposure according to the plan", "Keep a journal", AnswerChoice.B),
+                                                                q("What does revenge trading mean?", "The trader takes on extra risk to try to quickly recover a loss.", "Respecting a loss limit", "Increasing risk to recover a loss", "Diversifying one's portfolio", "Waiting for confirmation", AnswerChoice.B),
+                                                                q("Which information makes a trading journal most useful?", "Recording the thesis, the risk and the invalidation signal makes the review actionable.", "Only the final profit", "The planned thesis, risk and invalidation", "The number of colours on the chart", "Other traders' predictions", AnswerChoice.B),
+                                                                q("A decision made according to the plan ends in a loss. How should it be evaluated?", "A loss does not automatically make a decision taken with a consistent method a bad one.", "As a definite mistake", "By adherence to the plan and the risk, not only the PnL", "As a reason to double the next position", "As proof that the rules are useless", AnswerChoice.B)))
                 );
 
                 int nextPosition = courseRepository.findByPathIdOrderByPositionAsc(path.getId()).stream()
@@ -529,12 +529,12 @@ public class LearningDataInitializer implements CommandLineRunner {
                                         .position(1).course(course).build());
                         lessonRepository.save(Lesson.builder().title(seed.lessonTwoTitle()).content(seed.lessonTwoContent())
                                         .position(2).course(course).build());
-                        Quiz quiz = quizRepository.save(Quiz.builder().title("Evaluation : " + seed.title())
+                        Quiz quiz = quizRepository.save(Quiz.builder().title("Assessment: " + seed.title())
                                         .duration(12).passingScore(new BigDecimal("75.00")).course(course).build());
                         seed.questions().forEach(question -> saveSeedQuestion(quiz, seed.skillCategory(), seed.difficulty(), question));
                         added++;
                 }
-                log.info("Catalogue Learning : {} cours publies supplementaires ajoutes au parcours {}.", added, path.getTitle());
+                log.info("Learning catalogue: {} additional published courses added to path {}.", added, path.getTitle());
         }
 
         private void saveSeedQuestion(Quiz quiz, SkillCategory skill, DifficultyLevel difficulty, SeedQuestion seed) {
@@ -567,8 +567,8 @@ public class LearningDataInitializer implements CommandLineRunner {
 
         private void seedSecondDraftPath() {
                 LearningPath draftPath = learningPathRepository.save(LearningPath.builder()
-                                .title("Trading Academy : Strategies Quantitatives, Macro et Psychologie")
-                                .description("Parcours avance en preparation couvrant l'analyse technique institutionnelle, la macroeconomie et la finance comportementale.")
+                                .title("Trading Academy: Quantitative Strategies, Macro and Psychology")
+                                .description("An advanced path in preparation covering institutional technical analysis, macroeconomics and behavioural finance.")
                                 .level(DifficultyLevel.ADVANCED)
                                 .status(PublishStatus.DRAFT)
                                 .build());
@@ -576,8 +576,8 @@ public class LearningDataInitializer implements CommandLineRunner {
                 // Cours DRAFT 1 : TECHNICAL_ANALYSIS (6 questions)
                 Course taCourse = courseRepository.save(Course.builder()
                                 .code("COURSE_TECHNICAL_ANALYSIS")
-                                .title("Analyse Technique et Structure de Tendance")
-                                .description("Identification des structures de marche, moyennes mobiles institutionnelles et divergences de momentum.")
+                                .title("Technical Analysis and Trend Structure")
+                                .description("Identifying market structures, institutional moving averages and momentum divergences.")
                                 .difficulty(DifficultyLevel.ADVANCED)
                                 .duration(60)
                                 .status(PublishStatus.DRAFT)
@@ -587,14 +587,14 @@ public class LearningDataInitializer implements CommandLineRunner {
                                 .build());
 
                 lessonRepository.save(Lesson.builder()
-                                .title("Structure de Marche (Higher Highs / Higher Lows) et Moyennes Mobiles")
-                                .content("Une tendance haussiere saine se caracterise par des sommets et des creux ascendants soutenus par la moyenne mobile exponentielle 20 periodes.")
+                                .title("Market Structure (Higher Highs / Higher Lows) and Moving Averages")
+                                .content("A healthy uptrend is characterised by rising highs and lows supported by the 20-period exponential moving average.")
                                 .position(1)
                                 .course(taCourse)
                                 .build());
 
                 Quiz taQuiz = quizRepository.save(Quiz.builder()
-                                .title("Evaluation : Analyse Technique et Suivi de Tendance")
+                                .title("Assessment: Technical Analysis and Trend Following")
                                 .duration(20)
                                 .passingScore(new BigDecimal("75.00"))
                                 .course(taCourse)
@@ -602,18 +602,18 @@ public class LearningDataInitializer implements CommandLineRunner {
 
                 for (int i = 1; i <= 6; i++) {
                         questionRepository.save(Question.builder()
-                                        .content("Question Analyse Technique #" + i
-                                                        + " : Quel signal valide la poursuite d'une tendance haussiere institutionnelle ?")
+                                        .content("Technical Analysis Question #" + i
+                                                        + ": Which signal confirms the continuation of an institutional uptrend?")
                                         .type(QuestionType.SINGLE_CHOICE)
                                         .difficulty(i <= 2 ? DifficultyLevel.BEGINNER
                                                         : (i <= 4 ? DifficultyLevel.INTERMEDIATE
                                                                         : DifficultyLevel.ADVANCED))
-                                        .explanation("Un repli controle sur support dynamique (pullback) avec reprise des volumes acheteurs confirme la structure haussiere.")
+                                        .explanation("A controlled pullback to dynamic support with renewed buying volume confirms the bullish structure.")
                                         .skillCategory(SkillCategory.TECHNICAL_ANALYSIS)
-                                        .optionA("Un achat impulsif sous une resistance majeure sans volume")
-                                        .optionB("Un pullback sur support dynamique avec creux ascendant et reprise du volume")
-                                        .optionC("Une divergence baissiere prononcee sous resistance")
-                                        .optionD("Une cassure baissiere de la moyenne mobile 200 periodes")
+                                        .optionA("An impulsive purchase below major resistance with no volume")
+                                        .optionB("A pullback to dynamic support with a higher low and renewed volume")
+                                        .optionC("A pronounced bearish divergence below resistance")
+                                        .optionD("A bearish break of the 200-period moving average")
                                         .correctOption(AnswerChoice.B)
                                         .quiz(taQuiz)
                                         .build());
@@ -622,8 +622,8 @@ public class LearningDataInitializer implements CommandLineRunner {
                 // Cours DRAFT 2 : FUNDAMENTAL_ANALYSIS (6 questions)
                 Course faCourse = courseRepository.save(Course.builder()
                                 .code("COURSE_FUNDAMENTAL_ANALYSIS")
-                                .title("Analyse Fondamentale et Politiques Monetaires")
-                                .description("Evaluation macroeconomique, banques centrales, inflation et valorisation des actifs.")
+                                .title("Fundamental Analysis and Monetary Policy")
+                                .description("Macroeconomic assessment, central banks, inflation and asset valuation.")
                                 .difficulty(DifficultyLevel.INTERMEDIATE)
                                 .duration(50)
                                 .status(PublishStatus.DRAFT)
@@ -633,14 +633,14 @@ public class LearningDataInitializer implements CommandLineRunner {
                                 .build());
 
                 lessonRepository.save(Lesson.builder()
-                                .title("Banques Centrales, Taux Directeurs et Courbe des Taux")
-                                .content("Les decisions des banques centrales (Fed, BCE) gouvernent le cout du capital et le taux d'actualisation des flux futurs.")
+                                .title("Central Banks, Policy Rates and the Yield Curve")
+                                .content("Central bank decisions (Fed, ECB) drive the cost of capital and the discount rate applied to future cash flows.")
                                 .position(1)
                                 .course(faCourse)
                                 .build());
 
                 Quiz faQuiz = quizRepository.save(Quiz.builder()
-                                .title("Evaluation : Analyse Fondamentale et Macroeconomie")
+                                .title("Assessment: Fundamental Analysis and Macroeconomics")
                                 .duration(20)
                                 .passingScore(new BigDecimal("75.00"))
                                 .course(faCourse)
@@ -648,18 +648,18 @@ public class LearningDataInitializer implements CommandLineRunner {
 
                 for (int i = 1; i <= 6; i++) {
                         questionRepository.save(Question.builder()
-                                        .content("Question Analyse Fondamentale #" + i
-                                                        + " : Quel est l'effet direct d'une hausse surprise des taux directeurs sur le taux d'actualisation ?")
+                                        .content("Fundamental Analysis Question #" + i
+                                                        + ": What is the direct effect of a surprise policy rate hike on the discount rate?")
                                         .type(QuestionType.SINGLE_CHOICE)
                                         .difficulty(i <= 2 ? DifficultyLevel.BEGINNER
                                                         : (i <= 4 ? DifficultyLevel.INTERMEDIATE
                                                                         : DifficultyLevel.ADVANCED))
-                                        .explanation("Une hausse des taux directeurs augmente le taux d'actualisation, ce qui reduit la valeur actuelle nette des flux futurs.")
+                                        .explanation("A policy rate hike raises the discount rate, which reduces the net present value of future cash flows.")
                                         .skillCategory(SkillCategory.FUNDAMENTAL_ANALYSIS)
-                                        .optionA("Il augmente le taux d'actualisation et comprime les multiples de valorisation")
-                                        .optionB("Il annule la dette publique")
-                                        .optionC("Il garantit la hausse immediate des actions de croissance")
-                                        .optionD("Il supprime l'inflation instantanement")
+                                        .optionA("It raises the discount rate and compresses valuation multiples")
+                                        .optionB("It cancels public debt")
+                                        .optionC("It guarantees an immediate rise in growth stocks")
+                                        .optionD("It eliminates inflation instantly")
                                         .correctOption(AnswerChoice.A)
                                         .quiz(faQuiz)
                                         .build());
@@ -668,8 +668,8 @@ public class LearningDataInitializer implements CommandLineRunner {
                 // Cours DRAFT 3 : TRADING_PSYCHOLOGY (6 questions)
                 Course psyCourse = courseRepository.save(Course.builder()
                                 .code("COURSE_TRADING_PSYCHOLOGY")
-                                .title("Psychologie du Trader et Biais Cognitifs")
-                                .description("Maitrise emotionnelle, biais d'aversion a la perte, FOMO et trading de revanche.")
+                                .title("Trader Psychology and Cognitive Biases")
+                                .description("Emotional control, loss aversion bias, FOMO and revenge trading.")
                                 .difficulty(DifficultyLevel.INTERMEDIATE)
                                 .duration(45)
                                 .status(PublishStatus.DRAFT)
@@ -679,14 +679,14 @@ public class LearningDataInitializer implements CommandLineRunner {
                                 .build());
 
                 lessonRepository.save(Lesson.builder()
-                                .title("Neutraliser le FOMO et le Trading de Revanche")
-                                .content("La tenue d'un journal de trading et le respect d'un plan predefini eliminent les decisions emotionnelles.")
+                                .title("Neutralising FOMO and Revenge Trading")
+                                .content("Keeping a trading journal and following a predefined plan eliminate emotional decisions.")
                                 .position(1)
                                 .course(psyCourse)
                                 .build());
 
                 Quiz psyQuiz = quizRepository.save(Quiz.builder()
-                                .title("Evaluation : Psychologie et Discipline Emotionnelle")
+                                .title("Assessment: Psychology and Emotional Discipline")
                                 .duration(15)
                                 .passingScore(new BigDecimal("75.00"))
                                 .course(psyCourse)
@@ -694,18 +694,18 @@ public class LearningDataInitializer implements CommandLineRunner {
 
                 for (int i = 1; i <= 6; i++) {
                         questionRepository.save(Question.builder()
-                                        .content("Question Psychologie #" + i
-                                                        + " : Quel biais pousse un trader a couper ses gains trop tot et a laisser courir ses pertes ?")
+                                        .content("Psychology Question #" + i
+                                                        + ": Which bias pushes a trader to cut gains too early and let losses run?")
                                         .type(QuestionType.SINGLE_CHOICE)
                                         .difficulty(i <= 2 ? DifficultyLevel.BEGINNER
                                                         : (i <= 4 ? DifficultyLevel.INTERMEDIATE
                                                                         : DifficultyLevel.ADVANCED))
-                                        .explanation("L'effet de disposition (aversion a la realisation d'une perte certaine) pousse a conserver les positions perdantes trop longtemps.")
+                                        .explanation("The disposition effect (reluctance to realise a certain loss) leads traders to hold losing positions too long.")
                                         .skillCategory(SkillCategory.TRADING_PSYCHOLOGY)
-                                        .optionA("L'efficience informationnelle pure")
-                                        .optionB("L'effet de disposition et l'aversion a la perte")
-                                        .optionC("La diversification de Markowitz")
-                                        .optionD("L'arbitrage statistique")
+                                        .optionA("Pure informational efficiency")
+                                        .optionB("The disposition effect and loss aversion")
+                                        .optionC("Markowitz diversification")
+                                        .optionD("Statistical arbitrage")
                                         .correctOption(AnswerChoice.B)
                                         .quiz(psyQuiz)
                                         .build());
@@ -822,7 +822,7 @@ public class LearningDataInitializer implements CommandLineRunner {
                                 .status(ScenarioSessionStatus.ABANDONED)
                                 .startedAt(now.minusDays(3))
                                 .completedAt(now.minusDays(3).plusMinutes(5))
-                                .feedback("Session abandonnee par l'apprenant. Aucun XP attribue.")
+                                .feedback("Session abandoned by the learner. No XP awarded.")
                                 .build());
 
                 // Session 2 : COMPLETED & PASSED (85.00) sur EXERCISE_BREAKOUT_CONFIRMATION
@@ -840,7 +840,7 @@ public class LearningDataInitializer implements CommandLineRunner {
                                 .status(ScenarioSessionStatus.COMPLETED)
                                 .startedAt(now.minusDays(2))
                                 .completedAt(now.minusDays(2).plusMinutes(9))
-                                .feedback("Scenario d'application valide avec succes !")
+                                .feedback("Practice scenario completed successfully!")
                                 .build());
 
                 // Session 3 : COMPLETED & FAILED (55.00) sur SIMULATION_RATE_CUT
@@ -858,7 +858,7 @@ public class LearningDataInitializer implements CommandLineRunner {
                                 .status(ScenarioSessionStatus.COMPLETED)
                                 .startedAt(now.minusDays(2).plusHours(3))
                                 .completedAt(now.minusDays(2).plusHours(3).plusMinutes(10))
-                                .feedback("Scenario non valide (Score < 70%).")
+                                .feedback("Scenario not passed (score < 70%).")
                                 .build());
 
                 // Session 4 : COMPLETED & PASSED (88.50) sur EXERCISE_RISK_SIZING (semaine
@@ -877,7 +877,7 @@ public class LearningDataInitializer implements CommandLineRunner {
                                 .status(ScenarioSessionStatus.COMPLETED)
                                 .startedAt(now.minusDays(9))
                                 .completedAt(now.minusDays(9).plusMinutes(12))
-                                .feedback("Scenario d'application valide avec succes !")
+                                .feedback("Practice scenario completed successfully!")
                                 .build());
 
                 seedCurrentWeekChallengeDemoParticipants(now);
@@ -937,7 +937,7 @@ public class LearningDataInitializer implements CommandLineRunner {
                                         .status(ScenarioSessionStatus.COMPLETED)
                                         .startedAt(sTime)
                                         .completedAt(cTime)
-                                        .feedback("Session demo de defi hebdomadaire")
+                                        .feedback("Weekly challenge demo session")
                                         .decisions(decs)
                                         .build());
                 }
@@ -965,7 +965,7 @@ public class LearningDataInitializer implements CommandLineRunner {
                 if (expertLearner == null) return;
 
                 LearningPath path = learningPathRepository.findByStatusOrderByIdAsc(PublishStatus.PUBLISHED).stream()
-                                .filter(candidate -> "Trading Academy : Fondations de Salle de Marche"
+                                .filter(candidate -> "Trading Academy: Trading Floor Foundations"
                                                 .equalsIgnoreCase(candidate.getTitle()))
                                 .findFirst()
                                 .orElse(null);
@@ -1017,7 +1017,7 @@ public class LearningDataInitializer implements CommandLineRunner {
                                                 .status(ScenarioSessionStatus.COMPLETED)
                                                 .startedAt(now.minusDays(2))
                                                 .completedAt(now.minusDays(2).plusMinutes(15))
-                                                .feedback("Validation parfaite de la simulation !")
+                                                .feedback("Flawless simulation run!")
                                                 .build());
                         });
                 }
@@ -1032,6 +1032,6 @@ public class LearningDataInitializer implements CommandLineRunner {
                                 .progress(new BigDecimal("100.00"))
                                 .completedLessons(allCompletedLessons)
                                 .build());
-                log.info("Apprenant certifie de demo (expert.learner@esprit.tn) initialise avec succes a 100%.");
+                log.info("Certified demo learner (expert.learner@esprit.tn) initialised successfully at 100%.");
         }
 }

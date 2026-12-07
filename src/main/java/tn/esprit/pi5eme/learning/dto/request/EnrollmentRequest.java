@@ -9,7 +9,7 @@ import lombok.*;
 @Builder
 public class EnrollmentRequest {
 
-    @NotNull(message = "L'identifiant du parcours (pathId) est obligatoire")
+    @NotNull(message = "The path ID (pathId) is required")
     private Long pathId;
 }
 

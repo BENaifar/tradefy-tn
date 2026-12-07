@@ -51,24 +51,24 @@ public class R4_ConsolidateWithScenarioRule implements RecommendationRule {
                             .priority(4)
                             .targetedSkill(cat)
                             .currentMasteryScore(detail.getMastery())
-                            .reason(String.format("Excellente maîtrise théorique de %s %% sur %s. Validez votre sang-froid en pratique avec le scénario '%s'.",
+                            .reason(String.format("Excellent theoretical mastery of %s%% in %s. Prove your composure in practice with the scenario '%s'.",
                                     detail.getMastery(), cat, def.getTitle()))
                             .factors(List.of(
                                     RecommendationFactorResponse.builder()
-                                            .name("Score de maîtrise théorique")
+                                            .name("Theoretical mastery score")
                                             .value(detail.getMastery())
                                             .threshold(BigDecimal.valueOf(50.00))
                                             .impact(FactorImpact.MEDIUM)
                                             .build(),
                                     RecommendationFactorResponse.builder()
-                                            .name("Scénarios pratiques validés")
+                                            .name("Practice scenarios passed")
                                             .value(BigDecimal.ZERO)
                                             .threshold(BigDecimal.ONE)
                                             .impact(FactorImpact.MEDIUM)
                                             .build()
                             ))
-                            .expectedBenefit("Gain d'XP pratique et déblocage des paliers de progression certifiants.")
-                            .whatIf("La théorie sans confrontation au marché simulé ne permet pas de développer des réflexes d'exécution sous stress.")
+                            .expectedBenefit("Practical XP gains and unlocking of the certifying progress tiers.")
+                            .whatIf("Theory without facing the simulated market will not build execution reflexes under stress.")
                             .build());
                 }
             }

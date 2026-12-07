@@ -24,13 +24,13 @@ public class AuthenticatedUserService {
     public User getCurrentUser() {
         Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
         if (authentication == null || !authentication.isAuthenticated() || "anonymousUser".equals(authentication.getPrincipal())) {
-            throw new BadRequestException("Aucun utilisateur authentifie n'a ete trouve dans la session");
+            throw new BadRequestException("No authenticated user was found in the session");
         }
 
         String rawEmail = authentication.getName();
         String email = rawEmail == null ? "" : rawEmail.trim().toLowerCase(Locale.ROOT);
         return userRepository.findByEmailIgnoreCase(email)
-                .orElseThrow(() -> new ResourceNotFoundException("Utilisateur non trouve avec l'email: " + email));
+                .orElseThrow(() -> new ResourceNotFoundException("No user found with email: " + email));
     }
 }
 

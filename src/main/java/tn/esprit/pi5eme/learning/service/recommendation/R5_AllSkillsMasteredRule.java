@@ -44,7 +44,7 @@ public class R5_AllSkillsMasteredRule implements RecommendationRule {
                     .findFirst();
 
             String title = advancedScenario.map(MarketScenarioCatalog.ScenarioDefinition::getTitle)
-                    .orElse("Scénario Avancé de Haute Volatilité");
+                    .orElse("Advanced High-Volatility Scenario");
             String code = advancedScenario.map(MarketScenarioCatalog.ScenarioDefinition::getCode)
                     .orElse("SIMULATION_FLASH_CRASH");
 
@@ -58,24 +58,24 @@ public class R5_AllSkillsMasteredRule implements RecommendationRule {
                     .priority(5)
                     .targetedSkill(SkillCategory.RISK_MANAGEMENT)
                     .currentMasteryScore(avgMastery)
-                    .reason(String.format("Maîtrise remarquable démontrée sur l'ensemble de vos compétences (moyenne : %s %%). Vous êtes prêt pour affronter le scénario avancé '%s'.",
+                    .reason(String.format("Outstanding mastery across all your skills (average: %s%%). You are ready to take on the advanced scenario '%s'.",
                             avgMastery, title))
                     .factors(List.of(
                             RecommendationFactorResponse.builder()
-                                    .name("Score moyen global des compétences")
+                                    .name("Overall average skill score")
                                     .value(avgMastery)
                                     .threshold(BigDecimal.valueOf(75.00))
                                     .impact(FactorImpact.LOW)
                                     .build(),
                             RecommendationFactorResponse.builder()
-                                    .name("Nombre de compétences au niveau MASTERED")
+                                    .name("Number of skills at MASTERED level")
                                     .value(BigDecimal.valueOf(evaluated.size()))
                                     .threshold(BigDecimal.valueOf(evaluated.size()))
                                     .impact(FactorImpact.LOW)
                                     .build()
                     ))
-                    .expectedBenefit("Mise à l'épreuve de votre discipline en conditions de stress extrême de marché (Flash Crash).")
-                    .whatIf("Cette épreuve certifie votre aptitude à opérer en environnement professionnel réel.")
+                    .expectedBenefit("A test of your discipline under extreme market stress (flash crash).")
+                    .whatIf("This test certifies your ability to operate in a real professional environment.")
                     .build());
         }
 

@@ -156,7 +156,7 @@ class TradingRoomServiceTest {
         assertTrue(fb.getCoachExplanation().contains("400.00"));
         assertEquals("Stop-Loss & Protection", fb.getLearnedConcept());
         assertNotNull(fb.getWhatHappened());
-        assertTrue(fb.getWhatHappened().getIssueIdentified().contains("Stop-Loss"));
+        assertTrue(fb.getWhatHappened().getIssueIdentified().toLowerCase().contains("stop-loss"));
     }
 
     @Test
@@ -270,8 +270,8 @@ class TradingRoomServiceTest {
         assertEquals(new BigDecimal("300.00"), btcBuy.potentialLossEur());
         assertEquals(new BigDecimal("3.00"), btcBuy.riskPercentOfCapital());
         assertEquals(new BigDecimal("2.00"), btcBuy.riskRewardRatio());
-        assertTrue(btcBuy.riskViolations().stream().anyMatch(v -> v.contains("Exposition élevée")));
-        assertTrue(btcBuy.riskViolations().stream().anyMatch(v -> v.contains("règle des 2%")));
+        assertTrue(btcBuy.riskViolations().stream().anyMatch(v -> v.contains("High exposure")));
+        assertTrue(btcBuy.riskViolations().stream().anyMatch(v -> v.contains("2% rule")));
 
         // Cas 4 : HOLD & SELL_ALL sans SL/TP requis
         CoopRiskCalculator.RiskEvaluation holdEval = CoopRiskCalculator.validateAndCompute(

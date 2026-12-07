@@ -118,7 +118,7 @@ class PhasesAtoHVerificationTest {
                         new QuizSubmissionRequest.QuestionAnswerRequest(q1Course1.getId(), AnswerChoice.A),
                         new QuizSubmissionRequest.QuestionAnswerRequest(Long.MAX_VALUE, AnswerChoice.A)
                 )).build()))
-                .hasMessageContaining("n'appartient pas à ce quiz");
+                .hasMessageContaining("does not belong to this quiz");
 
         QuizPlayResponse duplicateQuestionAttempt = quizService.startQuiz(quizCourse1.getId());
         assertThatThrownBy(() -> quizService.submitQuizAttempt(duplicateQuestionAttempt.getAttemptId(),
@@ -126,7 +126,7 @@ class PhasesAtoHVerificationTest {
                         new QuizSubmissionRequest.QuestionAnswerRequest(q1Course1.getId(), AnswerChoice.A),
                         new QuizSubmissionRequest.QuestionAnswerRequest(q1Course1.getId(), AnswerChoice.B)
                 )).build()))
-                .hasMessageContaining("soumise plusieurs fois");
+                .hasMessageContaining("submitted more than once");
     }
 
     @BeforeEach
@@ -376,7 +376,7 @@ class PhasesAtoHVerificationTest {
                         .with(user(UserDetailsImpl.build(learner))))
                 .andExpect(status().isConflict())
                 .andExpect(jsonPath("$.status").value(409))
-                .andExpect(jsonPath("$.message").value(org.hamcrest.Matchers.containsString("Cloture refusee")));
+                .andExpect(jsonPath("$.message").value(org.hamcrest.Matchers.containsString("Closing refused")));
 
         // 2. Jouer 2 etapes sur 3 et tenter de terminer -> 409 Conflict
         authenticate(learner);
@@ -489,7 +489,7 @@ class PhasesAtoHVerificationTest {
                         .with(user(UserDetailsImpl.build(learner))))
                 .andExpect(status().isConflict())
                 .andExpect(jsonPath("$.status").value(409))
-                .andExpect(jsonPath("$.message").value(org.hamcrest.Matchers.containsString("Prochaine tentative autorisee a partir du")));
+                .andExpect(jsonPath("$.message").value(org.hamcrest.Matchers.containsString("Next attempt allowed from")));
 
         // Reculer la tentative 1 a -3h, et creer 2 autres tentatives terminees a -2h et -1h (total = 3 tentatives dans les 24h)
         QuizAttempt a1 = quizAttemptRepository.findById(start1.getAttemptId()).orElseThrow();
@@ -524,7 +524,7 @@ class PhasesAtoHVerificationTest {
                         .with(user(UserDetailsImpl.build(learner))))
                 .andExpect(status().isConflict())
                 .andExpect(jsonPath("$.status").value(409))
-                .andExpect(jsonPath("$.message").value(org.hamcrest.Matchers.containsString("Limite maximale de 3 tentatives par 24h atteinte")));
+                .andExpect(jsonPath("$.message").value(org.hamcrest.Matchers.containsString("Maximum of 3 attempts per 24h reached")));
     }
 
     // =========================================================================
@@ -751,7 +751,7 @@ class PhasesAtoHVerificationTest {
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(objectMapper.writeValueAsString(invalidCorrectOptionReq)))
                 .andExpect(status().isBadRequest())
-                .andExpect(jsonPath("$.message").value(org.hamcrest.Matchers.containsString("choix vide ou non renseigne")));
+                .andExpect(jsonPath("$.message").value(org.hamcrest.Matchers.containsString("empty or missing option")));
 
         // 4. Reordonnancement sans conflit des cours (inverser course2 et course1 dans pathA)
         ReorderRequest reorderCoursesReq = ReorderRequest.builder()

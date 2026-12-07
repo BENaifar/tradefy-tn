@@ -15,8 +15,8 @@ import java.util.List;
 @JsonIgnoreProperties(ignoreUnknown = true)
 public class MentorChatRequest {
 
-    @NotBlank(message = "Le message ne peut pas être vide")
-    @Size(max = 1500, message = "Le message ne doit pas dépasser 1500 caractères")
+    @NotBlank(message = "The message cannot be empty")
+    @Size(max = 1500, message = "The message must not exceed 1500 characters")
     private String message;
 
     private List<ChatHistoryTurn> history;

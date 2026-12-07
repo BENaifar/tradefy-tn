@@ -25,7 +25,7 @@ public class QuizController {
     public ResponseEntity<ApiResponse<QuizPlayResponse>> startQuiz(@PathVariable Long id) {
         QuizPlayResponse response = quizService.startQuiz(id);
         return new ResponseEntity<>(
-                ApiResponse.success("Tentative de quiz initialisee avec succes. Bonne chance !", response),
+                ApiResponse.success("Quiz attempt started successfully. Good luck!", response),
                 HttpStatus.CREATED);
     }
 
@@ -34,18 +34,18 @@ public class QuizController {
             @PathVariable Long id,
             @Valid @RequestBody QuizSubmissionRequest request) {
         QuizResultResponse response = quizService.submitQuizAttempt(id, request);
-        return ResponseEntity.ok(ApiResponse.success("Quiz corrige avec succes", response));
+        return ResponseEntity.ok(ApiResponse.success("Quiz marked successfully", response));
     }
 
     @GetMapping("/attempts/{id}/result")
     public ResponseEntity<ApiResponse<QuizResultResponse>> getAttemptResult(@PathVariable Long id) {
         QuizResultResponse response = quizService.getQuizAttemptResult(id);
-        return ResponseEntity.ok(ApiResponse.success("Resultat de la tentative recupere avec succes", response));
+        return ResponseEntity.ok(ApiResponse.success("Attempt result retrieved successfully", response));
     }
 
     @GetMapping("/my-quiz-history")
     public ResponseEntity<ApiResponse<List<QuizResultResponse>>> getMyQuizHistory() {
         List<QuizResultResponse> history = quizService.getMyQuizHistory();
-        return ResponseEntity.ok(ApiResponse.success("Historique des quiz recupere avec succes", history));
+        return ResponseEntity.ok(ApiResponse.success("Quiz history retrieved successfully", history));
     }
 }

@@ -16,57 +16,57 @@ import tn.esprit.pi5eme.learning.security.AuthenticatedUserService;
 @RequestMapping("/api/learning/coop/matchmaking")
 @RequiredArgsConstructor
 @PreAuthorize("isAuthenticated()")
-@Tag(name = "CO-OP Matchmaking", description = "Matchmaking avec consentement explicite du 2e étudiant")
+@Tag(name = "CO-OP Matchmaking", description = "Matchmaking with the second student's explicit consent")
 public class CoopMatchmakingController {
 
     private final CoopMatchmakingService matchmakingService;
     private final AuthenticatedUserService authenticatedUserService;
 
     @GetMapping("/state")
-    @Operation(summary = "Récupérer l'état de disponibilité et les invitations en cours")
+    @Operation(summary = "Get availability status and pending invitations")
     public ResponseEntity<ApiResponse<MatchmakingStateDto>> getState() {
         User current = authenticatedUserService.getCurrentUser();
-        return ResponseEntity.ok(ApiResponse.success("État matchmaking récupéré", matchmakingService.getState(current.getId())));
+        return ResponseEntity.ok(ApiResponse.success("Matchmaking state retrieved", matchmakingService.getState(current.getId())));
     }
 
     @PostMapping("/availability")
-    @Operation(summary = "Activer ou désactiver le statut Disponible pour jouer")
+    @Operation(summary = "Turn the Available to play status on or off")
     public ResponseEntity<ApiResponse<MatchmakingStateDto>> setAvailability(@RequestBody AvailabilityRequest request) {
         User current = authenticatedUserService.getCurrentUser();
         MatchmakingStateDto state = matchmakingService.setAvailability(current, request.isAvailable());
-        return ResponseEntity.ok(ApiResponse.success("Disponibilité mise à jour", state));
+        return ResponseEntity.ok(ApiResponse.success("Availability updated", state));
     }
 
     @PostMapping("/find")
-    @Operation(summary = "Rechercher un partenaire disponible et lui envoyer une invitation")
+    @Operation(summary = "Find an available partner and send them an invitation")
     public ResponseEntity<ApiResponse<MatchmakingStateDto>> findPartner(@RequestBody(required = false) FindPartnerRequest request) {
         User current = authenticatedUserService.getCurrentUser();
         String scenarioCode = request != null ? request.getScenarioCode() : "COOP_FLASH_CRASH";
         MatchmakingStateDto state = matchmakingService.findPartnerAndInvite(current, scenarioCode);
-        return ResponseEntity.ok(ApiResponse.success("Recherche effectuée", state));
+        return ResponseEntity.ok(ApiResponse.success("Search completed", state));
     }
 
     @PostMapping("/invitations/{invitationId}/accept")
-    @Operation(summary = "Accepter explicitement une invitation de matchmaking")
+    @Operation(summary = "Explicitly accept a matchmaking invitation")
     public ResponseEntity<ApiResponse<CoopRoomStateDto>> acceptInvitation(@PathVariable String invitationId) {
         User current = authenticatedUserService.getCurrentUser();
         CoopRoomStateDto room = matchmakingService.acceptInvitation(current, invitationId);
-        return ResponseEntity.ok(ApiResponse.success("Invitation acceptée, salle créée", room));
+        return ResponseEntity.ok(ApiResponse.success("Invitation accepted, room created", room));
     }
 
     @PostMapping("/invitations/{invitationId}/decline")
-    @Operation(summary = "Refuser explicitement une invitation de matchmaking")
+    @Operation(summary = "Explicitly decline a matchmaking invitation")
     public ResponseEntity<ApiResponse<MatchmakingStateDto>> declineInvitation(@PathVariable String invitationId) {
         User current = authenticatedUserService.getCurrentUser();
         MatchmakingStateDto state = matchmakingService.declineInvitation(current, invitationId);
-        return ResponseEntity.ok(ApiResponse.success("Invitation refusée", state));
+        return ResponseEntity.ok(ApiResponse.success("Invitation declined", state));
     }
 
     @PostMapping("/invitations/{invitationId}/cancel")
-    @Operation(summary = "Annuler une invitation envoyée")
+    @Operation(summary = "Cancel a sent invitation")
     public ResponseEntity<ApiResponse<MatchmakingStateDto>> cancelInvitation(@PathVariable String invitationId) {
         User current = authenticatedUserService.getCurrentUser();
         MatchmakingStateDto state = matchmakingService.cancelInvitation(current, invitationId);
-        return ResponseEntity.ok(ApiResponse.success("Invitation annulée", state));
+        return ResponseEntity.ok(ApiResponse.success("Invitation cancelled", state));
     }
 }

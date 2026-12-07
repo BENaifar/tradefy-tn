@@ -102,7 +102,7 @@ public class CourseAccessPolicy {
         if (course == null
                 || course.getStatus() != PublishStatus.PUBLISHED
                 || (course.getPath() != null && course.getPath().getStatus() != PublishStatus.PUBLISHED)) {
-            throw new ResourceNotFoundException("Cours introuvable ou non publie.");
+            throw new ResourceNotFoundException("Course not found or not published.");
         }
     }
 
@@ -111,7 +111,7 @@ public class CourseAccessPolicy {
         UnlockConditionsResponse cond = buildUnlockConditions(userId, course);
         if (!cond.isUnlocked()) {
             throw new AccessDeniedException(
-                    "Cours verrouille ('" + course.getTitle() + "') : vous devez d'abord valider le quiz et le scenario pratique (score >= 70%) du cours precedent dans ce parcours.");
+                    "Course locked ('" + course.getTitle() + "'): you must first pass the quiz and the practice scenario (score >= 70%) of the previous course in this path.");
         }
     }
 
@@ -168,7 +168,7 @@ public class CourseAccessPolicy {
 
         Course target = resolveTargetCourseForScenario(userId, def).orElse(candidateCourses.get(0));
         return Optional.of("Ce scenario ('" + def.getTitle()
-                + "') est verrouille : validez d'abord le quiz et le scenario pratique du cours precedent dans le parcours '"
+                + "') is locked: first pass the quiz and the practice scenario of the previous course in the path '"
                 + target.getPath().getTitle() + "'.");
     }
 

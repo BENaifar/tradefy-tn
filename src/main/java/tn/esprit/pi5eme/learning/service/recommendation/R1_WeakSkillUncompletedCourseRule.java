@@ -51,30 +51,30 @@ public class R1_WeakSkillUncompletedCourseRule implements RecommendationRule {
                             .priority(1)
                             .targetedSkill(cat)
                             .currentMasteryScore(detail.getMastery())
-                            .reason(String.format("Ton score de maîtrise est de %s %% sur %s (seuil : 50 %%), basé sur %d observations. Le cours '%s' est recommandé en priorité.",
+                            .reason(String.format("Your mastery score is %s%% in %s (threshold: 50%%), based on %d observations. The course '%s' is recommended as a priority.",
                                     detail.getMastery(), cat, detail.getDataPoints(), course.getTitle()))
                             .factors(List.of(
                                     RecommendationFactorResponse.builder()
-                                            .name("Score de maîtrise actuel")
+                                            .name("Current mastery score")
                                             .value(detail.getMastery())
                                             .threshold(BigDecimal.valueOf(50.00))
                                             .impact(FactorImpact.HIGH)
                                             .build(),
                                     RecommendationFactorResponse.builder()
-                                            .name("Statut de complétion du cours")
+                                            .name("Course completion status")
                                             .value(BigDecimal.ZERO)
                                             .threshold(BigDecimal.valueOf(100.00))
                                             .impact(FactorImpact.HIGH)
                                             .build(),
                                     RecommendationFactorResponse.builder()
-                                            .name("Volume de données évaluées")
+                                            .name("Amount of data assessed")
                                             .value(BigDecimal.valueOf(detail.getDataPoints()))
                                             .threshold(BigDecimal.valueOf(3.00))
                                             .impact(FactorImpact.MEDIUM)
                                             .build()
                             ))
-                            .expectedBenefit("+25 % de maîtrise attendue après l'assimilation des concepts clés de ce cours.")
-                            .whatIf("Sans cette base théorique, vous risquez d'accumuler les pertes sur les exercices de trading associés.")
+                            .expectedBenefit("+25% mastery expected once you have absorbed this course's key concepts.")
+                            .whatIf("Without this theoretical foundation, you risk piling up losses in the related trading exercises.")
                             .build());
                 }
             }

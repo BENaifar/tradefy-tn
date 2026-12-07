@@ -240,7 +240,7 @@ class PathCertificationAndRewardsTest {
         // Tentative d'acces au certificat -> 403 Forbidden
         assertThatThrownBy(() -> certificationService.getCertificate(testPath.getId()))
                 .isInstanceOf(AccessDeniedException.class)
-                .hasMessageContaining("Parcours non termine");
+                .hasMessageContaining("Path not completed");
 
         // User A complete uniquement le Cours 1 (pas le Cours 2)
         completeCourse1(userA);
@@ -248,7 +248,7 @@ class PathCertificationAndRewardsTest {
         assertThat(certificationService.hasCompletedPath(userA.getId(), testPath.getId())).isFalse();
         assertThatThrownBy(() -> certificationService.getCertificate(testPath.getId()))
                 .isInstanceOf(AccessDeniedException.class)
-                .hasMessageContaining("Parcours non termine");
+                .hasMessageContaining("Path not completed");
     }
 
     @Test
@@ -327,7 +327,7 @@ class PathCertificationAndRewardsTest {
         // User B essaie d'acceder au certificat du parcours 1 -> 403 Forbidden !
         assertThatThrownBy(() -> certificationService.getCertificate(testPath.getId()))
                 .isInstanceOf(AccessDeniedException.class)
-                .hasMessageContaining("Parcours non termine");
+                .hasMessageContaining("Path not completed");
     }
 
     @Test

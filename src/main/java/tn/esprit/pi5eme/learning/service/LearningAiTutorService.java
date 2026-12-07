@@ -37,7 +37,7 @@ public class LearningAiTutorService {
 
         String learnerName = (user.getFirstName() != null ? user.getFirstName() : "") + " "
                 + (user.getLastName() != null ? user.getLastName() : "");
-        learnerName = learnerName.trim().isEmpty() ? "Apprenant Trader" : learnerName.trim();
+        learnerName = learnerName.trim().isEmpty() ? "Trader Learner" : learnerName.trim();
 
         // 1. Identification force majeure et faiblesse critique (en gérant les nulls en mastery)
         SkillMasteryDetailResponse highest = skills.stream()
@@ -87,20 +87,20 @@ public class LearningAiTutorService {
 
         if (weakCat == SkillCategory.RISK_MANAGEMENT || avgRiskScore.doubleValue() > 30.0) {
             personaCode = "TRADER_AGRESSIF";
-            personaTitle = "Profil : Opérateur Agressif & Forte Prise de Risque";
-            personaDesc = "Vous démontrez de l'audace et de l'initiative, mais vos positions sous-estiment le risque de marché (Drawdown). Vous devez impérativement calibrer vos ordres Stop-Loss.";
+            personaTitle = "Profile: Aggressive Operator & High Risk-Taker";
+            personaDesc = "You show boldness and initiative, but your positions underestimate market risk (drawdown). Calibrating your stop-loss orders is a must.";
         } else if (strongCat == SkillCategory.RISK_MANAGEMENT && cognitiveDiscipline.doubleValue() >= 80.0) {
             personaCode = "GESTIONNAIRE_INSTITUTIONNEL";
-            personaTitle = "Profil : Gestionnaire de Risque Institutionnel";
-            personaDesc = "Votre approche est chirurgicale et méthodique. La préservation de capital est votre réflexe premier, caractéristique des desks institutionnels de salle de marché.";
+            personaTitle = "Profile: Institutional Risk Manager";
+            personaDesc = "Your approach is precise and methodical. Capital preservation is your first reflex, a hallmark of institutional trading desks.";
         } else if (strongCat == SkillCategory.TECHNICAL_ANALYSIS) {
             personaCode = "CHARTISTE_TACTIQUE";
-            personaTitle = "Profil : Chartiste & Stratège Technique";
-            personaDesc = "Excellente lecture graphique et identification des points d'inflexion. Veillez à intégrer les chocs macroéconomiques fondamentaux pour confirmer vos signaux.";
+            personaTitle = "Profile: Chartist & Technical Strategist";
+            personaDesc = "Excellent chart reading and identification of turning points. Make sure you factor in fundamental macroeconomic shocks to confirm your signals.";
         } else {
             personaCode = "STRATEGE_EQUILIBRE";
-            personaTitle = "Profil : Trader Structuré & Analyste Marché";
-            personaDesc = "Vision globale équilibrée entre microstructure et comportement du carnet d'ordres. Vous possédez le socle parfait pour aborder les stratégies de trading haute fréquence.";
+            personaTitle = "Profile: Structured Trader & Market Analyst";
+            personaDesc = "A well-balanced overall view of microstructure and order book behaviour. You have the perfect foundation to tackle high-frequency trading strategies.";
         }
 
         // 4. Analyse par pilier
@@ -111,12 +111,12 @@ public class LearningAiTutorService {
                     : (scoreVal.doubleValue() >= 50.0 ? "EN_PROGRESSION" : "CRITIQUE");
 
             String comment = switch (s.getCategory()) {
-                case MARKET_BASICS -> "Compréhension de la profondeur du carnet, liquidité et slippage.";
-                case RISK_MANAGEMENT -> "Dimensionnement des lots et respect rigoureux du Stop-Loss.";
-                case TECHNICAL_ANALYSIS -> "Identification des structures de tendance et confirmations graphiques.";
-                case PORTFOLIO_MANAGEMENT -> "Capacité à diversifier les actifs pour atténuer la corrélation.";
-                case TRADING_PSYCHOLOGY -> "Résistance au FOMO, discipline froide et absence d'overtrading.";
-                default -> "Évaluation de la compétence métier.";
+                case MARKET_BASICS -> "Understanding order book depth, liquidity and slippage.";
+                case RISK_MANAGEMENT -> "Lot sizing and strict adherence to the stop-loss.";
+                case TECHNICAL_ANALYSIS -> "Identifying trend structures and chart confirmations.";
+                case PORTFOLIO_MANAGEMENT -> "Ability to diversify assets to reduce correlation.";
+                case TRADING_PSYCHOLOGY -> "Resistance to FOMO, cool discipline and no overtrading.";
+                default -> "Assessment of professional skill.";
             };
 
             pillars.add(AiDiagnosticPillar.builder()
@@ -130,16 +130,16 @@ public class LearningAiTutorService {
 
         // 5. Conseils stratégiques & Prescription prioritaire
         List<String> adviceList = new ArrayList<>();
-        adviceList.add("Concentrez vos prochaines sessions sur la compétence : " + getCategoryLabel(weakCat) + ".");
+        adviceList.add("Focus your next sessions on this skill: " + getCategoryLabel(weakCat) + ".");
         if (abandonedSessions > 0) {
-            adviceList.add("Évitez les abandons en simulation de crise : aller au terme de l'exercice solidifie votre psychologie.");
+            adviceList.add("Avoid quitting crisis simulations: seeing the exercise through strengthens your psychology.");
         }
-        adviceList.add("Votre principal atout concurrentiel réside dans votre maîtrise de : " + getCategoryLabel(strongCat) + ".");
+        adviceList.add("Your main competitive edge is your mastery of: " + getCategoryLabel(strongCat) + ".");
 
-        String prescription = "Prescription IA : Réaliser 1 série d'entraînement ciblée sur « " 
-                + getCategoryLabel(weakCat) + " » puis exécuter une simulation de marché sous contrainte de Stop-Loss.";
+        String prescription = "AI prescription: Complete 1 targeted training set on \"" 
+                + getCategoryLabel(weakCat) + "\", then run a market simulation with a stop-loss constraint.";
 
-        log.info("[AI-TUTOR] Diagnostic généré pour userId={} persona={}", user.getId(), personaCode);
+        log.info("[AI-TUTOR] Diagnosis generated for userId={} persona={}", user.getId(), personaCode);
 
         return AiDiagnosisResponse.builder()
                 .learnerName(learnerName)
@@ -159,13 +159,13 @@ public class LearningAiTutorService {
     }
 
     private String getCategoryLabel(SkillCategory cat) {
-        if (cat == null) return "Général";
+        if (cat == null) return "General";
         return switch (cat) {
-            case MARKET_BASICS -> "Microstructure & Carnet d'Ordres";
-            case RISK_MANAGEMENT -> "Gestion du Risque & Money Management";
-            case TECHNICAL_ANALYSIS -> "Analyse Technique & Price Action";
-            case PORTFOLIO_MANAGEMENT -> "Allocation d'Actifs & Portefeuille";
-            case TRADING_PSYCHOLOGY -> "Psychologie & Biais Comportementaux";
+            case MARKET_BASICS -> "Microstructure & Order Book";
+            case RISK_MANAGEMENT -> "Risk & Money Management";
+            case TECHNICAL_ANALYSIS -> "Technical Analysis & Price Action";
+            case PORTFOLIO_MANAGEMENT -> "Asset Allocation & Portfolio";
+            case TRADING_PSYCHOLOGY -> "Psychology & Behavioural Biases";
             default -> cat.name();
         };
     }

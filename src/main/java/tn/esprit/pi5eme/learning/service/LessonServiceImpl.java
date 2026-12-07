@@ -39,7 +39,7 @@ public class LessonServiceImpl {
     public LessonResponse getLessonById(Long lessonId) {
         User currentUser = authenticatedUserService.getCurrentUser();
         Lesson lesson = lessonRepository.findById(lessonId)
-                .orElseThrow(() -> new ResourceNotFoundException("Lecon introuvable avec l'identifiant: " + lessonId));
+                .orElseThrow(() -> new ResourceNotFoundException("Lesson not found with ID: " + lessonId));
 
         courseAccessPolicy.assertCanAccess(currentUser.getId(), lesson.getCourse());
 
@@ -66,12 +66,12 @@ public class LessonServiceImpl {
     public LessonResponse completeLesson(Long lessonId) {
         User currentUser = authenticatedUserService.getCurrentUser();
         Lesson lesson = lessonRepository.findById(lessonId)
-                .orElseThrow(() -> new ResourceNotFoundException("Lecon introuvable avec l'identifiant: " + lessonId));
+                .orElseThrow(() -> new ResourceNotFoundException("Lesson not found with ID: " + lessonId));
 
         courseAccessPolicy.assertCanAccess(currentUser.getId(), lesson.getCourse());
 
         Enrollment enrollment = enrollmentRepository.findByUserIdAndPathId(currentUser.getId(), lesson.getCourse().getPath().getId())
-                .orElseThrow(() -> new BadRequestException("Vous devez d'abord vous inscrire au parcours pour valider ses lecons."));
+                .orElseThrow(() -> new BadRequestException("You must enrol in the path before completing its lessons."));
 
         if (!enrollment.getCompletedLessons().contains(lesson)) {
             enrollment.getCompletedLessons().add(lesson);
@@ -95,7 +95,7 @@ public class LessonServiceImpl {
             }
 
             enrollmentRepository.save(enrollment);
-            log.info("Lecon {} validee par userId={}. Progression du parcours: {}%",
+            log.info("Lesson {} completed by userId={}. Path progress: {}%",
                     lesson.getTitle(), currentUser.getId(), enrollment.getProgress());
         }
 

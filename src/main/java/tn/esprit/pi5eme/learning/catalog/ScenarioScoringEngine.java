@@ -16,7 +16,7 @@ public final class ScenarioScoringEngine {
     public static final double WEIGHT_DISCIPLINE = 0.40;
     public static final double WEIGHT_RISK_MANAGEMENT = 0.30;
     public static final double WEIGHT_PNL = 0.30;
-    public static final String SCORING_FORMULA_SUMMARY = "40% Discipline (respect du plan) + 30% Gestion du Risque (exposition & drawdown) + 30% Performance PnL (plafonnee si risque excessif)";
+    public static final String SCORING_FORMULA_SUMMARY = "40% Discipline (sticking to the plan) + 30% Risk Management (exposure & drawdown) + 30% PnL Performance (capped if risk is excessive)";
 
     private ScenarioScoringEngine() {
     }
@@ -179,7 +179,7 @@ public final class ScenarioScoringEngine {
             if (ruleMet) {
                 severity = RuleSeverity.POSITIVE;
                 if (choice != null) {
-                    whatWentWell.add("Etape " + d.getStepIndex() + " : " + choice.getExplanation());
+                    whatWentWell.add("Step " + d.getStepIndex() + ": " + choice.getExplanation());
                 }
             } else if (rule == RuleCode.NO_STOP_LOSS || rule == RuleCode.OVER_CONCENTRATION) {
                 severity = RuleSeverity.CRITICAL;
@@ -187,25 +187,25 @@ public final class ScenarioScoringEngine {
                 double stepPen = rule == RuleCode.NO_STOP_LOSS ? 12.0 : 10.0;
                 disciplinePenalty += stepPen;
                 riskPenalty += 10.0;
-                penaltiesApplied.add("Etape " + d.getStepIndex() + " : -" + (int) stepPen
-                        + " pts Discipline & -10 pts Risque (" + rule.name() + ")");
-                mistakesMade.add("Etape " + d.getStepIndex() + " (" + rule.name() + ") : "
-                        + (choice != null ? choice.getExplanation() : "Violation critique de protection du capital."));
-                howToImprove.add("Etape " + d.getStepIndex()
-                        + " : Placez un Stop-Loss protege et limitez votre exposition sous 25% par position.");
+                penaltiesApplied.add("Step " + d.getStepIndex() + ": -" + (int) stepPen
+                        + " pts Discipline & -10 pts Risk (" + rule.name() + ")");
+                mistakesMade.add("Step " + d.getStepIndex() + " (" + rule.name() + "): "
+                        + (choice != null ? choice.getExplanation() : "Critical capital protection breach."));
+                howToImprove.add("Step " + d.getStepIndex()
+                        + ": Set a protective stop-loss and keep your exposure below 25% per position.");
             } else {
                 severity = RuleSeverity.WARNING;
                 disciplinePenalty += 6.0;
-                penaltiesApplied.add("Etape " + d.getStepIndex() + " : -6 pts Discipline (" + rule.name() + ")");
-                mistakesMade.add("Etape " + d.getStepIndex() + " (" + rule.name() + ") : "
-                        + (choice != null ? choice.getExplanation() : "Decision sous-optimale."));
+                penaltiesApplied.add("Step " + d.getStepIndex() + ": -6 pts Discipline (" + rule.name() + ")");
+                mistakesMade.add("Step " + d.getStepIndex() + " (" + rule.name() + "): "
+                        + (choice != null ? choice.getExplanation() : "Sub-optimal decision."));
                 howToImprove.add(
-                        "Etape " + d.getStepIndex() + " : Attendez une confirmation objective du plan avant d'agir.");
+                        "Step " + d.getStepIndex() + ": Wait for objective confirmation of the plan before acting.");
             }
 
-            String msg = choice != null ? choice.getExplanation() : "Decision evaluee a l'etape " + d.getStepIndex();
-            String evidence = "Etape " + d.getStepIndex() + " : Choix " + d.getChoiceId()
-                    + " execute a " + d.getExecutedPrice() + " EUR. Risque estime : " + d.getRiskScoreAtDecision()
+            String msg = choice != null ? choice.getExplanation() : "Decision assessed at step " + d.getStepIndex();
+            String evidence = "Step " + d.getStepIndex() + ": Choice " + d.getChoiceId()
+                    + " executed at EUR " + d.getExecutedPrice() + ". Estimated risk: " + d.getRiskScoreAtDecision()
                     + "%.";
             Long lessonId = choice != null ? choice.getLessonId() : null;
 
@@ -232,11 +232,11 @@ public final class ScenarioScoringEngine {
         if (maxDrawdownPct > 10.0) {
             riskPenalty += 15.0;
             penaltiesApplied.add(String.format(java.util.Locale.US,
-                    "Drawdown excessif (%.2f%% > 10%%) : -15 pts Risque", maxDrawdownPct));
-            howToImprove.add("Reduisez la taille des positions apres une perte pour contenir le drawdown sous 5%.");
+                    "Excessive drawdown (%.2f%% > 10%%): -15 pts Risk", maxDrawdownPct));
+            howToImprove.add("Reduce position sizes after a loss to keep drawdown below 5%.");
         } else if (maxDrawdownPct > 5.0) {
             riskPenalty += 8.0;
-            penaltiesApplied.add(String.format(java.util.Locale.US, "Drawdown modere (%.2f%% > 5%%) : -8 pts Risque",
+            penaltiesApplied.add(String.format(java.util.Locale.US, "Moderate drawdown (%.2f%% > 5%%): -8 pts Risk",
                     maxDrawdownPct));
         }
         double riskManagementScore = clamp(100.0 - avgRisk - riskPenalty);
@@ -259,7 +259,7 @@ public final class ScenarioScoringEngine {
             double capped = Math.min(pnlScore, 35.0);
             if (pnlScore > capped) {
                 penaltiesApplied
-                        .add("Plafonnement PnL (35/100 max) : gain non valide sans discipline ni gestion du risque.");
+                        .add("PnL cap (35/100 max): a gain does not count without discipline and risk management.");
                 pnlScore = capped;
             }
         }
@@ -274,22 +274,22 @@ public final class ScenarioScoringEngine {
         boolean passed = finalScore.compareTo(PASSING_SCORE) >= 0;
 
         if (whatWentWell.isEmpty()) {
-            whatWentWell.add("Vous avez termine l'ensemble des etapes du scenario pour analyse.");
+            whatWentWell.add("You completed every step of the scenario for review.");
         }
         if (mistakesMade.isEmpty()) {
-            mistakesMade.add("Aucune erreur critique ou violation de regle detectee sur cette session.");
+            mistakesMade.add("No critical mistake or rule breach detected in this session.");
         }
         if (howToImprove.isEmpty()) {
             howToImprove.add(
-                    "Maintenez cette rigueur sur les defis de difficulte superieure pour consolider votre regularite.");
+                    "Keep up this rigour on harder challenges to build consistency.");
         }
 
         String whyExplanation = passed
                 ? String.format(java.util.Locale.US,
-                        "Score %s/100 valide (Discipline %.1f%% x 40%%, Risque %.1f%% x 30%%, PnL %.1f%% x 30%%, Drawdown max %.2f%%). Vos decisions ont privilegie la protection du capital.",
+                        "Score %s/100 passed (Discipline %.1f%% x 40%%, Risk %.1f%% x 30%%, PnL %.1f%% x 30%%, Max drawdown %.2f%%). Your decisions prioritised capital protection.",
                         finalScore, disciplineScore, riskManagementScore, pnlScore, maxDrawdownPct)
                 : String.format(java.util.Locale.US,
-                        "Score %s/100 insuffisant (< 70). Discipline %.1f%%, Risque %.1f%%, PnL %.1f%%, Drawdown %.2f%%. Les violations de regles ou le risque excessif ont penalise votre score global.",
+                        "Score %s/100 is not enough (< 70). Discipline %.1f%%, Risk %.1f%%, PnL %.1f%%, Drawdown %.2f%%. Rule breaches or excessive risk lowered your overall score.",
                         finalScore, disciplineScore, riskManagementScore, pnlScore, maxDrawdownPct);
 
         return new ScoringResult(

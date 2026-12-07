@@ -44,12 +44,12 @@ public final class CoopRiskCalculator {
 
     public static ChoiceAction parseAction(String rawAction) {
         if (rawAction == null || rawAction.isBlank()) {
-            throw new BadRequestException("L'action de trading est obligatoire (BUY_PERCENT, SHORT_PERCENT, HOLD ou SELL_ALL).");
+            throw new BadRequestException("The trading action is required (BUY_PERCENT, SHORT_PERCENT, HOLD or SELL_ALL).");
         }
         try {
             return ChoiceAction.valueOf(rawAction.trim().toUpperCase(Locale.ROOT));
         } catch (IllegalArgumentException e) {
-            throw new BadRequestException("Action de trading non supportée : " + rawAction);
+            throw new BadRequestException("Unsupported trading action: " + rawAction);
         }
     }
 
@@ -64,10 +64,10 @@ public final class CoopRiskCalculator {
             TradingRoom.StrategistPlan strategistPlan
     ) {
         if (teamCapitalEur == null || teamCapitalEur.compareTo(BigDecimal.ZERO) <= 0) {
-            throw new BadRequestException("Le capital d'équipe doit être positif pour soumettre un ordre.");
+            throw new BadRequestException("The team's capital must be positive to submit an order.");
         }
         if (referencePrice == null || referencePrice.compareTo(BigDecimal.ZERO) <= 0) {
-            throw new BadRequestException("Le prix de référence du marché est invalide.");
+            throw new BadRequestException("The market reference price is invalid.");
         }
 
         // HOLD et SELL_ALL : ne jamais exiger artificiellement SL / TP
@@ -87,37 +87,37 @@ public final class CoopRiskCalculator {
                     BigDecimal.ZERO.setScale(2, RoundingMode.HALF_UP),
                     BigDecimal.ZERO.setScale(2, RoundingMode.HALF_UP),
                     null,
-                    action == ChoiceAction.HOLD ? "Aucun capital engagé (position neutre)." : "Clôture d'exposition vers liquidités EUR.",
+                    action == ChoiceAction.HOLD ? "No capital committed (neutral position)." : "Exposure closed into EUR cash.",
                     List.of()
             );
         }
 
         if (rawCapitalPercent == null || rawCapitalPercent.compareTo(BigDecimal.ONE) < 0 || rawCapitalPercent.compareTo(HUNDRED) > 0) {
-            throw new BadRequestException("L'exposition au capital doit être comprise entre 1% et 100%.");
+            throw new BadRequestException("Capital exposure must be between 1% and 100%.");
         }
         BigDecimal capitalPercent = rawCapitalPercent.setScale(2, RoundingMode.HALF_UP);
 
         if (stopLossPrice != null) {
             if (stopLossPrice.compareTo(BigDecimal.ZERO) <= 0) {
-                throw new BadRequestException("Le Stop-Loss doit être strictement positif.");
+                throw new BadRequestException("The stop-loss must be strictly positive.");
             }
             if (action == ChoiceAction.BUY_PERCENT && stopLossPrice.compareTo(referencePrice) >= 0) {
-                throw new BadRequestException("Pour un achat (BUY), le Stop-Loss doit être strictement inférieur au prix d'entrée (" + referencePrice + ").");
+                throw new BadRequestException("For a purchase (BUY), the stop-loss must be strictly below the entry price (" + referencePrice + ").");
             }
             if (action == ChoiceAction.SHORT_PERCENT && stopLossPrice.compareTo(referencePrice) <= 0) {
-                throw new BadRequestException("Pour une vente à découvert (SHORT), le Stop-Loss doit être strictement supérieur au prix d'entrée (" + referencePrice + ").");
+                throw new BadRequestException("For a short sale (SHORT), the stop-loss must be strictly above the entry price (" + referencePrice + ").");
             }
         }
 
         if (takeProfitPrice != null) {
             if (takeProfitPrice.compareTo(BigDecimal.ZERO) <= 0) {
-                throw new BadRequestException("Le Take-Profit doit être strictement positif.");
+                throw new BadRequestException("The take-profit must be strictly positive.");
             }
             if (action == ChoiceAction.BUY_PERCENT && takeProfitPrice.compareTo(referencePrice) <= 0) {
-                throw new BadRequestException("Pour un achat (BUY), le Take-Profit doit être strictement supérieur au prix d'entrée (" + referencePrice + ").");
+                throw new BadRequestException("For a purchase (BUY), the take-profit must be strictly above the entry price (" + referencePrice + ").");
             }
             if (action == ChoiceAction.SHORT_PERCENT && takeProfitPrice.compareTo(referencePrice) >= 0) {
-                throw new BadRequestException("Pour une vente à découvert (SHORT), le Take-Profit doit être strictement inférieur au prix d'entrée (" + referencePrice + ").");
+                throw new BadRequestException("For a short sale (SHORT), the take-profit must be strictly below the entry price (" + referencePrice + ").");
             }
         }
 
@@ -221,25 +221,25 @@ public final class CoopRiskCalculator {
     ) {
         List<String> violations = new ArrayList<>();
         if (!hasStopLoss) {
-            violations.add("Aucun Stop-Loss défini : perte potentielle non bornée.");
+            violations.add("No stop-loss set: potential loss is unlimited.");
         }
         if (capitalPercent != null && capitalPercent.compareTo(MAX_RECOMMENDED_EXPOSURE_PCT) > 0) {
-            violations.add("Exposition élevée (" + capitalPercent.stripTrailingZeros().toPlainString() + "% > 25% recommandés).");
+            violations.add("High exposure (" + capitalPercent.stripTrailingZeros().toPlainString() + "% > recommended 25%).");
         }
         if (riskPercentOfCapital != null && riskPercentOfCapital.compareTo(MAX_RECOMMENDED_RISK_PCT) > 0) {
-            violations.add("Risque au Stop-Loss (" + riskPercentOfCapital + "% du capital) supérieur à la règle des 2%.");
+            violations.add("Stop-loss risk (" + riskPercentOfCapital + "% of capital) exceeds the 2% rule.");
         }
         if (riskRewardRatio != null && riskRewardRatio.compareTo(MIN_RECOMMENDED_RR) < 0) {
-            violations.add("Ratio Risk/Reward inférieur à 1:1.5 (1:" + riskRewardRatio + ").");
+            violations.add("Risk/reward ratio below 1:1.5 (1:" + riskRewardRatio + ").");
         }
         if (strategistPlan != null) {
             if (strategistPlan.isStopLossRequired() && !hasStopLoss) {
-                violations.add("Plan Stratège non respecté : Stop-Loss obligatoire.");
+                violations.add("Strategist Plan not followed: stop-loss required.");
             }
             if (strategistPlan.getMaxExposurePercent() != null
                     && capitalPercent != null
                     && capitalPercent.compareTo(strategistPlan.getMaxExposurePercent()) > 0) {
-                violations.add("Plan Stratège non respecté : exposition (" + capitalPercent + "%) > plafond (" + strategistPlan.getMaxExposurePercent() + "%).");
+                violations.add("Strategist Plan not followed: exposure (" + capitalPercent + "%) > ceiling (" + strategistPlan.getMaxExposurePercent() + "%).");
             }
         }
         return violations;
@@ -253,7 +253,7 @@ public final class CoopRiskCalculator {
             return new PositionSizing(
                     exposedCapitalEur.setScale(2, RoundingMode.HALF_UP),
                     "EUR",
-                    "Paire cotée en USD (base EUR) : PnL converti en EUR au cours cible."
+                    "Pair quoted in USD (EUR base): PnL converted to EUR at the target rate."
             );
         }
         if (a.contains("USD")) {
@@ -262,11 +262,11 @@ public final class CoopRiskCalculator {
             return new PositionSizing(
                     units,
                     resolveUnitLabel(a),
-                    "Actif coté en USD : conversion EUR/USD (" + DEFAULT_EUR_USD_RATE + ") appliquée."
+                    "Asset quoted in USD: EUR/USD conversion (" + DEFAULT_EUR_USD_RATE + ") applied."
             );
         }
         BigDecimal units = exposedCapitalEur.divide(entryPrice, 4, RoundingMode.HALF_UP);
-        return new PositionSizing(units, resolveUnitLabel(a), "Actif coté en EUR.");
+        return new PositionSizing(units, resolveUnitLabel(a), "Asset quoted in EUR.");
     }
 
     private static BigDecimal convertPriceMoveToEur(
@@ -292,13 +292,13 @@ public final class CoopRiskCalculator {
     }
 
     private static String resolveUnitLabel(String asset) {
-        if (asset == null || asset.isBlank()) return "unités";
+        if (asset == null || asset.isBlank()) return "units";
         String a = asset.trim().toUpperCase(Locale.ROOT);
         if (a.startsWith("EUR/")) return "EUR";
         if (a.contains("BTC")) return "BTC";
         if (a.contains("ETH")) return "ETH";
         if (a.contains("XAU")) return "oz";
         if (a.contains("/")) return a.substring(0, a.indexOf('/'));
-        return "unités";
+        return "units";
     }
 }

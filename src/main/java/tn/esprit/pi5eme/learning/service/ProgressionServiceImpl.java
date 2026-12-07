@@ -183,7 +183,7 @@ public class ProgressionServiceImpl {
                     .pathId(lastPath.getId())
                     .pathTitle(lastPath.getTitle())
                     .activityType("NONE")
-                    .activityTitle("Félicitations ! Vous avez terminé toutes les activités de vos parcours.")
+                    .activityTitle("Congratulations! You have completed every activity in your paths.")
                     .actionUrl("/api/learning/paths/" + lastPath.getId() + "/certificate")
                     .build();
         }
@@ -286,7 +286,7 @@ public class ProgressionServiceImpl {
                 .pathId(targetPath.getId())
                 .pathTitle(targetPath.getTitle())
                 .activityType("NONE")
-                .activityTitle("Félicitations ! Vous avez validé l'intégralité des activités de ce parcours.")
+                .activityTitle("Congratulations! You have completed every activity in this path.")
                 .actionUrl("/api/learning/paths/" + targetPath.getId() + "/certificate")
                 .build();
     }

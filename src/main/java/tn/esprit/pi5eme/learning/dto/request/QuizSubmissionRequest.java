@@ -14,7 +14,7 @@ import java.util.List;
 @Builder
 public class QuizSubmissionRequest {
 
-    @NotEmpty(message = "La liste des reponses ne peut pas etre vide")
+    @NotEmpty(message = "The list of answers cannot be empty")
     @Valid
     private List<QuestionAnswerRequest> answers;
 
@@ -23,7 +23,7 @@ public class QuizSubmissionRequest {
     @AllArgsConstructor
     @Builder
     public static class QuestionAnswerRequest {
-        @NotNull(message = "L'identifiant de la question est obligatoire")
+        @NotNull(message = "The question ID is required")
         private Long questionId;
 
         private AnswerChoice selectedOption;

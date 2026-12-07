@@ -19,24 +19,24 @@ import tn.esprit.pi5eme.learning.service.VoiceCopilotService;
 @RequestMapping("/api/learning/me/voice-copilot")
 @RequiredArgsConstructor
 @PreAuthorize("isAuthenticated()")
-@Tag(name = "Voice Copilot - Assistant Vocal & Graphiques", description = "Traitement des requêtes vocales et génération dynamique de graphiques financiers")
+@Tag(name = "Voice Copilot - Voice Assistant & Charts", description = "Voice request processing and dynamic generation of financial charts")
 public class VoiceCopilotController {
 
     private final VoiceCopilotService voiceCopilotService;
 
     @PostMapping
-    @Operation(summary = "Analyser une requête vocale et retourner une réponse parlée + configuration graphique")
+    @Operation(summary = "Analyse a voice request and return a spoken answer + chart configuration")
     public ResponseEntity<ApiResponse<VoiceCopilotResponse>> queryVoiceCopilot(
             @Valid @RequestBody VoiceCopilotRequest request) {
         VoiceCopilotResponse response = voiceCopilotService.processVoiceQuery(request.getMessage());
-        return ResponseEntity.ok(ApiResponse.success("Analyse Voice Copilot générée avec succès", response));
+        return ResponseEntity.ok(ApiResponse.success("Voice Copilot analysis generated successfully", response));
     }
 
     @PostMapping("/simulator")
-    @Operation(summary = "Assistance du Coach IA Vocal pour le simulateur de trading")
+    @Operation(summary = "Voice AI Coach assistance for the trading simulator")
     public ResponseEntity<ApiResponse<SimulatorCoachResponse>> assistSimulator(
             @Valid @RequestBody SimulatorCoachRequest request) {
         SimulatorCoachResponse response = voiceCopilotService.processSimulatorCoach(request);
-        return ResponseEntity.ok(ApiResponse.success("Assistance du Coach IA générée avec succès", response));
+        return ResponseEntity.ok(ApiResponse.success("AI Coach assistance generated successfully", response));
     }
 }

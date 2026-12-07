@@ -14,11 +14,11 @@ import tn.esprit.pi5eme.exception.BadRequestException;
 @Builder
 public class ScenarioDecisionRequest {
 
-    @NotBlank(message = "L'identifiant du choix (choiceId) est obligatoire")
+    @NotBlank(message = "The choice ID (choiceId) is required")
     private String choiceId;
 
     @JsonAnySetter
     public void handleUnknown(String key, Object value) {
-        throw new BadRequestException("Champ non reconnu ou interdit dans la requete : '" + key + "'. Seul le champ 'choiceId' est autorise.");
+        throw new BadRequestException("Unrecognised or forbidden field in the request: '" + key + "'. Only the 'choiceId' field is allowed.");
     }
 }

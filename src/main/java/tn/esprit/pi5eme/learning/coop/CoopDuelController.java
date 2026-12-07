@@ -23,72 +23,72 @@ import java.util.Optional;
 @RequestMapping("/api/learning/coop/duels")
 @RequiredArgsConstructor
 @PreAuthorize("isAuthenticated()")
-@Tag(name = "CO-OP Duel 2v2", description = "Compétition temps réel 2 contre 2 (Équipe A vs Équipe B) sur marché partagé")
+@Tag(name = "CO-OP Duel 2v2", description = "Real-time 2-vs-2 competition (Team A vs Team B) on a shared market")
 public class CoopDuelController {
 
     private final CoopDuelService duelService;
     private final AuthenticatedUserService authenticatedUserService;
 
     @PostMapping
-    @Operation(summary = "Créer un nouveau Duel 2 contre 2 (4 joueurs : Équipe A vs Équipe B)")
+    @Operation(summary = "Create a new 2-vs-2 Duel (4 players: Team A vs Team B)")
     public ResponseEntity<ApiResponse<CoopDuelStateDto>> createDuel(
             @RequestBody(required = false) CreateDuelRequest request) {
         User current = authenticatedUserService.getCurrentUser();
         String scenarioCode = request != null ? request.getScenarioCode() : "COOP_FLASH_CRASH";
         CoopDuelStateDto state = duelService.createDuel(current, scenarioCode);
-        return ResponseEntity.ok(ApiResponse.success("Duel 2v2 créé avec succès", state));
+        return ResponseEntity.ok(ApiResponse.success("2v2 Duel created successfully", state));
     }
 
     @GetMapping("/open")
-    @Operation(summary = "Lister les Duels 2v2 ouverts en attente d'équipes")
+    @Operation(summary = "List open 2v2 Duels waiting for teams")
     public ResponseEntity<ApiResponse<List<OpenDuelSummaryDto>>> listOpenDuels() {
         User current = authenticatedUserService.getCurrentUser();
-        return ResponseEntity.ok(ApiResponse.success("Duels ouverts récupérés", duelService.listOpenDuels(current.getId())));
+        return ResponseEntity.ok(ApiResponse.success("Open duels retrieved", duelService.listOpenDuels(current.getId())));
     }
 
     @PostMapping("/join")
-    @Operation(summary = "Rejoindre un Duel 2v2 par code d'invitation (Équipe A, B ou automatique)")
+    @Operation(summary = "Join a 2v2 Duel with an invitation code (Team A, B or automatic)")
     public ResponseEntity<ApiResponse<CoopDuelStateDto>> joinDuel(
             @Valid @RequestBody JoinDuelRequest request) {
         User current = authenticatedUserService.getCurrentUser();
         CoopDuelStateDto state = duelService.joinDuel(current, request.getInviteCode(), request.getPreferredTeam());
-        return ResponseEntity.ok(ApiResponse.success("Duel rejoint avec succès", state));
+        return ResponseEntity.ok(ApiResponse.success("Duel joined successfully", state));
     }
 
     @GetMapping("/me")
-    @Operation(summary = "Récupérer l'état du Duel 2v2 actif de l'utilisateur")
+    @Operation(summary = "Get the state of the user's active 2v2 Duel")
     public ResponseEntity<ApiResponse<CoopDuelStateDto>> getMyDuel() {
         User current = authenticatedUserService.getCurrentUser();
         Optional<CoopDuelStateDto> duelOpt = duelService.getMyDuel(current.getId());
         if (duelOpt.isEmpty()) {
-            return ResponseEntity.ok(ApiResponse.success("Aucun Duel actif", null));
+            return ResponseEntity.ok(ApiResponse.success("No active Duel", null));
         }
-        return ResponseEntity.ok(ApiResponse.success("Duel actif récupéré", duelOpt.get()));
+        return ResponseEntity.ok(ApiResponse.success("Active duel retrieved", duelOpt.get()));
     }
 
     @PostMapping("/me/ready")
-    @Operation(summary = "Déclarer son statut prêt dans le Duel (démarre simultanément à 4/4 prêts)")
+    @Operation(summary = "Mark yourself ready in the Duel (starts once 4/4 are ready)")
     public ResponseEntity<ApiResponse<CoopDuelStateDto>> setReady(
             @RequestBody(required = false) Map<String, Boolean> body) {
         User current = authenticatedUserService.getCurrentUser();
         boolean ready = body == null || !Boolean.FALSE.equals(body.get("ready"));
         CoopDuelStateDto state = duelService.setReady(current.getId(), ready);
-        return ResponseEntity.ok(ApiResponse.success("Statut prêt Duel mis à jour", state));
+        return ResponseEntity.ok(ApiResponse.success("Duel ready status updated", state));
     }
 
     @PostMapping("/me/start")
-    @Operation(summary = "Démarrer manuellement le Duel si les 4 joueurs des deux équipes sont prêts")
+    @Operation(summary = "Manually start the Duel if all 4 players on both teams are ready")
     public ResponseEntity<ApiResponse<CoopDuelStateDto>> startDuel() {
         User current = authenticatedUserService.getCurrentUser();
         CoopDuelStateDto state = duelService.startDuelManually(current.getId());
-        return ResponseEntity.ok(ApiResponse.success("Duel 2v2 démarré", state));
+        return ResponseEntity.ok(ApiResponse.success("2v2 Duel started", state));
     }
 
     @PostMapping("/me/leave")
-    @Operation(summary = "Quitter le Duel 2v2 (entraîne forfait de l'équipe si en cours)")
+    @Operation(summary = "Leave the 2v2 Duel (the team forfeits if it is in progress)")
     public ResponseEntity<ApiResponse<Void>> leaveDuel() {
         User current = authenticatedUserService.getCurrentUser();
         duelService.leaveDuel(current.getId());
-        return ResponseEntity.ok(ApiResponse.success("Vous avez quitté le Duel", null));
+        return ResponseEntity.ok(ApiResponse.success("You left the Duel", null));
     }
 }

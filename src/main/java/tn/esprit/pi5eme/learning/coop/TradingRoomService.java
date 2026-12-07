@@ -94,14 +94,14 @@ public class TradingRoomService {
             TradingRoom existing = rooms.get(existingRoomId);
             if (existing != null && existing.getStatus() != RoomStatus.COMPLETED
                     && existing.getStatus() != RoomStatus.CANCELLED) {
-                throw new ConflictException("Vous êtes déjà dans une salle active (" + existing.getInviteCode() + "). Quittez-la avant d'en créer une nouvelle.");
+                throw new ConflictException("You are already in an active room (" + existing.getInviteCode() + "). Leave it before creating a new one.");
             }
             userActiveRoom.remove(creator.getId());
         }
 
         String resolvedCode = (scenarioCode == null || scenarioCode.isBlank()) ? "COOP_FLASH_CRASH" : scenarioCode.trim();
         MarketScenarioCatalog.ScenarioDefinition scenarioDef = MarketScenarioCatalog.findByCode(resolvedCode)
-                .orElseThrow(() -> new ResourceNotFoundException("Scénario introuvable : " + resolvedCode));
+                .orElseThrow(() -> new ResourceNotFoundException("Scenario not found: " + resolvedCode));
 
         RoomMode mode = ("SQUAD".equalsIgnoreCase(roomModeStr) || "FLOOR".equalsIgnoreCase(roomModeStr) || "4".equals(roomModeStr))
                 ? RoomMode.SQUAD
@@ -126,11 +126,11 @@ public class TradingRoomService {
         userActiveRoom.put(creator.getId(), roomId);
 
         if (mode == RoomMode.SQUAD) {
-            addSystemMessage(room, "Escouade Floor (4 joueurs) créée par " + pseudo + " (Rôle : Trader). En attente du Risk Manager, de l'Analyste et du Stratège...");
+            addSystemMessage(room, "Squad Floor (4 players) created by " + pseudo + " (Role: Trader). Waiting for the Risk Manager, the Analyst and the Strategist...");
         } else {
-            addSystemMessage(room, "Salle Duo créée par " + pseudo + " (Rôle : Trader). En attente du Risk Manager...");
+            addSystemMessage(room, "Duo room created by " + pseudo + " (Role: Trader). Waiting for the Risk Manager...");
         }
-        log.info("[CO-OP] Salle {} créée {} (code={}) par userId={}", mode, roomId, inviteCode, creator.getId());
+        log.info("[CO-OP] {} room created {} (code={}) by userId={}", mode, roomId, inviteCode, creator.getId());
         return room;
     }
 
@@ -141,7 +141,7 @@ public class TradingRoomService {
                 .filter(r -> currentUserId == null || !r.isMember(currentUserId))
                 .sorted(Comparator.comparing(TradingRoom::getCreatedAt).reversed())
                 .map(r -> {
-                    String nextRole = r.findFirstEmptySeat().map(s -> roleDisplayName(s.getRole())).orElse("Complet");
+                    String nextRole = r.findFirstEmptySeat().map(s -> roleDisplayName(s.getRole())).orElse("Full");
                     return OpenRoomSummaryDto.builder()
                             .roomId(r.getRoomId())
                             .inviteCode(r.getInviteCode())
@@ -165,7 +165,7 @@ public class TradingRoomService {
      */
     public TradingRoom createMatchedRoom(User player1, User player2, String scenarioCode) {
         if (player1 == null || player2 == null || player1.getId().equals(player2.getId())) {
-            throw new BadRequestException("Deux étudiants distincts sont requis pour créer une salle.");
+            throw new BadRequestException("Two different students are required to create a room.");
         }
         TradingRoom room = createRoom(player1, scenarioCode, "DUO");
         synchronized (room) {
@@ -176,24 +176,24 @@ public class TradingRoomService {
             room.setStatus(RoomStatus.READY);
             room.touch();
             userActiveRoom.put(player2.getId(), room.getRoomId());
-            addSystemMessage(room, p2Pseudo + " a accepté l'invitation (Rôle : Risk Manager). Cliquez sur « Je suis prêt » pour démarrer !");
+            addSystemMessage(room, p2Pseudo + " accepted the invitation (Role: Risk Manager). Click \"I'm ready\" to start!");
         }
         return room;
     }
 
     public TradingRoom joinRoom(User joiner, String inviteCode) {
         if (inviteCode == null || inviteCode.isBlank()) {
-            throw new BadRequestException("Le code d'invitation est obligatoire.");
+            throw new BadRequestException("The invitation code is required.");
         }
         String normalizedCode = inviteCode.toUpperCase().trim();
         String roomId = codeToRoom.get(normalizedCode);
         if (roomId == null) {
-            throw new ResourceNotFoundException("Code d'invitation invalide ou salle introuvable.");
+            throw new ResourceNotFoundException("Invalid invitation code or room not found.");
         }
 
         TradingRoom room = rooms.get(roomId);
         if (room == null || room.getStatus() == RoomStatus.CANCELLED || room.getStatus() == RoomStatus.COMPLETED) {
-            throw new BadRequestException("Cette salle n'est plus disponible.");
+            throw new BadRequestException("This room is no longer available.");
         }
 
         synchronized (room) {
@@ -201,7 +201,7 @@ public class TradingRoomService {
             if (existingSeat.isPresent()) {
                 RoomSeat seat = existingSeat.get();
                 if (seat.getSeatIndex() == 1) {
-                    throw new BadRequestException("Vous êtes déjà le créateur de cette salle (rôle Trader). Vous ne pouvez pas la rejoindre sous deux rôles.");
+                    throw new BadRequestException("You already created this room (Trader role). You cannot join it in two roles.");
                 }
                 seat.setConnected(true);
                 room.touch();
@@ -210,7 +210,7 @@ public class TradingRoomService {
             }
 
             if (room.isFull()) {
-                throw new ConflictException("Cette salle est déjà complète (" + room.getOccupiedCount() + "/" + room.getMaxPlayers() + " joueurs).");
+                throw new ConflictException("This room is already full (" + room.getOccupiedCount() + "/" + room.getMaxPlayers() + " players).");
             }
 
             String existingRoomId = userActiveRoom.get(joiner.getId());
@@ -218,13 +218,13 @@ public class TradingRoomService {
                 TradingRoom existing = rooms.get(existingRoomId);
                 if (existing != null && existing.getStatus() != RoomStatus.COMPLETED
                         && existing.getStatus() != RoomStatus.CANCELLED) {
-                    throw new ConflictException("Vous participez déjà à une autre salle active (" + existing.getInviteCode() + ").");
+                    throw new ConflictException("You are already taking part in another active room (" + existing.getInviteCode() + ").");
                 }
                 userActiveRoom.remove(joiner.getId());
             }
 
             RoomSeat targetSeat = room.findFirstEmptySeat()
-                    .orElseThrow(() -> new ConflictException("Cette salle est déjà complète."));
+                    .orElseThrow(() -> new ConflictException("This room is already full."));
 
             String pseudo = formatPseudo(joiner);
             targetSeat.setUserId(joiner.getId());
@@ -237,9 +237,9 @@ public class TradingRoomService {
 
             userActiveRoom.put(joiner.getId(), roomId);
 
-            addSystemMessage(room, pseudo + " a rejoint la salle (" + roleDisplayName(targetSeat.getRole()) + " — " + room.getOccupiedCount() + "/" + room.getMaxPlayers() + "). "
-                    + (room.isFull() ? "Équipe complète : cliquez sur « Je suis prêt » !" : "En attente des autres coéquipiers."));
-            log.info("[CO-OP] userId={} a rejoint la salle {} au poste {}", joiner.getId(), roomId, targetSeat.getRole());
+            addSystemMessage(room, pseudo + " joined the room (" + roleDisplayName(targetSeat.getRole()) + " — " + room.getOccupiedCount() + "/" + room.getMaxPlayers() + "). "
+                    + (room.isFull() ? "Team complete: click \"I'm ready\"!" : "Waiting for the other teammates."));
+            log.info("[CO-OP] userId={} joined room {} as {}", joiner.getId(), roomId, targetSeat.getRole());
             broadcastRoomUpdate(room, "PLAYER_JOINED");
             return room;
         }
@@ -254,11 +254,11 @@ public class TradingRoomService {
                 return room;
             }
             RoomSeat seat = room.findSeatByUserId(userId)
-                    .orElseThrow(() -> new AccessDeniedException("Vous n'êtes pas membre de cette salle."));
+                    .orElseThrow(() -> new AccessDeniedException("You are not a member of this room."));
             seat.setReady(ready);
             room.touch();
 
-            addSystemMessage(room, seat.getPseudo() + (ready ? " est prêt(e) !" : " n'est plus prêt(e)."));
+            addSystemMessage(room, seat.getPseudo() + (ready ? " is ready!" : " is no longer ready."));
             broadcastRoomUpdate(room, "PLAYER_READY");
 
             if (!room.isDuelRoom() && room.isFull() && room.isAllReady() && (room.getStatus() == RoomStatus.READY || room.getStatus() == RoomStatus.WAITING)) {
@@ -272,13 +272,13 @@ public class TradingRoomService {
         TradingRoom room = getActiveRoomOfUser(userId);
         synchronized (room) {
             if (room.isDuelRoom()) {
-                throw new BadRequestException("Un Duel 2v2 doit être démarré simultanément depuis le lobby du Duel lorsque les 4 joueurs sont prêts.");
+                throw new BadRequestException("A 2v2 Duel must be started from the Duel lobby once all 4 players are ready.");
             }
             if (!room.isFull()) {
-                throw new BadRequestException("En attente de tous les participants (" + room.getOccupiedCount() + "/" + room.getMaxPlayers() + ") pour démarrer la mission.");
+                throw new BadRequestException("Waiting for all participants (" + room.getOccupiedCount() + "/" + room.getMaxPlayers() + ") to start the mission.");
             }
             if (!room.isAllReady()) {
-                throw new BadRequestException("Tous les participants (" + room.getMaxPlayers() + "/" + room.getMaxPlayers() + ") doivent avoir accepté et être prêts avant de démarrer.");
+                throw new BadRequestException("All participants (" + room.getMaxPlayers() + "/" + room.getMaxPlayers() + ") must have accepted and be ready before starting.");
             }
             if (room.getStatus() != RoomStatus.IN_PROGRESS) {
                 startMissionInternal(room);
@@ -289,7 +289,7 @@ public class TradingRoomService {
 
     private void startMissionInternal(TradingRoom room) {
         MarketScenarioCatalog.ScenarioDefinition def = MarketScenarioCatalog.findByCode(room.getScenarioCode())
-                .orElseThrow(() -> new ResourceNotFoundException("Scénario introuvable: " + room.getScenarioCode()));
+                .orElseThrow(() -> new ResourceNotFoundException("Scenario not found: " + room.getScenarioCode()));
 
         room.setStatus(RoomStatus.IN_PROGRESS);
         room.setCurrentStep(1);
@@ -301,17 +301,17 @@ public class TradingRoomService {
         loadStepState(room, def, 1);
 
         room.touch();
-        addSystemMessage(room, "Mission démarrée : " + def.getTitle() + " ! Étape 1/" + def.getSteps().size());
+        addSystemMessage(room, "Mission started: " + def.getTitle() + "! Step 1/" + def.getSteps().size());
         broadcastRoomUpdate(room, "GAME_STARTED");
         broadcastScenarioUpdate(room);
-        log.info("[CO-OP] Mission démarrée pour la salle {} (seed={})", room.getRoomId(), room.getSeed());
+        log.info("[CO-OP] Mission started for room {} (seed={})", room.getRoomId(), room.getSeed());
     }
 
     private void loadStepState(TradingRoom room, MarketScenarioCatalog.ScenarioDefinition def, int stepIndex) {
         MarketScenarioCatalog.StepDefinition step = def.getSteps().stream()
                 .filter(s -> s.getIndex() == stepIndex)
                 .findFirst()
-                .orElseThrow(() -> new ResourceNotFoundException("Étape " + stepIndex + " introuvable"));
+                .orElseThrow(() -> new ResourceNotFoundException("Step " + stepIndex + " not found"));
 
         boolean preserveLiveContinuity = (room.isDuelRoom() && room.getCurrentPrice() != null)
                 || (stepIndex > 1 && room.getLiveTickIndex() > 0 && room.getCurrentPrice() != null);
@@ -353,7 +353,7 @@ public class TradingRoomService {
         synchronized (room) {
             assertInProgress(room);
             if (room.getRoleOf(userId) != PlayerRole.ANALYST) {
-                throw new AccessDeniedException("Action réservée à l'Analyste de marché.");
+                throw new AccessDeniedException("Only the Market Analyst can do this.");
             }
             RoomSeat seat = room.findSeatByUserId(userId).orElseThrow();
             String signal = sanitize(request.getMarketSignal());
@@ -367,7 +367,7 @@ public class TradingRoomService {
                     note
             ));
             room.touch();
-            addSystemMessage(room, seat.getPseudo() + " (Analyste) publie une lecture marché [" + (bias.isBlank() ? "NEUTRAL" : bias) + "] : " + note);
+            addSystemMessage(room, seat.getPseudo() + " (Analyst) shares a market reading [" + (bias.isBlank() ? "NEUTRAL" : bias) + "] : " + note);
             CoopRoomStateDto dto = CoopRoomStateDto.from(room, "FLOOR_ANALYST_BRIEF");
             broadcastRoomDto(room, dto);
             return dto;
@@ -379,7 +379,7 @@ public class TradingRoomService {
         synchronized (room) {
             assertInProgress(room);
             if (room.getRoleOf(userId) != PlayerRole.STRATEGIST) {
-                throw new AccessDeniedException("Action réservée au Stratège de l'équipe.");
+                throw new AccessDeniedException("Only the team's Strategist can do this.");
             }
             RoomSeat seat = room.findSeatByUserId(userId).orElseThrow();
             BigDecimal maxExp = request.getMaxExposurePercent() != null
@@ -394,7 +394,7 @@ public class TradingRoomService {
                     note
             ));
             room.touch();
-            addSystemMessage(room, seat.getPseudo() + " (Stratège) fixe le cadre : expo max " + maxExp + "%" + (request.isStopLossRequired() ? ", Stop-Loss obligatoire" : "") + " — " + note);
+            addSystemMessage(room, seat.getPseudo() + " (Strategist) sets the framework: max exposure " + maxExp + "%" + (request.isStopLossRequired() ? ", stop-loss required" : "") + " — " + note);
             CoopRoomStateDto dto = CoopRoomStateDto.from(room, "FLOOR_STRATEGIST_PLAN");
             broadcastRoomDto(room, dto);
             return dto;
@@ -406,22 +406,22 @@ public class TradingRoomService {
         synchronized (room) {
             assertInProgress(room);
             if (room.getRoleOf(userId) != PlayerRole.STRATEGIST) {
-                throw new AccessDeniedException("Action réservée au Stratège.");
+                throw new AccessDeniedException("Only the Strategist can do this.");
             }
             PendingDecision pd = room.getPendingDecision();
             if (pd == null || !"PROPOSED".equals(pd.getStatus())) {
-                throw new BadRequestException("Aucune proposition de Trader en cours d'examen.");
+                throw new BadRequestException("No Trader proposal is currently under review.");
             }
             RoomSeat seat = room.findSeatByUserId(userId).orElseThrow();
             String safeComment = sanitize(comment);
             if (safeComment.isBlank()) {
-                safeComment = endorsed ? "Proposition cohérente avec la stratégie d'équipe." : "Exposition ou timing à ajuster selon le plan collectif.";
+                safeComment = endorsed ? "Proposal consistent with the team strategy." : "Exposure or timing needs adjusting to fit the team plan.";
             }
             pd.setStrategistStatus(endorsed ? "ENDORSED" : "CONCERN");
             pd.setStrategistPseudo(seat.getPseudo());
             pd.setStrategistComment(safeComment);
             room.touch();
-            addSystemMessage(room, seat.getPseudo() + " (Stratège) : " + (endorsed ? "✓ Avis favorable" : "⚠️ Réserve stratégique") + " — " + safeComment);
+            addSystemMessage(room, seat.getPseudo() + " (Strategist): " + (endorsed ? "✓ Endorsed" : "⚠️ Strategic reservation") + " — " + safeComment);
             CoopRoomStateDto dto = CoopRoomStateDto.from(room, "DECISION_ENDORSED");
             broadcastRoomDto(room, dto);
             return dto;
@@ -435,21 +435,21 @@ public class TradingRoomService {
         synchronized (room) {
             assertInProgress(room);
             if (room.getRoleOf(userId) != PlayerRole.TRADER) {
-                throw new AccessDeniedException("Action réservée au Trader / Analyste.");
+                throw new AccessDeniedException("Only the Trader / Analyst can do this.");
             }
             if (room.getActivePosition() != null && "OPEN".equals(room.getActivePosition().getStatus())) {
-                throw new ConflictException("Une position est déjà ouverte et surveillée en direct. Attendez le déclenchement SL/TP ou clôturez-la au marché.");
+                throw new ConflictException("A position is already open and being monitored live. Wait for the SL/TP to trigger or close it at market.");
             }
             if (room.getPendingDecision() != null && "PROPOSED".equals(room.getPendingDecision().getStatus())) {
-                throw new ConflictException("Une proposition est déjà en attente de validation du Risk Manager.");
+                throw new ConflictException("A proposal is already awaiting the Risk Manager's approval.");
             }
 
             MarketScenarioCatalog.ScenarioDefinition def = MarketScenarioCatalog.findByCode(room.getScenarioCode())
-                    .orElseThrow(() -> new ResourceNotFoundException("Scénario introuvable"));
+                    .orElseThrow(() -> new ResourceNotFoundException("Scenario not found"));
             MarketScenarioCatalog.StepDefinition step = def.getSteps().stream()
                     .filter(s -> s.getIndex() == room.getCurrentStep())
                     .findFirst()
-                    .orElseThrow(() -> new BadRequestException("Étape courante invalide."));
+                    .orElseThrow(() -> new BadRequestException("Invalid current step."));
 
             BigDecimal refPrice = room.getCurrentPrice() != null ? room.getCurrentPrice() : def.getBasePrice();
             PendingDecision pd;
@@ -457,13 +457,13 @@ public class TradingRoomService {
 
             boolean hasChoiceId = request.getChoiceId() != null && !request.getChoiceId().isBlank();
             if (hasChoiceId && room.isDuelRoom()) {
-                throw new BadRequestException("En Duel 2v2 classé, seule la Stratégie libre est autorisée (aucun choix guidé prédéfini).");
+                throw new BadRequestException("In a ranked 2v2 Duel, only the free strategy is allowed (no predefined guided choices).");
             }
             if (hasChoiceId) {
                 MarketScenarioCatalog.ChoiceDefinition chosen = step.getChoices().stream()
                         .filter(c -> c.getId().equalsIgnoreCase(request.getChoiceId().trim()))
                         .findFirst()
-                        .orElseThrow(() -> new BadRequestException("Choix invalide pour l'étape courante : " + request.getChoiceId()));
+                        .orElseThrow(() -> new BadRequestException("Invalid choice for the current step: " + request.getChoiceId()));
 
                 String safeRationale = sanitize(request.getRationale());
                 if (safeRationale.isBlank()) {
@@ -507,7 +507,7 @@ public class TradingRoomService {
                 pd.setRiskViolations(violations);
 
                 summaryAction = chosen.getAction().name()
-                        + (chosen.getAction() != ChoiceAction.HOLD ? " (" + chosen.getCapitalPercent() + "% capital" + (chosen.isStopLoss() ? ", avec Stop-Loss)" : ", SANS Stop-Loss)") : "");
+                        + (chosen.getAction() != ChoiceAction.HOLD ? " (" + chosen.getCapitalPercent() + "% of capital" + (chosen.isStopLoss() ? ", with stop-loss)" : ", WITHOUT stop-loss)") : "");
             } else {
                 ChoiceAction action = CoopRiskCalculator.parseAction(request.getAction());
                 CoopRiskCalculator.RiskEvaluation eval = CoopRiskCalculator.validateAndCompute(
@@ -522,13 +522,13 @@ public class TradingRoomService {
                 );
 
                 String actionFr = switch (action) {
-                    case BUY_PERCENT -> "Achat libre " + eval.capitalPercent().stripTrailingZeros().toPlainString() + "%";
-                    case SHORT_PERCENT -> "Vente à découvert libre " + eval.capitalPercent().stripTrailingZeros().toPlainString() + "%";
-                    case SELL_ALL -> "Clôture totale";
-                    case HOLD -> "Attente / Observation";
+                    case BUY_PERCENT -> "Free buy " + eval.capitalPercent().stripTrailingZeros().toPlainString() + "%";
+                    case SHORT_PERCENT -> "Free short sale " + eval.capitalPercent().stripTrailingZeros().toPlainString() + "%";
+                    case SELL_ALL -> "Full close";
+                    case HOLD -> "Wait / Observe";
                 };
                 String label = actionFr
-                        + (eval.stopLossPrice() != null ? " • SL " + eval.stopLossPrice() : (action == ChoiceAction.BUY_PERCENT || action == ChoiceAction.SHORT_PERCENT ? " • Sans SL" : ""))
+                        + (eval.stopLossPrice() != null ? " • SL " + eval.stopLossPrice() : (action == ChoiceAction.BUY_PERCENT || action == ChoiceAction.SHORT_PERCENT ? " • No SL" : ""))
                         + (eval.takeProfitPrice() != null ? " • TP " + eval.takeProfitPrice() : "");
 
                 String safeRationale = sanitize(request.getRationale());
@@ -562,13 +562,13 @@ public class TradingRoomService {
                 pd.setReferenceTickIndex(room.getLiveTickIndex());
 
                 summaryAction = label
-                        + (eval.riskPercentOfCapital() != null ? " (Risque SL : " + eval.riskPercentOfCapital() + "%)" : "");
+                        + (eval.riskPercentOfCapital() != null ? " (SL risk: " + eval.riskPercentOfCapital() + "%)" : "");
             }
 
             room.setPendingDecision(pd);
             room.touch();
 
-            addSystemMessage(room, room.getPlayer1Pseudo() + " (Trader) propose : " + summaryAction);
+            addSystemMessage(room, room.getPlayer1Pseudo() + " (Trader) proposes: " + summaryAction);
             CoopRoomStateDto dto = CoopRoomStateDto.from(room, "DECISION_PROPOSED");
             broadcastRoomDto(room, dto);
             return dto;
@@ -583,21 +583,21 @@ public class TradingRoomService {
         synchronized (room) {
             assertInProgress(room);
             if (room.getRoleOf(userId) != PlayerRole.RISK_MANAGER) {
-                throw new AccessDeniedException("Action réservée au Risk Manager.");
+                throw new AccessDeniedException("Only the Risk Manager can do this.");
             }
             if (room.getActivePosition() != null && "OPEN".equals(room.getActivePosition().getStatus())) {
-                throw new ConflictException("Une position est déjà ouverte sur cette étape.");
+                throw new ConflictException("A position is already open for this step.");
             }
             PendingDecision pd = room.getPendingDecision();
             if (pd == null || !"PROPOSED".equals(pd.getStatus())) {
-                throw new BadRequestException("Aucune proposition en attente d'approbation.");
+                throw new BadRequestException("No proposal awaiting approval.");
             }
             if (pd.getExecuted().getAndSet(true)) {
-                throw new ConflictException("Cette décision a déjà été exécutée.");
+                throw new ConflictException("This decision has already been executed.");
             }
             if (room.getDecisionExecuting().getAndSet(true)) {
                 pd.getExecuted().set(false);
-                throw new ConflictException("Une exécution de décision est déjà en cours.");
+                throw new ConflictException("A decision is already being executed.");
             }
 
             // Vérifier si la proposition libre directionnelle est devenue obsolète avec l'évolution du marché
@@ -668,7 +668,7 @@ public class TradingRoomService {
                 pd.getProposedByPseudo(),
                 room.getPlayer2Pseudo(),
                 pd.getRationale(),
-                approvalComment.isBlank() ? "Approuvé — position ouverte en surveillance live" : approvalComment,
+                approvalComment.isBlank() ? "Approved — position open under live monitoring" : approvalComment,
                 eval.riskPercentOfCapital(),
                 eval.riskRewardRatio(),
                 eval.riskViolations()
@@ -677,8 +677,8 @@ public class TradingRoomService {
         room.setPendingDecision(null);
         room.touch();
 
-        addSystemMessage(room, "Position ouverte @ " + entryPrice + " : " + pd.getLabel()
-                + " (surveillance SL/TP en direct activée).");
+        addSystemMessage(room, "Position opened @ " + entryPrice + " : " + pd.getLabel()
+                + " (live SL/TP monitoring enabled).");
         CoopRoomStateDto dto = CoopRoomStateDto.from(room, "POSITION_OPENED");
         broadcastRoomDto(room, dto);
         return dto;
@@ -692,20 +692,20 @@ public class TradingRoomService {
             assertInProgress(room);
             PlayerRole role = room.getRoleOf(userId);
             if (role != PlayerRole.TRADER && role != PlayerRole.RISK_MANAGER) {
-                throw new AccessDeniedException("Seuls le Trader ou le Risk Manager peuvent clôturer une position au marché.");
+                throw new AccessDeniedException("Only the Trader or the Risk Manager can close a position at market.");
             }
             ActivePosition pos = room.getActivePosition();
             if (pos == null || !"OPEN".equals(pos.getStatus())) {
-                throw new BadRequestException("Aucune position ouverte à clôturer.");
+                throw new BadRequestException("No open position to close.");
             }
             if (!pos.getClosing().compareAndSet(false, true)) {
-                throw new ConflictException("Cette position est déjà en cours de clôture.");
+                throw new ConflictException("This position is already being closed.");
             }
             MarketScenarioCatalog.ScenarioDefinition def = MarketScenarioCatalog.findByCode(room.getScenarioCode())
-                    .orElseThrow(() -> new ResourceNotFoundException("Scénario introuvable"));
+                    .orElseThrow(() -> new ResourceNotFoundException("Scenario not found"));
             BigDecimal marketPrice = room.getCurrentPrice() != null ? room.getCurrentPrice() : pos.getEntryPrice();
             pos.setStatus("CLOSED_MANUAL");
-            pos.setCloseReason("Clôture manuelle au marché (" + roleDisplayName(role) + ") @ " + marketPrice);
+            pos.setCloseReason("Manual close at market (" + roleDisplayName(role) + ") @ " + marketPrice);
             pos.setExitPrice(marketPrice);
             pos.setClosedAt(Instant.now());
             resultDto = finalizeClosedPosition(room, pos, def);
@@ -731,7 +731,7 @@ public class TradingRoomService {
                 try {
                     advanceRoomTick(room.getRoomId());
                 } catch (Exception ex) {
-                    log.debug("[CO-OP] Erreur tick live salle {}: {}", room.getRoomId(), ex.getMessage());
+                    log.debug("[CO-OP] Live tick error in room {}: {}", room.getRoomId(), ex.getMessage());
                 }
             }
         }
@@ -740,14 +740,14 @@ public class TradingRoomService {
     public CoopRoomStateDto advanceRoomTick(String roomId) {
         TradingRoom room = rooms.get(roomId);
         if (room == null) {
-            throw new ResourceNotFoundException("Salle introuvable : " + roomId);
+            throw new ResourceNotFoundException("Room not found: " + roomId);
         }
         synchronized (room) {
             if (room.getStatus() != RoomStatus.IN_PROGRESS) {
                 return CoopRoomStateDto.from(room, "ROOM_UPDATED");
             }
             MarketScenarioCatalog.ScenarioDefinition def = MarketScenarioCatalog.findByCode(room.getScenarioCode())
-                    .orElseThrow(() -> new ResourceNotFoundException("Scénario introuvable"));
+                    .orElseThrow(() -> new ResourceNotFoundException("Scenario not found"));
 
             int nextSubTick = room.getStepTickCount() + 1;
             BigDecimal anchor = room.getStepAnchorPrice() != null ? room.getStepAnchorPrice() : def.getBasePrice();
@@ -761,7 +761,7 @@ public class TradingRoomService {
     CoopRoomStateDto applyExternalDuelTick(String roomId, int duelTickIndex, BigDecimal nextPrice, List<BigDecimal> sharedPrices) {
         TradingRoom room = rooms.get(roomId);
         if (room == null) {
-            throw new ResourceNotFoundException("Salle introuvable : " + roomId);
+            throw new ResourceNotFoundException("Room not found: " + roomId);
         }
         CoopRoomStateDto dto;
         boolean completedNow = false;
@@ -770,7 +770,7 @@ public class TradingRoomService {
                 return CoopRoomStateDto.from(room, "ROOM_UPDATED");
             }
             MarketScenarioCatalog.ScenarioDefinition def = MarketScenarioCatalog.findByCode(room.getScenarioCode())
-                    .orElseThrow(() -> new ResourceNotFoundException("Scénario introuvable"));
+                    .orElseThrow(() -> new ResourceNotFoundException("Scenario not found"));
             dto = applyPriceTickOnLockedRoom(room, def, nextPrice, duelTickIndex, room.getStepTickCount() + 1, sharedPrices);
             completedNow = room.getStatus() == RoomStatus.COMPLETED;
         }
@@ -838,24 +838,24 @@ public class TradingRoomService {
                         triggerStatus = "CLOSED_SL";
                         triggerExecPrice = nextPrice; // Ordre Stop exécuté au marché en tenant compte d'un éventuel saut (gap)
                         triggerReason = nextPrice.compareTo(sl) < 0
-                                ? "Stop-Loss déclenché avec écart de saut (gap) : cible " + sl + ", exécuté @ " + nextPrice
-                                : "Stop-Loss touché exactement @ " + nextPrice;
+                                ? "Stop-loss triggered with a price gap: target " + sl + ", executed @ " + nextPrice
+                                : "Stop-loss hit exactly @ " + nextPrice;
                     } else if (tp != null && nextPrice.compareTo(tp) >= 0) {
                         triggerStatus = "CLOSED_TP";
                         triggerExecPrice = tp; // Ordre limite TP exécuté au seuil fixé
-                        triggerReason = "Take-Profit atteint @ " + tp + " (cours tick " + nextPrice + ")";
+                        triggerReason = "Take-profit reached @ " + tp + " (tick price " + nextPrice + ")";
                     }
                 } else if (action == ChoiceAction.SHORT_PERCENT) {
                     if (sl != null && nextPrice.compareTo(sl) >= 0) {
                         triggerStatus = "CLOSED_SL";
                         triggerExecPrice = nextPrice;
                         triggerReason = nextPrice.compareTo(sl) > 0
-                                ? "Stop-Loss déclenché avec écart de saut (gap) : cible " + sl + ", exécuté @ " + nextPrice
-                                : "Stop-Loss touché exactement @ " + nextPrice;
+                                ? "Stop-loss triggered with a price gap: target " + sl + ", executed @ " + nextPrice
+                                : "Stop-loss hit exactly @ " + nextPrice;
                     } else if (tp != null && nextPrice.compareTo(tp) <= 0) {
                         triggerStatus = "CLOSED_TP";
                         triggerExecPrice = tp;
-                        triggerReason = "Take-Profit atteint @ " + tp + " (cours tick " + nextPrice + ")";
+                        triggerReason = "Take-profit reached @ " + tp + " (tick price " + nextPrice + ")";
                     }
                 }
 
@@ -863,7 +863,7 @@ public class TradingRoomService {
                 if (triggerStatus == null && elapsedPosTicks >= MAX_TICKS_PER_STEP) {
                     triggerStatus = "CLOSED_STEP_END";
                     triggerExecPrice = nextPrice;
-                    triggerReason = "Fin d'horizon d'étape (" + MAX_TICKS_PER_STEP + " ticks) : aucun seuil SL/TP atteint, position clôturée @ " + nextPrice;
+                    triggerReason = "End of step horizon (" + MAX_TICKS_PER_STEP + " ticks): no SL/TP level reached, position closed @ " + nextPrice;
                 }
 
                 if (triggerStatus != null && pos.getClosing().compareAndSet(false, true)) {
@@ -889,7 +889,7 @@ public class TradingRoomService {
         MarketScenarioCatalog.StepDefinition step = def.getSteps().stream()
                 .filter(s -> s.getIndex() == currentStep)
                 .findFirst()
-                .orElseThrow(() -> new BadRequestException("Étape introuvable."));
+                .orElseThrow(() -> new BadRequestException("Step not found."));
 
         ChoiceAction action = CoopRiskCalculator.parseAction(pos.getAction());
         BigDecimal currentBal = room.getTeamCapital();
@@ -912,7 +912,7 @@ public class TradingRoomService {
             riskScore = riskScore.add(BigDecimal.valueOf(25)).min(BigDecimal.valueOf(100));
         }
         List<String> violations = pos.getRiskViolations() != null ? pos.getRiskViolations() : List.of();
-        boolean planViolation = violations.stream().anyMatch(v -> v.contains("Plan Stratège"));
+        boolean planViolation = violations.stream().anyMatch(v -> v.contains("Strategist Plan"));
         boolean sizeOk = pos.getCapitalPercent().compareTo(BigDecimal.valueOf(25)) <= 0;
         boolean riskSlOk = pos.getRiskPercentOfCapital() == null || pos.getRiskPercentOfCapital().compareTo(new BigDecimal("2.50")) <= 0;
         boolean rrOk = pos.getRiskRewardRatio() == null || pos.getRiskRewardRatio().compareTo(new BigDecimal("1.20")) >= 0;
@@ -942,21 +942,21 @@ public class TradingRoomService {
                 .decisionTime(LocalDateTime.now())
                 .build());
 
-        String gapNote = gapSlippage.signum() != 0 ? " (écart de gap : " + gapSlippage + " €)" : "";
+        String gapNote = gapSlippage.signum() != 0 ? " (gap slippage: " + gapSlippage + " €)" : "";
         String outcomeNote = " " + pos.getCloseReason() + gapNote + ".";
         String pnlStr = (realizedPnl.signum() >= 0 ? "+" : "") + realizedPnl.setScale(2, RoundingMode.HALF_UP).toPlainString();
         String capStr = updatedBalance.setScale(2, RoundingMode.HALF_UP).toPlainString();
 
-        String coachExplanation = String.format(Locale.FRENCH,
-                "Position %s (%s%% exposés) entrée @ %s et clôturée @ %s : PnL réalisé %s € (capital : %s €).%s",
+        String coachExplanation = String.format(Locale.US,
+                "Position %s (%s%% exposed) entered @ %s and closed @ %s: realised PnL €%s (capital: €%s).%s",
                 pos.getAction(), pos.getCapitalPercent(), pos.getEntryPrice(), executedPrice, pnlStr, capStr, outcomeNote);
 
         WhatHappenedDto whatHappened = WhatHappenedDto.builder()
                 .decisionSummary(pos.getLabel() + " @ " + pos.getEntryPrice())
-                .effectSummary("Entrée " + pos.getEntryPrice() + " → Sortie " + executedPrice + " • Impact capital : " + pnlStr + " €." + outcomeNote)
-                .issueIdentified(ruleMet ? "Paramètres conformes aux règles de risque et gestion disciplinée de la sortie."
-                        : ("NO_STOP_LOSS".equals(evaluatedRule) ? "Position ouverte sans Stop-Loss." : "Exposition ou risque SL supérieur aux seuils recommandés."))
-                .whatToWatch("Suivi live Lot 2 : la clôture résulte de la trajectoire tick par tick du PriceEngine.")
+                .effectSummary("Entry " + pos.getEntryPrice() + " → Exit " + executedPrice + " • Capital impact: " + pnlStr + " €." + outcomeNote)
+                .issueIdentified(ruleMet ? "Parameters in line with the risk rules, with a disciplined exit."
+                        : ("NO_STOP_LOSS".equals(evaluatedRule) ? "Position opened without a stop-loss." : "Exposure or SL risk above the recommended thresholds."))
+                .whatToWatch("Live tracking (Batch 2): the close results from the PriceEngine's tick-by-tick path.")
                 .build();
 
         String decisionId = "DEC-" + currentStep + "-" + UUID.randomUUID().toString().substring(0, 8).toUpperCase();
@@ -983,12 +983,12 @@ public class TradingRoomService {
                 .stepPnl(realizedPnl)
                 .ruleMet(ruleMet)
                 .evaluatedRule(evaluatedRule)
-                .verdictMessage(ruleMet ? "Exécution live conforme au plan de risque." : "Point d'attention détecté (" + evaluatedRule + ").")
+                .verdictMessage(ruleMet ? "Live execution in line with the risk plan." : "Point of attention detected (" + evaluatedRule + ").")
                 .explanation(pos.getCloseReason())
                 .coachExplanation(coachExplanation)
                 .whatHappened(whatHappened)
-                .learnedConcept(!hasSl ? "Stop-Loss & Protection" : "Exécution Live & Gestion de Position")
-                .learnedConceptDetail("Les ticks serveur évaluent continuellement votre Stop-Loss et votre Take-Profit entre l'ouverture et la clôture.")
+                .learnedConcept(!hasSl ? "Stop-Loss & Protection" : "Live Execution & Position Management")
+                .learnedConceptDetail("Server ticks continuously check your stop-loss and take-profit between opening and closing.")
                 .riskScoreAtDecision(riskScore)
                 .build();
 
@@ -1018,7 +1018,7 @@ public class TradingRoomService {
             room.setStatus(RoomStatus.COMPLETED);
             room.setCurrentDrawdownPercent(sr.getMaxDrawdownPercent());
             room.touch();
-            addSystemMessage(room, "Position clôturée (" + pnlStr + " €). Mission terminée ! Score : " + sr.getFinalScore() + "/100");
+            addSystemMessage(room, "Position closed (" + pnlStr + " €). Mission complete! Score: " + sr.getFinalScore() + "/100");
             CoopRoomStateDto doneDto = CoopRoomStateDto.from(room, "GAME_COMPLETED");
             broadcastRoomDto(room, doneDto);
             return doneDto;
@@ -1026,7 +1026,7 @@ public class TradingRoomService {
             int nextStep = currentStep + 1;
             loadStepState(room, def, nextStep);
             room.touch();
-            addSystemMessage(room, pos.getCloseReason() + " (PnL : " + pnlStr + " €). Étape " + nextStep + "/" + def.getSteps().size());
+            addSystemMessage(room, pos.getCloseReason() + " (PnL: " + pnlStr + " €). Step " + nextStep + "/" + def.getSteps().size());
             CoopRoomStateDto closedDto = CoopRoomStateDto.from(room, "POSITION_CLOSED");
             broadcastRoomDto(room, closedDto);
             broadcastScenarioUpdate(room);
@@ -1043,23 +1043,23 @@ public class TradingRoomService {
 
         if ("BUY_PERCENT".equals(pd.getAction())) {
             if (pd.getStopLossPrice() != null && curr.compareTo(pd.getStopLossPrice()) <= 0) {
-                return "Proposition expirée : le marché (" + curr + ") a déjà atteint votre Stop-Loss (" + pd.getStopLossPrice() + ").";
+                return "Proposal expired: the market (" + curr + ") has already hit your stop-loss (" + pd.getStopLossPrice() + ").";
             }
             if (pd.getTakeProfitPrice() != null && curr.compareTo(pd.getTakeProfitPrice()) >= 0) {
-                return "Proposition expirée : le marché (" + curr + ") a déjà dépassé votre Take-Profit (" + pd.getTakeProfitPrice() + ").";
+                return "Proposal expired: the market (" + curr + ") has already passed your take-profit (" + pd.getTakeProfitPrice() + ").";
             }
         } else {
             if (pd.getStopLossPrice() != null && curr.compareTo(pd.getStopLossPrice()) >= 0) {
-                return "Proposition expirée : le marché (" + curr + ") a déjà atteint votre Stop-Loss (" + pd.getStopLossPrice() + ").";
+                return "Proposal expired: the market (" + curr + ") has already hit your stop-loss (" + pd.getStopLossPrice() + ").";
             }
             if (pd.getTakeProfitPrice() != null && curr.compareTo(pd.getTakeProfitPrice()) <= 0) {
-                return "Proposition expirée : le marché (" + curr + ") a déjà dépassé votre Take-Profit (" + pd.getTakeProfitPrice() + ").";
+                return "Proposal expired: the market (" + curr + ") has already passed your take-profit (" + pd.getTakeProfitPrice() + ").";
             }
         }
 
         BigDecimal drift = curr.subtract(ref).abs().divide(ref, 6, RoundingMode.HALF_UP);
         if (drift.compareTo(MAX_PROPOSAL_DRIFT_RATIO) > 0) {
-            return "Proposition expirée : le cours a dérivé de plus de 0,60% (" + ref + " → " + curr + "). Actualisez votre ordre.";
+            return "Proposal expired: the price has drifted by more than 0.60% (" + ref + " → " + curr + "). Refresh your order.";
         }
         return null;
     }
@@ -1081,21 +1081,21 @@ public class TradingRoomService {
         synchronized (room) {
             assertInProgress(room);
             if (room.getRoleOf(userId) != PlayerRole.RISK_MANAGER) {
-                throw new AccessDeniedException("Action réservée au Risk Manager.");
+                throw new AccessDeniedException("Only the Risk Manager can do this.");
             }
             PendingDecision pd = room.getPendingDecision();
             if (pd == null || !"PROPOSED".equals(pd.getStatus())) {
-                throw new BadRequestException("Aucune proposition en attente à refuser.");
+                throw new BadRequestException("No pending proposal to reject.");
             }
             String safeReason = sanitize(reason);
             if (safeReason.isBlank()) {
-                safeReason = "Risque jugé excessif par le Risk Manager.";
+                safeReason = "Risk deemed excessive by the Risk Manager.";
             }
             pd.setStatus("REJECTED");
             pd.setRejectionReason(safeReason);
             room.touch();
 
-            addSystemMessage(room, room.getPlayer2Pseudo() + " (Risk Manager) a refusé la proposition : " + safeReason);
+            addSystemMessage(room, room.getPlayer2Pseudo() + " (Risk Manager) rejected the proposal: " + safeReason);
             CoopRoomStateDto dto = CoopRoomStateDto.from(room, "DECISION_REJECTED");
             broadcastRoomDto(room, dto);
             // Réinitialiser la proposition après diffusion du motif pour permettre une nouvelle soumission
@@ -1110,12 +1110,12 @@ public class TradingRoomService {
         try {
             synchronized (room) {
                 MarketScenarioCatalog.ScenarioDefinition def = MarketScenarioCatalog.findByCode(room.getScenarioCode())
-                        .orElseThrow(() -> new ResourceNotFoundException("Scénario introuvable"));
+                        .orElseThrow(() -> new ResourceNotFoundException("Scenario not found"));
                 int currentStep = room.getCurrentStep();
                 MarketScenarioCatalog.StepDefinition step = def.getSteps().stream()
                         .filter(s -> s.getIndex() == currentStep)
                         .findFirst()
-                        .orElseThrow(() -> new BadRequestException("Étape introuvable."));
+                        .orElseThrow(() -> new BadRequestException("Step not found."));
                 BigDecimal priceBefore = room.getCurrentPrice() != null
                         ? room.getCurrentPrice()
                         : PriceEngine.computeTickPrice(room.getSeed(), def.getBasePrice(), def.getTickVolatility(), Math.max(0, currentStep - 1));
@@ -1170,7 +1170,7 @@ public class TradingRoomService {
                             riskScore = riskScore.add(BigDecimal.valueOf(25)).min(BigDecimal.valueOf(100));
                         }
                         List<String> violations = pd.getRiskViolations() != null ? pd.getRiskViolations() : List.of();
-                        boolean planViolation = violations.stream().anyMatch(v -> v.contains("Plan Stratège"));
+                        boolean planViolation = violations.stream().anyMatch(v -> v.contains("Strategist Plan"));
                         boolean hasSl = pd.getStopLossPrice() != null;
                         boolean sizeOk = capPctRecord.compareTo(BigDecimal.valueOf(25)) <= 0;
                         boolean riskSlOk = pd.getRiskPercentOfCapital() == null || pd.getRiskPercentOfCapital().compareTo(new BigDecimal("2.50")) <= 0;
@@ -1188,25 +1188,25 @@ public class TradingRoomService {
                     String slOutcomeNote = "";
                     if (pd.getStopLossPrice() != null && ((freeAction == ChoiceAction.BUY_PERCENT && executedPrice.compareTo(pd.getStopLossPrice()) <= 0)
                             || (freeAction == ChoiceAction.SHORT_PERCENT && executedPrice.compareTo(pd.getStopLossPrice()) >= 0))) {
-                        slOutcomeNote = " Le Stop-Loss (" + pd.getStopLossPrice() + ") a borné la perte sur ce tick.";
+                        slOutcomeNote = " The stop-loss (" + pd.getStopLossPrice() + ") capped the loss on this tick.";
                     } else if (pd.getTakeProfitPrice() != null && ((freeAction == ChoiceAction.BUY_PERCENT && executedPrice.compareTo(pd.getTakeProfitPrice()) >= 0)
                             || (freeAction == ChoiceAction.SHORT_PERCENT && executedPrice.compareTo(pd.getTakeProfitPrice()) <= 0))) {
-                        slOutcomeNote = " L'objectif Take-Profit (" + pd.getTakeProfitPrice() + ") a été atteint sur ce tick.";
+                        slOutcomeNote = " The take-profit target (" + pd.getTakeProfitPrice() + ") was reached on this tick.";
                     }
 
-                    explanationRecord = "Stratégie libre exécutée sur variation réelle du tick serveur (" + priceBefore + " → " + executedPrice + ")." + slOutcomeNote;
+                    explanationRecord = "Free strategy executed on the actual server tick move (" + priceBefore + " → " + executedPrice + ")." + slOutcomeNote;
                     BigDecimal nextBalPreview = currentBal.add(stepPnl).setScale(4, RoundingMode.HALF_UP).max(BigDecimal.ZERO);
                     coachExplanation = buildFreeCoachExplanation(pd, priceBefore, executedPrice, stepPnl, nextBalPreview, slOutcomeNote);
                     whatHappened = buildFreeWhatHappened(pd, stepPnl, ruleMetRecord, evaluatedRuleRecord, priceBefore, executedPrice, slOutcomeNote);
                     learnedConcept = !stopLossRecord && (freeAction == ChoiceAction.BUY_PERCENT || freeAction == ChoiceAction.SHORT_PERCENT)
                             ? "Stop-Loss & Protection"
-                            : "Gestion du Risque & Ratio R:R";
-                    learnedConceptDetail = "En stratégie libre, le pourcentage du capital engagé détermine la taille de position tandis que la distance au Stop-Loss fixe le % du capital réellement risqué.";
+                            : "Risk Management & R:R Ratio";
+                    learnedConceptDetail = "In a free strategy, the percentage of capital committed sets the position size, while the distance to the stop-loss sets the % of capital actually at risk.";
                 } else {
                     MarketScenarioCatalog.ChoiceDefinition chosen = step.getChoices().stream()
                             .filter(c -> c.getId().equalsIgnoreCase(pd.getChoiceId()))
                             .findFirst()
-                            .orElseThrow(() -> new BadRequestException("Choix introuvable."));
+                            .orElseThrow(() -> new BadRequestException("Choice not found."));
 
                     executedPrice = PriceEngine.computeTickPrice(room.getSeed(), def.getBasePrice(), def.getTickVolatility(), currentStep);
                     stepTicks = PriceEngine.generateRecentTicks(room.getSeed(), def.getBasePrice(), def.getTickVolatility(), currentStep, 6);
@@ -1277,8 +1277,8 @@ public class TradingRoomService {
                 room.getDecisions().add(decisionRecord);
 
                 String verdictMsg = ruleMetRecord
-                        ? "Décision conforme au plan de trading et aux règles de risque."
-                        : "Point d'attention pédagogique détecté (" + evaluatedRuleRecord + ").";
+                        ? "Decision in line with the trading plan and the risk rules."
+                        : "Learning point detected (" + evaluatedRuleRecord + ").";
 
                 String decisionId = "DEC-" + currentStep + "-" + UUID.randomUUID().toString().substring(0, 8).toUpperCase();
 
@@ -1299,7 +1299,7 @@ public class TradingRoomService {
                         .traderPseudo(room.getPlayer1Pseudo())
                         .traderRationale(pd.getRationale())
                         .riskManagerPseudo(room.getPlayer2Pseudo())
-                        .riskManagerComment(approvalComment.isBlank() ? "Approuvé pour exécution" : approvalComment)
+                        .riskManagerComment(approvalComment.isBlank() ? "Approved for execution" : approvalComment)
                         .stepPnl(stepPnl)
                         .ruleMet(ruleMetRecord)
                         .evaluatedRule(evaluatedRuleRecord)
@@ -1321,7 +1321,7 @@ public class TradingRoomService {
                         .label(choiceLabelRecord)
                         .action(actionNameRecord)
                         .traderRationale(pd.getRationale())
-                        .riskManagerDecision("Approuvé" + (approvalComment.isBlank() ? "" : " : " + approvalComment))
+                        .riskManagerDecision("Approved" + (approvalComment.isBlank() ? "" : ": " + approvalComment))
                         .executedPrice(executedPrice)
                         .stepPnl(stepPnl)
                         .ruleMet(ruleMetRecord)
@@ -1344,7 +1344,7 @@ public class TradingRoomService {
                     room.setCurrentDrawdownPercent(sr.getMaxDrawdownPercent());
                     room.touch();
 
-                    addSystemMessage(room, "Mission terminée ! Score collectif : " + sr.getFinalScore() + "/100 (" + (sr.isPassed() ? "RÉUSSIE" : "COMPÉTENCE À RENFORCER") + ")");
+                    addSystemMessage(room, "Mission complete! Team score: " + sr.getFinalScore() + "/100 (" + (sr.isPassed() ? "PASSED" : "SKILL TO STRENGTHEN") + ")");
                     CoopRoomStateDto dto = CoopRoomStateDto.from(room, "GAME_COMPLETED");
                     broadcastRoomDto(room, dto);
                     resultDto = dto;
@@ -1354,7 +1354,7 @@ public class TradingRoomService {
                     loadStepState(room, def, nextStep);
                     room.touch();
 
-                    addSystemMessage(room, "Décision approuvée et exécutée (PnL étape : " + stepPnl + " €). Passage à l'étape " + nextStep + "/" + def.getSteps().size());
+                    addSystemMessage(room, "Decision approved and executed (step PnL: " + stepPnl + " €). Moving to step " + nextStep + "/" + def.getSteps().size());
                     CoopRoomStateDto dto = CoopRoomStateDto.from(room, "DECISION_EXECUTED");
                     broadcastRoomDto(room, dto);
                     broadcastScenarioUpdate(room);
@@ -1379,18 +1379,18 @@ public class TradingRoomService {
     public ChatMessageDto sendChatMessage(Long userId, String content) {
         TradingRoom room = getActiveRoomOfUser(userId);
         RoomSeat seat = room.findSeatByUserId(userId)
-                .orElseThrow(() -> new AccessDeniedException("Vous n'êtes pas membre de cette salle."));
+                .orElseThrow(() -> new AccessDeniedException("You are not a member of this room."));
 
         Instant now = Instant.now();
         Instant last = lastChatByUser.get(userId);
         if (last != null && now.toEpochMilli() - last.toEpochMilli() < CHAT_RATE_LIMIT_MS) {
-            throw new BadRequestException("Veuillez patienter un instant avant d'envoyer un autre message.");
+            throw new BadRequestException("Please wait a moment before sending another message.");
         }
         lastChatByUser.put(userId, now);
 
         String safeContent = sanitize(content);
         if (safeContent.isBlank()) {
-            throw new BadRequestException("Le message ne peut pas être vide.");
+            throw new BadRequestException("The message cannot be empty.");
         }
         if (safeContent.length() > MAX_MSG_LENGTH) {
             safeContent = safeContent.substring(0, MAX_MSG_LENGTH);
@@ -1419,7 +1419,7 @@ public class TradingRoomService {
     }
 
     private void addSystemMessage(TradingRoom room, String content) {
-        ChatMessage msg = new ChatMessage(null, "SYSTÈME", content, true);
+        ChatMessage msg = new ChatMessage(null, "SYSTEM", content, true);
         synchronized (room.getChatHistory()) {
             if (room.getChatHistory().size() >= MAX_CHAT_MESSAGES) {
                 room.getChatHistory().remove(0);
@@ -1428,7 +1428,7 @@ public class TradingRoomService {
         }
         ChatMessageDto dto = ChatMessageDto.builder()
                 .senderUserId(null)
-                .senderPseudo("SYSTÈME")
+                .senderPseudo("SYSTEM")
                 .content(msg.getContent())
                 .sentAt(msg.getSentAt())
                 .systemMessage(true)
@@ -1446,16 +1446,16 @@ public class TradingRoomService {
 
         boolean abandonedInProgress = false;
         boolean presenceChanged = false;
-        String leavingPseudo = "Un participant";
+        String leavingPseudo = "A participant";
 
         synchronized (room) {
             RoomSeat leavingSeat = room.findSeatByUserId(userId).orElse(null);
-            leavingPseudo = leavingSeat != null && leavingSeat.getPseudo() != null ? leavingSeat.getPseudo() : "Un participant";
+            leavingPseudo = leavingSeat != null && leavingSeat.getPseudo() != null ? leavingSeat.getPseudo() : "A participant";
             if (room.getStatus() == RoomStatus.IN_PROGRESS) {
                 abandonedInProgress = true;
                 room.setStatus(RoomStatus.CANCELLED);
                 room.setActivePosition(null);
-                addSystemMessage(room, leavingPseudo + " a quitté la partie. La session est annulée.");
+                addSystemMessage(room, leavingPseudo + " left the game. The session has been cancelled.");
                 broadcastRoomUpdate(room, "GAME_CANCELLED");
                 cleanupRoomMapping(room);
             } else if (room.getStatus() == RoomStatus.COMPLETED) {
@@ -1472,12 +1472,12 @@ public class TradingRoomService {
                 room.resetAllReadiness();
                 room.setStatus(RoomStatus.WAITING);
                 presenceChanged = true;
-                addSystemMessage(room, leavingPseudo + " a quitté le lobby du Duel.");
+                addSystemMessage(room, leavingPseudo + " left the Duel lobby.");
                 broadcastRoomUpdate(room, "PLAYER_LEFT");
             } else {
                 if (userId.equals(room.getPlayer1Id())) {
                     room.setStatus(RoomStatus.CANCELLED);
-                    addSystemMessage(room, leavingPseudo + " (hôte) a fermé la salle.");
+                    addSystemMessage(room, leavingPseudo + " (host) closed the room.");
                     broadcastRoomUpdate(room, "GAME_CANCELLED");
                     cleanupRoomMapping(room);
                 } else if (leavingSeat != null) {
@@ -1487,7 +1487,7 @@ public class TradingRoomService {
                     leavingSeat.setConnected(false);
                     room.resetAllReadiness();
                     room.setStatus(RoomStatus.WAITING);
-                    addSystemMessage(room, leavingPseudo + " a quitté le lobby.");
+                    addSystemMessage(room, leavingPseudo + " left the lobby.");
                     broadcastRoomUpdate(room, "PLAYER_LEFT");
                 }
             }
@@ -1499,7 +1499,7 @@ public class TradingRoomService {
                 duelObserver.onRoomPresenceChanged(room);
             }
         }
-        log.info("[CO-OP] userId={} a quitté la salle {}", userId, roomId);
+        log.info("[CO-OP] userId={} left room {}", userId, roomId);
     }
 
     public void markConnected(Long userId, boolean connected) {
@@ -1561,7 +1561,7 @@ public class TradingRoomService {
 
     TradingRoom joinDuelTeamRoom(User user, String roomId) {
         TradingRoom room = rooms.get(roomId);
-        if (room == null) throw new ResourceNotFoundException("Salle d'équipe introuvable : " + roomId);
+        if (room == null) throw new ResourceNotFoundException("Team room not found: " + roomId);
         synchronized (room) {
             Optional<RoomSeat> existing = room.findSeatByUserId(user.getId());
             if (existing.isPresent()) {
@@ -1571,7 +1571,7 @@ public class TradingRoomService {
                 return room;
             }
             RoomSeat empty = room.findFirstEmptySeat()
-                    .orElseThrow(() -> new ConflictException("L'équipe " + room.getDuelTeam() + " est déjà complète (2/2)."));
+                    .orElseThrow(() -> new ConflictException("Team " + room.getDuelTeam() + " is already full (2/2)."));
             String pseudo = formatPseudo(user);
             empty.setUserId(user.getId());
             empty.setPseudo(pseudo);
@@ -1580,7 +1580,7 @@ public class TradingRoomService {
             room.setStatus(room.isFull() ? RoomStatus.READY : RoomStatus.WAITING);
             room.touch();
             userActiveRoom.put(user.getId(), roomId);
-            addSystemMessage(room, pseudo + " a rejoint l'Équipe " + room.getDuelTeam() + " (" + roleDisplayName(empty.getRole()) + ").");
+            addSystemMessage(room, pseudo + " joined Team " + room.getDuelTeam() + " (" + roleDisplayName(empty.getRole()) + ").");
             broadcastRoomUpdate(room, "PLAYER_JOINED");
             return room;
         }
@@ -1602,7 +1602,7 @@ public class TradingRoomService {
             room.setRecentPrices(new ArrayList<>(initialPrices));
             loadStepState(room, def, 1);
             room.touch();
-            addSystemMessage(room, "Duel 2v2 démarré ! Stratégie libre activée — Étape 1/" + def.getSteps().size());
+            addSystemMessage(room, "2v2 Duel started! Free strategy enabled — Step 1/" + def.getSteps().size());
             broadcastRoomUpdate(room, "GAME_STARTED");
             broadcastScenarioUpdate(room);
         }
@@ -1665,7 +1665,7 @@ public class TradingRoomService {
 
     public TradingRoom getActiveRoomOfUser(Long userId) {
         return findActiveRoomForUser(userId)
-                .orElseThrow(() -> new ResourceNotFoundException("Vous n'êtes dans aucune salle CO-OP active."));
+                .orElseThrow(() -> new ResourceNotFoundException("You are not in any active CO-OP room."));
     }
 
     public boolean isUserMemberOfRoom(Long userId, String roomId) {
@@ -1706,8 +1706,8 @@ public class TradingRoomService {
         return switch (role) {
             case TRADER -> "Trader";
             case RISK_MANAGER -> "Risk Manager";
-            case ANALYST -> "Analyste Marché";
-            case STRATEGIST -> "Stratège";
+            case ANALYST -> "Market Analyst";
+            case STRATEGIST -> "Strategist";
         };
     }
 
@@ -1725,7 +1725,7 @@ public class TradingRoomService {
             cleanupRoomMapping(room);
         }
         if (!expired.isEmpty()) {
-            log.info("[CO-OP] {} salle(s) expirée(s) nettoyée(s).", expired.size());
+            log.info("[CO-OP] {} expired room(s) cleaned up.", expired.size());
         }
     }
 
@@ -1790,7 +1790,7 @@ public class TradingRoomService {
 
     private void assertInProgress(TradingRoom room) {
         if (room.getStatus() != RoomStatus.IN_PROGRESS) {
-            throw new BadRequestException("La mission n'est pas en cours (statut : " + room.getStatus() + ").");
+            throw new BadRequestException("The mission is not in progress (status: " + room.getStatus() + ").");
         }
     }
 
@@ -1804,13 +1804,13 @@ public class TradingRoomService {
         String capStr = capitalAfter.setScale(2, RoundingMode.HALF_UP).toPlainString();
         String pnlStr = (stepPnl.signum() >= 0 ? "+" : "") + stepPnl.setScale(2, RoundingMode.HALF_UP).toPlainString();
         if ("HOLD".equals(pd.getAction())) {
-            return "Observation disciplinée : 0 € engagés, capital préservé à " + capStr + " €.";
+            return "Disciplined observation: €0 committed, capital preserved at €" + capStr + ".";
         }
-        return String.format(Locale.FRENCH,
-                "Stratégie %s (%s%% engagés%s) évaluée sur la transition de marché (%s → %s) : impact %s € (capital : %s €).%s",
+        return String.format(Locale.US,
+                "Strategy %s (%s%% committed%s) assessed on the market move (%s → %s): impact €%s (capital: €%s).%s",
                 pd.getAction(),
                 pd.getCapitalPercent(),
-                pd.getRiskPercentOfCapital() != null ? ", risque SL " + pd.getRiskPercentOfCapital() + "%" : "",
+                pd.getRiskPercentOfCapital() != null ? ", SL risk " + pd.getRiskPercentOfCapital() + "%" : "",
                 priceBefore,
                 executedPrice,
                 pnlStr,
@@ -1828,15 +1828,15 @@ public class TradingRoomService {
             String slOutcomeNote) {
         String pnlFormatted = (stepPnl.signum() >= 0 ? "+" : "") + stepPnl.setScale(2, RoundingMode.HALF_UP).toPlainString() + " €";
         String issue = ruleMet
-                ? "Paramètres conformes aux règles de risque (Stop-Loss et taille maîtrisés)."
+                ? "Parameters in line with the risk rules (stop-loss and size under control)."
                 : ("NO_STOP_LOSS".equals(ruleCode)
-                        ? "Aucun Stop-Loss renseigné sur une position directionnelle."
-                        : "Exposition ou risque au Stop-Loss supérieur aux seuils recommandés.");
+                        ? "No stop-loss set on a directional position."
+                        : "Exposure or stop-loss risk above the recommended thresholds.");
         return WhatHappenedDto.builder()
                 .decisionSummary(pd.getLabel())
-                .effectSummary("Prix " + priceBefore + " → " + executedPrice + " • Impact capital : " + pnlFormatted + "." + slOutcomeNote)
+                .effectSummary("Price " + priceBefore + " → " + executedPrice + " • Capital impact: " + pnlFormatted + "." + slOutcomeNote)
                 .issueIdentified(issue)
-                .whatToWatch("Note Lot 1 : le résultat reflète la transition mono-étape PriceEngine ; le suivi continu multi-bougies arrive au Lot 2.")
+                .whatToWatch("Batch 1 note: the result reflects the PriceEngine's single-step move; continuous multi-candle tracking comes in Batch 2.")
                 .build();
     }
 
@@ -1850,46 +1850,46 @@ public class TradingRoomService {
 
         if (chosen.isRuleMet()) {
             if (chosen.getAction() == ChoiceAction.HOLD) {
-                return "Bonne maîtrise de votre équipe : vous avez choisi d'observer sans engager de capital dans une zone incertaine. Votre capital reste préservé à " + capAfterStr + " €.";
+                return "Good control from your team: you chose to observe without committing capital in an uncertain zone. Your capital remains preserved at €" + capAfterStr + ".";
             }
-            return "Excellente coordination ! Votre équipe a respecté le plan de risque (" + chosen.getCapitalPercent() + "% engagés"
-                    + (chosen.isStopLoss() ? " avec Stop-Loss" : "") + ") et génère un résultat simulé de +" + pnlAbs + " € (capital : " + capAfterStr + " €).";
+            return "Excellent coordination! Your team followed the risk plan (" + chosen.getCapitalPercent() + "% committed"
+                    + (chosen.isStopLoss() ? " with a stop-loss" : "") + ") and generated a simulated result of +€" + pnlAbs + " (capital: €" + capAfterStr + ").";
         }
 
         if ("NO_STOP_LOSS".equals(chosen.getEvaluatedRule().name())) {
-            return "Votre équipe a subi une perte simulée de " + pnlAbs + " €. La position représentait " + chosen.getCapitalPercent()
-                    + "% du capital disponible et aucun Stop-Loss n'était prévu. Regardons ensemble comment mieux protéger la prochaine décision.";
+            return "Your team took a simulated loss of €" + pnlAbs + ". The position represented " + chosen.getCapitalPercent()
+                    + "% of available capital and no stop-loss was set. Let's look together at how to better protect the next decision.";
         }
         if ("OVER_CONCENTRATION".equals(chosen.getEvaluatedRule().name())) {
-            return "Votre équipe a subi une perte simulée de " + pnlAbs + " € en raison d'une taille de position trop importante ("
-                    + chosen.getCapitalPercent() + "% du capital). Fractionner vos entrées permet de limiter l'impact d'un mouvement défavorable.";
+            return "Your team took a simulated loss of €" + pnlAbs + " because the position size was too large ("
+                    + chosen.getCapitalPercent() + "% of capital). Splitting your entries limits the impact of an adverse move.";
         }
-        return "Votre équipe enregistre une variation simulée de -" + pnlAbs + " € (capital : " + capAfterStr
-                + " €). Analysons cette étape sur le replay pour comprendre ce qu'il fallait surveiller avant d'agir.";
+        return "Your team recorded a simulated change of -€" + pnlAbs + " (capital: €" + capAfterStr
+                + "). Let's review this step in the replay to understand what to watch before acting.";
     }
 
     private WhatHappenedDto buildWhatHappened(MarketScenarioCatalog.ChoiceDefinition chosen, BigDecimal stepPnl) {
         String decisionSummary = switch (chosen.getAction()) {
-            case BUY_PERCENT -> "Achat simulé de " + chosen.getCapitalPercent() + "% du capital" + (chosen.isStopLoss() ? " avec Stop-Loss." : " sans Stop-Loss.");
-            case SHORT_PERCENT -> "Vente à découvert simulée de " + chosen.getCapitalPercent() + "% du capital" + (chosen.isStopLoss() ? " avec Stop-Loss." : " sans Stop-Loss.");
-            case SELL_ALL -> "Clôture complète de la position pour sécuriser le portefeuille.";
-            case HOLD -> "Décision d'attente et d'observation du marché (0% engagé).";
+            case BUY_PERCENT -> "Simulated purchase of " + chosen.getCapitalPercent() + "% of capital" + (chosen.isStopLoss() ? " with a stop-loss." : " without a stop-loss.");
+            case SHORT_PERCENT -> "Simulated short sale of " + chosen.getCapitalPercent() + "% of capital" + (chosen.isStopLoss() ? " with a stop-loss." : " without a stop-loss.");
+            case SELL_ALL -> "Full close of the position to secure the portfolio.";
+            case HOLD -> "Decision to wait and observe the market (0% committed).";
         };
 
         String pnlFormatted = (stepPnl.signum() >= 0 ? "+" : "") + stepPnl.setScale(2, RoundingMode.HALF_UP).toPlainString() + " €";
-        String effectSummary = "Impact immédiat sur le capital d'équipe : " + pnlFormatted + ".";
+        String effectSummary = "Immediate impact on the team's capital: " + pnlFormatted + ".";
 
         String issueIdentified = chosen.isRuleMet()
-                ? "Aucun écart de risque détecté : la décision respecte les seuils de protection."
+                ? "No risk deviation detected: the decision respects the protection thresholds."
                 : switch (chosen.getEvaluatedRule().name()) {
-                    case "NO_STOP_LOSS" -> "Absence de Stop-Loss : aucune limite de perte n'était fixée en cas de retournement.";
-                    case "OVER_CONCENTRATION" -> "Exposition excessive (" + chosen.getCapitalPercent() + "% du capital) sur une seule décision.";
-                    default -> "Entrée ou sortie précipitée sans signal de confirmation suffisant.";
+                    case "NO_STOP_LOSS" -> "No stop-loss: no loss limit was set in case of a reversal.";
+                    case "OVER_CONCENTRATION" -> "Excessive exposure (" + chosen.getCapitalPercent() + "% of capital) on a single decision.";
+                    default -> "Rushed entry or exit without a sufficient confirmation signal.";
                 };
 
         String whatToWatch = chosen.isRuleMet()
-                ? "Continuez à vérifier la liquidité et le ratio rendement/risque avant chaque ordre."
-                : "Vérifiez la taille de position (≤ 20%) et exigez un Stop-Loss avant toute validation du Risk Manager.";
+                ? "Keep checking liquidity and the reward/risk ratio before every order."
+                : "Check the position size (≤ 20%) and require a stop-loss before any Risk Manager approval.";
 
         return WhatHappenedDto.builder()
                 .decisionSummary(decisionSummary)
@@ -1902,20 +1902,20 @@ public class TradingRoomService {
     private String resolveLearnedConcept(MarketScenarioCatalog.ChoiceDefinition chosen) {
         return switch (chosen.getEvaluatedRule().name()) {
             case "NO_STOP_LOSS" -> "Stop-Loss & Protection";
-            case "OVER_CONCENTRATION" -> "Taille de Position";
+            case "OVER_CONCENTRATION" -> "Position Sizing";
             case "GOOD_PATIENCE" -> "Discipline & Patience";
-            case "PANIC_SELL" -> "Gestion Émotionnelle & Liquidité";
-            default -> "Gestion du Risque";
+            case "PANIC_SELL" -> "Emotional Control & Liquidity";
+            default -> "Risk Management";
         };
     }
 
     private String resolveLearnedConceptDetail(MarketScenarioCatalog.ChoiceDefinition chosen) {
         return switch (chosen.getEvaluatedRule().name()) {
-            case "NO_STOP_LOSS" -> "Un Stop-Loss fixe un seuil de sortie automatique pour empêcher qu'une petite erreur ne devienne une perte majeure.";
-            case "OVER_CONCENTRATION" -> "Limiter chaque position à 10-20% du capital évite qu'un seul mouvement défavorable ne mette l'équipe en danger.";
-            case "GOOD_PATIENCE" -> "Attendre la confirmation d'un support ou d'une stabilisation du spread est souvent la meilleure décision en salle de marché.";
-            case "PANIC_SELL" -> "Réagir sous le coup de la panique pendant un pic de volatilité amplifie le slippage et les pertes.";
-            default -> "La régularité et le respect du plan priment sur la recherche d'un gain rapide.";
+            case "NO_STOP_LOSS" -> "A stop-loss sets an automatic exit level so that a small mistake cannot turn into a major loss.";
+            case "OVER_CONCENTRATION" -> "Limiting each position to 10-20% of capital stops a single adverse move from putting the team in danger.";
+            case "GOOD_PATIENCE" -> "Waiting for a support to be confirmed or for the spread to settle is often the best decision on a trading floor.";
+            case "PANIC_SELL" -> "Reacting in a panic during a volatility spike amplifies slippage and losses.";
+            default -> "Consistency and sticking to the plan matter more than chasing a quick gain.";
         };
     }
 }

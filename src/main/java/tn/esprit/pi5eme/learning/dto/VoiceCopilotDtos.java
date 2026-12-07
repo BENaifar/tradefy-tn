@@ -14,7 +14,7 @@ public class VoiceCopilotDtos {
     @AllArgsConstructor
     @Builder
     public static class VoiceCopilotRequest {
-        @NotBlank(message = "Le message ou transcription vocale ne peut être vide")
+        @NotBlank(message = "The message or voice transcript cannot be empty")
         private String message;
     }
 

@@ -30,11 +30,11 @@ public class PracticalExerciseService {
     // The answer key stays on the server; only the exercise prompt is rendered by Angular.
     private static final Map<String, Exercise> EXERCISES = Map.of(
             "POSITION_SIZING_01", new Exercise(new BigDecimal("125"), new BigDecimal("0.05"), 35,
-                    "Risque maximal = 50 000 × 1,5 % = 750 €. Risque par action = 120 € - 114 € = 6 €. Taille maximale = 750 € / 6 € = 125 actions."),
+                    "Maximum risk = 50,000 × 1.5% = €750. Risk per share = €120 - €114 = €6. Maximum size = €750 / €6 = 125 shares."),
             "RISK_REWARD_01", new Exercise(new BigDecimal("3"), new BigDecimal("0.05"), 30,
-                    "Le gain potentiel est de 120 pips et le risque de 40 pips : ratio rendement/risque = 120 / 40 = 3."),
+                    "The potential gain is 120 pips and the risk is 40 pips: reward/risk ratio = 120 / 40 = 3."),
             "ORDER_BOOK_VWAP_01", new Exercise(new BigDecimal("100.50"), new BigDecimal("0.05"), 40,
-                    "Le prix moyen pondéré est (500 × 100,00 + 500 × 100,50 + 500 × 101,00) / 1 500 = 100,50 €."));
+                    "The weighted average price is (500 × 100.00 + 500 × 100.50 + 500 × 101.00) / 1,500 = €100.50."));
 
     private final EnrollmentRepository enrollmentRepository;
     private final LearningPathRepository learningPathRepository;
@@ -44,12 +44,12 @@ public class PracticalExerciseService {
     @Transactional
     public PracticalExerciseResponse submit(String exerciseCode, BigDecimal answer) {
         Exercise exercise = EXERCISES.get(exerciseCode);
-        if (exercise == null) throw new ResourceNotFoundException("Exercice pratique introuvable.");
+        if (exercise == null) throw new ResourceNotFoundException("Practical exercise not found.");
         User user = authenticatedUserService.getCurrentUser();
         Enrollment enrollment = enrollmentRepository.findAllByUserIdWithPath(user.getId()).stream().findFirst()
                 .orElseGet(() -> {
                     LearningPath path = learningPathRepository.findByStatusOrderByIdAsc(PublishStatus.PUBLISHED).stream().findFirst()
-                            .orElseThrow(() -> new ResourceNotFoundException("Aucun parcours publié pour enregistrer votre progression."));
+                            .orElseThrow(() -> new ResourceNotFoundException("No published path is available to record your progress."));
                     return enrollmentRepository.save(Enrollment.builder().user(user).path(path).enrollmentDate(LocalDateTime.now())
                             .status(ProgressStatus.IN_PROGRESS).build());
                 });
@@ -71,7 +71,7 @@ public class PracticalExerciseService {
                 .alreadyCompleted(wasCompleted)
                 .xpAwarded(!wasCompleted && correct ? exercise.xp() : 0)
                 .totalXp(progressionService.getMyProgress().getTotalXP())
-                .feedback(wasCompleted ? "Exercice déjà validé : aucun XP supplémentaire." : correct ? "Bonne réponse, exercice validé." : "Réponse incorrecte. Reprenez la formule et réessayez.")
+                .feedback(wasCompleted ? "Exercise already completed: no extra XP." : correct ? "Correct answer, exercise completed." : "Incorrect answer. Go back over the formula and try again.")
                 .explanation(correct || wasCompleted ? exercise.explanation() : null)
                 .build();
     }
