@@ -5,6 +5,7 @@ import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Component;
 import org.springframework.transaction.annotation.Transactional;
 import tn.esprit.pi5eme.config.PortfolioProperties;
+import tn.esprit.pi5eme.repository.UserRepository;
 import tn.esprit.pi5eme.entity.portfolio.Portfolio;
 import tn.esprit.pi5eme.entity.portfolio.PortfolioTransaction;
 import tn.esprit.pi5eme.entity.portfolio.TransactionType;
@@ -22,6 +23,7 @@ import java.time.Instant;
 @Slf4j
 public class PortfolioProvisioner {
 
+    private final UserRepository users;
     private final PortfolioRepository portfolioRepository;
     private final PortfolioTransactionRepository transactionRepository;
     private final PortfolioProperties props;
@@ -29,7 +31,10 @@ public class PortfolioProvisioner {
 
     @Transactional
     public Portfolio getOrCreate(Long userId) {
-        return portfolioRepository.findByUserId(userId).orElseGet(() -> create(userId));
+        return portfolioRepository.findByUserId(userId).orElseGet(() -> {
+            users.lockForPortfolio(userId);
+            return portfolioRepository.findByUserId(userId).orElseGet(() -> create(userId));
+        });
     }
 
     private Portfolio create(Long userId) {

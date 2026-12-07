@@ -67,10 +67,11 @@ public class BvmtQuoteMapper {
                 changePercent,
                 item.getVolume() == null ? 0L : item.getVolume(),
                 MoneyUtils.money(item.getCaps()),
-                limit == null ? null : zeroToNull(limit.getBid()),
+                // The BVMT feed labels the sides in reverse: its "ask" is the best buy offer, its "bid" the best sell offer.
                 limit == null ? null : zeroToNull(limit.getAsk()),
-                limit == null || limit.getBidQty() == null ? 0L : limit.getBidQty(),
+                limit == null ? null : zeroToNull(limit.getBid()),
                 limit == null || limit.getAskQty() == null ? 0L : limit.getAskQty(),
+                limit == null || limit.getBidQty() == null ? 0L : limit.getBidQty(),
                 zeroToNull(item.getMax()), zeroToNull(item.getMin()),
                 parseDate(item.getSeance(), fallbackDate), parseTime(item.getTime()));
     }

@@ -57,6 +57,7 @@ public class PortfolioTransaction {
 
     private String orderId;
 
+    @Column(unique = true)
     private String executionId;
 
     @Column(length = 255)

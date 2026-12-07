@@ -82,7 +82,7 @@ public class SecurityConfig {
                         // Public Console
                         .requestMatchers("/h2-console/**").permitAll()
                         // WebSocket STOMP handshake (JWT is validated on STOMP CONNECT & SUBSCRIBE frames)
-                        .requestMatchers("/ws-coop/**").permitAll()
+                        .requestMatchers("/ws-coop/**", "/ws/**").permitAll()
                         // Authenticated User Profile Endpoints
                         .requestMatchers("/api/users/me", "/api/users/me/**").authenticated()
                         // Admin-Only Endpoints
@@ -104,7 +104,7 @@ public class SecurityConfig {
         configuration.setAllowedOrigins(Arrays.stream(allowedOrigins.split(","))
                 .map(String::trim).filter(origin -> !origin.isEmpty()).toList());
         configuration.setAllowedMethods(Arrays.asList("GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"));
-        configuration.setAllowedHeaders(Arrays.asList("Authorization", "Content-Type", "X-Requested-With", "Accept", "Origin"));
+        configuration.setAllowedHeaders(Arrays.asList("Authorization", "Content-Type", "X-Requested-With", "Accept", "Origin", "Idempotency-Key"));
         configuration.setExposedHeaders(List.of("Authorization"));
         configuration.setAllowCredentials(true);
 

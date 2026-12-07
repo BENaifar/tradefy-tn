@@ -26,5 +26,6 @@ public class MarketDataProperties {
     private List<LocalDate> holidays = new ArrayList<>();
     private int intradayRetentionDays = 180;
     private BigDecimal simulatedVolatility = new BigDecimal("0.004"); // 0.4% per tick
+    private boolean simulatedFollowsReal = false;    // restart the simulation from real BVMT prices every 5 minutes
     private Long simulatedSeed;                                         // optional, for reproducible tests
 }

@@ -15,5 +15,5 @@ public class PortfolioProperties {
     private BigDecimal minFee = new BigDecimal("0.000");
     private BigDecimal marketOrderBuffer = new BigDecimal("0.05"); // 5 %
     private BigDecimal maxCashOperation = new BigDecimal("1000000.000");
-    private boolean devEndpointsEnabled = true;
+    private boolean devEndpointsEnabled = false;
 }

@@ -52,7 +52,7 @@ public class PortfolioTradingGatewayImpl implements IPortfolioTradingGateway {
         requireOrderAndQuantity(orderId, quantity);
         String t = normalize(ticker);
         marketDataService.getInstrument(t);
-        Portfolio portfolio = provisioner.getOrCreate(userId);
+        Portfolio portfolio = lockedPortfolio(userId);
 
         BigDecimal price = limitPrice != null
                 ? MoneyUtils.money(limitPrice)
@@ -73,7 +73,7 @@ public class PortfolioTradingGatewayImpl implements IPortfolioTradingGateway {
         }
         reservationRepository.save(CashReservation.builder()
                 .portfolio(portfolio).orderId(orderId).ticker(t).side(OrderSide.BUY)
-                .reservedAmount(amount).limitPrice(limitPrice == null ? null : price).build());
+                .reservedAmount(amount).remainingQuantity(quantity).limitPrice(limitPrice == null ? null : price).build());
         portfolio.setReservedCash(portfolio.getReservedCash().add(amount));
         portfolioRepository.save(portfolio);
         log.info("Reserved {} TND for BUY order {} ({} {})", amount, orderId, quantity, t);
@@ -84,7 +84,7 @@ public class PortfolioTradingGatewayImpl implements IPortfolioTradingGateway {
     public void reserveForSell(Long userId, String orderId, String ticker, long quantity) {
         requireOrderAndQuantity(orderId, quantity);
         String t = normalize(ticker);
-        Portfolio portfolio = provisioner.getOrCreate(userId);
+        Portfolio portfolio = lockedPortfolio(userId);
         Position position = positionRepository
                 .findByPortfolioAndTickerAndStatus(portfolio, t, PositionStatus.OPEN)
                 .orElseThrow(() -> new InsufficientHoldingsException("No open position in " + t));
@@ -99,7 +99,7 @@ public class PortfolioTradingGatewayImpl implements IPortfolioTradingGateway {
         positionRepository.save(position);
         reservationRepository.save(CashReservation.builder()
                 .portfolio(portfolio).orderId(orderId).ticker(t).side(OrderSide.SELL)
-                .reservedQuantity(quantity).build());
+                .reservedQuantity(quantity).remainingQuantity(quantity).build());
         log.info("Reserved {} shares of {} for SELL order {}", quantity, t, orderId);
     }
 
@@ -111,7 +111,7 @@ public class PortfolioTradingGatewayImpl implements IPortfolioTradingGateway {
         if (r.getStatus() != ReservationStatus.ACTIVE) {
             return;
         }
-        Portfolio portfolio = r.getPortfolio();
+        Portfolio portfolio = lockedPortfolio(r.getPortfolio().getUserId());
         if (r.getSide() == OrderSide.BUY) {
             portfolio.setReservedCash(portfolio.getReservedCash().subtract(r.getReservedAmount()).max(BigDecimal.ZERO));
             portfolioRepository.save(portfolio);
@@ -145,7 +145,7 @@ public class PortfolioTradingGatewayImpl implements IPortfolioTradingGateway {
             throw new BadRequestException("execution already applied");
         }
         String t = normalize(e.ticker());
-        Portfolio portfolio = provisioner.getOrCreate(e.userId());
+        Portfolio portfolio = lockedPortfolio(e.userId());
         BigDecimal price = MoneyUtils.money(e.price());
         BigDecimal gross = MoneyUtils.money(price.multiply(BigDecimal.valueOf(e.quantity())));
         BigDecimal fee = feePolicy.feeFor(gross);
@@ -155,6 +155,16 @@ public class PortfolioTradingGatewayImpl implements IPortfolioTradingGateway {
         if (reservation != null && (!reservation.getPortfolio().getId().equals(portfolio.getId())
                 || !reservation.getTicker().equals(t) || reservation.getSide() != e.side())) {
             throw new BadRequestException("Order " + e.orderId() + " belongs to another user, ticker or side");
+        }
+
+        if (reservation != null) {
+            if (reservation.getStatus() != ReservationStatus.ACTIVE
+                    || (reservation.getRemainingQuantity() != null && e.quantity() > reservation.getRemainingQuantity())) {
+                throw new BadRequestException("Execution exceeds the active reservation");
+            }
+            if (reservation.getRemainingQuantity() != null) {
+                reservation.setRemainingQuantity(reservation.getRemainingQuantity() - e.quantity());
+            }
         }
 
         if (e.side() == OrderSide.BUY) {
@@ -250,12 +260,48 @@ public class PortfolioTradingGatewayImpl implements IPortfolioTradingGateway {
     @Override
     @Transactional
     public BuyingPower getBuyingPower(Long userId) {
-        Portfolio p = provisioner.getOrCreate(userId);
+        Portfolio p = lockedPortfolio(userId);
         Map<String, Long> shares = new HashMap<>();
         for (Position pos : positionRepository.findByPortfolioAndStatusOrderByTickerAsc(p, PositionStatus.OPEN)) {
             shares.put(pos.getTicker(), pos.getAvailableQuantity());
         }
         return new BuyingPower(userId, p.getCashBalance(), p.getReservedCash(), p.getAvailableCash(), shares);
+    }
+
+    @Override
+    @Transactional
+    public void resizeReservation(String orderId, long remainingQuantity, BigDecimal reservationPrice) {
+        if (remainingQuantity < 0) throw new BadRequestException("Invalid remaining quantity");
+        if (remainingQuantity == 0) { releaseReservation(orderId); return; }
+        CashReservation r = reservationRepository.findByOrderId(orderId)
+                .orElseThrow(() -> new ResourceNotFoundException("Reservation not found"));
+        if (r.getStatus() != ReservationStatus.ACTIVE) throw new BadRequestException("Reservation is no longer active");
+        Portfolio p = lockedPortfolio(r.getPortfolio().getUserId());
+        if (r.getSide() == OrderSide.BUY) {
+            if (reservationPrice == null || reservationPrice.signum() <= 0) throw new BadRequestException("Price required");
+            BigDecimal gross = MoneyUtils.money(reservationPrice.multiply(BigDecimal.valueOf(remainingQuantity)));
+            BigDecimal required = MoneyUtils.money(gross.add(feePolicy.feeFor(gross)));
+            BigDecimal delta = required.subtract(r.getReservedAmount());
+            if (delta.compareTo(p.getAvailableCash()) > 0) throw new InsufficientFundsException("Remaining order fees exceed available funds");
+            p.setReservedCash(p.getReservedCash().add(delta));
+            r.setReservedAmount(required);
+            r.setLimitPrice(reservationPrice);
+            portfolioRepository.save(p);
+        } else {
+            Position pos = positionRepository.findByPortfolioAndTickerAndStatus(p,r.getTicker(),PositionStatus.OPEN)
+                    .orElseThrow(() -> new InsufficientHoldingsException("No open position"));
+            long delta = remainingQuantity - r.getReservedQuantity();
+            if (delta > pos.getAvailableQuantity()) throw new InsufficientHoldingsException("Insufficient unreserved shares");
+            pos.setReservedQuantity(Math.addExact(pos.getReservedQuantity(),delta));
+            r.setReservedQuantity(remainingQuantity);
+            positionRepository.save(pos);
+        }
+        r.setRemainingQuantity(remainingQuantity);
+        reservationRepository.save(r);
+    }
+
+    private Portfolio lockedPortfolio(Long userId) {
+        return portfolioRepository.findByUserIdForUpdate(userId).orElseGet(() -> provisioner.getOrCreate(userId));
     }
 
     private static void requireOrderAndQuantity(String orderId, long quantity) {
