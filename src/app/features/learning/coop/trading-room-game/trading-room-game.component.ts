@@ -82,8 +82,8 @@ export class TradingRoomGameComponent implements OnInit, OnDestroy {
   isVoicePlaying = false;
 
   // Rôles additionnels Escouade 4J (Analyste & Stratège)
-  analystSignal = 'REJET RÉSISTANCE / VOLATILITÉ';
-  analystBias = 'PRUDENCE / PROTECTION';
+  analystSignal = 'RESISTANCE REJECTION / VOLATILITY';
+  analystBias = 'CAUTION / PROTECTION';
   analystNote = '';
   strategistMaxExposure = 15;
   strategistStopLossRequired = true;
@@ -320,7 +320,7 @@ export class TradingRoomGameComponent implements OnInit, OnDestroy {
   get compactMissionAlert(): string {
     const sit = (this.roomState?.currentStepSituation || '').trim();
     if (!sit) {
-      return `Analysez ${this.roomState?.asset || 'le marché'} et le risque avant de décider.`;
+      return `Analyse ${this.roomState?.asset || 'the market'} and the risk before deciding.`;
     }
     const firstSentence = sit.split(/(?<=[.!?])\s+/)[0] || sit;
     if (firstSentence.length <= 92) {
@@ -334,13 +334,13 @@ export class TradingRoomGameComponent implements OnInit, OnDestroy {
   get roleMissionObjective(): string {
     switch (this.myRole) {
       case 'RISK_MANAGER':
-        return 'Contrôlez la taille proposée, le drawdown et refusez toute exposition sans Stop-Loss si le risque est excessif.';
+        return 'Check the proposed size and the drawdown, and reject any exposure without a Stop-Loss if the risk is excessive.';
       case 'ANALYST':
-        return 'Identifiez le signal technique dominant sur le graphique et diffusez votre biais à l’équipe.';
+        return 'Identify the dominant technical signal on the chart and share your bias with the team.';
       case 'STRATEGIST':
-        return 'Fixez le plafond d’exposition maximal et donnez votre avis sur les ordres proposés.';
+        return 'Set the maximum exposure cap and give your view on the proposed orders.';
       default:
-        return 'Analysez le graphique et le risque puis soumettez une décision chiffrée et justifiée au Risk Manager.';
+        return 'Analyse the chart and the risk, then submit a quantified, justified decision to the Risk Manager.';
     }
   }
 
@@ -364,7 +364,7 @@ export class TradingRoomGameComponent implements OnInit, OnDestroy {
     const pending = this.roomState?.pendingDecision;
     if (pending && pending.status === 'PROPOSED') {
       if (pending.takeProfitPrice && pending.takeProfitPrice > 0) {
-        levels.push({ price: pending.takeProfitPrice, label: 'TP proposé', color: '#089981', dashed: true });
+        levels.push({ price: pending.takeProfitPrice, label: 'Proposed TP', color: '#089981', dashed: true });
       }
       return levels;
     }
@@ -448,7 +448,7 @@ export class TradingRoomGameComponent implements OnInit, OnDestroy {
       return {
         exposedEur: this.freeAction === 'SELL_ALL' ? capital : 0,
         positionUnits: 0,
-        unitLabel: asset.startsWith('EUR/') ? 'EUR' : 'unités',
+        unitLabel: asset.startsWith('EUR/') ? 'EUR' : 'units',
         potentialLossEur: 0,
         potentialGainEur: 0,
         riskPercentOfCapital: 0,
@@ -463,7 +463,7 @@ export class TradingRoomGameComponent implements OnInit, OnDestroy {
       return {
         exposedEur: 0, positionUnits: 0, unitLabel: 'EUR',
         potentialLossEur: null, potentialGainEur: null, riskPercentOfCapital: null, riskRewardRatio: null,
-        validationError: 'L’exposition doit être comprise entre 1% et 100%.', warnings: []
+        validationError: 'Exposure must be between 1% and 100%.', warnings: []
       };
     }
 
@@ -473,20 +473,20 @@ export class TradingRoomGameComponent implements OnInit, OnDestroy {
 
     if (sl !== null) {
       if (!Number.isFinite(sl) || sl <= 0) {
-        validationError = 'Le Stop-Loss doit être positif.';
+        validationError = 'The Stop-Loss must be positive.';
       } else if (this.freeAction === 'BUY_PERCENT' && sl >= entry) {
-        validationError = `Pour un achat, le Stop-Loss doit être inférieur à ${entry.toFixed(entry > 20 ? 2 : 4)}.`;
+        validationError = `For a buy, the Stop-Loss must be below ${entry.toFixed(entry > 20 ? 2 : 4)}.`;
       } else if (this.freeAction === 'SHORT_PERCENT' && sl <= entry) {
-        validationError = `Pour une vente à découvert, le Stop-Loss doit être supérieur à ${entry.toFixed(entry > 20 ? 2 : 4)}.`;
+        validationError = `For a short sale, the Stop-Loss must be above ${entry.toFixed(entry > 20 ? 2 : 4)}.`;
       }
     }
     if (!validationError && tp !== null) {
       if (!Number.isFinite(tp) || tp <= 0) {
-        validationError = 'Le Take-Profit doit être positif.';
+        validationError = 'The Take-Profit must be positive.';
       } else if (this.freeAction === 'BUY_PERCENT' && tp <= entry) {
-        validationError = `Pour un achat, le Take-Profit doit être supérieur à ${entry.toFixed(entry > 20 ? 2 : 4)}.`;
+        validationError = `For a buy, the Take-Profit must be above ${entry.toFixed(entry > 20 ? 2 : 4)}.`;
       } else if (this.freeAction === 'SHORT_PERCENT' && tp >= entry) {
-        validationError = `Pour une vente à découvert, le Take-Profit doit être inférieur à ${entry.toFixed(entry > 20 ? 2 : 4)}.`;
+        validationError = `For a short sale, the Take-Profit must be below ${entry.toFixed(entry > 20 ? 2 : 4)}.`;
       }
     }
 
@@ -497,10 +497,10 @@ export class TradingRoomGameComponent implements OnInit, OnDestroy {
     if (!asset.startsWith('EUR/')) {
       if (asset.includes('USD')) {
         positionUnits = Number(((exposedEur * eurUsdRate) / entry).toFixed(4));
-        unitLabel = asset.includes('BTC') ? 'BTC' : asset.includes('ETH') ? 'ETH' : 'unités';
+        unitLabel = asset.includes('BTC') ? 'BTC' : asset.includes('ETH') ? 'ETH' : 'units';
       } else {
         positionUnits = Number((exposedEur / entry).toFixed(4));
-        unitLabel = 'unités';
+        unitLabel = 'units';
       }
     }
 
@@ -523,9 +523,9 @@ export class TradingRoomGameComponent implements OnInit, OnDestroy {
       : null;
 
     const warnings: string[] = [];
-    if (sl === null) warnings.push('Aucun Stop-Loss défini.');
-    if (pct > 25) warnings.push('Exposition > 25% du capital.');
-    if (riskPercentOfCapital !== null && riskPercentOfCapital > 2) warnings.push(`Risque SL (${riskPercentOfCapital}%) > 2% recommandés.`);
+    if (sl === null) warnings.push('No Stop-Loss set.');
+    if (pct > 25) warnings.push('Exposure > 25% of capital.');
+    if (riskPercentOfCapital !== null && riskPercentOfCapital > 2) warnings.push(`SL risk (${riskPercentOfCapital}%) > recommended 2%.`);
     if (riskRewardRatio !== null && riskRewardRatio < 1.5) warnings.push(`Ratio R:R (${riskRewardRatio}) < 1.5.`);
 
     return {
@@ -569,12 +569,12 @@ export class TradingRoomGameComponent implements OnInit, OnDestroy {
 
   get activeTurnLabel(): string {
     if (this.roomState.pendingDecision && this.roomState.pendingDecision.status === 'PROPOSED') {
-      return 'Au tour du Risk Manager (Validation)';
+      return 'Risk Manager’s turn (Approval)';
     }
     if (this.isSquadMode && !this.roomState.analystBrief && !this.roomState.strategistPlan) {
-      return 'Préparation Floor & Ordre Trader';
+      return 'Floor Preparation & Trader Order';
     }
-    return 'Au tour du Trader (Proposition)';
+    return 'Trader’s turn (Proposal)';
   }
 
   get isMyTurn(): boolean {
@@ -603,11 +603,11 @@ export class TradingRoomGameComponent implements OnInit, OnDestroy {
 
   get finalRank(): { rank: string; color: string; label: string } {
     const score = this.roomState?.scoringSummary?.finalScore ?? 0;
-    if (score >= 90) return { rank: 'S', color: '#f59e0b', label: 'Rang Élite' };
-    if (score >= 80) return { rank: 'A', color: '#4ade80', label: 'Rang Expert' };
-    if (score >= 70) return { rank: 'B', color: '#c7cbd1', label: 'Rang Confirmé' };
-    if (score >= 55) return { rank: 'C', color: '#f59e0b', label: 'En progression' };
-    return { rank: 'D', color: '#f87171', label: 'Compétence à renforcer' };
+    if (score >= 90) return { rank: 'S', color: '#f59e0b', label: 'Elite Rank' };
+    if (score >= 80) return { rank: 'A', color: '#4ade80', label: 'Expert Rank' };
+    if (score >= 70) return { rank: 'B', color: '#c7cbd1', label: 'Confirmed Rank' };
+    if (score >= 55) return { rank: 'C', color: '#f59e0b', label: 'Making progress' };
+    return { rank: 'D', color: '#f87171', label: 'Skill to strengthen' };
   }
 
   get postMissionCoachAdvice(): {
@@ -619,42 +619,42 @@ export class TradingRoomGameComponent implements OnInit, OnDestroy {
     const s = this.roomState?.scoringSummary;
     if (!s) {
       return {
-        headline: 'Continuez à pratiquer sur des scénarios ciblés.',
-        reason: 'L’entraînement régulier renforce vos réflexes de gestion du risque et d’analyse technique.',
+        headline: 'Keep practising on targeted scenarios.',
+        reason: 'Regular practice strengthens your risk management and technical analysis reflexes.',
         targetScenarioCode: 'EXERCISE_RISK_SIZING',
-        targetScenarioLabel: 'Gestion du Risque & Dimensionnement'
+        targetScenarioLabel: 'Risk Management & Position Sizing'
       };
     }
     const penalties = (s.penaltiesApplied || []).join(' ').toUpperCase();
     if (penalties.includes('STOP_LOSS') || s.riskManagementScore < 70) {
       return {
-        headline: 'Priorité : sécurisation automatique et taille de position',
-        reason: 'Certaines expositions manquaient de Stop-Loss ou dépassaient le seuil de sécurité. Cet exercice Solo entraîne ce réflexe en 3 étapes.',
+        headline: 'Priority: automatic protection and position size',
+        reason: 'Some exposures lacked a Stop-Loss or exceeded the safety threshold. This Solo exercise builds that reflex in 3 steps.',
         targetScenarioCode: 'EXERCISE_RISK_SIZING',
-        targetScenarioLabel: 'Exercice Risk Sizing & Stop-Loss'
+        targetScenarioLabel: 'Risk Sizing & Stop-Loss Exercise'
       };
     }
     if (s.disciplineScore < 70) {
       return {
-        headline: 'Priorité : filtrage des signaux & discipline d\'entrée',
-        reason: 'Attendre la confirmation des volumes avant d\'engager le capital améliore nettement votre précision collective.',
+        headline: 'Priority: signal filtering & entry discipline',
+        reason: 'Waiting for volume confirmation before committing capital clearly improves your team’s accuracy.',
         targetScenarioCode: 'EXERCISE_BREAKOUT_CONFIRMATION',
         targetScenarioLabel: 'Microstructure & Confirmation Breakout'
       };
     }
     if ((s.maxDrawdownPercent ?? 0) > 6 || s.pnlScore < 65) {
       return {
-        headline: 'Consolidation : maîtrise du drawdown en haute volatilité',
-        reason: 'Entraînez-vous à réduire l’exposition pendant les chocs de liquidité avant de viser le rendement.',
+        headline: 'Consolidation: controlling drawdown in high volatility',
+        reason: 'Practise reducing exposure during liquidity shocks before aiming for returns.',
         targetScenarioCode: 'SIMULATION_FLASH_CRASH',
-        targetScenarioLabel: 'Simulation Crise de Liquidité'
+        targetScenarioLabel: 'Liquidity Crisis Simulation'
       };
     }
     return {
-      headline: 'Très belle coordination ! Passez au suivi de tendance multi-étapes.',
-      reason: 'Votre discipline de risque est solide. Développez maintenant le pilotage progressif des prises de profits.',
+      headline: 'Great coordination! Move on to multi-step trend following.',
+      reason: 'Your risk discipline is solid. Now work on scaling out of profits progressively.',
       targetScenarioCode: 'SIMULATION_TREND_FOLLOWING',
-      targetScenarioLabel: 'Simulation Suivi de Tendance'
+      targetScenarioLabel: 'Trend Following Simulation'
     };
   }
 
@@ -687,20 +687,20 @@ export class TradingRoomGameComponent implements OnInit, OnDestroy {
     return {
       id: `COOP_STEP_${this.roomState.currentStep}`,
       type: 'ORDER_BOOK',
-      title: `Étape ${this.roomState.currentStep} — Analyse du Carnet d'Ordres`,
-      question: 'Avant de valider votre décision, identifiez le risque principal visible sur ce carnet lors d\'un pic de volatilité :',
+      title: `Step ${this.roomState.currentStep} — Order Book Analysis`,
+      question: 'Before confirming your decision, identify the main risk visible in this order book during a volatility spike:',
       asset: this.roomState.asset || 'EUR/USD',
       currentPrice: price,
       situation: this.roomState.currentStepSituation,
       orderBook: { bids: this.orderBookBids, asks: this.orderBookAsks },
       options: [
-        { key: 'A', label: 'Écart Bid-Ask élargi et faible liquidité au 1er niveau : risque de slippage' },
-        { key: 'B', label: 'Aucune influence sur le prix d\'exécution' },
-        { key: 'C', label: 'Le spread négatif garantit un profit immédiat' },
-        { key: 'D', label: 'Le volume du carnet bloque les Stop-Loss' }
+        { key: 'A', label: 'Wider Bid-Ask spread and thin liquidity at the 1st level: slippage risk' },
+        { key: 'B', label: 'No impact on the execution price' },
+        { key: 'C', label: 'A negative spread guarantees an immediate profit' },
+        { key: 'D', label: 'Order book volume blocks Stop-Losses' }
       ],
       correctKey: 'A',
-      explanation: 'En période de stress, la profondeur au premier niveau diminue et le spread s\'élargit, augmentant considérablement le coût d\'impact.'
+      explanation: 'In times of stress, depth at the first level shrinks and the spread widens, significantly increasing the market impact cost.'
     };
   }
 
@@ -729,20 +729,20 @@ export class TradingRoomGameComponent implements OnInit, OnDestroy {
       this.remediationActivity = {
         id: 'REM_SL_' + Date.now(),
         type: 'ORDER_BOOK',
-        title: 'Atelier Remédiation : Règle Stop-Loss Non Négociable',
-        question: 'Pourquoi placer un Stop-Loss dès la saisie de l\'ordre est-il indispensable sur un marché volatil ?',
+        title: 'Remediation Workshop: The Non-Negotiable Stop-Loss Rule',
+        question: 'Why is it essential to place a Stop-Loss as soon as you enter the order in a volatile market?',
         asset: this.roomState.asset || 'EUR/USD',
         currentPrice: price,
-        situation: 'Rappel de gestion des risques en conditions réelles.',
+        situation: 'A risk management reminder in real conditions.',
         orderBook: { bids: this.orderBookBids, asks: this.orderBookAsks },
         options: [
-          { key: 'A', label: 'Pour borner mathématiquement la perte maximale supportable par l\'équipe' },
-          { key: 'B', label: 'Pour empêcher le courtier de facturer des frais' },
-          { key: 'C', label: 'Pour garantir que l\'ordre sera gagnant' },
-          { key: 'D', label: 'Le Stop-Loss est facultatif si le Risk Manager surveille l\'écran' }
+          { key: 'A', label: 'To mathematically cap the maximum loss the team can bear' },
+          { key: 'B', label: 'To stop the broker from charging fees' },
+          { key: 'C', label: 'To guarantee the order will be a winner' },
+          { key: 'D', label: 'The Stop-Loss is optional if the Risk Manager is watching the screen' }
         ],
         correctKey: 'A',
-        explanation: 'Un Stop-Loss placé sous le niveau d\'invalidation (support) limite automatiquement la perte maximale si le marché part dans le mauvais sens.'
+        explanation: 'A Stop-Loss placed below the invalidation level (support) automatically limits the maximum loss if the market moves the wrong way.'
       };
     }
     this.cd.detectChanges();
@@ -780,7 +780,7 @@ export class TradingRoomGameComponent implements OnInit, OnDestroy {
         error: (err) => {
           this.loading = false;
           this.soundService.play('DECISION_REJECT');
-          this.showError(err?.error?.message || 'Impossible de soumettre la proposition.');
+          this.showError(err?.error?.message || 'Unable to submit the proposal.');
         }
       });
       return;
@@ -810,7 +810,7 @@ export class TradingRoomGameComponent implements OnInit, OnDestroy {
       error: (err) => {
         this.loading = false;
         this.soundService.play('DECISION_REJECT');
-        this.showError(err?.error?.message || 'Paramètres de stratégie invalides.');
+        this.showError(err?.error?.message || 'Invalid strategy parameters.');
       }
     });
   }
@@ -818,7 +818,7 @@ export class TradingRoomGameComponent implements OnInit, OnDestroy {
   requestDecisionCorrection(): void {
     this.showRejectForm = true;
     if (!this.rejectionReason.trim()) {
-      this.rejectionReason = 'Correction demandée : ajustez l’exposition ou ajoutez un Stop-Loss.';
+      this.rejectionReason = 'Correction requested: adjust the exposure or add a Stop-Loss.';
     }
   }
 
@@ -837,7 +837,7 @@ export class TradingRoomGameComponent implements OnInit, OnDestroy {
       error: (err) => {
         this.loading = false;
         this.soundService.play('DECISION_REJECT');
-        this.showError(err?.error?.message || 'Erreur lors de la validation.');
+        this.showError(err?.error?.message || 'Error during approval.');
       }
     });
   }
@@ -858,7 +858,7 @@ export class TradingRoomGameComponent implements OnInit, OnDestroy {
       },
       error: (err) => {
         this.loading = false;
-        this.showError(err?.error?.message || 'Erreur lors du refus.');
+        this.showError(err?.error?.message || 'Error during rejection.');
       }
     });
   }
@@ -875,7 +875,7 @@ export class TradingRoomGameComponent implements OnInit, OnDestroy {
       },
       error: (err) => {
         this.loading = false;
-        this.showError(err?.error?.message || 'Impossible de clôturer la position.');
+        this.showError(err?.error?.message || 'Unable to close the position.');
       }
     });
   }
@@ -892,7 +892,7 @@ export class TradingRoomGameComponent implements OnInit, OnDestroy {
       },
       error: (err) => {
         this.loading = false;
-        this.showError(err?.error?.message || 'Erreur lors de la publication du brief Analyste.');
+        this.showError(err?.error?.message || 'Error publishing the Analyst brief.');
       }
     });
   }
@@ -909,7 +909,7 @@ export class TradingRoomGameComponent implements OnInit, OnDestroy {
       },
       error: (err) => {
         this.loading = false;
-        this.showError(err?.error?.message || 'Erreur lors de la publication du plan Stratège.');
+        this.showError(err?.error?.message || 'Error publishing the Strategist plan.');
       }
     });
   }
@@ -926,7 +926,7 @@ export class TradingRoomGameComponent implements OnInit, OnDestroy {
       },
       error: (err) => {
         this.loading = false;
-        this.showError(err?.error?.message || 'Erreur lors de l\'avis Stratège.');
+        this.showError(err?.error?.message || 'Error submitting the Strategist view.');
       }
     });
   }
@@ -947,50 +947,50 @@ export class TradingRoomGameComponent implements OnInit, OnDestroy {
     if (!content) return;
     this.chatInput = '';
     this.roomService.sendChatMessage(content).subscribe({
-      error: (err) => this.showError(err?.error?.message || 'Erreur d\'envoi.')
+      error: (err) => this.showError(err?.error?.message || 'Sending error.')
     });
   }
 
   sendQuickChat(text: string): void {
     if (!text.trim()) return;
     this.roomService.sendChatMessage(text.trim()).subscribe({
-      error: (err) => this.showError(err?.error?.message || 'Erreur d\'envoi.')
+      error: (err) => this.showError(err?.error?.message || 'Sending error.')
     });
   }
 
   get quickChatSuggestions(): string[] {
     if (this.isRiskManager) {
       return [
-        'Envoie ta proposition avec Stop-Loss.',
-        'Risque trop élevé sur cette bougie.',
-        'Exposition OK, tu peux soumettre.'
+        'Send your proposal with a Stop-Loss.',
+        'Risk too high on this candle.',
+        'Exposure OK, you can submit.'
       ];
     }
     if (this.isAnalyst) {
       return [
-        'Rejet vendeur détecté sous résistance.',
-        'Prudence : spread élargi sur le carnet.'
+        'Seller rejection detected below resistance.',
+        'Caution: wider spread in the order book.'
       ];
     }
     if (this.isStrategist) {
       return [
-        'Restons sous le plafond d’exposition.',
-        'Stop-Loss obligatoire sur cette étape.'
+        'Let us stay under the exposure cap.',
+        'Stop-Loss mandatory for this step.'
       ];
     }
     return [
-      'Quelle taille proposes-tu ici ?',
-      'Je sécurise avec un Stop-Loss sous S1.',
-      'J’attends la confirmation avant d’entrer.'
+      'What size do you suggest here?',
+      'I am protecting with a Stop-Loss below S1.',
+      'I am waiting for confirmation before entering.'
     ];
   }
 
   get chatTargetLabel(): string {
     const partner = this.roomPlayers.find(p => p.userId !== this.currentUserId);
     if (!this.isSquadMode && partner) {
-      return `Écrire à ${partner.pseudo} (${this.getRoleShortLabel(partner.role)})...`;
+      return `Message ${partner.pseudo} (${this.getRoleShortLabel(partner.role)})...`;
     }
-    return 'Écrire un message à l’équipe...';
+    return 'Write a message to the team...';
   }
 
   getPlayerRoleShort(userId?: number | null): string {
@@ -1002,11 +1002,12 @@ export class TradingRoomGameComponent implements OnInit, OnDestroy {
   formatSystemEvent(raw: string): string {
     if (!raw) return '';
     return raw
-      .replace(/BUY_PERCENT/g, 'Achat')
-      .replace(/SHORT_PERCENT/g, 'Vente à découvert')
-      .replace(/SELL_ALL/g, 'Clôture totale')
-      .replace(/HOLD/g, 'Attente')
-      .replace(/SANS Stop-Loss/g, 'sans Stop-Loss')
+      .replace(/BUY_PERCENT/g, 'Buy')
+      .replace(/SHORT_PERCENT/g, 'Short sale')
+      .replace(/SELL_ALL/g, 'Full close')
+      .replace(/HOLD/g, 'Wait')
+      .replace(/SANS Stop-Loss/g, 'without Stop-Loss')
+      .replace(/WITHOUT stop-loss/g, 'without Stop-Loss')
       .replace(/\.00%/g, '%');
   }
 
@@ -1025,11 +1026,11 @@ export class TradingRoomGameComponent implements OnInit, OnDestroy {
     const price = (this.roomState?.currentPrice || 1.088).toFixed(4);
 
     if (step === 1) {
-      this.coachMessage = `Sur ${asset} (${price}), le spread est large : privilégiez une entrée confirmée ou une protection Stop-Loss stricte avant d'engager le capital.`;
+      this.coachMessage = `On ${asset} (${price}), the spread is wide: favour a confirmed entry or strict Stop-Loss protection before committing capital.`;
     } else if (step === 2) {
-      this.coachMessage = `Stabilisation en cours : un repli contrôlé permet de calibrer la taille sous 15% avec un ratio gain/risque >= 1:2.`;
+      this.coachMessage = `Price is stabilising: a controlled pullback lets you size the position below 15% with a reward/risk ratio >= 1:2.`;
     } else {
-      this.coachMessage = `Zone cible atteinte : envisagez de sécuriser les gains de l'équipe pour protéger le drawdown final.`;
+      this.coachMessage = `Target zone reached: consider securing the team's gains to protect the final drawdown.`;
     }
 
     this.coachLoading = true;
@@ -1074,19 +1075,19 @@ export class TradingRoomGameComponent implements OnInit, OnDestroy {
         stepIndex: this.roomState.currentStep || 1,
         totalSteps: this.roomState.totalSteps || 3,
         situation: this.roomState.currentStepSituation || '',
-        userQuestion: 'Donne un indice pédagogique sans révéler directement la réponse : que faut-il surveiller ici ?'
+        userQuestion: 'Give me a learning hint without revealing the answer directly: what should I watch here?'
       })
       .subscribe({
         next: (resp) => {
           this.coachLoading = false;
           this.coachIsFallback = !!resp?.data?.is_demo_mode;
-          this.coachMessage = resp?.data?.display_text || resp?.data?.spoken_response || 'Vérifiez le spread et la taille de position.';
+          this.coachMessage = resp?.data?.display_text || resp?.data?.spoken_response || 'Check the spread and the position size.';
           this.cd.detectChanges();
         },
         error: () => {
           this.coachLoading = false;
           this.coachIsFallback = true;
-          this.coachMessage = 'Indice : privilégiez la protection du capital (Stop-Loss et taille modérée) lors d\'un pic de volatilité.';
+          this.coachMessage = 'Hint: prioritise capital protection (Stop-Loss and moderate size) during a volatility spike.';
           this.cd.detectChanges();
         }
       });
@@ -1113,13 +1114,13 @@ export class TradingRoomGameComponent implements OnInit, OnDestroy {
         next: (resp) => {
           this.coachLoading = false;
           this.coachIsFallback = !!resp?.data?.is_demo_mode;
-          this.coachMessage = resp?.data?.display_text || resp?.data?.spoken_response || 'Voici mon analyse.';
+          this.coachMessage = resp?.data?.display_text || resp?.data?.spoken_response || 'Here is my analysis.';
           this.cd.detectChanges();
         },
         error: () => {
           this.coachLoading = false;
           this.coachIsFallback = true;
-          this.coachMessage = 'Coach IA momentanément indisponible (mode fallback local).';
+          this.coachMessage = 'Coach IA temporarily unavailable (local fallback mode).';
           this.cd.detectChanges();
         }
       });
@@ -1138,7 +1139,7 @@ export class TradingRoomGameComponent implements OnInit, OnDestroy {
   private requestCoachDebrief(): void {
     if (!this.roomState.scoringSummary) return;
     const s = this.roomState.scoringSummary;
-    this.coachMessage = `Débriefing collectif : Score ${s.finalScore}/100 (Discipline ${s.disciplineScore}%, Risque ${s.riskManagementScore}%, PnL ${s.pnlScore}%). ${s.whyExplanation || ''}`;
+    this.coachMessage = `Team debrief: Score ${s.finalScore}/100 (Discipline ${s.disciplineScore}%, Risk ${s.riskManagementScore}%, PnL ${s.pnlScore}%). ${s.whyExplanation || ''}`;
   }
 
   get isDuelMode(): boolean {
@@ -1153,14 +1154,14 @@ export class TradingRoomGameComponent implements OnInit, OnDestroy {
 
   get duelOutcomeLabel(): string {
     const w = this.duelState?.winnerTeam;
-    if (w === 'DRAW') return 'ÉGALITÉ PARFAITE';
+    if (w === 'DRAW') return 'PERFECT TIE';
     if (w === 'TEAM_A') {
-      return this.myDuelTeamCode === 'A' ? 'VICTOIRE — ÉQUIPE A' : 'DÉFAITE — ÉQUIPE A GAGNANTE';
+      return this.myDuelTeamCode === 'A' ? 'VICTORY — TEAM A' : 'DEFEAT — TEAM A WINS';
     }
     if (w === 'TEAM_B') {
-      return this.myDuelTeamCode === 'B' ? 'VICTOIRE — ÉQUIPE B' : 'DÉFAITE — ÉQUIPE B GAGNANTE';
+      return this.myDuelTeamCode === 'B' ? 'VICTORY — TEAM B' : 'DEFEAT — TEAM B WINS';
     }
-    return 'EN ATTENTE DU CLASSEMENT FINAL';
+    return 'WAITING FOR THE FINAL RANKING';
   }
 
   // ==================== NAVIGATION & HELPERS ====================
@@ -1209,8 +1210,8 @@ export class TradingRoomGameComponent implements OnInit, OnDestroy {
     switch (role) {
       case 'TRADER': return 'Trader';
       case 'RISK_MANAGER': return 'Risk Manager';
-      case 'ANALYST': return 'Analyste';
-      case 'STRATEGIST': return 'Stratège';
+      case 'ANALYST': return 'Analyst';
+      case 'STRATEGIST': return 'Strategist';
       default: return role;
     }
   }
@@ -1219,8 +1220,8 @@ export class TradingRoomGameComponent implements OnInit, OnDestroy {
     switch (role) {
       case 'TRADER': return 'Trader';
       case 'RISK_MANAGER': return 'Risk Mgr';
-      case 'ANALYST': return 'Analyste';
-      case 'STRATEGIST': return 'Stratège';
+      case 'ANALYST': return 'Analyst';
+      case 'STRATEGIST': return 'Strategist';
       default: return role;
     }
   }
@@ -1244,55 +1245,55 @@ export class TradingRoomGameComponent implements OnInit, OnDestroy {
 
   getActionLabel(action: string): string {
     const map: Record<string, string> = {
-      BUY_PERCENT: 'Achat',
-      SHORT_PERCENT: 'Vente à découvert',
-      SELL_ALL: 'Clôture totale',
-      HOLD: 'Attente / Observation'
+      BUY_PERCENT: 'Buy',
+      SHORT_PERCENT: 'Short sale',
+      SELL_ALL: 'Full close',
+      HOLD: 'Wait / Observe'
     };
     return map[action] || action;
   }
 
   formatTime(iso: string): string {
     if (!iso) return '';
-    return new Date(iso).toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' });
+    return new Date(iso).toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit' });
   }
 
   private handleCollaborativeEvent(eventType: string, state: CoopRoomState): void {
     switch (eventType) {
       case 'FLOOR_ANALYST_BRIEF':
         this.setCollabNotice(
-          `Brief Analyste publié (${state.analystBrief?.recommendedBias || 'Signal en direct'}).`,
+          `Analyst brief published (${state.analystBrief?.recommendedBias || 'Live signal'}).`,
           'info'
         );
         break;
       case 'FLOOR_STRATEGIST_PLAN':
         this.setCollabNotice(
-          `Plan Stratège mis à jour (Max ${state.strategistPlan?.maxExposurePercent ?? 15}%).`,
+          `Strategist plan updated (Max ${state.strategistPlan?.maxExposurePercent ?? 15}%).`,
           'info'
         );
         break;
       case 'DECISION_ENDORSED':
         this.setCollabNotice(
-          `Avis du Stratège enregistré (${state.pendingDecision?.strategistStatus === 'ENDORSED' ? 'Appuyé' : 'Point d\'attention'}).`,
+          `Strategist view recorded (${state.pendingDecision?.strategistStatus === 'ENDORSED' ? 'Endorsed' : 'Point of attention'}).`,
           'neutral'
         );
         break;
       case 'DECISION_PROPOSED':
         this.expiredReasonNotice = '';
         this.setCollabNotice(
-          `${state.pendingDecision?.proposedByPseudo || 'Le Trader'} a transmis une proposition au Risk Manager.`,
+          `${state.pendingDecision?.proposedByPseudo || 'The Trader'} sent a proposal to the Risk Manager.`,
           'info'
         );
         break;
       case 'PROPOSAL_EXPIRED':
-        this.expiredReasonNotice = state.pendingDecision?.rejectionReason || 'Proposition expirée suite au mouvement du marché.';
+        this.expiredReasonNotice = state.pendingDecision?.rejectionReason || 'Proposal expired following a market move.';
         this.setCollabNotice(this.expiredReasonNotice, 'neutral');
         break;
       case 'POSITION_OPENED':
         this.expiredReasonNotice = '';
         this.pricePickerTarget = null;
         this.setCollabNotice(
-          `Position ouverte @ ${state.activePosition?.entryPrice ?? state.currentPrice} — surveillance SL/TP en direct.`,
+          `Position opened @ ${state.activePosition?.entryPrice ?? state.currentPrice} — live SL/TP monitoring.`,
           'success'
         );
         break;
@@ -1301,22 +1302,22 @@ export class TradingRoomGameComponent implements OnInit, OnDestroy {
         const pnl = fb?.stepPnl ?? 0;
         const sign = pnl >= 0 ? '+' : '';
         this.setCollabNotice(
-          `${fb?.explanation || 'Position clôturée'} (${sign}${pnl.toFixed(2)} €).`,
+          `${fb?.explanation || 'Position closed'} (${sign}${pnl.toFixed(2)} €).`,
           pnl >= 0 ? 'success' : 'neutral'
         );
         break;
       }
       case 'DECISION_EXECUTED':
-        this.setCollabNotice('Décision confirmée et exécutée par le serveur pour toute l’équipe.', 'success');
+        this.setCollabNotice('Decision confirmed and executed by the server for the whole team.', 'success');
         break;
       case 'DECISION_REJECTED':
         this.setCollabNotice(
-          `Proposition renvoyée en révision : ${state.pendingDecision?.rejectionReason || 'ajustement demandé'}.`,
+          `Proposal returned for revision: ${state.pendingDecision?.rejectionReason || 'adjustment requested'}.`,
           'neutral'
         );
         break;
       case 'GAME_COMPLETED':
-        this.setCollabNotice('Mission terminée ! Consultez votre bilan collectif ci-dessous.', 'success');
+        this.setCollabNotice('Mission complete! See your team review below.', 'success');
         break;
     }
   }

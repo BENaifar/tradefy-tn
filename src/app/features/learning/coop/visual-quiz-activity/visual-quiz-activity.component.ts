@@ -93,11 +93,11 @@ export class VisualQuizActivityComponent implements OnInit {
     return {
       id: 'MICRO_OB_01',
       type: 'ORDER_BOOK',
-      title: 'Défi Visuel — Carnet d\'ordres & Spread',
-      question: 'Observez le carnet d\'ordres EUR/USD ci-dessous. Quel est le spread (écart Bid-Ask) actuel et quel est le risque si vous passez un gros ordre au marché ?',
+      title: 'Visual Challenge — Order Book & Spread',
+      question: 'Look at the EUR/USD order book below. What is the current spread (Bid-Ask gap), and what is the risk if you place a large market order?',
       asset: 'EUR/USD',
       currentPrice: 1.0880,
-      situation: 'Liquidité réduite sur le carnet : écart entre meilleur acheteur et meilleur vendeur.',
+      situation: 'Reduced liquidity in the order book: gap between the best buyer and the best seller.',
       orderBook: {
         bids: [
           { price: 1.0878, volume: 120 },
@@ -111,13 +111,13 @@ export class VisualQuizActivityComponent implements OnInit {
         ]
       },
       options: [
-        { key: 'A', label: 'Spread = 0.0006 (6 pips) — Risque de slippage élevé sur ordre au marché' },
-        { key: 'B', label: 'Spread = 0.0001 (1 pip) — Liquidité abondante sans glissement' },
-        { key: 'C', label: 'Spread = 0.0025 (25 pips) — Marché fermé' },
-        { key: 'D', label: 'Aucun spread — Exécution garantie au prix moyen' }
+        { key: 'A', label: 'Spread = 0.0006 (6 pips) — High slippage risk on a market order' },
+        { key: 'B', label: 'Spread = 0.0001 (1 pip) — Plentiful liquidity with no slippage' },
+        { key: 'C', label: 'Spread = 0.0025 (25 pips) — Market closed' },
+        { key: 'D', label: 'No spread — Execution guaranteed at the average price' }
       ],
       correctKey: 'A',
-      explanation: 'Le meilleur Ask (1.0884) moins le meilleur Bid (1.0878) donne un spread de 0.0006 (6 pips). Comme le premier niveau Ask n\'offre que 90 lots, un gros ordre au marché consommerait les niveaux suivants (slippage).'
+      explanation: 'The best Ask (1.0884) minus the best Bid (1.0878) gives a spread of 0.0006 (6 pips). Since the first Ask level only offers 90 lots, a large market order would consume the following levels (slippage).'
     };
   }
 }

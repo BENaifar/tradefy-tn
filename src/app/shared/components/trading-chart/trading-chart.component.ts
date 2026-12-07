@@ -50,33 +50,33 @@ export interface CustomChartLevel {
 const FINANCIAL_GLOSSARY: Record<string, FinancialTermGlossary> = {
   OHLC: {
     key: 'OHLC',
-    label: 'Données OHLC (Open / High / Low / Close)',
-    summary: 'Quatre prix clés d’une bougie : Ouverture (O), Plus Haut (H), Plus Bas (L) et Clôture (C).',
-    interpretation: 'Comparez la clôture (C) aux extrêmes (H/L) pour mesurer la domination finale des acheteurs ou des vendeurs.'
+    label: 'OHLC Data (Open / High / Low / Close)',
+    summary: 'The four key prices of a candle: Open (O), High (H), Low (L) and Close (C).',
+    interpretation: 'Compare the close (C) with the extremes (H/L) to gauge whether buyers or sellers ended up in control.'
   },
   EMA: {
     key: 'EMA',
-    label: 'Moyennes Mobiles Exponentielles (EMA 20 & EMA 50)',
-    summary: 'Courbes lissant le prix en pondérant davantage les dernières clôtures pour révéler la tendance dynamique.',
-    interpretation: 'Lorsque EMA 20 reste au-dessus de EMA 50 avec pente régulière, la structure de fond est généralement haussière.'
+    label: 'Exponential Moving Averages (EMA 20 & EMA 50)',
+    summary: 'Lines that smooth price by giving more weight to recent closes, revealing the dynamic trend.',
+    interpretation: 'When the EMA 20 stays above the EMA 50 with a steady slope, the underlying structure is generally bullish.'
   },
   VOLUME: {
     key: 'VOLUME',
-    label: 'Volume d’Échanges',
-    summary: 'Nombre de contrats ou unités échangées sur chaque bougie.',
-    interpretation: 'Un franchissement accompagné d’un pic de volume valide l’engagement des opérateurs ; un mouvement sans volume reste fragile.'
+    label: 'Trading Volume',
+    summary: 'Number of contracts or units traded in each candle.',
+    interpretation: 'A break accompanied by a volume spike confirms market participants are committed; a move without volume remains fragile.'
   },
   LEVELS: {
     key: 'LEVELS',
-    label: 'Zones de Support (S1) & Résistance (R1)',
-    summary: 'Seuils horizontaux où le carnet d’ordres concentre historiquement des acheteurs (Support) ou des vendeurs (Résistance).',
-    interpretation: 'Observez la réaction des mèches et des volumes à l’approche du seuil avant d’anticiper un rebond ou une cassure.'
+    label: 'Support (S1) & Resistance (R1) Zones',
+    summary: 'Horizontal levels where the order book has historically concentrated buyers (Support) or sellers (Resistance).',
+    interpretation: 'Watch how wicks and volumes react as price approaches the level before anticipating a bounce or a breakout.'
   },
   WICK: {
     key: 'WICK',
-    label: 'Mèche (Ombre) & Rejet de Prix',
-    summary: 'Segment fin au-dessus ou en dessous du corps traduisant une incursion refusée en séance.',
-    interpretation: 'Une longue mèche face à une zone clé signale une absorption des ordres adverses par le camp opposé.'
+    label: 'Wick (Shadow) & Price Rejection',
+    summary: 'The thin line above or below the body, showing a price move that was rejected during the session.',
+    interpretation: 'A long wick at a key zone signals that the opposing side absorbed the incoming orders.'
   }
 };
 
@@ -161,7 +161,7 @@ export class TradingChartComponent implements AfterViewInit, OnChanges, OnDestro
     { key: 'LEVELS', shortLabel: 'S/R' },
     { key: 'EMA', shortLabel: 'EMA' },
     { key: 'VOLUME', shortLabel: 'Volume' },
-    { key: 'WICK', shortLabel: 'Mèche' }
+    { key: 'WICK', shortLabel: 'Wick' }
   ];
 
   // HUD OHLC
@@ -608,7 +608,7 @@ export class TradingChartComponent implements AfterViewInit, OnChanges, OnDestro
         lineWidth: 1,
         lineStyle: LineStyle.Dashed,
         axisLabelVisible: true,
-        title: 'Entrée'
+        title: 'Entry'
       });
     }
 
@@ -630,7 +630,7 @@ export class TradingChartComponent implements AfterViewInit, OnChanges, OnDestro
         lineWidth: 1,
         lineStyle: LineStyle.Solid,
         axisLabelVisible: true,
-        title: 'Exéc.'
+        title: 'Exec.'
       });
     }
 
@@ -805,8 +805,8 @@ export class TradingChartComponent implements AfterViewInit, OnChanges, OnDestro
   triggerCoach(): void {
     const latest = this.annotations[this.annotations.length - 1];
     const prompt = latest && this.revealAnswers
-      ? `Explique la zone ${latest.label} sur ${this.asset} autour de ${this.currentPrice.toFixed(this.precision)}`
-      : `Analyse la structure du prix et les niveaux clés sur ${this.asset} (${this.currentPrice.toFixed(this.precision)}) sans donner directement la réponse.`;
+      ? `Explain the ${latest.label} zone on ${this.asset} around ${this.currentPrice.toFixed(this.precision)}`
+      : `Analyse the price structure and key levels on ${this.asset} (${this.currentPrice.toFixed(this.precision)}) without giving the answer directly.`;
     this.askCoach.emit(prompt);
   }
 
@@ -837,12 +837,12 @@ export class TradingChartComponent implements AfterViewInit, OnChanges, OnDestro
       return latest.hint;
     }
     if (this.chartContext === 'quiz') {
-      return 'Analysez la longueur des mèches, la taille du corps et la proximité des seuils pour formuler votre hypothèse.';
+      return 'Analyse the length of the wicks, the size of the body and how close price is to key levels to form your hypothesis.';
     }
     if (this.chartContext === 'mission') {
-      return 'Observez la progression des bougies autour des zones clés avant de valider votre réponse.';
+      return 'Watch how the candles develop around key zones before confirming your answer.';
     }
-    return 'Survolez une bougie pour lire ses valeurs OHLC et vérifier la convergence entre prix, volume et niveaux clés.';
+    return 'Hover over a candle to read its OHLC values and check that price, volume and key levels line up.';
   }
 
   getCandleDelta(c: Candle): string {

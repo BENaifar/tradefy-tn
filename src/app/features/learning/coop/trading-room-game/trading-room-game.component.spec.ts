@@ -40,7 +40,7 @@ function buildRoomState(roleOverrides?: { role?: PlayerRole; pendingStatus?: 'PR
     totalSteps: 3,
     currentPrice: 1.085,
     recentPrices: [1.087, 1.086, 1.085],
-    currentStepSituation: 'Alerte liquidité : EUR/USD baisse fortement. Analysez le risque avant de décider. Spread élargi sur le carnet.',
+    currentStepSituation: 'Liquidity alert: EUR/USD is falling sharply. Analyse the risk before deciding. Spread widened in the order book.',
     currentDrawdownPercent: 1.2,
     availableChoices: [
       { choiceId: 'C1', label: 'Achat 10% avec Stop-Loss sous S1', action: 'BUY_PERCENT', capitalPercent: 10, stopLoss: true },
@@ -139,11 +139,11 @@ describe('TradingRoomGameComponent (Trading Workspace CO-OP)', () => {
     const el: HTMLElement = fixture.nativeElement;
 
     expect(el.querySelector('.hud-compact-bar')).toBeTruthy();
-    expect(el.querySelector('.mission-alert-strip .alert-text')?.textContent).toContain('Alerte liquidité');
+    expect(el.querySelector('.mission-alert-strip .alert-text')?.textContent).toContain('Liquidity alert');
     expect(el.querySelector('app-trading-chart')).toBeTruthy();
-    expect(el.querySelector('.compact-bar')?.textContent).toContain("Outils d'analyse");
-    expect(el.querySelector('.compact-bar')?.textContent).toContain('Essentiel');
-    expect(el.querySelector('.compact-bar')?.textContent).toContain('Analyse');
+    expect(el.querySelector('.compact-bar')?.textContent).toContain('Analysis tools');
+    expect(el.querySelector('.compact-bar')?.textContent).toContain('Essential');
+    expect(el.querySelector('.compact-bar')?.textContent).toContain('Analysis');
     expect(el.querySelector('.compact-bar')?.textContent).toContain('Pro');
 
     // Bascule sur Coach IA -> le dock d'action Trader reste immédiatement accessible
@@ -155,7 +155,7 @@ describe('TradingRoomGameComponent (Trading Workspace CO-OP)', () => {
 
   it('affiche le panneau Risk Manager compact sans proposition, puis Approuver/Refuser dès réception même sur Chat CO-OP', () => {
     const fixtureWait = createGame(buildRoomState({ role: 'RISK_MANAGER' }));
-    expect(fixtureWait.nativeElement.querySelector('.compact-wait-card')?.textContent).toContain('En attente');
+    expect(fixtureWait.nativeElement.querySelector('.compact-wait-card')?.textContent).toContain('Waiting');
 
     const fixtureProp = createGame(buildRoomState({ role: 'RISK_MANAGER', pendingStatus: 'PROPOSED' }));
     fixtureProp.componentInstance.setSideTab('chat');
@@ -174,21 +174,21 @@ describe('TradingRoomGameComponent (Trading Workspace CO-OP)', () => {
     fixture.detectChanges();
 
     expect(fixture.componentInstance.unreadChatCount).toBe(1);
-    expect(fixture.componentInstance.formatSystemEvent('BUY_PERCENT (50.00% capital)')).toBe('Achat (50% capital)');
+    expect(fixture.componentInstance.formatSystemEvent('BUY_PERCENT (50.00% capital)')).toBe('Buy (50% capital)');
     fixture.componentInstance.setSideTab('chat');
     fixture.detectChanges();
 
     expect(fixture.componentInstance.unreadChatCount).toBe(0);
-    expect(fixture.nativeElement.querySelector('.system-events-toggle')?.textContent).toContain('Activité de la salle (1)');
+    expect(fixture.nativeElement.querySelector('.system-events-toggle')?.textContent).toContain('Room activity (1)');
     expect(fixture.nativeElement.querySelector('.coop-game-chat-messages')?.textContent).toContain('Attends S1');
   });
 
   it('conserve les rôles Escouade Analyste et Stratège', () => {
     const analystFix = createGame(buildRoomState({ role: 'ANALYST', mode: 'SQUAD' }));
-    expect(analystFix.nativeElement.textContent).toContain('ANALYSTE MARCHÉ');
+    expect(analystFix.nativeElement.textContent).toContain('MARKET ANALYST');
 
     const stratFix = createGame(buildRoomState({ role: 'STRATEGIST', mode: 'SQUAD' }));
-    expect(stratFix.nativeElement.textContent).toContain('STRATÈGE EXPOSITION');
+    expect(stratFix.nativeElement.textContent).toContain('EXPOSURE STRATEGIST');
   });
 
   it('Lot 1 Trader : calcule capital engagé vs risqué, valide SL/TP et conserve Choix guidés', () => {
@@ -329,7 +329,7 @@ describe('TradingRoomGameComponent (Trading Workspace CO-OP)', () => {
     roomState$.next(cleared);
     fixture.detectChanges();
 
-    expect(fixture.componentInstance.expiredReasonNotice).toContain('Proposition expirée');
+    expect(fixture.componentInstance.expiredReasonNotice).toContain('Proposal expired');
     expect(fixture.nativeElement.querySelector('.rejection-notice-gaming.expired')).toBeTruthy();
   });
 
@@ -381,7 +381,7 @@ describe('TradingRoomGameComponent (Trading Workspace CO-OP)', () => {
         hasOpenPosition: false,
         completedDecisionsCount: 1
       },
-      ephemeralRankingNotice: 'Classement Duel temporaire en mémoire — non persisté en base SQL.',
+      ephemeralRankingNotice: 'Temporary in-memory Duel ranking — not persisted in the SQL database.',
       timestamp: new Date().toISOString()
     };
 
@@ -394,10 +394,10 @@ describe('TradingRoomGameComponent (Trading Workspace CO-OP)', () => {
     const text = fixture.nativeElement.textContent || '';
     expect(fixture.componentInstance.isDuelMode).toBeTrue();
     expect(fixture.componentInstance.strategyMode).toBe('free');
-    expect(text).toContain('Ordres adverses confidentiels');
+    expect(text).toContain('Opponent orders confidential');
     expect(text).toContain('Tick #7');
-    expect(text).toContain('Duel classé : stratégie libre obligatoire');
-    expect(text).not.toContain('Choix guidés');
+    expect(text).toContain('Ranked Duel: free strategy required');
+    expect(text).not.toContain('Guided choices');
 
     // Simulation fin de Duel COMPLETED
     state.status = 'COMPLETED';
@@ -427,8 +427,8 @@ describe('TradingRoomGameComponent (Trading Workspace CO-OP)', () => {
     fixture.detectChanges();
 
     const finalText = fixture.nativeElement.textContent || '';
-    expect(finalText).toContain('VICTOIRE — ÉQUIPE A');
-    expect(finalText).toContain('Classement Duel temporaire en mémoire — non persisté en base SQL.');
+    expect(finalText).toContain('VICTORY — TEAM A');
+    expect(finalText).toContain('Temporary in-memory Duel ranking — not persisted in the SQL database.');
     expect(finalText).toContain('-15.00 pts');
   });
 });

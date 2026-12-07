@@ -102,18 +102,18 @@ export class TradingRoomLobbyComponent implements OnInit, OnChanges, OnDestroy {
   scenarioOptions: CoopScenarioOption[] = [
     {
       code: 'COOP_FLASH_CRASH',
-      name: 'Mission Flash Crash — Sauvez votre Capital',
-      description: 'Le marché EUR/USD subit une chute brutale de liquidité. Analysez le carnet et limitez votre exposition.',
-      difficulty: 'Intermédiaire',
+      name: 'Flash Crash Mission — Save your Capital',
+      description: 'The EUR/USD market suffers a sudden collapse in liquidity. Analyse the order book and limit your exposure.',
+      difficulty: 'Intermediate',
       asset: 'EUR/USD',
       capital: '10 000 €',
       badgeColor: 'amber'
     },
     {
       code: 'SIMULATION_FLASH_CRASH',
-      name: 'Crise de Liquidité Avancée',
-      description: 'Scénario avancé de gestion du drawdown sous forte volatilité.',
-      difficulty: 'Avancé',
+      name: 'Advanced Liquidity Crisis',
+      description: 'Advanced drawdown management scenario under high volatility.',
+      difficulty: 'Advanced',
       asset: 'EUR/USD',
       capital: '10 000 €',
       badgeColor: 'purple'
@@ -195,7 +195,7 @@ export class TradingRoomLobbyComponent implements OnInit, OnChanges, OnDestroy {
       this.duelState = duel;
       this.duelActive.emit(duel);
       if (duel.status === 'CANCELLED') {
-        this.showInfo(duel.finishReason || 'Le Duel a été annulé.');
+        this.showInfo(duel.finishReason || 'The Duel has been cancelled.');
         this.resetToMenu();
         return;
       }
@@ -314,16 +314,16 @@ export class TradingRoomLobbyComponent implements OnInit, OnChanges, OnDestroy {
           this.availablePlayersCount = resp.data.availableCount;
           if (this.isAvailableForMatch) {
             this.soundService.play('COUNTDOWN_TICK');
-            this.showInfo('Statut activé : vous êtes visible par les autres étudiants.');
+            this.showInfo('Status enabled: other students can now see you.');
           } else {
-            this.showInfo('Disponibilité désactivée.');
+            this.showInfo('Availability turned off.');
           }
         }
         this.cd.detectChanges();
       },
       error: (err: any) => {
         this.matchmakingLoading = false;
-        this.showError(err?.error?.message || 'Impossible de modifier votre disponibilité.');
+        this.showError(err?.error?.message || 'Unable to change your availability.');
       }
     });
   }
@@ -339,14 +339,14 @@ export class TradingRoomLobbyComponent implements OnInit, OnChanges, OnDestroy {
           this.outgoingInvitation = resp.data;
           this.soundService.play('DECISION_PROPOSE');
           this.startCountdownTimer();
-          this.showInfo(`Invitation transmise à ${resp.data.toPseudo}. En attente de son acceptation...`);
+          this.showInfo(`Invitation sent to ${resp.data.toPseudo}. Waiting for them to accept...`);
         }
         this.cd.detectChanges();
       },
       error: (err: any) => {
         this.matchmakingLoading = false;
         this.soundService.play('DECISION_REJECT');
-        this.showError(err?.error?.message || 'Aucun étudiant disponible pour le moment. Activez votre disponibilité !');
+        this.showError(err?.error?.message || 'No students available right now. Turn on your availability!');
       }
     });
   }
@@ -370,7 +370,7 @@ export class TradingRoomLobbyComponent implements OnInit, OnChanges, OnDestroy {
         this.stopCountdownTimer();
         this.incomingInvitation = null;
         this.soundService.play('DECISION_REJECT');
-        this.showError(err?.error?.message || 'L\'invitation a expiré ou n\'est plus valide.');
+        this.showError(err?.error?.message || 'The invitation has expired or is no longer valid.');
       }
     });
   }
@@ -384,7 +384,7 @@ export class TradingRoomLobbyComponent implements OnInit, OnChanges, OnDestroy {
         this.stopCountdownTimer();
         this.incomingInvitation = null;
         this.soundService.play('DECISION_REJECT');
-        this.showInfo('Invitation refusée.');
+        this.showInfo('Invitation declined.');
       },
       error: () => {
         this.matchmakingLoading = false;
@@ -402,7 +402,7 @@ export class TradingRoomLobbyComponent implements OnInit, OnChanges, OnDestroy {
         this.matchmakingLoading = false;
         this.stopCountdownTimer();
         this.outgoingInvitation = null;
-        this.showInfo('Invitation annulée.');
+        this.showInfo('Invitation cancelled.');
       },
       error: () => {
         this.matchmakingLoading = false;
@@ -421,7 +421,7 @@ export class TradingRoomLobbyComponent implements OnInit, OnChanges, OnDestroy {
         active = true;
         if (this.incomingInvitation.remainingSeconds === 0) {
           this.incomingInvitation = null;
-          this.showInfo('L\'invitation reçue a expiré.');
+          this.showInfo('The invitation you received has expired.');
         }
       }
       if (this.outgoingInvitation && this.outgoingInvitation.remainingSeconds > 0) {
@@ -429,7 +429,7 @@ export class TradingRoomLobbyComponent implements OnInit, OnChanges, OnDestroy {
         active = true;
         if (this.outgoingInvitation.remainingSeconds === 0) {
           this.outgoingInvitation = null;
-          this.showInfo('Votre invitation a expiré sans réponse.');
+          this.showInfo('Your invitation expired without a reply.');
         }
       }
       if (!active) {
@@ -458,10 +458,10 @@ export class TradingRoomLobbyComponent implements OnInit, OnChanges, OnDestroy {
           .map((item: any) => ({
             code: item.code,
             name: item.title || item.code,
-            description: item.description || 'Scénario collaboratif de simulation en temps réel.',
-            difficulty: item.difficulty === 'BEGINNER' ? 'Débutant' : (item.difficulty === 'ADVANCED' ? 'Avancé' : 'Intermédiaire'),
+            description: item.description || 'Collaborative real-time simulation scenario.',
+            difficulty: item.difficulty === 'BEGINNER' ? 'Beginner' : (item.difficulty === 'ADVANCED' ? 'Advanced' : 'Intermediate'),
             asset: item.primaryAsset || 'EUR/USD',
-            capital: `${Number(item.initialCapital || 10000).toLocaleString('fr-FR')} €`,
+            capital: `${Number(item.initialCapital || 10000).toLocaleString('en-US')} €`,
             badgeColor: item.difficulty === 'BEGINNER' ? 'green' : (item.difficulty === 'ADVANCED' ? 'purple' : 'amber')
           }));
         if (extra.length > 0) {
@@ -541,7 +541,7 @@ export class TradingRoomLobbyComponent implements OnInit, OnChanges, OnDestroy {
             },
             error: (err: any) => {
               this.loading = false;
-              this.showError(err?.error?.message || 'Impossible de rejoindre le Duel ouvert.');
+              this.showError(err?.error?.message || 'Unable to join the open Duel.');
             }
           });
         } else {
@@ -556,14 +556,14 @@ export class TradingRoomLobbyComponent implements OnInit, OnChanges, OnDestroy {
             },
             error: (err: any) => {
               this.loading = false;
-              this.showError(err?.error?.message || 'Impossible de créer un Duel.');
+              this.showError(err?.error?.message || 'Unable to create a Duel.');
             }
           });
         }
       },
       error: () => {
         this.loading = false;
-        this.showError('Impossible de rechercher un Duel ouvert.');
+        this.showError('Unable to search for an open Duel.');
       }
     });
   }
@@ -583,7 +583,7 @@ export class TradingRoomLobbyComponent implements OnInit, OnChanges, OnDestroy {
         },
         error: (err: any) => {
           this.loading = false;
-          this.showError(err?.error?.message || 'Erreur lors de la création du Duel 2v2.');
+          this.showError(err?.error?.message || 'Error creating the 2v2 Duel.');
         }
       });
       return;
@@ -598,7 +598,7 @@ export class TradingRoomLobbyComponent implements OnInit, OnChanges, OnDestroy {
       },
       error: (err: any) => {
         this.loading = false;
-        this.showError(err?.error?.message || 'Erreur lors de la création de la salle.');
+        this.showError(err?.error?.message || 'Error creating the room.');
       }
     });
   }
@@ -606,7 +606,7 @@ export class TradingRoomLobbyComponent implements OnInit, OnChanges, OnDestroy {
   joinRoom(): void {
     const code = this.inviteCodeInput.trim().toUpperCase();
     if (!code) {
-      this.showError('Veuillez saisir un code d\'invitation.');
+      this.showError('Please enter an invitation code.');
       return;
     }
     this.loading = true;
@@ -624,7 +624,7 @@ export class TradingRoomLobbyComponent implements OnInit, OnChanges, OnDestroy {
         error: (err: any) => {
           this.loading = false;
           this.soundService.play('DECISION_REJECT');
-          this.showError(err?.error?.message || 'Code Duel invalide ou duel indisponible.');
+          this.showError(err?.error?.message || 'Invalid Duel code or Duel unavailable.');
         }
       });
       return;
@@ -640,7 +640,7 @@ export class TradingRoomLobbyComponent implements OnInit, OnChanges, OnDestroy {
       error: (err: any) => {
         this.loading = false;
         this.soundService.play('DECISION_REJECT');
-        this.showError(err?.error?.message || 'Code invalide ou salle indisponible.');
+        this.showError(err?.error?.message || 'Invalid code or room unavailable.');
       }
     });
   }
@@ -658,7 +658,7 @@ export class TradingRoomLobbyComponent implements OnInit, OnChanges, OnDestroy {
             this.syncMyRoomAfterDuelAction();
           }
         },
-        error: (err) => this.showError(err?.error?.message || 'Impossible de changer le statut.')
+        error: (err) => this.showError(err?.error?.message || 'Unable to change the status.')
       });
       return;
     }
@@ -674,7 +674,7 @@ export class TradingRoomLobbyComponent implements OnInit, OnChanges, OnDestroy {
           }
         }
       },
-      error: (err) => this.showError(err?.error?.message || 'Impossible de changer le statut.')
+      error: (err) => this.showError(err?.error?.message || 'Unable to change the status.')
     });
   }
 
@@ -688,7 +688,7 @@ export class TradingRoomLobbyComponent implements OnInit, OnChanges, OnDestroy {
             this.syncMyRoomAfterDuelAction();
           }
         },
-        error: (err) => this.showError(err?.error?.message || 'Impossible de démarrer le Duel.')
+        error: (err) => this.showError(err?.error?.message || 'Unable to start the Duel.')
       });
       return;
     }
@@ -698,7 +698,7 @@ export class TradingRoomLobbyComponent implements OnInit, OnChanges, OnDestroy {
           this.triggerLaunchCountdown(resp.data);
         }
       },
-      error: (err) => this.showError(err?.error?.message || 'Impossible de démarrer.')
+      error: (err) => this.showError(err?.error?.message || 'Unable to start.')
     });
   }
 
@@ -743,7 +743,7 @@ export class TradingRoomLobbyComponent implements OnInit, OnChanges, OnDestroy {
     if (!content) return;
     this.chatInput = '';
     this.roomService.sendChatMessage(content).subscribe({
-      error: (err) => this.showError(err?.error?.message || 'Erreur d\'envoi.')
+      error: (err) => this.showError(err?.error?.message || 'Sending error.')
     });
   }
 
@@ -866,8 +866,8 @@ export class TradingRoomLobbyComponent implements OnInit, OnChanges, OnDestroy {
     switch (role) {
       case 'TRADER': return 'Trader';
       case 'RISK_MANAGER': return 'Risk Manager';
-      case 'ANALYST': return 'Analyste';
-      case 'STRATEGIST': return 'Stratège';
+      case 'ANALYST': return 'Analyst';
+      case 'STRATEGIST': return 'Strategist';
       default: return role;
     }
   }
@@ -877,7 +877,7 @@ export class TradingRoomLobbyComponent implements OnInit, OnChanges, OnDestroy {
       case 'TRADER': return 'TRADER';
       case 'RISK_MANAGER': return 'RISK MANAGER';
       case 'ANALYST': return 'ANALYSTE';
-      case 'STRATEGIST': return 'STRATÈGE';
+      case 'STRATEGIST': return 'STRATEGIST';
       default: return role;
     }
   }
@@ -885,13 +885,13 @@ export class TradingRoomLobbyComponent implements OnInit, OnChanges, OnDestroy {
   getRoleMission(role: string): string {
     switch (role) {
       case 'TRADER':
-        return 'Analyse l\'action du prix et propose l\'ordre tactique de l\'équipe.';
+        return 'Analyses price action and proposes the team’s tactical order.';
       case 'RISK_MANAGER':
-        return 'Contrôle l\'exposition, exige le Stop-Loss et valide l\'exécution.';
+        return 'Controls exposure, requires the Stop-Loss and approves execution.';
       case 'ANALYST':
-        return 'Lit les signaux techniques et le carnet pour publier un brief en direct.';
+        return 'Reads technical signals and the order book to publish a live brief.';
       case 'STRATEGIST':
-        return 'Fixe le plan d\'exposition maximale et appuie les propositions d\'ordres.';
+        return 'Sets the maximum exposure plan and endorses order proposals.';
       default:
         return '';
     }
@@ -918,17 +918,17 @@ export class TradingRoomLobbyComponent implements OnInit, OnChanges, OnDestroy {
       stepIndex: 1,
       totalSteps: this.roomState?.totalSteps || 3,
       playerRole: this.myRole || 'TRADER',
-      situation: `Briefing pré-mission avant démarrage (${this.maxPlayers} joueurs) : ${sc?.description || this.roomState?.missionName || scCode}`
+      situation: `Pre-mission briefing before launch (${this.maxPlayers} players): ${sc?.description || this.roomState?.missionName || scCode}`
     }).subscribe({
       next: (resp) => {
         this.lobbyCoachLoading = false;
         this.lobbyCoachBriefing = resp?.data?.display_text || resp?.data?.spoken_response
-          || `Mission prête : coordonnez votre rôle (${this.getRoleLabel(this.myRole || 'TRADER')}) avec l'équipe avant d'engager le capital.`;
+          || `Mission ready: coordinate your role (${this.getRoleLabel(this.myRole || 'TRADER')}) with the team before committing capital.`;
         this.cd.detectChanges();
       },
       error: () => {
         this.lobbyCoachLoading = false;
-        this.lobbyCoachBriefing = `Briefing Coach IA : vérifiez la taille d'exposition et la protection Stop-Loss dès l'étape 1. Chaque rôle (${this.maxPlayers}J) apporte une validation clé.`;
+        this.lobbyCoachBriefing = `Coach IA Briefing: check exposure size and Stop-Loss protection from step 1. Each role (${this.maxPlayers}P) brings a key check.`;
         this.cd.detectChanges();
       }
     });
@@ -945,7 +945,7 @@ export class TradingRoomLobbyComponent implements OnInit, OnChanges, OnDestroy {
 
   formatTime(iso: string): string {
     if (!iso) return '';
-    return new Date(iso).toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' });
+    return new Date(iso).toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit' });
   }
 
   private handleDuelLoaded(duel: CoopDuelStateDto): void {
@@ -1060,8 +1060,8 @@ export class TradingRoomLobbyComponent implements OnInit, OnChanges, OnDestroy {
             code: challenge.targetScenarioCode,
             name: challenge.title,
             description: challenge.objectiveSummary || challenge.description,
-            difficulty: challenge.difficulty || 'Défi',
-            asset: 'MARCHÉ',
+            difficulty: challenge.difficulty || 'Challenge',
+            asset: 'MARKET',
             capital: '10 000 €',
             badgeColor: 'amber'
           },

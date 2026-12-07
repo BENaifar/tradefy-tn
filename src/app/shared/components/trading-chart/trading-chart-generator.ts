@@ -176,9 +176,9 @@ export function generateScenarioChartData(
           if (isCurrentActiveStep && c === 3) {
             annotations.push({
               candleIndex: globalIndex,
-              label: 'Rejet sous zone haute',
-              subtext: `Mèche haute face à ${resistancePrice.toFixed(precision)} avec volume accru (x2.0)`,
-              hint: 'Observez la longue mèche supérieure et l\'augmentation du volume : que révèle la réaction des vendeurs sur ce seuil ?',
+              label: 'Rejection below the high zone',
+              subtext: `Upper wick at ${resistancePrice.toFixed(precision)} with increased volume (x2.0)`,
+              hint: 'Look at the long upper wick and the rise in volume: what does the sellers’ reaction at this level tell you?',
               type: 'REJECTION',
               color: '#f23645'
             });
@@ -199,9 +199,9 @@ export function generateScenarioChartData(
 
           annotations.push({
             candleIndex: globalIndex,
-            label: 'Impulsion directionnelle',
-            subtext: `Franchissement avec pic de volume (${volume} lots)`,
-            hint: 'Comparez la taille du corps de bougie et l\'histogramme de volume lors du franchissement du seuil.',
+            label: 'Directional impulse',
+            subtext: `Break with a volume spike (${volume} lots)`,
+            hint: 'Compare the size of the candle body with the volume histogram as the level is crossed.',
             type: 'BREAKOUT',
             color: '#089981'
           });
@@ -217,9 +217,9 @@ export function generateScenarioChartData(
           if (isCurrentActiveStep && c === stepCandleCount - 1) {
             annotations.push({
               candleIndex: globalIndex,
-              label: 'Zone de retest',
-              subtext: `Stabilisation vers ${segmentTargetPrice.toFixed(precision)} (volume modéré)`,
-              hint: 'Notez la baisse du volume pendant ce repli : s\'agit-il d\'une respiration ordonnée ou d\'un renversement violent ?',
+              label: 'Retest zone',
+              subtext: `Stabilising towards ${segmentTargetPrice.toFixed(precision)} (moderate volume)`,
+              hint: 'Note the drop in volume during this pullback: is it an orderly pause or a violent reversal?',
               type: 'PULLBACK',
               color: '#c7cbd1'
             });
@@ -237,9 +237,9 @@ export function generateScenarioChartData(
         if (isCurrentActiveStep && c === stepCandleCount - 1) {
           annotations.push({
             candleIndex: globalIndex,
-            label: 'Zone cible atteinte',
-            subtext: `Clôture à ${segmentTargetPrice.toFixed(precision)}`,
-            hint: 'Évaluez votre ratio rendement/risque restant à proximité de ce palier.',
+            label: 'Target zone reached',
+            subtext: `Close at ${segmentTargetPrice.toFixed(precision)}`,
+            hint: 'Assess your remaining reward/risk ratio near this level.',
             type: 'REVERSAL',
             color: '#f59e0b'
           });
@@ -279,7 +279,7 @@ export function generateScenarioChartData(
       id: 'res-level',
       type: 'RESISTANCE',
       price: resistancePrice,
-      label: `Résistance : ${resistancePrice.toFixed(precision)}`,
+      label: `Resistance: ${resistancePrice.toFixed(precision)}`,
       shortLabel: 'R1',
       color: '#f59e0b',
       dashed: true
@@ -288,7 +288,7 @@ export function generateScenarioChartData(
       id: 'sup-level',
       type: 'SUPPORT',
       price: supportPrice,
-      label: `Support Majeur : ${supportPrice.toFixed(precision)}`,
+      label: `Major Support: ${supportPrice.toFixed(precision)}`,
       shortLabel: 'S1',
       color: '#c7cbd1',
       dashed: true
@@ -297,8 +297,8 @@ export function generateScenarioChartData(
       id: 'curr-price-level',
       type: 'CURRENT_PRICE',
       price: targetPrice,
-      label: `Dernier cours : ${targetPrice.toFixed(precision)}`,
-      shortLabel: 'ACTUEL',
+      label: `Last price: ${targetPrice.toFixed(precision)}`,
+      shortLabel: 'CURRENT',
       color: '#089981',
       dashed: false
     }
@@ -376,7 +376,7 @@ export function generateLiveCoopChartData(
   const currLevel = baseData.levels.find(l => l.type === 'CURRENT_PRICE');
   if (currLevel) {
     currLevel.price = Number(latestPrice.toFixed(precision));
-    currLevel.label = `Dernier cours : ${latestPrice.toFixed(precision)}`;
+    currLevel.label = `Last price: ${latestPrice.toFixed(precision)}`;
   }
 
   return {

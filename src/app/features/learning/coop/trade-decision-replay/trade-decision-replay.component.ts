@@ -54,11 +54,11 @@ export class TradeDecisionReplayComponent implements AfterViewInit, OnChanges, O
   coachNarration = '';
 
   readonly sceneTitles: Record<number, string> = {
-    1: 'Scène 1 — Avant la décision',
-    2: 'Scène 2 — Décision de l’équipe',
-    3: 'Scène 3 — Évolution du marché',
-    4: 'Scène 4 — Conséquence réelle',
-    5: 'Scène 5 — Ce qu’il faut retenir'
+    1: 'Scene 1 — Before the decision',
+    2: 'Scene 2 — The team’s decision',
+    3: 'Scene 3 — How the market moved',
+    4: 'Scene 4 — The actual outcome',
+    5: 'Scene 5 — Key takeaways'
   };
 
   private chart: IChartApi | null = null;
@@ -332,7 +332,7 @@ export class TradeDecisionReplayComponent implements AfterViewInit, OnChanges, O
         lineWidth: 1,
         lineStyle: LineStyle.Dashed,
         axisLabelVisible: true,
-        title: `Entrée (${this.snapshot.action})`
+        title: `Entry (${this.snapshot.action})`
       });
     }
 
@@ -355,17 +355,17 @@ export class TradeDecisionReplayComponent implements AfterViewInit, OnChanges, O
     const s = this.snapshot;
     if (!s) return '';
     const pnlAbs = Math.abs(s.stepPnl || 0).toFixed(2);
-    const pnlText = (s.stepPnl || 0) >= 0 ? `un gain simulé de +${pnlAbs} €` : `une perte simulée de ${pnlAbs} €`;
+    const pnlText = (s.stepPnl || 0) >= 0 ? `a simulated gain of +€${pnlAbs}` : `a simulated loss of €${pnlAbs}`;
 
     switch (scene) {
       case 1:
-        return `Voici l'état du marché sur ${this.asset} au prix de ${(s.priceBefore || s.executedPrice || 0).toFixed(4)} juste avant votre décision d'équipe.`;
+        return `Here is the state of the ${this.asset} market at a price of ${(s.priceBefore || s.executedPrice || 0).toFixed(4)} just before your team decision.`;
       case 2:
-        return `${s.traderPseudo || 'Le Trader'} a proposé ${s.capitalPercent || 0}% du capital (${s.action})${s.stopLoss ? ' avec Stop-Loss' : ' sans Stop-Loss'}, validé par ${s.riskManagerPseudo || 'le Risk Manager'}.`;
+        return `${s.traderPseudo || 'The Trader'} proposed ${s.capitalPercent || 0}% of capital (${s.action})${s.stopLoss ? ' with a Stop-Loss' : ' without a Stop-Loss'}, approved by ${s.riskManagerPseudo || 'the Risk Manager'}.`;
       case 3:
-        return `Observons maintenant l'évolution progressive des bougies sur le graphique après l'exécution.`;
+        return `Now let us watch how the candles develop on the chart after execution.`;
       case 4:
-        return `Le simulateur a calculé ${pnlText}. Votre capital d'équipe est passé de ${(s.capitalBefore || 0).toFixed(2)} € à ${(s.currentBalance || 0).toFixed(2)} €.`;
+        return `The simulator calculated ${pnlText}. Your team capital went from €${(s.capitalBefore || 0).toFixed(2)} to €${(s.currentBalance || 0).toFixed(2)}.`;
       case 5:
         return `${s.learnedConceptDetail || s.explanation}`;
       default:

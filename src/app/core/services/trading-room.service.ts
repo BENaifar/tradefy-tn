@@ -256,8 +256,8 @@ export class TradingRoomService implements OnDestroy {
         this.connectedSubject.next(false);
         const raw = frame.headers['message'] || '';
         const msg = raw.includes('ExecutorSubscribableChannel') || raw.includes('clientInboundChannel')
-          ? 'Synchronisation temps réel interrompue. Reconnexion automatique...'
-          : (raw || 'Erreur WebSocket STOMP.');
+          ? 'Real-time sync interrupted. Reconnecting automatically...'
+          : (raw || 'STOMP WebSocket error.');
         this.errorSubject.next(msg);
       }
     });
@@ -293,7 +293,7 @@ export class TradingRoomService implements OnDestroy {
         const state: CoopRoomState = JSON.parse(msg.body);
         this.roomStateSubject.next(state);
       } catch {
-        this.errorSubject.next('Erreur de lecture de la mise à jour de salle.');
+        this.errorSubject.next('Error reading the room update.');
       }
     });
 
@@ -335,7 +335,7 @@ export class TradingRoomService implements OnDestroy {
           : incoming;
         this.duelStateSubject.next(merged);
       } catch {
-        this.errorSubject.next('Erreur de lecture de la mise à jour du Duel.');
+        this.errorSubject.next('Error reading the Duel update.');
       }
     });
   }
