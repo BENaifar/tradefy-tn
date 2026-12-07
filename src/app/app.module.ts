@@ -29,6 +29,11 @@ import { VisualQuizActivityComponent } from './features/learning/coop/visual-qui
 import { TradeDecisionReplayComponent } from './features/learning/coop/trade-decision-replay/trade-decision-replay.component';
 import { CourseMissionInteractiveComponent } from './features/learning/course-mission-interactive/course-mission-interactive.component';
 import { MiniLessonsInteractiveComponent } from './features/learning/coop/mini-lessons-interactive/mini-lessons-interactive.component';
+// MARKET-PORTFOLIO: start
+import { SharedUiModule } from './shared/ui/shared-ui.module';
+import { MarketDataModule } from './features/market-data/market-data.module';
+import { PortfolioModule } from './features/portfolio/portfolio.module';
+// MARKET-PORTFOLIO: end
 
 @NgModule({
   declarations: [
@@ -56,7 +61,12 @@ import { MiniLessonsInteractiveComponent } from './features/learning/coop/mini-l
     VisualQuizActivityComponent,
     TradeDecisionReplayComponent,
     MiniLessonsInteractiveComponent,
-    CourseMissionInteractiveComponent
+    CourseMissionInteractiveComponent,
+    // MARKET-PORTFOLIO: start
+    SharedUiModule,
+    MarketDataModule,
+    PortfolioModule
+    // MARKET-PORTFOLIO: end
   ],
   providers: [
     { provide: HTTP_INTERCEPTORS, useClass: JwtInterceptor, multi: true }

@@ -20,6 +20,13 @@
       <a [routerLink]="authService.isAdmin() ? '/admin' : '/learning'" class="nav-link" (click)="mobileMenuOpen = false">
         {{ authService.isAdmin() ? 'Admin Academy' : 'Trading Academy' }}
       </a>
+      <!-- MARKET-PORTFOLIO: start -->
+      <ng-container *ngIf="authService.currentUser$ | async">
+        <a routerLink="/markets" routerLinkActive="active" class="nav-link" (click)="mobileMenuOpen = false">Live Markets</a>
+        <a routerLink="/portfolio/orders" routerLinkActive="active" class="nav-link" (click)="mobileMenuOpen = false">Trading Desk</a>
+        <a routerLink="/portfolio" routerLinkActive="active" [routerLinkActiveOptions]="{ exact: true }" class="nav-link" (click)="mobileMenuOpen = false">Portfolio</a>
+      </ng-container>
+      <!-- MARKET-PORTFOLIO: end -->
       <a href="/#features" (click)="$event.preventDefault(); scrollTo('#features')" class="nav-link">Platform</a>
     </nav>
 

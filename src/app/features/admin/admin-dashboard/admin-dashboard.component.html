@@ -46,6 +46,18 @@
         <span>Plateforme Home</span><small>CORE</small>
       </button>
 
+      <!-- MARKET-PORTFOLIO: start -->
+      <span class="nav-label secondary-label">MARCHÉS &amp; PORTEFEUILLES</span>
+      <button type="button" [class.active]="activeView === 'market'" (click)="setView('market')">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 19V5M4 19H20M8 15L12 10L15 13L20 7"/></svg>
+        <span>Données de marché</span><small>OPS</small>
+      </button>
+      <button type="button" [class.active]="activeView === 'portfolios'" (click)="setView('portfolios')">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8H20V20H4ZM9 8V5H15V8"/></svg>
+        <span>Portefeuilles</span><small>OPS</small>
+      </button>
+      <!-- MARKET-PORTFOLIO: end -->
+
       <div class="sidebar-shortcuts">
         <a routerLink="/learning" [queryParams]="{ preview: 'student' }" class="shortcut-btn student-link" title="Prévisualiser la vue Apprenant">
           <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg>
@@ -1577,6 +1589,11 @@
       <!-- =================================================================== -->
       <!-- VIEW 6: COMMAND OVERVIEW                                            -->
       <!-- =================================================================== -->
+      <!-- MARKET-PORTFOLIO: start -->
+      <section *ngIf="activeView === 'market'"><app-admin-market-ops></app-admin-market-ops></section>
+      <section *ngIf="activeView === 'portfolios'"><app-admin-portfolios></app-admin-portfolios></section>
+      <!-- MARKET-PORTFOLIO: end -->
+
       <section *ngIf="activeView === 'home'" class="home-view">
         <div class="page-intro">
           <div><span class="eyebrow"><i></i> PLATFORM OPERATIONS</span><h2>Bonjour, {{ admin?.firstName || 'Administrateur' }}.</h2><p>Pilotez les utilisateurs, les contenus pédagogiques, les défis et l'analytique Tradefy TN.</p></div>

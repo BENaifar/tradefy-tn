@@ -1,0 +1,20 @@
+<section class="book" aria-label="Order book">
+  <header><strong>Order book</strong><small>Simulated market</small></header>
+  <p *ngIf="!book" role="status">{{ failed ? 'Order book unavailable.' : 'Loading order book…' }}</p>
+  <ng-container *ngIf="book">
+    <div class="head"><span>Price (TND)</span><span>Quantity</span><span>Yours</span></div>
+    <ng-container *ngTemplateOutlet="rows; context: { levels: asks, side: 'ask', name: 'Sell offer' }"></ng-container>
+    <p class="spread">Last {{ book.last | number: '1.3-3' }}<span *ngIf="spread !== null"> · Spread {{ spread | number: '1.3-3' }}</span></p>
+    <ng-container *ngTemplateOutlet="rows; context: { levels: book.bids, side: 'bid', name: 'Buy offer' }"></ng-container>
+  </ng-container>
+</section>
+
+<ng-template #rows let-levels="levels" let-side="side" let-name="name">
+  <button type="button" *ngFor="let l of levels" class="level" [ngClass]="side" (click)="pricePicked.emit(l.price)"
+    [attr.aria-label]="name + ' at ' + l.price + ', use as limit price'" title="Use as limit price">
+    <i [style.width.%]="width(l)"></i>
+    <span class="price">{{ l.price | number: '1.3-3' }}</span>
+    <span>{{ l.quantity | number }}</span>
+    <span>{{ l.mine ? (l.mine | number) : '' }}</span>
+  </button>
+</ng-template>

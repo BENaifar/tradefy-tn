@@ -21,7 +21,11 @@ export type AdminView =
   | 'candidates'
   | 'challenges-admin'
   | 'users'
-  | 'home';
+  | 'home'
+  // MARKET-PORTFOLIO: start
+  | 'market'
+  | 'portfolios';
+  // MARKET-PORTFOLIO: end
 
 @Component({
   selector: 'app-admin-dashboard',
@@ -152,7 +156,11 @@ export class AdminDashboardComponent implements OnInit {
       'candidates': 'Supervision Candidats 360° (Lecture Seule)',
       'challenges-admin': 'Configuration & Suivi des Défis',
       'users': 'Gestion des Comptes Utilisateurs',
-      'home': 'Command Overview'
+      'home': 'Command Overview',
+      // MARKET-PORTFOLIO: start
+      'market': 'Opérations Marchés & Cotations',
+      'portfolios': 'Supervision des Portefeuilles & Ordres'
+      // MARKET-PORTFOLIO: end
     };
     return titles[this.activeView];
   }
