@@ -86,10 +86,12 @@
 .nav-links {
   display: flex;
   align-items: center;
-  gap: 32px;
+  // MARKET-PORTFOLIO: up to 8 links once signed in -> spacing adapts (32px max, as before).
+  gap: clamp(16px, 1.6vw, 32px);
 
   .nav-link {
     font-size: 0.875rem;
+    white-space: nowrap;
     color: rgba(255, 255, 255, 0.65);
     cursor: pointer;
     transition: color 0.25s ease;
@@ -180,6 +182,11 @@
     background: #ffffff;
     transition: transform 0.3s ease;
   }
+}
+
+// MARKET-PORTFOLIO: keep the signed-in navigation on one line on laptop widths.
+@media (min-width: 1001px) and (max-width: 1500px) {
+  .nav-links .nav-link { font-size: 0.8125rem; }
 }
 
 @media (max-width: 1000px) {
