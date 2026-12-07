@@ -35,10 +35,10 @@ export class CourseMissionInteractiveComponent implements OnInit, OnChanges {
 
   // Mini-Game 1 : Guess the Candle
   candleOptions = [
-    { id: 'HAMMER', label: 'Marteau (Hammer)', desc: 'Rejet baissier, longue mèche basse', isCorrect: true },
-    { id: 'SHOOTING_STAR', label: 'Étoile filante', desc: 'Rejet haussier, mèche haute', isCorrect: false },
-    { id: 'DOJI', label: 'Doji neutre', desc: 'Ouverture égale à la clôture', isCorrect: false },
-    { id: 'ENGULFING', label: 'Avalement', desc: 'Corps englobant la bougie précédente', isCorrect: false }
+    { id: 'HAMMER', label: 'Hammer', desc: 'Rejection of lower prices, long lower wick', isCorrect: true },
+    { id: 'SHOOTING_STAR', label: 'Shooting Star', desc: 'Rejection of higher prices, upper wick', isCorrect: false },
+    { id: 'DOJI', label: 'Neutral Doji', desc: 'Open equal to the close', isCorrect: false },
+    { id: 'ENGULFING', label: 'Engulfing', desc: 'Body engulfing the previous candle', isCorrect: false }
   ];
   selectedCandle: string | null = null;
 
@@ -57,9 +57,9 @@ export class CourseMissionInteractiveComponent implements OnInit, OnChanges {
 
   // Mini-Game 4 : Market Detective
   detectiveOptions = [
-    { id: 'BREAKOUT_CONFIRMED', label: 'Cassure haussière avec confirmation de volume', isCorrect: true },
-    { id: 'PULLBACK_FAIL', label: 'Échec de retournement sans volume', isCorrect: false },
-    { id: 'RANGING', label: 'Consolidation horizontale sans direction', isCorrect: false }
+    { id: 'BREAKOUT_CONFIRMED', label: 'Bullish breakout confirmed by volume', isCorrect: true },
+    { id: 'PULLBACK_FAIL', label: 'Failed reversal without volume', isCorrect: false },
+    { id: 'RANGING', label: 'Sideways consolidation with no direction', isCorrect: false }
   ];
   selectedDetective: string | null = null;
 
@@ -69,9 +69,9 @@ export class CourseMissionInteractiveComponent implements OnInit, OnChanges {
 
   // Mini-Game 6 : Spot the Error
   errorOptions = [
-    { id: 'NO_STOP_LOSS', label: 'Absence totale d\'ordre Stop-Loss de protection', isCorrect: true },
-    { id: 'WRONG_TIMEFRAME', label: 'Mauvaise unité de temps', isCorrect: false },
-    { id: 'SPREAD_TOO_LOW', label: 'Spread anormalement faible', isCorrect: false }
+    { id: 'NO_STOP_LOSS', label: 'No protective Stop-Loss order at all', isCorrect: true },
+    { id: 'WRONG_TIMEFRAME', label: 'Wrong timeframe', isCorrect: false },
+    { id: 'SPREAD_TOO_LOW', label: 'Abnormally low spread', isCorrect: false }
   ];
   selectedError: string | null = null;
 
@@ -99,15 +99,15 @@ export class CourseMissionInteractiveComponent implements OnInit, OnChanges {
 
     let gameType: MiniGameType = 'CANDLE_GUESS';
 
-    if (title.includes('stop') || title.includes('risque') || courseTitle.includes('risque')) {
+    if (title.includes('stop') || title.includes('risque') || courseTitle.includes('risque') || title.includes('risk') || courseTitle.includes('risk')) {
       gameType = 'RISK_CHALLENGE';
     } else if (title.includes('support') || title.includes('résistance') || title.includes('resistance')) {
       gameType = 'DRAW_LINE';
     } else if (title.includes('bougie') || title.includes('chandelier') || title.includes('candle')) {
       gameType = 'CANDLE_GUESS';
-    } else if (title.includes('tendance') || title.includes('breakout') || title.includes('cassure')) {
+    } else if (title.includes('tendance') || title.includes('breakout') || title.includes('cassure') || title.includes('trend')) {
       gameType = 'MARKET_DETECTIVE';
-    } else if (title.includes('ordre') || title.includes('carnet') || title.includes('décision') || title.includes('decision')) {
+    } else if (title.includes('ordre') || title.includes('carnet') || title.includes('décision') || title.includes('decision') || title.includes('order')) {
       gameType = 'BUY_SELL_WAIT';
     } else {
       gameType = 'SPOT_ERROR';
@@ -116,7 +116,7 @@ export class CourseMissionInteractiveComponent implements OnInit, OnChanges {
     this.missionConfig = {
       lessonId: this.lesson?.id || 1,
       courseTitle: this.lesson?.courseTitle || this.course?.title || 'Trading Academy',
-      lessonTitle: this.lesson?.title || 'Mission Pédagogique',
+      lessonTitle: this.lesson?.title || 'Learning Mission',
       gameType,
       storytelling: this.getStorytellingForGame(gameType),
       objective: this.getObjectiveForGame(gameType),
@@ -129,44 +129,44 @@ export class CourseMissionInteractiveComponent implements OnInit, OnChanges {
   private getStorytellingForGame(type: MiniGameType): string {
     switch (type) {
       case 'RISK_CHALLENGE':
-        return 'Session de crise : Vous gérez un portefeuille d\'équipe de 10 000 €. Le marché accélère violemment. Votre règle d\'or est de ne jamais risquer plus de 2% par opération.';
+        return 'Crisis session: You manage a €10,000 team portfolio. The market is accelerating violently. Your golden rule is never to risk more than 2% per trade.';
       case 'DRAW_LINE':
-        return 'Séance d\'ouverture : Le cours EUR/USD oscille dans un couloir technique bien délimité. Les institutionnels attendent vos tracés de support et de résistance pour positionner leurs ordres limites.';
+        return 'Opening session: EUR/USD is oscillating in a well-defined technical channel. Institutional players are waiting for your support and resistance lines to place their limit orders.';
       case 'CANDLE_GUESS':
-        return 'Microstructure de marché : Une bougie singulière vient de clôturer sur une zone stratégique. Analysez ses mèches et son corps pour identifier le message des acheteurs et des vendeurs.';
+        return 'Market microstructure: An unusual candle has just closed on a strategic zone. Analyse its wicks and body to identify the message from buyers and sellers.';
       case 'MARKET_DETECTIVE':
-        return 'Enquête de flux : Les volumes explosent soudainement au franchissement d\'un seuil. En tant qu\'analyste, décelez si c\'est une réelle impulsion directionnelle ou un faux signal.';
+        return 'Flow investigation: Volumes suddenly surge as a threshold is crossed. As an analyst, work out whether this is a genuine directional impulse or a false signal.';
       case 'BUY_SELL_WAIT':
-        return 'Salle des marchés : Le cours arrive sur une zone clé en pleine publication de données macroéconomiques. Quelle est la posture professionnelle à adopter ?';
+        return 'Trading floor: Price is reaching a key zone just as macroeconomic data is released. What is the professional stance to take?';
       case 'SPOT_ERROR':
-        return 'Audit de trading : Un trader débutant de l\'équipe a soumis un ticket d\'ordre non conforme aux règles de la salle. Détectez immédiatement l\'infraction critique.';
+        return 'Trading audit: A junior trader on the team has submitted an order ticket that breaks the floor rules. Spot the critical violation right away.';
     }
   }
 
   private getObjectiveForGame(type: MiniGameType): string {
     switch (type) {
       case 'RISK_CHALLENGE':
-        return 'Calculez la perte maximale autorisée en euros pour respecter strictement la règle des 2%.';
+        return 'Calculate the maximum allowed loss in euros to strictly follow the 2% rule.';
       case 'DRAW_LINE':
-        return 'Identifiez et tracez la zone de support où les acheteurs protègent le cours.';
+        return 'Identify and draw the support zone where buyers defend the price.';
       case 'CANDLE_GUESS':
-        return 'Identifiez le motif de chandelier japonais présenté pour anticiper le comportement du flux.';
+        return 'Identify the candlestick pattern shown to anticipate how order flow will behave.';
       case 'MARKET_DETECTIVE':
-        return 'Analysez la corrélation prix-volume pour valider la configuration technique.';
+        return 'Analyse the price-volume relationship to validate the technical setup.';
       case 'BUY_SELL_WAIT':
-        return 'Décidez entre Achat, Vente ou Observation en justifiant votre gestion du risque.';
+        return 'Decide between Buy, Sell or Wait, and justify your risk management.';
       case 'SPOT_ERROR':
-        return 'Isolez l\'erreur critique de gestion avant que l\'ordre ne soit exécuté sur le marché.';
+        return 'Isolate the critical management error before the order is executed in the market.';
     }
   }
 
   get drawnMissionLevels(): CustomChartLevel[] {
     const out: CustomChartLevel[] = [];
     if (this.placedSupportPrice) {
-      out.push({ price: this.placedSupportPrice, label: 'Support tracé', color: '#4ade80', dashed: false });
+      out.push({ price: this.placedSupportPrice, label: 'Support drawn', color: '#4ade80', dashed: false });
     }
     if (this.placedResistancePrice) {
-      out.push({ price: this.placedResistancePrice, label: 'Résistance tracée', color: '#f59e0b', dashed: false });
+      out.push({ price: this.placedResistancePrice, label: 'Resistance drawn', color: '#f59e0b', dashed: false });
     }
     return out;
   }
@@ -211,50 +211,50 @@ export class CourseMissionInteractiveComponent implements OnInit, OnChanges {
     switch (this.missionConfig.gameType) {
       case 'CANDLE_GUESS':
         if (this.selectedCandle === 'HAMMER') {
-          this.setSuccess('Excellent ! La longue mèche basse montre un rejet net des vendeurs par les acheteurs.');
+          this.setSuccess('Excellent! The long lower wick shows buyers clearly rejecting the sellers.');
         } else {
-          this.setError('Observez la longueur de la mèche inférieure : elle représente le rejet du prix par les acheteurs.');
+          this.setError('Look at the length of the lower wick: it represents buyers rejecting lower prices.');
         }
         break;
 
       case 'DRAW_LINE':
         if (this.placedSupportPrice && Math.abs(this.placedSupportPrice - this.expectedSupport) < 0.0020) {
-          this.setSuccess('Support technique parfaitement localisé. Le niveau 1.0840 a servi de rebond à trois reprises.');
+          this.setSuccess('Technical support located perfectly. Price bounced off the 1.0840 level three times.');
         } else {
-          this.setError('Tracez le niveau de support sur les points bas récents où le prix a rebondi.');
+          this.setError('Draw the support level at the recent lows where price bounced.');
         }
         break;
 
       case 'RISK_CHALLENGE':
         const expectedEuro = (this.userCapital * this.maxRiskPercent) / 100;
         if (this.userCalculatedRisk === expectedEuro) {
-          this.setSuccess(`Parfait ! 2% de ${this.userCapital} € = ${expectedEuro} €. C'est votre risque monétaire maximal absolu sur ce trade.`);
+          this.setSuccess(`Perfect! 2% of €${this.userCapital} = €${expectedEuro}. That is your absolute maximum monetary risk on this trade.`);
         } else {
-          this.setError(`Calcul à revoir : appliquez simplement (${this.userCapital} € × ${this.maxRiskPercent}) / 100.`);
+          this.setError(`Let us check the calculation: simply apply (€${this.userCapital} × ${this.maxRiskPercent}) / 100.`);
         }
         break;
 
       case 'MARKET_DETECTIVE':
         if (this.selectedDetective === 'BREAKOUT_CONFIRMED') {
-          this.setSuccess('Observation exacte ! La cassure au-dessus de la résistance s\'accompagne d\'une explosion de volume, confirmant l\'entrée institutionnelle.');
+          this.setSuccess('Spot on! The breakout above resistance comes with a surge in volume, confirming institutional buying.');
         } else {
-          this.setError('Regardez attentivement le panneau des volumes sous la bougie d\'impulsion.');
+          this.setError('Look closely at the volume panel below the impulse candle.');
         }
         break;
 
       case 'BUY_SELL_WAIT':
         if (this.decisionChoice === 'WAIT') {
-          this.setSuccess('Discipline remarquable ! Lors d\'une forte annonce de volatilité, attendre la stabilisation du spread préserve le capital.');
+          this.setSuccess('Remarkable discipline! During a high-volatility announcement, waiting for the spread to stabilise preserves capital.');
         } else {
-          this.setError('Entrer immédiatement pendant une mèche impulsive expose à un fort risque de slippage.');
+          this.setError('Entering immediately during an impulsive wick exposes you to a high risk of slippage.');
         }
         break;
 
       case 'SPOT_ERROR':
         if (this.selectedError === 'NO_STOP_LOSS') {
-          this.setSuccess('Faute critique détectée ! Trader sans Stop-Loss expose à un risque illimité en cas de gap ou de contre-tendance.');
+          this.setSuccess('Critical error spotted! Trading without a Stop-Loss exposes you to unlimited risk in a gap or a counter-trend move.');
         } else {
-          this.setError('Cherchez la règle de survie numéro un du money management.');
+          this.setError('Look for the number one survival rule of money management.');
         }
         break;
     }
@@ -270,7 +270,7 @@ export class CourseMissionInteractiveComponent implements OnInit, OnChanges {
   }
 
   askCoachHint(): void {
-    const hint = `Indice Coach : Pour la mission "${this.missionConfig.objective}", concentrez-vous sur la gestion du risque et l\'observation factuelle.`;
+    const hint = `Coach hint: For the mission "${this.missionConfig.objective}", focus on risk management and factual observation.`;
     this.voiceCopilot.speak(hint);
     this.coachPrompt.emit(hint);
   }
@@ -278,7 +278,7 @@ export class CourseMissionInteractiveComponent implements OnInit, OnChanges {
   private setSuccess(msg: string): void {
     this.validationStatus = 'CORRECT';
     this.validationFeedback = msg;
-    this.voiceCopilot.speak('Mission validée ! ' + msg);
+    this.voiceCopilot.speak('Mission completed! ' + msg);
   }
 
   private setError(msg: string): void {

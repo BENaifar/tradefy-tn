@@ -4,11 +4,11 @@
   <!-- ======================================================== -->
   <header class="hud-compact-bar">
     <div class="hud-left">
-      <button type="button" class="btn-hud-leave" (click)="leaveRoom()" title="Quitter la mission et revenir à Learning">
+      <button type="button" class="btn-hud-leave" (click)="leaveRoom()" title="Leave the mission and return to Learning">
         <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
           <polyline points="15 18 9 12 15 6"></polyline>
         </svg>
-        <span>Quitter</span>
+        <span>Leave</span>
       </button>
 
       <div class="hud-title-block">
@@ -22,7 +22,7 @@
 
     <div class="hud-metrics-strip">
       <div class="hud-metric-chip">
-        <span class="hm-k">Étape</span>
+        <span class="hm-k">Step</span>
         <strong class="hm-v">{{ roomState.currentStep }}/{{ roomState.totalSteps }}</strong>
       </div>
 
@@ -55,7 +55,7 @@
           *ngFor="let p of roomPlayers"
           class="hud-player-pill"
           [class.active-turn]="isPlayerTurnActive(p.role)"
-          [title]="p.pseudo + ' — ' + getRoleLabel(p.role) + (isPlayerTurnActive(p.role) ? ' (Action active)' : '')">
+          [title]="p.pseudo + ' — ' + getRoleLabel(p.role) + (isPlayerTurnActive(p.role) ? ' (Active turn)' : '')">
           <span class="avatar-circle" [ngClass]="getRoleAvatarClass(p.role)">{{ p.pseudo.charAt(0).toUpperCase() }}</span>
           <span class="hp-text">
             <strong>{{ p.pseudo }}</strong>
@@ -70,7 +70,7 @@
         class="hud-icon-btn"
         (click)="toggleImmersive.emit()"
         [class.active]="immersiveMode"
-        [title]="immersiveMode ? 'Afficher la barre de navigation Learning' : 'Activer le mode Mission immersive'">
+        [title]="immersiveMode ? 'Show the Learning navigation bar' : 'Enable immersive Mission mode'">
         <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
           <polyline *ngIf="immersiveMode" points="15 3 21 3 21 9"></polyline>
           <polyline *ngIf="immersiveMode" points="9 21 3 21 3 15"></polyline>
@@ -87,7 +87,7 @@
         type="button"
         class="hud-icon-btn"
         (click)="soundService.toggleSound()"
-        [title]="soundService.isEnabled ? 'Couper les sons' : 'Activer les sons'">
+        [title]="soundService.isEnabled ? 'Mute sounds' : 'Enable sounds'">
         <svg *ngIf="soundService.isEnabled" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
           <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
           <path d="M19.07 4.93a10 10 0 0 1 0 14.14M15.54 8.46a5 5 0 0 1 0 7.07"></path>
@@ -131,16 +131,16 @@
       </div>
 
       <div class="result-titles">
-        <span class="sub-label-glow">BILAN COLLECTIF DE MISSION &bull; SCORING 40 / 30 / 30</span>
-        <h2>{{ score.passed ? 'MISSION ACCOMPLIE EN ÉQUIPE' : 'ANALYSONS ENSEMBLE VOS DÉCISIONS' }}</h2>
+        <span class="sub-label-glow">TEAM MISSION REVIEW &bull; SCORING 40 / 30 / 30</span>
+        <h2>{{ score.passed ? 'MISSION ACCOMPLISHED AS A TEAM' : 'LET US REVIEW YOUR DECISIONS TOGETHER' }}</h2>
         <div class="xp-note-line">
           <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
             <circle cx="12" cy="12" r="10"></circle><line x1="12" y1="8" x2="12" y2="12"></line><line x1="12" y1="16" x2="12.01" y2="16"></line>
           </svg>
-          <span>Cette partie CO-OP est un entraînement collaboratif (hors XP global).</span>
+          <span>This CO-OP game is collaborative training (outside global XP).</span>
         </div>
         <div class="team-names-pill">
-          Équipe :
+          Team:
           <ng-container *ngFor="let p of roomPlayers; let last = last">
             <strong>{{ p.pseudo }}</strong> ({{ getRoleLabel(p.role) }})<span *ngIf="!last"> &bull; </span>
           </ng-container>
@@ -155,7 +155,7 @@
 
         <div class="score-display-box">
           <div class="score-val">{{ score.finalScore | number:'1.0-1' }}<span class="score-max">/100</span></div>
-          <span class="score-caption">Score Collectif</span>
+          <span class="score-caption">Team Score</span>
         </div>
       </div>
     </div>
@@ -164,40 +164,40 @@
     <div *ngIf="isDuelMode && duelState" class="duel-podium-card">
       <div class="duel-podium-head">
         <div>
-          <span class="duel-podium-eyebrow">DUEL 2v2 COMPÉTITIF • {{ duelState.status }}</span>
+          <span class="duel-podium-eyebrow">COMPETITIVE 2v2 DUEL • {{ duelState.status }}</span>
           <h3 class="duel-podium-title">{{ duelOutcomeLabel }}</h3>
         </div>
         <span class="duel-ephemeral-pill">
-          {{ duelState.ephemeralRankingNotice || 'Classement Duel temporaire en mémoire — non persisté en base SQL.' }}
+          {{ duelState.ephemeralRankingNotice || 'Temporary in-memory Duel ranking — not persisted in the SQL database.' }}
         </span>
       </div>
 
       <p *ngIf="duelState.finishReason" style="margin: 0 0 12px; font-size: 0.88rem; color: #e2e8f0;">{{ duelState.finishReason }}</p>
       <p *ngIf="duelState.status !== 'COMPLETED'" style="margin: 0 0 12px; font-size: 0.85rem; color: #fcd34d;">
-        L'équipe adverse poursuit encore ses étapes sur la même trajectoire de marché. Le classement final s'actualisera automatiquement dès sa clôture.
+        The opposing team is still playing its steps on the same market path. The final ranking will update automatically as soon as they finish.
       </p>
 
       <div class="duel-teams-comparison">
         <div class="duel-team-result-box" [class.winner]="duelState.winnerTeam === 'TEAM_A'">
           <div class="duel-tr-head">
-            <strong style="color: #ffffff;">Équipe A <span *ngIf="myDuelTeamCode === 'A'" style="color: #f59e0b; font-size: 0.78rem;">(VOUS)</span></strong>
+            <strong style="color: #ffffff;">Team A <span *ngIf="myDuelTeamCode === 'A'" style="color: #f59e0b; font-size: 0.78rem;">(YOU)</span></strong>
             <span class="duel-tr-score">{{ (duelState.teamA.duelAdjustedScore ?? duelState.teamA.baseScore) !== null && (duelState.teamA.duelAdjustedScore ?? duelState.teamA.baseScore) !== undefined ? ((duelState.teamA.duelAdjustedScore ?? duelState.teamA.baseScore) | number:'1.2-2') + '/100' : duelState.teamA.roomStatus }}</span>
           </div>
           <div class="duel-tr-meta">
-            <span>Capital : {{ duelState.teamA.teamCapital | number:'1.2-2' }} €</span>
-            <span>Étape {{ duelState.teamA.currentStep }}/{{ duelState.teamA.totalSteps }}</span>
+            <span>Capital: {{ duelState.teamA.teamCapital | number:'1.2-2' }} €</span>
+            <span>Step {{ duelState.teamA.currentStep }}/{{ duelState.teamA.totalSteps }}</span>
           </div>
           <div *ngIf="duelState.status === 'COMPLETED'" class="duel-tr-submetrics">
-            <span>Discipline : {{ duelState.teamA.disciplineScore | number:'1.0-1' }}%</span>
-            <span>Risque : {{ duelState.teamA.riskManagementScore | number:'1.0-1' }}%</span>
-            <span>PnL : {{ (duelState.teamA.profitLoss ?? 0) >= 0 ? '+' : '' }}{{ duelState.teamA.profitLoss | number:'1.2-2' }} €</span>
+            <span>Discipline: {{ duelState.teamA.disciplineScore | number:'1.0-1' }}%</span>
+            <span>Risk: {{ duelState.teamA.riskManagementScore | number:'1.0-1' }}%</span>
+            <span>PnL: {{ (duelState.teamA.profitLoss ?? 0) >= 0 ? '+' : '' }}{{ duelState.teamA.profitLoss | number:'1.2-2' }} €</span>
           </div>
           <div *ngIf="duelState.teamA.passivityPenalty && duelState.teamA.passivityPenalty < 0" class="duel-penalty-tag">
-            Pénalité passivité : {{ duelState.teamA.passivityPenalty | number:'1.2-2' }} pts
+            Passivity penalty: {{ duelState.teamA.passivityPenalty | number:'1.2-2' }} pts
           </div>
           <div *ngIf="duelState.status === 'COMPLETED' && duelState.teamA.finalStepSummaries?.length" class="duel-step-breakdown">
             <div *ngFor="let st of duelState.teamA.finalStepSummaries" class="duel-step-row">
-              <span>Étape {{ st.stepIndex }} • {{ st.action }}</span>
+              <span>Step {{ st.stepIndex }} • {{ st.action }}</span>
               <span [class.pos]="st.stepPnl >= 0" [class.neg]="st.stepPnl < 0">{{ st.stepPnl >= 0 ? '+' : '' }}{{ st.stepPnl | number:'1.2-2' }} €</span>
             </div>
           </div>
@@ -205,24 +205,24 @@
 
         <div class="duel-team-result-box" [class.winner]="duelState.winnerTeam === 'TEAM_B'">
           <div class="duel-tr-head">
-            <strong style="color: #ffffff;">Équipe B <span *ngIf="myDuelTeamCode === 'B'" style="color: #f59e0b; font-size: 0.78rem;">(VOUS)</span></strong>
+            <strong style="color: #ffffff;">Team B <span *ngIf="myDuelTeamCode === 'B'" style="color: #f59e0b; font-size: 0.78rem;">(YOU)</span></strong>
             <span class="duel-tr-score">{{ (duelState.teamB.duelAdjustedScore ?? duelState.teamB.baseScore) !== null && (duelState.teamB.duelAdjustedScore ?? duelState.teamB.baseScore) !== undefined ? ((duelState.teamB.duelAdjustedScore ?? duelState.teamB.baseScore) | number:'1.2-2') + '/100' : duelState.teamB.roomStatus }}</span>
           </div>
           <div class="duel-tr-meta">
-            <span>Capital : {{ duelState.teamB.teamCapital | number:'1.2-2' }} €</span>
-            <span>Étape {{ duelState.teamB.currentStep }}/{{ duelState.teamB.totalSteps }}</span>
+            <span>Capital: {{ duelState.teamB.teamCapital | number:'1.2-2' }} €</span>
+            <span>Step {{ duelState.teamB.currentStep }}/{{ duelState.teamB.totalSteps }}</span>
           </div>
           <div *ngIf="duelState.status === 'COMPLETED'" class="duel-tr-submetrics">
-            <span>Discipline : {{ duelState.teamB.disciplineScore | number:'1.0-1' }}%</span>
-            <span>Risque : {{ duelState.teamB.riskManagementScore | number:'1.0-1' }}%</span>
-            <span>PnL : {{ (duelState.teamB.profitLoss ?? 0) >= 0 ? '+' : '' }}{{ duelState.teamB.profitLoss | number:'1.2-2' }} €</span>
+            <span>Discipline: {{ duelState.teamB.disciplineScore | number:'1.0-1' }}%</span>
+            <span>Risk: {{ duelState.teamB.riskManagementScore | number:'1.0-1' }}%</span>
+            <span>PnL: {{ (duelState.teamB.profitLoss ?? 0) >= 0 ? '+' : '' }}{{ duelState.teamB.profitLoss | number:'1.2-2' }} €</span>
           </div>
           <div *ngIf="duelState.teamB.passivityPenalty && duelState.teamB.passivityPenalty < 0" class="duel-penalty-tag">
-            Pénalité passivité : {{ duelState.teamB.passivityPenalty | number:'1.2-2' }} pts
+            Passivity penalty: {{ duelState.teamB.passivityPenalty | number:'1.2-2' }} pts
           </div>
           <div *ngIf="duelState.status === 'COMPLETED' && duelState.teamB.finalStepSummaries?.length" class="duel-step-breakdown">
             <div *ngFor="let st of duelState.teamB.finalStepSummaries" class="duel-step-row">
-              <span>Étape {{ st.stepIndex }} • {{ st.action }}</span>
+              <span>Step {{ st.stepIndex }} • {{ st.action }}</span>
               <span [class.pos]="st.stepPnl >= 0" [class.neg]="st.stepPnl < 0">{{ st.stepPnl >= 0 ? '+' : '' }}{{ st.stepPnl | number:'1.2-2' }} €</span>
             </div>
           </div>
@@ -233,24 +233,24 @@
     <div class="gaming-metrics-grid">
       <div class="metric-card">
         <div class="mc-head">
-          <span>Discipline &amp; Règles (40%)</span>
+          <span>Discipline &amp; Rules (40%)</span>
           <strong>{{ score.disciplineScore | number:'1.0-1' }}%</strong>
         </div>
         <div class="mc-track">
           <div class="mc-bar bar-silver" [style.width.%]="score.disciplineScore"></div>
         </div>
-        <small class="mc-sub">Respect des seuils &amp; absence d'ordres émotionnels</small>
+        <small class="mc-sub">Thresholds respected &amp; no emotional orders</small>
       </div>
 
       <div class="metric-card">
         <div class="mc-head">
-          <span>Gestion du Risque (30%)</span>
+          <span>Risk Management (30%)</span>
           <strong>{{ score.riskManagementScore | number:'1.0-1' }}%</strong>
         </div>
         <div class="mc-track">
           <div class="mc-bar bar-green" [style.width.%]="score.riskManagementScore"></div>
         </div>
-        <small class="mc-sub">Stop-Loss systématique &amp; maîtrise de l'exposition</small>
+        <small class="mc-sub">Systematic Stop-Loss &amp; controlled exposure</small>
       </div>
 
       <div class="metric-card">
@@ -261,16 +261,16 @@
         <div class="mc-track">
           <div class="mc-bar bar-amber" [style.width.%]="score.pnlScore"></div>
         </div>
-        <small class="mc-sub">Rendement simulé sur les étapes franchies</small>
+        <small class="mc-sub">Simulated return over the completed steps</small>
       </div>
 
       <div class="metric-card capital-card">
         <div class="mc-head">
-          <span>Capital Final Équipe</span>
+          <span>Team Final Capital</span>
           <strong class="capital-number">{{ roomState.teamCapital | number:'1.2-2' }} €</strong>
         </div>
         <div class="capital-diff" [class.pos]="(roomState.teamCapital || initialCapitalValue) >= initialCapitalValue" [class.neg]="(roomState.teamCapital || initialCapitalValue) < initialCapitalValue">
-          <span>Variation nette :</span>
+          <span>Net change:</span>
           <strong>{{ (roomState.teamCapital || initialCapitalValue) >= initialCapitalValue ? '+' : '' }}{{ ((roomState.teamCapital || initialCapitalValue) - initialCapitalValue) | number:'1.2-2' }} €</strong>
         </div>
       </div>
@@ -282,11 +282,11 @@
           <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
             <polyline points="20 6 9 17 4 12"></polyline>
           </svg>
-          <span>Points forts observés</span>
+          <span>Strengths observed</span>
         </h4>
         <ul>
           <li *ngFor="let g of score.whatWentWell">{{ g }}</li>
-          <li *ngIf="score.whatWentWell.length === 0">Coordination et communication continue entre Trader et Risk Manager.</li>
+          <li *ngIf="score.whatWentWell.length === 0">Continuous coordination and communication between the Trader and the Risk Manager.</li>
         </ul>
       </div>
 
@@ -295,33 +295,33 @@
           <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
             <circle cx="12" cy="12" r="10"></circle><line x1="12" y1="8" x2="12" y2="12"></line><line x1="12" y1="16" x2="12.01" y2="16"></line>
           </svg>
-          <span>Compétences à renforcer</span>
+          <span>Skills to strengthen</span>
         </h4>
         <ul>
           <li *ngFor="let m of score.mistakesMade">{{ m }}</li>
           <li *ngFor="let h of score.howToImprove">{{ h }}</li>
-          <li *ngIf="score.mistakesMade.length === 0 && score.howToImprove.length === 0">Chaque étape vous aide à affiner vos réflexes d'équipe.</li>
+          <li *ngIf="score.mistakesMade.length === 0 && score.howToImprove.length === 0">Every step helps you sharpen your team reflexes.</li>
         </ul>
       </div>
     </div>
 
     <div class="post-coach-reco-card">
       <div class="pcr-content">
-        <span class="pcr-badge">COACH IA TRADEX &bull; PARCOURS RECOMMANDÉ</span>
+        <span class="pcr-badge">COACH IA TRADEX &bull; RECOMMENDED PATH</span>
         <h4>{{ postMissionCoachAdvice.headline }}</h4>
         <p>{{ postMissionCoachAdvice.reason }}</p>
       </div>
       <button type="button" class="btn-practice-reco" (click)="practiceRecommendedScenario()">
-        <span>Pratiquer en Solo : {{ postMissionCoachAdvice.targetScenarioLabel }}</span>
+        <span>Practise Solo: {{ postMissionCoachAdvice.targetScenarioLabel }}</span>
         <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><line x1="5" y1="12" x2="19" y2="12"></line><polyline points="12 5 19 12 12 19"></polyline></svg>
       </button>
     </div>
 
     <div class="final-decisions-recap" *ngIf="roomState.decisionHistory.length > 0">
-      <h4>Historique interactif des étapes &amp; Replays</h4>
+      <h4>Interactive Step History &amp; Replays</h4>
       <div class="recap-row" *ngFor="let h of roomState.decisionHistory">
         <div>
-          <strong>Étape {{ h.stepIndex }} — {{ getActionLabel(h.action) }}</strong>
+          <strong>Step {{ h.stepIndex }} — {{ getActionLabel(h.action) }}</strong>
           <small>{{ h.label }}</small>
         </div>
         <div class="recap-right">
@@ -330,7 +330,7 @@
           </span>
           <button type="button" class="btn-mini-replay" *ngIf="h.replaySnapshot" (click)="openReplay(h.replaySnapshot)">
             <svg viewBox="0 0 24 24" width="11" height="11" fill="currentColor" aria-hidden="true"><polygon points="5 3 19 12 5 21 5 3"></polygon></svg>
-            <span>Replay animé</span>
+            <span>Animated replay</span>
           </button>
         </div>
       </div>
@@ -352,10 +352,10 @@
         <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
           <polyline points="23 4 23 10 17 10"></polyline><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"></path>
         </svg>
-        <span>Rejouer une mission</span>
+        <span>Replay a mission</span>
       </button>
       <button type="button" class="btn-leave-results" (click)="leaveRoom()">
-        <span>Retour au lobby CO-OP</span>
+        <span>Back to the CO-OP lobby</span>
       </button>
     </div>
   </section>
@@ -367,19 +367,19 @@
     <!-- BANDEAU SCOREBOARD COMPACT DUEL 2v2 (CONFIDENTIEL : SANS ORDRES NI SL/TP ADVERSES) -->
     <div *ngIf="isDuelMode && duelState" class="duel-live-scoreboard">
       <div class="duel-sb-team" [class.is-mine]="myDuelTeamCode === 'A'">
-        <span class="duel-sb-name">Équipe A <span *ngIf="myDuelTeamCode === 'A'">(VOUS)</span></span>
+        <span class="duel-sb-name">Team A <span *ngIf="myDuelTeamCode === 'A'">(YOU)</span></span>
         <span class="duel-sb-cap">{{ duelState.teamA.teamCapital | number:'1.2-2' }} €</span>
-        <span class="duel-sb-step">Étape {{ duelState.teamA.currentStep }}/{{ duelState.teamA.totalSteps }}</span>
-        <span class="duel-sb-pos" [class.open]="duelState.teamA.hasOpenPosition">{{ duelState.teamA.hasOpenPosition ? 'Position ouverte' : 'Plat' }}</span>
+        <span class="duel-sb-step">Step {{ duelState.teamA.currentStep }}/{{ duelState.teamA.totalSteps }}</span>
+        <span class="duel-sb-pos" [class.open]="duelState.teamA.hasOpenPosition">{{ duelState.teamA.hasOpenPosition ? 'Open position' : 'Flat' }}</span>
       </div>
       <div class="duel-sb-center">
-        VS • Tick #{{ duelState.duelTickIndex }} • Ordres adverses confidentiels
+        VS • Tick #{{ duelState.duelTickIndex }} • Opponent orders confidential
       </div>
       <div class="duel-sb-team right" [class.is-mine]="myDuelTeamCode === 'B'">
-        <span class="duel-sb-name">Équipe B <span *ngIf="myDuelTeamCode === 'B'">(VOUS)</span></span>
+        <span class="duel-sb-name">Team B <span *ngIf="myDuelTeamCode === 'B'">(YOU)</span></span>
         <span class="duel-sb-cap">{{ duelState.teamB.teamCapital | number:'1.2-2' }} €</span>
-        <span class="duel-sb-step">Étape {{ duelState.teamB.currentStep }}/{{ duelState.teamB.totalSteps }}</span>
-        <span class="duel-sb-pos" [class.open]="duelState.teamB.hasOpenPosition">{{ duelState.teamB.hasOpenPosition ? 'Position ouverte' : 'Plat' }}</span>
+        <span class="duel-sb-step">Step {{ duelState.teamB.currentStep }}/{{ duelState.teamB.totalSteps }}</span>
+        <span class="duel-sb-pos" [class.open]="duelState.teamB.hasOpenPosition">{{ duelState.teamB.hasOpenPosition ? 'Open position' : 'Flat' }}</span>
       </div>
     </div>
 
@@ -392,7 +392,7 @@
             <line x1="12" y1="9" x2="12" y2="13"></line>
             <line x1="12" y1="17" x2="12.01" y2="17"></line>
           </svg>
-          <span>Étape {{ roomState.currentStep }}</span>
+          <span>Step {{ roomState.currentStep }}</span>
         </span>
         <p class="alert-text" [title]="roomState.currentStepSituation">{{ compactMissionAlert }}</p>
       </div>
@@ -404,7 +404,7 @@
           [class.active]="briefingExpanded"
           [attr.aria-expanded]="briefingExpanded"
           (click)="briefingExpanded = !briefingExpanded">
-          <span>{{ briefingExpanded ? 'Masquer briefing' : 'Voir le briefing complet' }}</span>
+          <span>{{ briefingExpanded ? 'Hide briefing' : 'View the full briefing' }}</span>
         </button>
 
         <button
@@ -413,7 +413,7 @@
           (click)="speakCoachMessage()"
           [disabled]="!coachMessage || coachLoading"
           [class.playing]="isVoicePlaying"
-          title="Écouter l'analyse du Coach IA">
+          title="Listen to the Coach IA analysis">
           <span class="sound-wave-bars compact" *ngIf="isVoicePlaying" aria-hidden="true">
             <span class="wave-bar"></span>
             <span class="wave-bar"></span>
@@ -427,7 +427,7 @@
             <rect x="6" y="4" width="4" height="16"></rect>
             <rect x="14" y="4" width="4" height="16"></rect>
           </svg>
-          <span>{{ isVoicePlaying ? 'Stop Coach' : 'Écouter le Coach' }}</span>
+          <span>{{ isVoicePlaying ? 'Stop Coach' : 'Listen to the Coach' }}</span>
         </button>
 
         <button
@@ -441,16 +441,16 @@
     </div>
 
     <!-- BRIEFING COMPLET CONTEXTUEL (UNIQUEMENT QUAND DEMANDÉ) -->
-    <div *ngIf="briefingExpanded" class="briefing-drawer" role="region" aria-label="Briefing complet de l'étape">
+    <div *ngIf="briefingExpanded" class="briefing-drawer" role="region" aria-label="Full step briefing">
       <div class="bd-head">
-        <span>BRIEFING &bull; {{ roomState.missionName }} &bull; ÉTAPE {{ roomState.currentStep }}/{{ roomState.totalSteps }}</span>
-        <button type="button" class="bd-close" (click)="briefingExpanded = false" aria-label="Fermer le briefing">&times;</button>
+        <span>BRIEFING &bull; {{ roomState.missionName }} &bull; STEP {{ roomState.currentStep }}/{{ roomState.totalSteps }}</span>
+        <button type="button" class="bd-close" (click)="briefingExpanded = false" aria-label="Close the briefing">&times;</button>
       </div>
       <p class="bd-text">{{ roomState.currentStepSituation }}</p>
-      <p class="bd-role-obj"><strong>Objectif ({{ getRoleLabel(myRole || 'TRADER') }}) :</strong> {{ roleMissionObjective }}</p>
+      <p class="bd-role-obj"><strong>Objective ({{ getRoleLabel(myRole || 'TRADER') }}):</strong> {{ roleMissionObjective }}</p>
       <div class="bd-squad-notes" *ngIf="isSquadMode && (roomState.analystBrief || roomState.strategistPlan)">
-        <span *ngIf="roomState.analystBrief as ab">Analyste ({{ ab.authorPseudo }}) : {{ ab.marketSignal }} — {{ ab.recommendedBias }}</span>
-        <span *ngIf="roomState.strategistPlan as sp">Stratège ({{ sp.authorPseudo }}) : Max {{ sp.maxExposurePercent }}% &bull; {{ sp.stopLossRequired ? 'Stop-Loss exigé' : 'Stop-Loss libre' }}</span>
+        <span *ngIf="roomState.analystBrief as ab">Analyst ({{ ab.authorPseudo }}): {{ ab.marketSignal }} — {{ ab.recommendedBias }}</span>
+        <span *ngIf="roomState.strategistPlan as sp">Strategist ({{ sp.authorPseudo }}): Max {{ sp.maxExposurePercent }}% &bull; {{ sp.stopLossRequired ? 'Stop-Loss required' : 'Stop-Loss optional' }}</span>
       </div>
     </div>
 
@@ -458,8 +458,8 @@
     <div *ngIf="activeDebrief as fb" class="game-feedback-banner gaming-glow-banner" [class.win]="fb.ruleMet" [class.loss]="!fb.ruleMet">
       <div class="gfb-left">
         <div class="gfb-tag">
-          <span class="gfb-badge">{{ fb.ruleMet ? 'DÉCISION VALIDÉE' : 'VIGILANCE RISQUE' }}</span>
-          <span class="gfb-step">Étape {{ fb.stepIndex }}</span>
+          <span class="gfb-badge">{{ fb.ruleMet ? 'DECISION APPROVED' : 'RISK ALERT' }}</span>
+          <span class="gfb-step">Step {{ fb.stepIndex }}</span>
         </div>
         <h4 class="gfb-verdict">{{ fb.verdictMessage }}</h4>
         <p class="gfb-coach">{{ fb.coachExplanation }}</p>
@@ -470,7 +470,7 @@
           <strong>{{ fb.stepPnl >= 0 ? '+' : '' }}{{ fb.stepPnl | number:'1.2-2' }} €</strong>
         </div>
         <button type="button" class="gfb-btn-next-gaming" (click)="dismissDebrief()">
-          <span>Continuer</span>
+          <span>Continue</span>
           <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><line x1="5" y1="12" x2="19" y2="12"></line><polyline points="12 5 19 12 12 19"></polyline></svg>
         </button>
       </div>
@@ -481,7 +481,7 @@
     <!-- ======================================================== -->
     <main class="workspace-grid">
       <!-- COLONNE GAUCHE (~70%) : GRAPHIQUE IMMÉDIATEMENT EN HAUT + OUTILS DISCRETS -->
-      <section class="workspace-left" aria-label="Graphique de marché et outils">
+      <section class="workspace-left" aria-label="Market chart and tools">
         <div class="chart-stage">
           <app-trading-chart
             [asset]="roomState.asset || 'EUR/USD'"
@@ -523,46 +523,46 @@
 
         <div *ngIf="remediationActivity" class="inline-panel-wrap">
           <div class="remediation-bar">
-            <span>Atelier de remédiation ciblé (facultatif)</span>
-            <button type="button" (click)="remediationActivity = null">Fermer</button>
+            <span>Targeted remediation workshop (optional)</span>
+            <button type="button" (click)="remediationActivity = null">Close</button>
           </div>
           <app-visual-quiz-activity [activity]="remediationActivity" mode="PRACTICE"></app-visual-quiz-activity>
         </div>
 
         <!-- BARRE D'OUTILS SECONDAIRES COMPACTE (FERMÉE PAR DÉFAUT) -->
         <div class="secondary-tools-bar">
-          <div class="stb-tabs" role="tablist" aria-label="Outils secondaires">
+          <div class="stb-tabs" role="tablist" aria-label="Secondary tools">
             <button type="button" [class.active]="activeToolTab === 'orderbook'" (click)="toggleBottomTool('orderbook')">
-              Carnet d'ordres
+              Order book
             </button>
             <button type="button" [class.active]="activeToolTab === 'minilesson'" (click)="toggleBottomTool('minilesson')">
-              Fiche Mémo
+              Cheat Sheet
             </button>
             <button type="button" [class.active]="activeToolTab === 'challenge'" (click)="toggleBottomTool('challenge')">
-              Défi Visuel
+              Visual Challenge
             </button>
             <button type="button" [class.active]="activeToolTab === 'history'" (click)="toggleBottomTool('history')" *ngIf="roomState.decisionHistory.length > 0">
-              Journal ({{ roomState.decisionHistory.length }})
+              Log ({{ roomState.decisionHistory.length }})
             </button>
           </div>
           <button type="button" class="stb-collapse" *ngIf="activeToolTab !== 'none'" (click)="activeToolTab = 'none'">
-            Réduire
+            Collapse
           </button>
         </div>
 
         <div *ngIf="activeToolTab !== 'none'" class="secondary-tool-drawer">
           <div *ngIf="activeToolTab === 'orderbook'" class="dom-card-gaming">
-            <div class="card-title">Profondeur du carnet ({{ roomState.asset }})</div>
+            <div class="card-title">Order book depth ({{ roomState.asset }})</div>
             <div class="dom-grid">
               <div class="dom-side bids">
-                <div class="dom-head">ACHATS (BID)</div>
+                <div class="dom-head">BUYS (BID)</div>
                 <div class="dom-row" *ngFor="let b of orderBookBids">
                   <span>{{ b.price.toFixed(4) }}</span>
                   <span>{{ b.volume }} lots</span>
                 </div>
               </div>
               <div class="dom-side asks">
-                <div class="dom-head">VENTES (ASK)</div>
+                <div class="dom-head">SELLS (ASK)</div>
                 <div class="dom-row" *ngFor="let a of orderBookAsks">
                   <span>{{ a.price.toFixed(4) }}</span>
                   <span>{{ a.volume }} lots</span>
@@ -585,7 +585,7 @@
 
           <div *ngIf="activeToolTab === 'history'" class="history-drawer-list">
             <div class="hist-row-gaming" *ngFor="let h of roomState.decisionHistory">
-              <span class="hr-step">Étape {{ h.stepIndex }}</span>
+              <span class="hr-step">Step {{ h.stepIndex }}</span>
               <span class="hr-action">{{ getActionLabel(h.action) }}</span>
               <div class="hist-row-end">
                 <strong [class.pos]="h.stepPnl >= 0" [class.neg]="h.stepPnl < 0">
@@ -603,17 +603,17 @@
       <!-- ======================================================== -->
       <!-- ZONE 4 — PANNEAU LATÉRAL INTELLIGENT (~30%)              -->
       <!-- ======================================================== -->
-      <aside class="workspace-right" aria-label="Action, Coach IA et Chat CO-OP">
+      <aside class="workspace-right" aria-label="Action, Coach IA and CO-OP Chat">
         <!-- ONGLETS LÉGERS -->
-        <div class="side-tabs-bar" role="tablist" aria-label="Panneau latéral">
+        <div class="side-tabs-bar" role="tablist" aria-label="Side panel">
           <button
             type="button"
             role="tab"
             [attr.aria-selected]="activeSideTab === 'action'"
             [class.active]="activeSideTab === 'action'"
             (click)="setSideTab('action')">
-            <span>Équipe / Action</span>
-            <span class="tab-turn-dot" *ngIf="isMyTurn" title="Votre action est attendue"></span>
+            <span>Team / Action</span>
+            <span class="tab-turn-dot" *ngIf="isMyTurn" title="Your action is needed"></span>
           </button>
 
           <button
@@ -643,31 +643,31 @@
         <div *ngIf="activeSideTab === 'action'" class="side-pane-body">
           <!-- ESCOUADE 4J : SYNTHÈSE FLOOR COMPACTE -->
           <div *ngIf="isSquadMode && (roomState.analystBrief || roomState.strategistPlan || roomState.pendingDecision?.strategistStatus)" class="floor-intel-strip">
-            <div class="fi-header">FLUX FLOOR (4 RÔLES)</div>
+            <div class="fi-header">FLOOR FLOW (4 ROLES)</div>
             <div class="fi-card" *ngIf="roomState.analystBrief as ab">
-              <span class="fi-tag gold">Analyste &bull; {{ ab.authorPseudo }}</span>
+              <span class="fi-tag gold">Analyst &bull; {{ ab.authorPseudo }}</span>
               <p><strong>{{ ab.marketSignal }}</strong> — {{ ab.recommendedBias }}</p>
               <small *ngIf="ab.note">{{ ab.note }}</small>
             </div>
             <div class="fi-card" *ngIf="roomState.strategistPlan as sp">
-              <span class="fi-tag silver">Stratège &bull; {{ sp.authorPseudo }}</span>
-              <p>Max : <strong>{{ sp.maxExposurePercent }}%</strong> &bull; {{ sp.stopLossRequired ? 'Stop-Loss exigé' : 'Stop-Loss libre' }}</p>
+              <span class="fi-tag silver">Strategist &bull; {{ sp.authorPseudo }}</span>
+              <p>Max: <strong>{{ sp.maxExposurePercent }}%</strong> &bull; {{ sp.stopLossRequired ? 'Stop-Loss required' : 'Stop-Loss optional' }}</p>
               <small *ngIf="sp.strategyNote">{{ sp.strategyNote }}</small>
             </div>
             <div class="fi-card" *ngIf="roomState.pendingDecision?.strategistStatus && roomState.pendingDecision?.strategistStatus !== 'PENDING'">
               <span class="fi-tag" [class.emerald]="roomState.pendingDecision?.strategistStatus === 'ENDORSED'" [class.amber]="roomState.pendingDecision?.strategistStatus !== 'ENDORSED'">
-                Avis Stratège : {{ roomState.pendingDecision?.strategistStatus === 'ENDORSED' ? 'Appuyé' : 'Point d\'attention' }}
+                Strategist view: {{ roomState.pendingDecision?.strategistStatus === 'ENDORSED' ? 'Endorsed' : 'Point of attention' }}
               </span>
               <small *ngIf="roomState.pendingDecision?.strategistComment">« {{ roomState.pendingDecision?.strategistComment }} »</small>
             </div>
           </div>
 
-          <!-- POSITION OUVERTE : SURVEILLANCE TEMPS RÉEL (LOT 2) -->
+          <!-- OPEN POSITION : SURVEILLANCE TEMPS RÉEL (LOT 2) -->
           <div *ngIf="hasOpenPosition && roomState.activePosition as ap" class="live-position-card" aria-live="polite">
             <div class="lp-head">
               <span class="lp-badge">
                 <span class="lp-pulse"></span>
-                POSITION OUVERTE
+                OPEN POSITION
               </span>
               <span class="lp-ticks">Tick {{ roomState.stepTickCount || 0 }}/{{ roomState.maxTicksPerStep || 15 }}</span>
             </div>
@@ -679,28 +679,28 @@
 
             <div class="lp-metrics">
               <div class="lp-row">
-                <span>Prix d'entrée :</span>
+                <span>Entry price:</span>
                 <strong>{{ ap.entryPrice | number:'1.2-5' }}</strong>
               </div>
               <div class="lp-row">
-                <span>Cours actuel :</span>
+                <span>Current price:</span>
                 <strong>{{ ap.currentPrice | number:'1.2-5' }}</strong>
               </div>
               <div class="lp-row">
-                <span>PnL latent :</span>
+                <span>Unrealised PnL:</span>
                 <strong [class.pos]="(ap.unrealizedPnlEur || 0) >= 0" [class.neg]="(ap.unrealizedPnlEur || 0) < 0">
                   {{ (ap.unrealizedPnlEur || 0) >= 0 ? '+' : '' }}{{ (ap.unrealizedPnlEur || 0) | number:'1.2-2' }} €
                 </strong>
               </div>
               <div class="lp-row">
-                <span>Stop-Loss :</span>
+                <span>Stop-Loss:</span>
                 <strong [class.sl-ok]="!!ap.stopLossPrice" [class.sl-ko]="!ap.stopLossPrice">
-                  {{ ap.stopLossPrice != null ? (ap.stopLossPrice | number:'1.2-5') : 'Aucun SL' }}
+                  {{ ap.stopLossPrice != null ? (ap.stopLossPrice | number:'1.2-5') : 'No SL' }}
                 </strong>
               </div>
               <div class="lp-row">
-                <span>Take-Profit :</span>
-                <strong>{{ ap.takeProfitPrice != null ? (ap.takeProfitPrice | number:'1.2-5') : 'Non défini' }}</strong>
+                <span>Take-Profit:</span>
+                <strong>{{ ap.takeProfitPrice != null ? (ap.takeProfitPrice | number:'1.2-5') : 'Not set' }}</strong>
               </div>
             </div>
 
@@ -710,7 +710,7 @@
               class="btn-close-market"
               (click)="closeActivePosition()"
               [disabled]="loading">
-              {{ loading ? 'Clôture...' : 'Clôturer au marché maintenant' }}
+              {{ loading ? 'Closing...' : 'Close at market now' }}
             </button>
           </div>
 
@@ -718,29 +718,29 @@
           <div *ngIf="isTrader && !hasOpenPosition" class="role-panel-gaming">
             <div class="role-header-gaming">
               <span class="role-dot white"></span>
-              <span>TRADER &bull; DÉCISION</span>
-              <span class="role-status-tag" [class.my-turn]="isMyTurn">{{ isMyTurn ? 'À vous' : 'En attente' }}</span>
+              <span>TRADER &bull; DECISION</span>
+              <span class="role-status-tag" [class.my-turn]="isMyTurn">{{ isMyTurn ? 'Your turn' : 'Waiting' }}</span>
             </div>
 
             <div *ngIf="roomState.pendingDecision?.status === 'REJECTED'" class="rejection-notice-gaming">
-              <strong>Renvoyée par le Risk Manager :</strong>
+              <strong>Returned by the Risk Manager:</strong>
               <p>{{ roomState.pendingDecision?.rejectionReason }}</p>
             </div>
 
             <div *ngIf="expiredReasonNotice && !roomState.pendingDecision" class="rejection-notice-gaming expired">
-              <strong>Proposition expirée (évolution du marché) :</strong>
+              <strong>Proposal expired (market moved):</strong>
               <p>{{ expiredReasonNotice }}</p>
             </div>
 
             <div *ngIf="!roomState.pendingDecision || roomState.pendingDecision.status === 'REJECTED'" class="decision-form-gaming">
-              <div class="strategy-mode-switch" role="tablist" aria-label="Mode de décision Trader">
+              <div class="strategy-mode-switch" role="tablist" aria-label="Trader decision mode">
                 <button
                   type="button"
                   role="tab"
                   [attr.aria-selected]="strategyMode === 'free'"
                   [class.active]="strategyMode === 'free'"
                   (click)="strategyMode = 'free'">
-                  Stratégie libre
+                  Free strategy
                 </button>
                 <button
                   *ngIf="!isDuelMode"
@@ -749,34 +749,34 @@
                   [attr.aria-selected]="strategyMode === 'guided'"
                   [class.active]="strategyMode === 'guided'"
                   (click)="strategyMode = 'guided'">
-                  Choix guidés
+                  Guided choices
                 </button>
                 <span *ngIf="isDuelMode" style="font-size: 0.74rem; color: #fcd34d; align-self: center; padding: 0 8px;">
-                  Duel classé : stratégie libre obligatoire
+                  Ranked Duel: free strategy required
                 </span>
               </div>
 
               <!-- MODE LOT 1 : CONSTRUCTEUR DE STRATÉGIE LIBRE -->
               <div *ngIf="strategyMode === 'free'" class="free-strategy-builder">
-                <div class="free-action-grid" role="group" aria-label="Direction de trading">
+                <div class="free-action-grid" role="group" aria-label="Trading direction">
                   <button type="button" class="fa-btn buy" [class.active]="freeAction === 'BUY_PERCENT'" (click)="setFreeAction('BUY_PERCENT')">
-                    Acheter
+                    Buy
                   </button>
                   <button type="button" class="fa-btn short" [class.active]="freeAction === 'SHORT_PERCENT'" (click)="setFreeAction('SHORT_PERCENT')">
-                    Vendre (Short)
+                    Sell (Short)
                   </button>
                   <button type="button" class="fa-btn hold" [class.active]="freeAction === 'HOLD'" (click)="setFreeAction('HOLD')">
-                    Attendre
+                    Wait
                   </button>
                   <button type="button" class="fa-btn close" [class.active]="freeAction === 'SELL_ALL'" (click)="setFreeAction('SELL_ALL')">
-                    Clôturer
+                    Close
                   </button>
                 </div>
 
                 <ng-container *ngIf="freeAction === 'BUY_PERCENT' || freeAction === 'SHORT_PERCENT'">
                   <div class="free-field-block">
                     <div class="ff-head">
-                      <label for="coop-free-cap">Exposition au capital</label>
+                      <label for="coop-free-cap">Capital exposure</label>
                       <span class="ff-meta">
                         {{ freeStrategyPreview.positionUnits | number:'1.0-2' }} {{ freeStrategyPreview.unitLabel }}
                       </span>
@@ -798,8 +798,8 @@
                     <div class="free-field-block">
                       <div class="ff-head">
                         <label for="coop-free-sl">Stop-Loss</label>
-                        <button type="button" class="btn-chart-pick" [class.active]="pricePickerTarget === 'SL'" (click)="togglePricePicker('SL')" title="Cliquer sur le graphique pour placer le Stop-Loss">
-                          {{ pricePickerTarget === 'SL' ? 'Cliquer...' : 'Graphique' }}
+                        <button type="button" class="btn-chart-pick" [class.active]="pricePickerTarget === 'SL'" (click)="togglePricePicker('SL')" title="Click on the chart to place the Stop-Loss">
+                          {{ pricePickerTarget === 'SL' ? 'Click...' : 'Chart' }}
                         </button>
                       </div>
                       <input
@@ -808,14 +808,14 @@
                         step="any"
                         [(ngModel)]="freeStopLossPrice"
                         class="text-input-gaming num-input"
-                        [placeholder]="freeAction === 'BUY_PERCENT' ? 'Sous l\'entrée' : 'Sur l\'entrée'" />
+                        [placeholder]="freeAction === 'BUY_PERCENT' ? 'Below entry' : 'Above entry'" />
                     </div>
 
                     <div class="free-field-block">
                       <div class="ff-head">
                         <label for="coop-free-tp">Take-Profit</label>
-                        <button type="button" class="btn-chart-pick" [class.active]="pricePickerTarget === 'TP'" (click)="togglePricePicker('TP')" title="Cliquer sur le graphique pour placer le Take-Profit">
-                          {{ pricePickerTarget === 'TP' ? 'Cliquer...' : 'Graphique' }}
+                        <button type="button" class="btn-chart-pick" [class.active]="pricePickerTarget === 'TP'" (click)="togglePricePicker('TP')" title="Click on the chart to place the Take-Profit">
+                          {{ pricePickerTarget === 'TP' ? 'Click...' : 'Chart' }}
                         </button>
                       </div>
                       <input
@@ -824,32 +824,32 @@
                         step="any"
                         [(ngModel)]="freeTakeProfitPrice"
                         class="text-input-gaming num-input"
-                        [placeholder]="freeAction === 'BUY_PERCENT' ? 'Sur l\'entrée' : 'Sous l\'entrée'" />
+                        [placeholder]="freeAction === 'BUY_PERCENT' ? 'Above entry' : 'Below entry'" />
                     </div>
                   </div>
 
                   <div class="risk-preview-box">
                     <div class="rp-row">
-                      <span>Capital engagé</span>
+                      <span>Capital committed</span>
                       <strong>{{ freeCapitalPercent }}% ({{ freeStrategyPreview.exposedEur | number:'1.0-0' }} €)</strong>
                     </div>
                     <div class="rp-row">
-                      <span>Capital risqué (SL)</span>
+                      <span>Capital at risk (SL)</span>
                       <strong [class.sl-ok]="freeStrategyPreview.potentialLossEur !== null" [class.sl-ko]="freeStrategyPreview.potentialLossEur === null">
                         <ng-container *ngIf="freeStrategyPreview.potentialLossEur !== null; else noSlPrev">
                           -{{ freeStrategyPreview.potentialLossEur | number:'1.2-2' }} € ({{ freeStrategyPreview.riskPercentOfCapital | number:'1.2-2' }}%)
                         </ng-container>
-                        <ng-template #noSlPrev>Sans SL</ng-template>
+                        <ng-template #noSlPrev>No SL</ng-template>
                       </strong>
                     </div>
                     <div class="rp-row">
-                      <span>Gain cible (TP)</span>
+                      <span>Target gain (TP)</span>
                       <strong class="tp-val">
-                        {{ freeStrategyPreview.potentialGainEur !== null ? ('+' + (freeStrategyPreview.potentialGainEur | number:'1.2-2') + ' €') : 'Optionnel' }}
+                        {{ freeStrategyPreview.potentialGainEur !== null ? ('+' + (freeStrategyPreview.potentialGainEur | number:'1.2-2') + ' €') : 'Optional' }}
                       </strong>
                     </div>
                     <div class="rp-row">
-                      <span>Ratio Risk / Reward</span>
+                      <span>Risk / Reward ratio</span>
                       <strong>
                         {{ freeStrategyPreview.riskRewardRatio !== null ? ('1 : ' + (freeStrategyPreview.riskRewardRatio | number:'1.2-2')) : '—' }}
                       </strong>
@@ -865,16 +865,16 @@
                   </div>
 
                   <p class="lot1-scope-note">
-                    Suivi live Lot 2 : la position reste ouverte sous ticks serveur jusqu'au SL, TP, clôture manuelle ou fin d'étape (15 ticks).
+                    Live tracking (Batch 2): the position stays open on server ticks until the SL, the TP, a manual close or the end of the step (15 ticks).
                   </p>
                 </ng-container>
 
                 <div *ngIf="freeAction === 'HOLD' || freeAction === 'SELL_ALL'" class="free-non-dir-note">
                   <ng-container *ngIf="freeAction === 'HOLD'">
-                    Position neutre : aucun capital exposé et aucun Stop-Loss requis.
+                    Neutral position: no capital exposed and no Stop-Loss required.
                   </ng-container>
                   <ng-container *ngIf="freeAction === 'SELL_ALL'">
-                    Clôture / protection de position : aucun Stop-Loss ou Take-Profit additionnel requis.
+                    Closing / protecting a position: no additional Stop-Loss or Take-Profit required.
                   </ng-container>
                 </div>
               </div>
@@ -893,7 +893,7 @@
                   <div class="ch-top">
                     <span class="ch-action-badge">{{ getActionLabel(ch.action) }}</span>
                     <span class="ch-risk-pill" *ngIf="ch.action !== 'HOLD'">
-                      {{ ch.capitalPercent }}% &bull; {{ ch.stopLoss ? 'SL actif' : 'Sans SL' }}
+                      {{ ch.capitalPercent }}% &bull; {{ ch.stopLoss ? 'SL active' : 'No SL' }}
                     </span>
                   </div>
                   <p class="ch-desc">{{ ch.label }}</p>
@@ -904,7 +904,7 @@
                 type="text"
                 [(ngModel)]="proposedRationale"
                 class="text-input-gaming"
-                placeholder="Justification pour le Risk Manager..."
+                placeholder="Rationale for the Risk Manager..."
                 maxlength="220" />
 
               <button
@@ -913,7 +913,7 @@
                 (click)="proposeDecision()"
                 [disabled]="loading || !canSubmitTraderDecision">
                 <span *ngIf="loading" class="btn-spinner"></span>
-                <span>{{ loading ? 'Transmission...' : 'Soumettre au Risk Manager' }}</span>
+                <span>{{ loading ? 'Sending...' : 'Submit to the Risk Manager' }}</span>
                 <svg *ngIf="!loading" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><line x1="5" y1="12" x2="19" y2="12"></line><polyline points="12 5 19 12 12 19"></polyline></svg>
               </button>
             </div>
@@ -921,7 +921,7 @@
             <div *ngIf="roomState.pendingDecision && roomState.pendingDecision.status === 'PROPOSED'" class="compact-wait-card">
               <span class="pulse-ring"></span>
               <div>
-                <strong>Proposition envoyée au Risk Manager</strong>
+                <strong>Proposal sent to the Risk Manager</strong>
                 <small>{{ getActionLabel(roomState.pendingDecision.action) }} — {{ roomState.pendingDecision.label }}</small>
               </div>
             </div>
@@ -931,23 +931,23 @@
           <div *ngIf="isRiskManager && !hasOpenPosition" class="role-panel-gaming">
             <div class="role-header-gaming">
               <span class="role-dot green"></span>
-              <span>RISK MANAGER &bull; CONTRÔLE</span>
-              <span class="role-status-tag" [class.my-turn]="isMyTurn">{{ isMyTurn ? 'À valider' : 'Veille' }}</span>
+              <span>RISK MANAGER &bull; CONTROL</span>
+              <span class="role-status-tag" [class.my-turn]="isMyTurn">{{ isMyTurn ? 'To approve' : 'Standby' }}</span>
             </div>
 
             <!-- ÉTAT D'ATTENTE COMPACT QUAND AUCUNE PROPOSITION -->
             <div *ngIf="!roomState.pendingDecision || roomState.pendingDecision.status !== 'PROPOSED'" class="compact-wait-card">
               <span class="pulse-ring"></span>
               <div>
-                <strong>En attente d'une proposition du Trader</strong>
-                <small>Surveillez le graphique et préparez le contrôle Stop-Loss / exposition.</small>
+                <strong>Waiting for a proposal from the Trader</strong>
+                <small>Watch the chart and get ready to check the Stop-Loss / exposure.</small>
               </div>
             </div>
 
             <!-- PROPOSITION REÇUE -->
             <div *ngIf="roomState.pendingDecision && roomState.pendingDecision.status === 'PROPOSED'" class="proposal-review-gaming">
               <div class="pr-title-bar">
-                <span>De <strong>{{ roomState.pendingDecision.proposedByPseudo }}</strong></span>
+                <span>From <strong>{{ roomState.pendingDecision.proposedByPseudo }}</strong></span>
                 <span class="pr-tag">{{ getActionLabel(roomState.pendingDecision.action) }}</span>
               </div>
 
@@ -955,58 +955,58 @@
 
               <div class="pr-risk-checklist">
                 <div class="pr-check-item">
-                  <span>Prix de référence :</span>
+                  <span>Reference price:</span>
                   <strong>{{ (roomState.pendingDecision.referencePrice ?? roomState.currentPrice) | number:'1.2-5' }}</strong>
                 </div>
 
                 <ng-container *ngIf="roomState.pendingDecision.action !== 'HOLD' && roomState.pendingDecision.action !== 'SELL_ALL'">
                   <div class="pr-check-item" *ngIf="roomState.pendingDecision.positionUnits">
-                    <span>Taille de position :</span>
+                    <span>Position size:</span>
                     <strong>{{ roomState.pendingDecision.positionUnits | number:'1.0-2' }} {{ roomState.pendingDecision.unitLabel || '' }}</strong>
                   </div>
 
                   <div class="pr-check-item">
-                    <span>Capital exposé :</span>
+                    <span>Capital exposed:</span>
                     <strong>
                       {{ roomState.pendingDecision.capitalPercent }}% ({{ (roomState.pendingDecision.exposedCapitalEur ?? estimatedExposureEur(roomState.pendingDecision.capitalPercent)) | number:'1.2-2' }} €)
                     </strong>
                   </div>
 
                   <div class="pr-check-item">
-                    <span>Stop-Loss :</span>
+                    <span>Stop-Loss:</span>
                     <strong [class.sl-ok]="roomState.pendingDecision.stopLoss" [class.sl-ko]="!roomState.pendingDecision.stopLoss">
                       <ng-container *ngIf="roomState.pendingDecision.stopLossPrice != null; else legacySlBadge">
                         {{ roomState.pendingDecision.stopLossPrice | number:'1.2-5' }}
                       </ng-container>
                       <ng-template #legacySlBadge>
-                        {{ roomState.pendingDecision.stopLoss ? 'Stop-Loss INCLUS' : 'AUCUN STOP-LOSS' }}
+                        {{ roomState.pendingDecision.stopLoss ? 'Stop-Loss INCLUDED' : 'NO STOP-LOSS' }}
                       </ng-template>
                     </strong>
                   </div>
 
                   <div class="pr-check-item">
-                    <span>Take-Profit :</span>
+                    <span>Take-Profit:</span>
                     <strong>
-                      {{ roomState.pendingDecision.takeProfitPrice != null ? (roomState.pendingDecision.takeProfitPrice | number:'1.2-5') : 'Non défini' }}
+                      {{ roomState.pendingDecision.takeProfitPrice != null ? (roomState.pendingDecision.takeProfitPrice | number:'1.2-5') : 'Not set' }}
                     </strong>
                   </div>
 
                   <div class="pr-check-item">
-                    <span>Perte théorique (SL) :</span>
+                    <span>Theoretical loss (SL):</span>
                     <strong [class.sl-ko]="roomState.pendingDecision.potentialLossEur == null || roomState.pendingDecision.potentialLossEur > 0">
-                      {{ roomState.pendingDecision.potentialLossEur != null ? ('-' + (roomState.pendingDecision.potentialLossEur | number:'1.2-2') + ' €') : 'Illimitée (sans SL)' }}
+                      {{ roomState.pendingDecision.potentialLossEur != null ? ('-' + (roomState.pendingDecision.potentialLossEur | number:'1.2-2') + ' €') : 'Unlimited (no SL)' }}
                     </strong>
                   </div>
 
                   <div class="pr-check-item">
-                    <span>Capital risqué (SL) :</span>
+                    <span>Capital at risk (SL):</span>
                     <strong [class.sl-ok]="roomState.pendingDecision.riskPercentOfCapital != null && roomState.pendingDecision.riskPercentOfCapital <= 2" [class.sl-ko]="roomState.pendingDecision.riskPercentOfCapital == null || roomState.pendingDecision.riskPercentOfCapital > 2">
-                      {{ roomState.pendingDecision.riskPercentOfCapital != null ? ((roomState.pendingDecision.riskPercentOfCapital | number:'1.2-2') + '%') : 'Non borné' }}
+                      {{ roomState.pendingDecision.riskPercentOfCapital != null ? ((roomState.pendingDecision.riskPercentOfCapital | number:'1.2-2') + '%') : 'Unbounded' }}
                     </strong>
                   </div>
 
                   <div class="pr-check-item">
-                    <span>Ratio Risk/Reward :</span>
+                    <span>Risk/Reward ratio:</span>
                     <strong>
                       {{ roomState.pendingDecision.riskRewardRatio != null ? ('1 : ' + (roomState.pendingDecision.riskRewardRatio | number:'1.2-2')) : '—' }}
                     </strong>
@@ -1014,8 +1014,8 @@
                 </ng-container>
 
                 <div class="pr-check-item">
-                  <span>Drawdown équipe :</span>
-                  <strong>{{ (roomState.currentDrawdownPercent || 0) | number:'1.1-1' }}% actuel</strong>
+                  <span>Team drawdown:</span>
+                  <strong>{{ (roomState.currentDrawdownPercent || 0) | number:'1.1-1' }}% current</strong>
                 </div>
 
                 <div class="pr-currency-note" *ngIf="roomState.pendingDecision.currencyNote">
@@ -1023,26 +1023,26 @@
                 </div>
 
                 <div class="pr-rationale" *ngIf="roomState.pendingDecision.rationale">
-                  <span>Note Trader :</span>
+                  <span>Trader note:</span>
                   <em>« {{ roomState.pendingDecision.rationale }} »</em>
                 </div>
               </div>
 
               <div class="pr-violations-box" *ngIf="roomState.pendingDecision.riskViolations?.length">
-                <div class="prv-title">Violations du plan de risque</div>
+                <div class="prv-title">Risk plan violations</div>
                 <div class="prv-item" *ngFor="let v of roomState.pendingDecision.riskViolations">{{ v }}</div>
               </div>
 
               <div class="rm-actions-row">
                 <button type="button" class="btn-approve-gaming" (click)="approveDecision()" [disabled]="loading">
                   <span *ngIf="loading" class="btn-spinner"></span>
-                  <span>{{ loading ? 'Exécution...' : 'Approuver & Exécuter' }}</span>
+                  <span>{{ loading ? 'Executing...' : 'Approve & Execute' }}</span>
                 </button>
-                <button type="button" class="btn-correct-gaming" (click)="requestDecisionCorrection()" [disabled]="loading" title="Demander au Trader d'ajuster SL/TP ou exposition">
-                  <span>Corriger</span>
+                <button type="button" class="btn-correct-gaming" (click)="requestDecisionCorrection()" [disabled]="loading" title="Ask the Trader to adjust the SL/TP or exposure">
+                  <span>Request changes</span>
                 </button>
                 <button type="button" class="btn-reject-gaming" (click)="showRejectForm = !showRejectForm" [disabled]="loading">
-                  <span>Refuser</span>
+                  <span>Reject</span>
                 </button>
               </div>
 
@@ -1051,10 +1051,10 @@
                   type="text"
                   [(ngModel)]="rejectionReason"
                   class="text-input-gaming"
-                  placeholder="Motif du renvoi (ex : Stop-Loss requis)..."
+                  placeholder="Reason for returning it (e.g. Stop-Loss required)..."
                   maxlength="220" />
                 <button type="button" class="btn-confirm-reject" (click)="rejectDecision()" [disabled]="loading">
-                  Confirmer le refus
+                  Confirm rejection
                 </button>
               </div>
             </div>
@@ -1064,36 +1064,36 @@
           <div *ngIf="isAnalyst" class="role-panel-gaming">
             <div class="role-header-gaming">
               <span class="role-dot gold"></span>
-              <span>ANALYSTE MARCHÉ &bull; 4J</span>
+              <span>MARKET ANALYST &bull; 4P</span>
             </div>
 
             <div class="floor-form-group">
-              <label>Signal dominant détecté</label>
+              <label>Dominant signal detected</label>
               <select [(ngModel)]="analystSignal" class="text-input-gaming">
-                <option value="REJET RÉSISTANCE / VOLATILITÉ">Rejet résistance / Pic de volatilité</option>
-                <option value="BREAKOUT CONFIRMÉ PAR VOLUME">Cassure confirmée avec volume</option>
-                <option value="REBOND SUR SUPPORT CLÉ">Rebond technique sur support clé</option>
-                <option value="ZONE D'INCERTITUDE / ATTENTE">Marché indécis — attente recommandée</option>
+                <option value="RESISTANCE REJECTION / VOLATILITY">Resistance rejection / Volatility spike</option>
+                <option value="BREAKOUT CONFIRMED BY VOLUME">Breakout confirmed by volume</option>
+                <option value="BOUNCE OFF KEY SUPPORT">Technical bounce off key support</option>
+                <option value="UNCERTAINTY ZONE / WAIT">Indecisive market — waiting recommended</option>
               </select>
             </div>
 
             <div class="floor-form-group">
-              <label>Biais tactique recommandé</label>
+              <label>Recommended tactical bias</label>
               <select [(ngModel)]="analystBias" class="text-input-gaming">
-                <option value="PRUDENCE / PROTECTION">Prudence / Protection du capital</option>
-                <option value="ACHAT CONTRÔLÉ + STOP-LOSS">Achat contrôlé avec Stop-Loss</option>
-                <option value="VENTE / COUVERTURE">Vente / Couverture baissière</option>
-                <option value="ATTENTE CONFIRMATION">Attente de confirmation claire</option>
+                <option value="CAUTION / PROTECTION">Caution / Capital protection</option>
+                <option value="CONTROLLED BUY + STOP-LOSS">Controlled buy with Stop-Loss</option>
+                <option value="SELL / HEDGE">Sell / Bearish hedge</option>
+                <option value="WAIT FOR CONFIRMATION">Wait for clear confirmation</option>
               </select>
             </div>
 
             <div class="floor-form-group">
-              <label>Note d'analyse pour l'équipe</label>
-              <input type="text" [(ngModel)]="analystNote" class="text-input-gaming" placeholder="Ex: Spread élargi, éviter taille > 15%..." maxlength="200" />
+              <label>Analysis note for the team</label>
+              <input type="text" [(ngModel)]="analystNote" class="text-input-gaming" placeholder="E.g. Wider spread, avoid size > 15%..." maxlength="200" />
             </div>
 
             <button type="button" class="btn-floor-submit gold" (click)="submitAnalystBrief()" [disabled]="loading">
-              {{ loading ? 'Publication...' : 'Diffuser mon Brief Analyste' }}
+              {{ loading ? 'Publishing...' : 'Share my Analyst Brief' }}
             </button>
           </div>
 
@@ -1101,34 +1101,34 @@
           <div *ngIf="isStrategist" class="role-panel-gaming">
             <div class="role-header-gaming">
               <span class="role-dot silver"></span>
-              <span>STRATÈGE EXPOSITION &bull; 4J</span>
+              <span>EXPOSURE STRATEGIST &bull; 4P</span>
             </div>
 
             <div class="floor-form-group">
-              <label>Exposition maximale conseillée : <strong>{{ strategistMaxExposure }}%</strong></label>
+              <label>Recommended maximum exposure: <strong>{{ strategistMaxExposure }}%</strong></label>
               <input type="range" min="5" max="40" step="5" [(ngModel)]="strategistMaxExposure" class="floor-range-input" />
             </div>
 
             <label class="floor-checkbox-row">
               <input type="checkbox" [(ngModel)]="strategistStopLossRequired" />
-              <span>Exiger un Stop-Loss strict sur cette étape</span>
+              <span>Require a strict Stop-Loss for this step</span>
             </label>
 
             <div class="floor-form-group">
-              <input type="text" [(ngModel)]="strategistNote" class="text-input-gaming" placeholder="Directive stratégique pour le Trader..." maxlength="200" />
+              <input type="text" [(ngModel)]="strategistNote" class="text-input-gaming" placeholder="Strategic directive for the Trader..." maxlength="200" />
             </div>
 
             <button type="button" class="btn-floor-submit silver" (click)="submitStrategistPlan()" [disabled]="loading">
-              {{ loading ? 'Mise à jour...' : 'Publier le Plan Stratégique' }}
+              {{ loading ? 'Updating...' : 'Publish the Strategic Plan' }}
             </button>
 
             <div *ngIf="roomState.pendingDecision && roomState.pendingDecision.status === 'PROPOSED'" class="strategist-endorse-box">
-              <div class="se-head">Ordre proposé par {{ roomState.pendingDecision.proposedByPseudo }}</div>
-              <p class="se-label">{{ getActionLabel(roomState.pendingDecision.action) }} ({{ roomState.pendingDecision.capitalPercent }}% &bull; {{ roomState.pendingDecision.stopLoss ? 'Avec SL' : 'Sans SL' }})</p>
-              <input type="text" [(ngModel)]="strategistEndorseComment" class="text-input-gaming" placeholder="Avis pour le Risk Manager..." maxlength="180" />
+              <div class="se-head">Order proposed by {{ roomState.pendingDecision.proposedByPseudo }}</div>
+              <p class="se-label">{{ getActionLabel(roomState.pendingDecision.action) }} ({{ roomState.pendingDecision.capitalPercent }}% &bull; {{ roomState.pendingDecision.stopLoss ? 'With SL' : 'No SL' }})</p>
+              <input type="text" [(ngModel)]="strategistEndorseComment" class="text-input-gaming" placeholder="Note for the Risk Manager..." maxlength="180" />
               <div class="se-actions">
-                <button type="button" class="btn-se-approve" (click)="endorsePendingDecision(true)" [disabled]="loading">Appuyer</button>
-                <button type="button" class="btn-se-concern" (click)="endorsePendingDecision(false)" [disabled]="loading">Signaler un risque</button>
+                <button type="button" class="btn-se-approve" (click)="endorsePendingDecision(true)" [disabled]="loading">Endorse</button>
+                <button type="button" class="btn-se-concern" (click)="endorsePendingDecision(false)" [disabled]="loading">Flag a risk</button>
               </div>
             </div>
           </div>
@@ -1139,7 +1139,7 @@
           <div class="coach-pane-head">
             <div class="cp-title">
               <span class="cp-badge">COACH IA TRADEX</span>
-              <span class="cp-mode">{{ coachLoading ? 'Analyse en cours...' : 'Conseil tactique' }}</span>
+              <span class="cp-mode">{{ coachLoading ? 'Analysing...' : 'Tactical advice' }}</span>
             </div>
             <div class="cp-actions">
               <button
@@ -1155,15 +1155,15 @@
                 <svg *ngIf="isVoicePlaying" viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
                   <rect x="6" y="4" width="4" height="16"></rect><rect x="14" y="4" width="4" height="16"></rect>
                 </svg>
-                <span>{{ isVoicePlaying ? 'Stop' : 'Écouter' }}</span>
+                <span>{{ isVoicePlaying ? 'Stop' : 'Listen' }}</span>
               </button>
-              <button type="button" class="btn-mini-hint" (click)="requestCoachHint()" [disabled]="coachLoading">Indice</button>
+              <button type="button" class="btn-mini-hint" (click)="requestCoachHint()" [disabled]="coachLoading">Hint</button>
             </div>
           </div>
 
           <div class="coach-pane-message">
-            <p *ngIf="!coachLoading">{{ coachMessage || 'Analyse tactique prête.' }}</p>
-            <p *ngIf="coachLoading" class="coach-loading">Formulation du conseil en cours...</p>
+            <p *ngIf="!coachLoading">{{ coachMessage || 'Tactical analysis ready.' }}</p>
+            <p *ngIf="coachLoading" class="coach-loading">Preparing advice...</p>
           </div>
 
           <div class="coach-input-row">
@@ -1171,13 +1171,13 @@
               type="text"
               [(ngModel)]="coachQuestion"
               (keydown.enter)="askCoach()"
-              placeholder="Poser une question au Coach..."
+              placeholder="Ask the Coach a question..."
               class="coach-input-gaming" />
-            <button type="button" class="btn-ask-gaming" (click)="askCoach()" [disabled]="coachLoading || !coachQuestion.trim()">Envoyer</button>
+            <button type="button" class="btn-ask-gaming" (click)="askCoach()" [disabled]="coachLoading || !coachQuestion.trim()">Send</button>
           </div>
 
           <button type="button" class="btn-back-to-mission" (click)="setSideTab('action')">
-            ← Revenir à mon panneau {{ getRoleShortLabel(myRole || 'TRADER') }}
+            ← Back to my panel {{ getRoleShortLabel(myRole || 'TRADER') }}
           </button>
         </div>
 
@@ -1186,15 +1186,15 @@
           <div class="chat-pane-head">
             <div class="chat-head-left">
               <span class="chat-title">Chat CO-OP</span>
-              <span class="chat-subtitle">Discussion directe d'équipe</span>
+              <span class="chat-subtitle">Direct team chat</span>
             </div>
-            <span class="chat-pill" [class.offline]="!wsConnected">{{ wsConnected ? 'Direct' : 'Connexion...' }}</span>
+            <span class="chat-pill" [class.offline]="!wsConnected">{{ wsConnected ? 'Live' : 'Connecting...' }}</span>
           </div>
 
           <div class="game-chat-messages coop-game-chat-messages">
             <div *ngIf="studentChatMessages.length === 0" class="chat-empty-guided">
-              <p class="ceg-title">Aucun message d'équipe pour le moment</p>
-              <p class="ceg-sub">Envoyez un message rapide en 1 clic ou écrivez ci-dessous :</p>
+              <p class="ceg-title">No team messages yet</p>
+              <p class="ceg-sub">Send a quick message in 1 click or write below:</p>
               <div class="quick-chat-chips">
                 <button
                   type="button"
@@ -1215,7 +1215,7 @@
               </div>
               <div class="chat-bubble-body">
                 <div class="chat-msg-meta">
-                  <span class="msg-sender">{{ msg.senderUserId === currentUserId ? 'Vous' : msg.senderPseudo }}</span>
+                  <span class="msg-sender">{{ msg.senderUserId === currentUserId ? 'You' : msg.senderPseudo }}</span>
                   <span class="chat-role-tag" *ngIf="getPlayerRoleShort(msg.senderUserId)">{{ getPlayerRoleShort(msg.senderUserId) }}</span>
                   <span class="msg-time">{{ formatTime(msg.sentAt) }}</span>
                 </div>
@@ -1227,8 +1227,8 @@
           <!-- JOURNAL D'ACTIVITÉ SYSTÈME (REPLIABLE, LISIBLE EN FRANÇAIS) -->
           <div *ngIf="systemChatMessages.length > 0" class="system-events-toggle">
             <button type="button" class="sys-toggle-btn" (click)="showSystemEvents = !showSystemEvents">
-              <span>Activité de la salle ({{ systemChatMessages.length }})</span>
-              <span>{{ showSystemEvents ? 'Masquer' : 'Afficher' }}</span>
+              <span>Room activity ({{ systemChatMessages.length }})</span>
+              <span>{{ showSystemEvents ? 'Hide' : 'Show' }}</span>
             </button>
             <div *ngIf="showSystemEvents" class="sys-events-list">
               <div class="sys-evt-row" *ngFor="let sm of systemChatMessages">
@@ -1247,13 +1247,13 @@
               class="chat-input-gaming"
               maxlength="300" />
             <button type="button" class="btn-send-gaming" (click)="sendChat()" [disabled]="!chatInput.trim()">
-              Envoyer
+              Send
             </button>
           </div>
         </div>
 
         <!-- DOCK D'ACTION PERSISTANT (GARANTIT QUE L'ACTION RESTE ACCESSIBLE MÊME SUR COACH / CHAT) -->
-        <div *ngIf="activeSideTab !== 'action'" class="pinned-role-dock" aria-label="Action rapide toujours accessible">
+        <div *ngIf="activeSideTab !== 'action'" class="pinned-role-dock" aria-label="Quick action always available">
           <!-- Position ouverte surveillée (visible quel que soit l'onglet ouvert) -->
           <div *ngIf="hasOpenPosition && roomState.activePosition as ap" class="pinned-live-pos">
             <div class="prd-label">
@@ -1263,7 +1263,7 @@
               </strong>
             </div>
             <button *ngIf="canCloseActivePosition" type="button" class="btn-close-market compact" (click)="closeActivePosition()" [disabled]="loading">
-              Clôturer au marché
+              Close at market
             </button>
           </div>
 
@@ -1271,8 +1271,8 @@
           <ng-container *ngIf="isTrader && !hasOpenPosition">
             <div *ngIf="!roomState.pendingDecision || roomState.pendingDecision.status === 'REJECTED'" class="pinned-trader-bar">
               <div class="prd-label">
-                <span>ACTION TRADER IMMÉDIATE</span>
-                <button type="button" class="btn-inline-action" (click)="setSideTab('action')">Paramètres →</button>
+                <span>IMMEDIATE TRADER ACTION</span>
+                <button type="button" class="btn-inline-action" (click)="setSideTab('action')">Settings →</button>
               </div>
               <div *ngIf="strategyMode === 'free'" class="prd-free-summary">
                 <span>{{ getActionLabel(freeAction) }}</span>
@@ -1280,9 +1280,9 @@
                   {{ freeCapitalPercent }}% &bull; SL {{ freeStopLossPrice ?? '—' }} &bull; TP {{ freeTakeProfitPrice ?? '—' }}
                 </span>
               </div>
-              <select *ngIf="strategyMode === 'guided'" [(ngModel)]="selectedChoiceId" class="text-input-gaming compact-select" aria-label="Choix de décision Trader">
+              <select *ngIf="strategyMode === 'guided'" [(ngModel)]="selectedChoiceId" class="text-input-gaming compact-select" aria-label="Trader decision choices">
                 <option *ngFor="let ch of roomState.availableChoices" [value]="ch.choiceId">
-                  {{ getActionLabel(ch.action) }} ({{ ch.action === 'HOLD' ? 'Attente' : ch.capitalPercent + '% • ' + (ch.stopLoss ? 'Avec SL' : 'Sans SL') }})
+                  {{ getActionLabel(ch.action) }} ({{ ch.action === 'HOLD' ? 'Wait' : ch.capitalPercent + '% • ' + (ch.stopLoss ? 'With SL' : 'No SL') }})
                 </option>
               </select>
               <div class="prd-submit-row">
@@ -1290,16 +1290,16 @@
                   type="text"
                   [(ngModel)]="proposedRationale"
                   class="text-input-gaming"
-                  placeholder="Justification rapide..."
+                  placeholder="Quick justification..."
                   maxlength="160" />
                 <button type="button" class="btn-propose-gaming compact" (click)="proposeDecision()" [disabled]="loading || !canSubmitTraderDecision">
-                  {{ loading ? '...' : 'Soumettre' }}
+                  {{ loading ? '...' : 'Submit' }}
                 </button>
               </div>
             </div>
 
             <div *ngIf="roomState.pendingDecision && roomState.pendingDecision.status === 'PROPOSED'" class="pinned-wait-line">
-              <span>Proposition envoyée ({{ getActionLabel(roomState.pendingDecision.action) }}) — en attente Risk Manager</span>
+              <span>Proposal sent ({{ getActionLabel(roomState.pendingDecision.action) }}) — waiting for the Risk Manager</span>
             </div>
           </ng-container>
 
@@ -1308,48 +1308,48 @@
             <div *ngIf="roomState.pendingDecision && roomState.pendingDecision.status === 'PROPOSED'" class="pinned-rm-bar">
               <div class="prd-label">
                 VALIDATION &bull; {{ getActionLabel(roomState.pendingDecision.action) }} ({{ roomState.pendingDecision.capitalPercent }}% &bull;
-                {{ roomState.pendingDecision.riskPercentOfCapital != null ? ('Risque ' + (roomState.pendingDecision.riskPercentOfCapital | number:'1.1-1') + '%') : (roomState.pendingDecision.stopLoss ? 'SL OK' : 'SANS SL') }})
+                {{ roomState.pendingDecision.riskPercentOfCapital != null ? ('Risk ' + (roomState.pendingDecision.riskPercentOfCapital | number:'1.1-1') + '%') : (roomState.pendingDecision.stopLoss ? 'SL OK' : 'NO SL') }})
               </div>
               <div class="rm-actions-row">
                 <button type="button" class="btn-approve-gaming" (click)="approveDecision()" [disabled]="loading">
-                  {{ loading ? '...' : 'Approuver' }}
+                  {{ loading ? '...' : 'Approve' }}
                 </button>
                 <button type="button" class="btn-correct-gaming" (click)="requestDecisionCorrection()" [disabled]="loading">
-                  Corriger
+                  Request changes
                 </button>
                 <button type="button" class="btn-reject-gaming" (click)="showRejectForm = !showRejectForm" [disabled]="loading">
-                  Refuser
+                  Reject
                 </button>
               </div>
               <div *ngIf="showRejectForm" class="reject-form-gaming">
-                <input type="text" [(ngModel)]="rejectionReason" class="text-input-gaming" placeholder="Motif du renvoi..." maxlength="220" />
-                <button type="button" class="btn-confirm-reject" (click)="rejectDecision()" [disabled]="loading">Confirmer</button>
+                <input type="text" [(ngModel)]="rejectionReason" class="text-input-gaming" placeholder="Reason for returning it..." maxlength="220" />
+                <button type="button" class="btn-confirm-reject" (click)="rejectDecision()" [disabled]="loading">Confirm</button>
               </div>
             </div>
 
             <div *ngIf="!roomState.pendingDecision || roomState.pendingDecision.status !== 'PROPOSED'" class="pinned-wait-line">
-              <span>Risk Manager : en attente d'une proposition du Trader</span>
+              <span>Risk Manager: waiting for a proposal from the Trader</span>
             </div>
           </ng-container>
 
           <!-- Stratège : avis immédiat si proposition en cours -->
           <ng-container *ngIf="isStrategist">
             <div *ngIf="roomState.pendingDecision && roomState.pendingDecision.status === 'PROPOSED'" class="pinned-rm-bar">
-              <div class="prd-label">AVIS STRATÈGE &bull; {{ getActionLabel(roomState.pendingDecision.action) }}</div>
+              <div class="prd-label">STRATEGIST VIEW &bull; {{ getActionLabel(roomState.pendingDecision.action) }}</div>
               <div class="se-actions">
-                <button type="button" class="btn-se-approve" (click)="endorsePendingDecision(true)" [disabled]="loading">Appuyer</button>
-                <button type="button" class="btn-se-concern" (click)="endorsePendingDecision(false)" [disabled]="loading">Signaler risque</button>
+                <button type="button" class="btn-se-approve" (click)="endorsePendingDecision(true)" [disabled]="loading">Endorse</button>
+                <button type="button" class="btn-se-concern" (click)="endorsePendingDecision(false)" [disabled]="loading">Flag risk</button>
               </div>
             </div>
             <div *ngIf="!roomState.pendingDecision || roomState.pendingDecision.status !== 'PROPOSED'" class="pinned-wait-line">
-              <button type="button" class="btn-inline-action" (click)="setSideTab('action')">Ouvrir mon Plan Stratège →</button>
+              <button type="button" class="btn-inline-action" (click)="setSideTab('action')">Open my Strategist Plan →</button>
             </div>
           </ng-container>
 
           <!-- Analyste -->
           <ng-container *ngIf="isAnalyst">
             <div class="pinned-wait-line">
-              <button type="button" class="btn-inline-action" (click)="setSideTab('action')">Publier / modifier mon Brief Analyste →</button>
+              <button type="button" class="btn-inline-action" (click)="setSideTab('action')">Publish / edit my Analyst Brief →</button>
             </div>
           </ng-container>
         </div>

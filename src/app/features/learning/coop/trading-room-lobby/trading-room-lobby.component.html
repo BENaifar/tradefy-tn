@@ -3,7 +3,7 @@
   <!-- BANDEAU INFORMATION SUR LES RÉCOMPENSES CO-OP -->
   <div style="margin-bottom: 16px; padding: 12px 16px; background: rgba(255, 255, 255, 0.03); border: 1px solid var(--border); border-radius: 8px; font-size: 0.85rem; color: var(--text-secondary); display: flex; align-items: center; gap: 10px;">
     <span style="font-size: 1.1rem;">ℹ️</span>
-    <span>Mode équipe : entraînement libre. Pas d'XP ni de validation de cours ici. Pour progresser et débloquer le certificat, joue en solo dans Simulateur &amp; Exercices.</span>
+    <span>Team mode: free practice. No XP or course validation here. To progress and unlock the certificate, play solo in Simulator &amp; Exercises.</span>
   </div>
 
   <!-- EN-TÊTE LOBBY GAMING -->
@@ -19,7 +19,7 @@
 
       <div class="header-right-actions">
         <button type="button" class="btn-solo-shortcut" (click)="soloRequested.emit()">
-          Passer en Entraînement Solo →
+          Switch to Solo Training →
         </button>
 
         <!-- CONTRÔLE SON GAMING -->
@@ -27,7 +27,7 @@
           type="button"
           class="btn-sound-toggle"
           (click)="soundService.toggleSound()"
-          [title]="soundService.isEnabled ? 'Désactiver les effets sonores' : 'Activer les effets sonores'">
+          [title]="soundService.isEnabled ? 'Disable sound effects' : 'Enable sound effects'">
           <svg *ngIf="soundService.isEnabled" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2">
             <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
             <path d="M19.07 4.93a10 10 0 0 1 0 14.14M15.54 8.46a5 5 0 0 1 0 7.07"></path>
@@ -44,28 +44,28 @@
 
     <div class="hero-badge">
       <span class="pulse-gem"></span>
-      <span>{{ selectedMode === 'SQUAD' ? 'ESCOUADE FLOOR 4 JOUEURS • TEMPS RÉEL' : (selectedMode === 'DUEL' ? 'DUEL COMPÉTITIF 2v2 • MARCHÉ PARTAGÉ' : 'MODE DUO 2 JOUEURS • TEMPS RÉEL') }}</span>
+      <span>{{ selectedMode === 'SQUAD' ? '4-PLAYER FLOOR SQUAD • REAL TIME' : (selectedMode === 'DUEL' ? 'COMPETITIVE 2v2 DUEL • SHARED MARKET' : '2-PLAYER DUO MODE • REAL TIME') }}</span>
     </div>
     <h1 class="hero-title">
-      {{ selectedMode === 'SQUAD' ? 'Quatre rôles. Un desk de trading. Une mission.' : (selectedMode === 'DUEL' ? 'Deux équipes. Même marché. Un seul vainqueur.' : 'Deux joueurs. Un capital. Une mission.') }}
+      {{ selectedMode === 'SQUAD' ? 'Four roles. One trading desk. One mission.' : (selectedMode === 'DUEL' ? 'Two teams. Same market. One winner.' : 'Two players. One capital. One mission.') }}
     </h1>
     <p class="hero-sub">
       {{ selectedMode === 'SQUAD'
-        ? 'Trader, Risk Manager, Analyste et Stratège coopèrent en direct sur un capital collectif sans aucun bot simulé.'
+        ? 'Trader, Risk Manager, Analyst and Strategist work together live on shared capital, with no simulated bots.'
         : (selectedMode === 'DUEL'
-          ? 'Équipe A (Trader + Risk Manager) affronte Équipe B (Trader + Risk Manager) sur une trajectoire PriceEngine partagée en Stratégie libre.'
-          : 'Prenez les commandes de la salle de marché Tradefy. Trader et Risk Manager coopèrent sur un carnet et un graphique en direct.') }}
+          ? 'Team A (Trader + Risk Manager) takes on Team B (Trader + Risk Manager) on a shared PriceEngine path in Free Strategy.'
+          : 'Take control of the Tradefy trading floor. The Trader and Risk Manager work together on a live order book and chart.') }}
     </p>
 
     <!-- SÉLECTEUR DUO (2J) vs ESCOUADE FLOOR (4J) vs DUEL (2v2) -->
-    <div class="mode-switcher-bar" role="tablist" aria-label="Format de session multijoueur">
+    <div class="mode-switcher-bar" role="tablist" aria-label="Multiplayer session format">
       <button
         type="button"
         role="tab"
         class="mode-switch-pill"
         [class.active]="selectedMode === 'DUO'"
         (click)="setRoomMode('DUO')">
-        <span class="ms-title">Mode Duo — 2 Joueurs</span>
+        <span class="ms-title">Duo Mode — 2 Players</span>
         <span class="ms-meta">Trader &amp; Risk Manager</span>
       </button>
       <button
@@ -74,8 +74,8 @@
         class="mode-switch-pill"
         [class.active]="selectedMode === 'SQUAD'"
         (click)="setRoomMode('SQUAD')">
-        <span class="ms-title">Escouade Floor — 4 Joueurs</span>
-        <span class="ms-meta">Trader, Risk Mgr, Analyste &amp; Stratège</span>
+        <span class="ms-title">Floor Squad — 4 Players</span>
+        <span class="ms-meta">Trader, Risk Mgr, Analyst &amp; Strategist</span>
       </button>
       <button
         type="button"
@@ -83,14 +83,14 @@
         class="mode-switch-pill"
         [class.active]="selectedMode === 'DUEL'"
         (click)="setRoomMode('DUEL')">
-        <span class="ms-title">Duel 2v2 — Compétition</span>
-        <span class="ms-meta">Équipe A (2J) vs Équipe B (2J)</span>
+        <span class="ms-title">Duel 2v2 — Competition</span>
+        <span class="ms-meta">Team A (2P) vs Team B (2P)</span>
       </button>
     </div>
   </div>
 
   <!-- NOTIFICATION D'INVITATION REÇUE (CONSENTEMENT JOUEUR B) -->
-  <div *ngIf="incomingInvitation" class="match-invite-banner gaming-glow-purple" role="alertdialog" aria-label="Invitation CO-OP reçue">
+  <div *ngIf="incomingInvitation" class="match-invite-banner gaming-glow-purple" role="alertdialog" aria-label="CO-OP invitation received">
     <div class="invite-icon-pulse">
       <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2">
         <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path>
@@ -100,16 +100,16 @@
       </svg>
     </div>
     <div class="invite-content">
-      <span class="invite-eyebrow">DÉFI MULTIJOUEUR ENTRANT • {{ incomingInvitation.remainingSeconds }}s RESTANTES</span>
-      <h4>{{ incomingInvitation.fromPseudo }} vous défie en binôme</h4>
-      <p>Mission ciblée : <strong>{{ incomingInvitation.missionName }}</strong></p>
+      <span class="invite-eyebrow">INCOMING MULTIPLAYER CHALLENGE • {{ incomingInvitation.remainingSeconds }}s LEFT</span>
+      <h4>{{ incomingInvitation.fromPseudo }} invites you to team up</h4>
+      <p>Target mission: <strong>{{ incomingInvitation.missionName }}</strong></p>
     </div>
     <div class="invite-actions">
       <button type="button" class="btn-accept-glow" (click)="acceptInvitation()" [disabled]="matchmakingLoading">
-        Rejoindre la mission
+        Join the mission
       </button>
       <button type="button" class="btn-ghost-gaming" (click)="declineInvitation()" [disabled]="matchmakingLoading">
-        Décliner
+        Decline
       </button>
     </div>
   </div>
@@ -119,12 +119,12 @@
     <div class="outgoing-left">
       <span class="spinner-radar"></span>
       <div>
-        <span class="invite-eyebrow">TRANSMISSION DU DÉFI • {{ outgoingInvitation.remainingSeconds }}s</span>
-        <p>En attente de la confirmation de <strong>{{ outgoingInvitation.toPseudo }}</strong> pour « {{ outgoingInvitation.missionName }} ».</p>
+        <span class="invite-eyebrow">SENDING INVITATION • {{ outgoingInvitation.remainingSeconds }}s</span>
+        <p>Waiting for <strong>{{ outgoingInvitation.toPseudo }}</strong> to confirm "{{ outgoingInvitation.missionName }}".</p>
       </div>
     </div>
     <button type="button" class="btn-ghost-gaming" (click)="cancelOutgoingInvitation()" [disabled]="matchmakingLoading">
-      Annuler l'invitation
+      Cancel the invitation
     </button>
   </div>
 
@@ -139,14 +139,14 @@
         <div class="mm-tag">
           <span class="dot-live" [class.on]="availablePlayersCount > 0"></span>
           <span *ngIf="availablePlayersCount > 0" style="color: #4ade80; font-weight: 700;">
-            {{ availablePlayersCount }} trader(s) disponible(s) pour jouer
+            {{ availablePlayersCount }} trader(s) available to play
           </span>
           <span *ngIf="availablePlayersCount === 0" style="color: var(--text-secondary);">
-            Radar en veille • 0 trader disponible
+            Radar on standby • 0 traders available
           </span>
         </div>
-        <h3>Recherche de Partenaire Immédiate</h3>
-        <p>Activez votre radar de disponibilité pour recevoir des propositions ou lancez un jumelage automatique par consentement.</p>
+        <h3>Instant Partner Search</h3>
+        <p>Turn on your availability radar to receive invitations, or start consent-based automatic matchmaking.</p>
       </div>
 
       <div class="mm-actions">
@@ -157,7 +157,7 @@
           (click)="toggleAvailability()"
           [disabled]="matchmakingLoading || !!outgoingInvitation">
           <span class="radar-ping" [class.on]="isAvailableForMatch"></span>
-          <span>{{ isAvailableForMatch ? 'Radar Actif (Visible)' : 'Activer mon Radar' }}</span>
+          <span>{{ isAvailableForMatch ? 'Radar On (Visible)' : 'Turn on my Radar' }}</span>
         </button>
 
         <button
@@ -169,7 +169,7 @@
             <polygon points="5 3 19 12 5 21 5 3"></polygon>
           </svg>
           <span *ngIf="matchmakingLoading" class="btn-spinner"></span>
-          <span>{{ matchmakingLoading ? 'Recherche...' : 'Trouver un partenaire' }}</span>
+          <span>{{ matchmakingLoading ? 'Searching...' : 'Find a partner' }}</span>
         </button>
       </div>
     </div>
@@ -179,19 +179,19 @@
   <div *ngIf="selectedMode === 'SQUAD'" class="squad-overview-card">
     <div class="squad-ov-head">
       <div>
-        <span class="squad-eyebrow">SALLE INSTITUTIONNELLE 4 JOUEURS RÉELS</span>
-        <h3>Distribution automatique des 4 rôles au chargement</h3>
-        <p>La mission démarre dès que les 4 traders sont connectés et cliquent « Je suis prêt ».</p>
+        <span class="squad-eyebrow">INSTITUTIONAL ROOM WITH 4 REAL PLAYERS</span>
+        <h3>The 4 roles are assigned automatically on load</h3>
+        <p>The mission starts as soon as all 4 traders are connected and click "I'm ready".</p>
       </div>
       <button type="button" class="btn-duo-play" (click)="view = 'create'">
-        Ouvrir une Escouade 4J →
+        Open a 4P Squad →
       </button>
     </div>
     <div class="squad-roles-strip">
-      <div class="sr-pill sr-trader"><strong>1. Trader</strong><span>Propose l'ordre</span></div>
-      <div class="sr-pill sr-rm"><strong>2. Risk Manager</strong><span>Valide ou refuse</span></div>
-      <div class="sr-pill sr-analyst"><strong>3. Analyste</strong><span>Signal &amp; Carnet live</span></div>
-      <div class="sr-pill sr-strategist"><strong>4. Stratège</strong><span>Plafond d'exposition &amp; appui</span></div>
+      <div class="sr-pill sr-trader"><strong>1. Trader</strong><span>Proposes the order</span></div>
+      <div class="sr-pill sr-rm"><strong>2. Risk Manager</strong><span>Approves or rejects</span></div>
+      <div class="sr-pill sr-analyst"><strong>3. Analyst</strong><span>Signal &amp; live order book</span></div>
+      <div class="sr-pill sr-strategist"><strong>4. Strategist</strong><span>Exposure cap &amp; endorsement</span></div>
     </div>
   </div>
 
@@ -199,19 +199,19 @@
   <div *ngIf="selectedMode === 'DUEL'" class="squad-overview-card">
     <div class="squad-ov-head">
       <div>
-        <span class="squad-eyebrow">DUEL COMPÉTITIF 2 CONTRE 2 • SANS CODE REQUIS</span>
-        <h3>Équipe A (Trader + RM) vs Équipe B (Trader + RM)</h3>
-        <p>Rejoignez directement un Duel ouvert en 1 clic (ou créez-en un automatiquement si aucun n'est en attente).</p>
+        <span class="squad-eyebrow">COMPETITIVE 2 VS 2 DUEL • NO CODE REQUIRED</span>
+        <h3>Team A (Trader + RM) vs Team B (Trader + RM)</h3>
+        <p>Join an open Duel in 1 click (or create one automatically if none is waiting).</p>
       </div>
       <button type="button" class="btn-duo-play" (click)="quickJoinOrCreateDuel()" [disabled]="loading">
-        {{ loading ? 'Recherche...' : (openDuels.length > 0 ? 'Rejoindre un Duel en 1 clic →' : 'Lancer un Duel public →') }}
+        {{ loading ? 'Searching...' : (openDuels.length > 0 ? 'Join a Duel in 1 click →' : 'Launch a public Duel →') }}
       </button>
     </div>
     <div class="squad-roles-strip">
-      <div class="sr-pill sr-trader"><strong>Équipe A (2J)</strong><span>1 Trader + 1 Risk Manager</span></div>
-      <div class="sr-pill sr-rm"><strong>Équipe B (2J)</strong><span>1 Trader + 1 Risk Manager</span></div>
-      <div class="sr-pill sr-analyst"><strong>Marché Commun</strong><span>Horloge serveur autoritaire</span></div>
-      <div class="sr-pill sr-strategist"><strong>Anti-Passivité</strong><span>Règle -15 pts si 0 trade directionnel</span></div>
+      <div class="sr-pill sr-trader"><strong>Team A (2P)</strong><span>1 Trader + 1 Risk Manager</span></div>
+      <div class="sr-pill sr-rm"><strong>Team B (2P)</strong><span>1 Trader + 1 Risk Manager</span></div>
+      <div class="sr-pill sr-analyst"><strong>Shared Market</strong><span>Authoritative server clock</span></div>
+      <div class="sr-pill sr-strategist"><strong>Anti-Passivity</strong><span>-15 pts rule if no directional trade</span></div>
     </div>
   </div>
 
@@ -219,20 +219,20 @@
   <div class="open-rooms-section">
     <div class="open-rooms-head">
       <div>
-        <span class="sub-label">SALLES OUVERTES EN DIRECT ({{ selectedMode === 'SQUAD' ? 'ESCOUADE 4J' : (selectedMode === 'DUEL' ? 'DUEL 2v2' : 'DUO 2J') }})</span>
-        <h3>{{ selectedMode === 'DUEL' ? 'Rejoindre un Duel 2v2 ouvert' : 'Rejoindre une équipe en attente' }}</h3>
+        <span class="sub-label">LIVE OPEN ROOMS ({{ selectedMode === 'SQUAD' ? '4P SQUAD' : (selectedMode === 'DUEL' ? 'DUEL 2v2' : '2P DUO') }})</span>
+        <h3>{{ selectedMode === 'DUEL' ? 'Join an open 2v2 Duel' : 'Join a waiting team' }}</h3>
       </div>
       <button type="button" class="btn-refresh-rooms" (click)="loadOpenRooms()" [disabled]="openRoomsLoading">
-        {{ openRoomsLoading ? 'Actualisation...' : '↻ Actualiser' }}
+        {{ openRoomsLoading ? 'Refreshing...' : '↻ Refresh' }}
       </button>
     </div>
 
     <div *ngIf="selectedMode !== 'DUEL' && openRooms.length === 0" class="open-rooms-empty">
-      <span>Aucune salle {{ selectedMode === 'SQUAD' ? 'Escouade 4J' : 'Duo 2J' }} en attente pour l'instant. Créez la vôtre ci-dessous ou entrez un code !</span>
+      <span>No {{ selectedMode === 'SQUAD' ? '4P Squad' : '2P Duo' }} room waiting right now. Create your own below or enter a code!</span>
     </div>
 
     <div *ngIf="selectedMode === 'DUEL' && openDuels.length === 0" class="open-rooms-empty">
-      <span>Aucun Duel 2v2 en attente pour l'instant. Créez un match ci-dessous et partagez son code aux 3 autres joueurs !</span>
+      <span>No 2v2 Duel waiting right now. Create a match below and share its code with the 3 other players!</span>
     </div>
 
     <div *ngIf="selectedMode !== 'DUEL' && openRooms.length > 0" class="open-rooms-grid">
@@ -241,17 +241,17 @@
           <span class="orc-mode-tag" [class.squad]="r.roomMode === 'SQUAD'">
             {{ r.roomMode === 'SQUAD' ? 'ESCOUADE 4J' : 'DUO 2J' }}
           </span>
-          <span class="orc-slots">{{ r.currentPlayers }}/{{ r.maxPlayers }} joueurs</span>
+          <span class="orc-slots">{{ r.currentPlayers }}/{{ r.maxPlayers }} players</span>
         </div>
         <h4>{{ r.missionName }}</h4>
         <div class="orc-meta">
-          <span>Hôte : <strong>{{ r.hostPseudo }}</strong></span>
-          <span>Rôle libre : <strong class="next-role">{{ getRoleLabel(r.nextAssignedRole) }}</strong></span>
+          <span>Host: <strong>{{ r.hostPseudo }}</strong></span>
+          <span>Open role: <strong class="next-role">{{ getRoleLabel(r.nextAssignedRole) }}</strong></span>
         </div>
         <div class="orc-footer">
           <span class="orc-code">{{ r.inviteCode }}</span>
           <button type="button" class="btn-join-open" (click)="joinOpenRoom(r.inviteCode)" [disabled]="loading">
-            Rejoindre →
+            Join →
           </button>
         </div>
       </div>
@@ -261,20 +261,20 @@
       <div *ngFor="let d of openDuels" class="open-room-card">
         <div class="orc-top">
           <span class="orc-mode-tag squad">DUEL 2v2</span>
-          <span class="orc-slots">{{ d.totalPlayers }}/{{ d.maxPlayers }} joueurs</span>
+          <span class="orc-slots">{{ d.totalPlayers }}/{{ d.maxPlayers }} players</span>
         </div>
         <h4>{{ d.missionName }}</h4>
         <div class="orc-meta">
-          <span>Équipe A : <strong>{{ d.teamACount }}/2</strong></span>
-          <span>Équipe B : <strong>{{ d.teamBCount }}/2</strong></span>
+          <span>Team A: <strong>{{ d.teamACount }}/2</strong></span>
+          <span>Team B: <strong>{{ d.teamBCount }}/2</strong></span>
         </div>
         <div class="orc-footer" style="gap: 6px; flex-wrap: wrap;">
           <span class="orc-code">{{ d.inviteCode }}</span>
           <button *ngIf="d.teamACount < 2" type="button" class="btn-join-open" (click)="joinOpenDuel(d.inviteCode, 'A')" [disabled]="loading">
-            Équipe A →
+            Team A →
           </button>
           <button *ngIf="d.teamBCount < 2" type="button" class="btn-join-open" (click)="joinOpenDuel(d.inviteCode, 'B')" [disabled]="loading">
-            Équipe B →
+            Team B →
           </button>
         </div>
       </div>
@@ -292,9 +292,9 @@
           <line x1="8" y1="12" x2="16" y2="12"></line>
         </svg>
       </div>
-      <h3>Créer une salle {{ selectedMode === 'SQUAD' ? 'Escouade (4J)' : 'Duo (2J)' }}</h3>
-      <p>Choisissez une mission du catalogue, générez un code à 6 lettres et rassemblez votre équipe.</p>
-      <span class="card-action-link">Configurer la mission →</span>
+      <h3>Create a {{ selectedMode === 'SQUAD' ? 'Squad (4P)' : 'Duo (2P)' }} room</h3>
+      <p>Choose a mission from the catalogue, generate a 6-letter code and gather your team.</p>
+      <span class="card-action-link">Set up the mission →</span>
     </div>
 
     <div class="coop-card gaming-card" (click)="view = 'join'" tabindex="0" (keydown.enter)="view = 'join'">
@@ -306,17 +306,17 @@
           <line x1="15" y1="12" x2="3" y2="12"></line>
         </svg>
       </div>
-      <h3>Rejoindre par code</h3>
-      <p>Entrez le code à 6 lettres partagé pour rejoindre un Duo ou une Escouade 4J.</p>
-      <span class="card-action-link">Entrer un code →</span>
+      <h3>Join with a code</h3>
+      <p>Enter the shared 6-letter code to join a Duo or a 4P Squad.</p>
+      <span class="card-action-link">Enter a code →</span>
     </div>
   </div>
 
   <!-- MISSIONS D'ÉQUIPE (ANCIENNEMENT CATALOGUE DES MISSIONS) -->
   <div class="missions-showcase">
     <div class="section-title-row">
-      <span class="sub-label">MISSIONS D'ÉQUIPE ({{ selectedMode === 'SQUAD' ? 'ESCOUADE 4J' : (selectedMode === 'DUEL' ? 'DUEL 2v2' : 'DUO 2J') }})</span>
-      <h3>Missions disponibles en temps réel</h3>
+      <span class="sub-label">TEAM MISSIONS ({{ selectedMode === 'SQUAD' ? '4P SQUAD' : (selectedMode === 'DUEL' ? 'DUEL 2v2' : '2P DUO') }})</span>
+      <h3>Missions available in real time</h3>
     </div>
 
     <div class="missions-grid">
@@ -328,9 +328,9 @@
         <h4 class="mgc-title">{{ sc.name }}</h4>
         <p class="mgc-desc">{{ sc.description }}</p>
         <div class="mgc-footer">
-          <span class="mgc-capital">Capital : <strong>{{ sc.capital }}</strong></span>
+          <span class="mgc-capital">Capital: <strong>{{ sc.capital }}</strong></span>
           <button type="button" class="mgc-select-btn" (click)="selectedScenario = sc.code; view = 'create'">
-            Lancer ({{ selectedMode === 'SQUAD' ? '4J' : (selectedMode === 'DUEL' ? '2v2' : '2J') }})
+            Launch ({{ selectedMode === 'SQUAD' ? '4P' : (selectedMode === 'DUEL' ? '2v2' : '2P') }})
           </button>
         </div>
       </div>
@@ -341,24 +341,24 @@
 <!-- VUE CRÉER UNE SALLE -->
 <div *ngIf="view === 'create'" class="coop-container gaming-create-view">
   <div class="coop-hero-header compact">
-    <button type="button" class="btn-back-gaming" (click)="view = 'menu'">← Retour au lobby</button>
+    <button type="button" class="btn-back-gaming" (click)="view = 'menu'">← Back to the lobby</button>
     <div class="hero-badge">
-      <span>NOUVELLE MISSION {{ selectedMode === 'SQUAD' ? 'ESCOUADE 4 JOUEURS' : (selectedMode === 'DUEL' ? 'DUEL 2v2 COMPÉTITIF' : 'DUO 2 JOUEURS') }}</span>
+      <span>NEW {{ selectedMode === 'SQUAD' ? '4-PLAYER SQUAD' : (selectedMode === 'DUEL' ? 'COMPETITIVE 2v2 DUEL' : '2-PLAYER DUO') }} MISSION</span>
     </div>
-    <h2 class="hero-title">Format d'équipe &amp; scénario</h2>
+    <h2 class="hero-title">Team format &amp; scenario</h2>
   </div>
 
   <div class="form-section">
     <!-- MODE CHOISI EN LECTURE SEULE -->
     <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px; padding: 14px 18px; background: rgba(255, 255, 255, 0.03); border: 1px solid var(--border); border-radius: 10px; margin-bottom: 20px;">
       <div style="display: flex; align-items: center; gap: 10px;">
-        <span style="font-size: 0.85rem; color: var(--text-muted); text-transform: uppercase; font-weight: 700; letter-spacing: 0.05em;">Format retenu :</span>
+        <span style="font-size: 0.85rem; color: var(--text-muted); text-transform: uppercase; font-weight: 700; letter-spacing: 0.05em;">Selected format:</span>
         <strong style="color: #ffffff; font-size: 0.95rem;">
-          {{ selectedMode === 'SQUAD' ? 'Mode : Escouade (4 joueurs)' : (selectedMode === 'DUEL' ? 'Mode : Duel 2v2 (Équipe A vs Équipe B)' : 'Mode : Duo (2 joueurs)') }}
+          {{ selectedMode === 'SQUAD' ? 'Mode: Squad (4 players)' : (selectedMode === 'DUEL' ? 'Mode: Duel 2v2 (Team A vs Team B)' : 'Mode: Duo (2 players)') }}
         </strong>
       </div>
       <button type="button" class="btn-link" style="background: none; border: none; color: #4ade80; cursor: pointer; text-decoration: underline; font-size: 0.85rem; font-weight: 600;" (click)="view = 'menu'">
-        Changer
+        Change
       </button>
     </div>
     <div class="scenario-options-grid">
@@ -377,8 +377,8 @@
         <h4 class="sgc-name">{{ sc.name }}</h4>
         <p class="sgc-desc">{{ sc.description }}</p>
         <div class="sgc-meta">
-          <span>Capital équipe : <strong>{{ sc.capital }}</strong></span>
-          <span class="sgc-radio">{{ selectedScenario === sc.code ? '● Sélectionné' : '○ Choisir' }}</span>
+          <span>Team capital: <strong>{{ sc.capital }}</strong></span>
+          <span class="sgc-radio">{{ selectedScenario === sc.code ? '● Selected' : '○ Choose' }}</span>
         </div>
       </div>
     </div>
@@ -388,7 +388,7 @@
     <div class="create-actions-row">
       <button type="button" class="btn-primary-gaming" (click)="createRoom()" [disabled]="loading">
         <span *ngIf="loading" class="btn-spinner"></span>
-        <span>{{ loading ? 'Génération de la salle...' : 'Créer la salle & Générer le code d\'invitation →' }}</span>
+        <span>{{ loading ? 'Creating the room...' : 'Create the room & Generate the invitation code →' }}</span>
       </button>
     </div>
   </div>
@@ -397,19 +397,19 @@
 <!-- VUE REJOINDRE PAR CODE -->
 <div *ngIf="view === 'join'" class="coop-container gaming-join-view">
   <div class="coop-hero-header compact">
-    <button type="button" class="btn-back-gaming" (click)="view = 'menu'">← Retour au lobby</button>
+    <button type="button" class="btn-back-gaming" (click)="view = 'menu'">← Back to the lobby</button>
     <div class="hero-badge">
-      <span>REJOINDRE UNE SALLE EXISTANTE</span>
+      <span>JOIN AN EXISTING ROOM</span>
     </div>
-    <h2 class="hero-title">Entrez le code d'accès</h2>
+    <h2 class="hero-title">Enter the access code</h2>
   </div>
 
   <div class="form-section join-box">
-    <p class="join-lead">{{ selectedMode === 'DUEL' ? 'Entrez le code du Duel 2v2 et choisissez votre équipe (ou Auto).' : 'Demandez le code à 6 lettres à votre coéquipier pour synchroniser vos écrans.' }}</p>
+    <p class="join-lead">{{ selectedMode === 'DUEL' ? 'Enter the 2v2 Duel code and choose your team (or Auto).' : 'Ask your teammate for the 6-letter code to sync your screens.' }}</p>
     <div *ngIf="selectedMode === 'DUEL'" class="duel-join-team-pills">
-      <button type="button" class="duel-team-pill" [class.active]="preferredDuelTeam === 'AUTO'" (click)="preferredDuelTeam = 'AUTO'">Équipe Auto</button>
-      <button type="button" class="duel-team-pill" [class.active]="preferredDuelTeam === 'A'" (click)="preferredDuelTeam = 'A'">Rejoindre Équipe A</button>
-      <button type="button" class="duel-team-pill" [class.active]="preferredDuelTeam === 'B'" (click)="preferredDuelTeam = 'B'">Rejoindre Équipe B</button>
+      <button type="button" class="duel-team-pill" [class.active]="preferredDuelTeam === 'AUTO'" (click)="preferredDuelTeam = 'AUTO'">Auto Team</button>
+      <button type="button" class="duel-team-pill" [class.active]="preferredDuelTeam === 'A'" (click)="preferredDuelTeam = 'A'">Join Team A</button>
+      <button type="button" class="duel-team-pill" [class.active]="preferredDuelTeam === 'B'" (click)="preferredDuelTeam = 'B'">Join Team B</button>
     </div>
     <div class="code-input-gaming-row">
       <input
@@ -421,7 +421,7 @@
         maxlength="6" />
       <button type="button" class="btn-primary-gaming" (click)="joinRoom()" [disabled]="loading">
         <span *ngIf="loading" class="btn-spinner"></span>
-        <span>{{ loading ? 'Connexion...' : 'Rejoindre la salle' }}</span>
+        <span>{{ loading ? 'Connecting...' : 'Join the room' }}</span>
       </button>
     </div>
     <div *ngIf="errorMsg" class="error-banner gaming-error">{{ errorMsg }}</div>
@@ -433,9 +433,9 @@
   <!-- BANNIÈRE COMPTE À REBOURS AVANT DÉMARRAGE -->
   <div *ngIf="launchCountdown !== null" class="countdown-overlay">
     <div class="countdown-modal">
-      <span class="countdown-sub">LANCEMENT IMMINENT DE LA MISSION</span>
+      <span class="countdown-sub">MISSION STARTING NOW</span>
       <div class="countdown-number pulse-anim">{{ launchCountdown }}</div>
-      <p>Synchronisation des flux de marché et du carnet d'ordres...</p>
+      <p>Syncing market feeds and the order book...</p>
     </div>
   </div>
 
@@ -443,7 +443,7 @@
     <div class="lobby-title-block">
       <div class="lobby-badge">
         <span class="dot-live"></span>
-        <span>{{ isDuelLobby ? ('DUEL 2v2 • ÉQUIPE ' + (myDuelTeam || '?') + ' • ' + (duelState?.duelId || '')) : ((roomMode === 'SQUAD' ? 'ESCOUADE FLOOR 4J' : 'SALLE DUO 2J') + ' • ' + roomState.roomId) }}</span>
+        <span>{{ isDuelLobby ? ('DUEL 2v2 • TEAM ' + (myDuelTeam || '?') + ' • ' + (duelState?.duelId || '')) : ((roomMode === 'SQUAD' ? '4P FLOOR SQUAD' : '2P DUO ROOM') + ' • ' + roomState.roomId) }}</span>
       </div>
       <h2>{{ isDuelLobby ? (duelState?.missionName || roomState.missionName) : roomState.missionName }}</h2>
     </div>
@@ -453,13 +453,13 @@
         type="button"
         class="btn-sound-toggle-mini"
         (click)="soundService.toggleSound()"
-        [title]="soundService.isEnabled ? 'Sons activés' : 'Sons muets'">
+        [title]="soundService.isEnabled ? 'Sound on' : 'Sound muted'">
         <svg *ngIf="soundService.isEnabled" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon><path d="M19.07 4.93a10 10 0 0 1 0 14.14M15.54 8.46a5 5 0 0 1 0 7.07"></path></svg>
         <svg *ngIf="!soundService.isEnabled" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon><line x1="23" y1="9" x2="17" y2="15"></line><line x1="17" y1="9" x2="23" y2="15"></line></svg>
       </button>
       <div class="ws-indicator-gaming" [class.connected]="wsConnected">
         <span class="dot"></span>
-        <span>{{ wsConnected ? 'Temps réel actif' : 'Reconnexion...' }}</span>
+        <span>{{ wsConnected ? 'Real time active' : 'Reconnecting...' }}</span>
       </div>
     </div>
   </div>
@@ -467,7 +467,7 @@
   <!-- CODE D'INVITATION AVEC EFFET COPIER -->
   <div class="invite-ticket-bar">
     <div class="ticket-info">
-      <span class="ticket-label">{{ isDuelLobby ? 'CODE D\'INVITATION DUEL 2v2 :' : 'CODE D\'INVITATION PARTENAIRE :' }}</span>
+      <span class="ticket-label">{{ isDuelLobby ? 'DUEL 2v2 INVITATION CODE:' : 'PARTNER INVITATION CODE:' }}</span>
       <span class="ticket-code">{{ isDuelLobby ? (duelState?.inviteCode || roomState.inviteCode) : roomState.inviteCode }}</span>
     </div>
     <button type="button" class="btn-ticket-copy" (click)="copyCode()">
@@ -475,26 +475,26 @@
         <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
         <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
       </svg>
-      <span>{{ codeCopied ? 'Code copié !' : 'Copier le code' }}</span>
+      <span>{{ codeCopied ? 'Code copied!' : 'Copy the code' }}</span>
     </button>
   </div>
 
   <!-- BRIEFING COACH IA PRÉ-MISSION -->
   <div class="lobby-coach-brief-card">
     <div class="lcb-left">
-      <span class="lcb-tag">COACH IA TRADEX • PRÉ-MISSION</span>
+      <span class="lcb-tag">COACH IA TRADEX • PRE-MISSION</span>
       <p *ngIf="!lobbyCoachBriefing && !lobbyCoachLoading">
-        Préparez votre équipe ({{ maxPlayers }} joueurs) avant le lancement : demandez un briefing stratégique sur « {{ roomState.missionName }} ».
+        Prepare your team ({{ maxPlayers }} players) before launch: ask for a strategy briefing on "{{ roomState.missionName }}".
       </p>
-      <p *ngIf="lobbyCoachLoading" class="lcb-loading">Analyse du scénario et de votre rôle en cours...</p>
+      <p *ngIf="lobbyCoachLoading" class="lcb-loading">Analysing the scenario and your role...</p>
       <p *ngIf="lobbyCoachBriefing && !lobbyCoachLoading" class="lcb-text">{{ lobbyCoachBriefing }}</p>
     </div>
     <div class="lcb-actions">
       <button type="button" class="btn-lcb" (click)="requestLobbyCoachBriefing()" [disabled]="lobbyCoachLoading">
-        {{ lobbyCoachLoading ? 'Briefing...' : (lobbyCoachBriefing ? 'Actualiser le briefing' : 'Demander le briefing') }}
+        {{ lobbyCoachLoading ? 'Briefing...' : (lobbyCoachBriefing ? 'Refresh the briefing' : 'Request the briefing') }}
       </button>
       <button *ngIf="lobbyCoachBriefing" type="button" class="btn-lcb-voice" [class.speaking]="isLobbyCoachSpeaking" (click)="toggleSpeakLobbyCoach()">
-        {{ isLobbyCoachSpeaking ? 'Arrêter la voix' : 'Écouter l\'explication' }}
+        {{ isLobbyCoachSpeaking ? 'Stop the voice' : 'Listen to the explanation' }}
       </button>
     </div>
   </div>
@@ -503,19 +503,19 @@
   <div *ngIf="isDuelLobby && duelState" class="duel-arena-grid">
     <div class="duel-team-card" [class.is-mine]="myDuelTeam === 'A'">
       <div class="duel-team-header">
-        <span class="duel-team-title team-a">ÉQUIPE A ({{ duelState.teamA.players.length }}/2)</span>
-        <span *ngIf="myDuelTeam === 'A'" class="duel-you-badge">VOTRE ÉQUIPE</span>
+        <span class="duel-team-title team-a">TEAM A ({{ duelState.teamA.players.length }}/2)</span>
+        <span *ngIf="myDuelTeam === 'A'" class="duel-you-badge">YOUR TEAM</span>
       </div>
       <div class="players-desk-arena arena-duo">
         <div *ngFor="let seat of duelTeamSeats('A')" class="player-pod" [ngClass]="'pod-' + getRoleStyleKey(seat.player?.role || seat.defaultRole)" [class.ready]="seat.player?.ready" [class.empty]="!seat.player">
           <div class="pod-role-badge" [ngClass]="'badge-' + getRoleStyleKey(seat.player?.role || seat.defaultRole)">
             <span>{{ getRoleBadgeLabel(seat.player?.role || seat.defaultRole) }}</span>
           </div>
-          <h3 class="pod-pseudo">{{ seat.player?.pseudo || 'Poste libre A...' }}</h3>
+          <h3 class="pod-pseudo">{{ seat.player?.pseudo || 'Open seat A...' }}</h3>
           <div class="pod-status-pills" *ngIf="seat.player">
-            <span class="status-pill ready" [class.is-ready]="seat.player.ready">{{ seat.player.ready ? '✓ Prêt' : '○ En attente' }}</span>
+            <span class="status-pill ready" [class.is-ready]="seat.player.ready">{{ seat.player.ready ? '✓ Ready' : '○ Waiting' }}</span>
           </div>
-          <span *ngIf="seat.player?.userId === currentUserId" class="pod-you-tag">Vous</span>
+          <span *ngIf="seat.player?.userId === currentUserId" class="pod-you-tag">You</span>
         </div>
       </div>
     </div>
@@ -524,19 +524,19 @@
 
     <div class="duel-team-card" [class.is-mine]="myDuelTeam === 'B'">
       <div class="duel-team-header">
-        <span class="duel-team-title">ÉQUIPE B ({{ duelState.teamB.players.length }}/2)</span>
-        <span *ngIf="myDuelTeam === 'B'" class="duel-you-badge">VOTRE ÉQUIPE</span>
+        <span class="duel-team-title">TEAM B ({{ duelState.teamB.players.length }}/2)</span>
+        <span *ngIf="myDuelTeam === 'B'" class="duel-you-badge">YOUR TEAM</span>
       </div>
       <div class="players-desk-arena arena-duo">
         <div *ngFor="let seat of duelTeamSeats('B')" class="player-pod" [ngClass]="'pod-' + getRoleStyleKey(seat.player?.role || seat.defaultRole)" [class.ready]="seat.player?.ready" [class.empty]="!seat.player">
           <div class="pod-role-badge" [ngClass]="'badge-' + getRoleStyleKey(seat.player?.role || seat.defaultRole)">
             <span>{{ getRoleBadgeLabel(seat.player?.role || seat.defaultRole) }}</span>
           </div>
-          <h3 class="pod-pseudo">{{ seat.player?.pseudo || 'Poste libre B...' }}</h3>
+          <h3 class="pod-pseudo">{{ seat.player?.pseudo || 'Open seat B...' }}</h3>
           <div class="pod-status-pills" *ngIf="seat.player">
-            <span class="status-pill ready" [class.is-ready]="seat.player.ready">{{ seat.player.ready ? '✓ Prêt' : '○ En attente' }}</span>
+            <span class="status-pill ready" [class.is-ready]="seat.player.ready">{{ seat.player.ready ? '✓ Ready' : '○ Waiting' }}</span>
           </div>
-          <span *ngIf="seat.player?.userId === currentUserId" class="pod-you-tag">Vous</span>
+          <span *ngIf="seat.player?.userId === currentUserId" class="pod-you-tag">You</span>
         </div>
       </div>
     </div>
@@ -558,19 +558,19 @@
         <span>{{ seat.player?.pseudo?.charAt(0)?.toUpperCase() || '?' }}</span>
       </div>
 
-      <h3 class="pod-pseudo">{{ seat.player?.pseudo || 'Poste disponible...' }}</h3>
+      <h3 class="pod-pseudo">{{ seat.player?.pseudo || 'Seat available...' }}</h3>
       <p class="pod-mission">{{ getRoleMission(seat.player?.role || seat.defaultRole) }}</p>
 
       <div class="pod-status-pills" *ngIf="seat.player">
         <span class="status-pill conn" [class.online]="seat.player.connected">
-          {{ seat.player.connected ? '● En ligne' : '○ Déconnecté' }}
+          {{ seat.player.connected ? '● Online' : '○ Disconnected' }}
         </span>
         <span class="status-pill ready" [class.is-ready]="seat.player.ready">
-          {{ seat.player.ready ? '✓ Prêt au desk' : '○ En préparation' }}
+          {{ seat.player.ready ? '✓ Ready at the desk' : '○ Getting ready' }}
         </span>
       </div>
 
-      <span *ngIf="seat.player?.userId === currentUserId" class="pod-you-tag">Vous</span>
+      <span *ngIf="seat.player?.userId === currentUserId" class="pod-you-tag">You</span>
     </div>
   </div>
 
@@ -579,7 +579,7 @@
     <ng-container *ngIf="!isDuelLobby">
       <span *ngFor="let seat of lobbySeats" class="pc-dot" [class.on]="!!seat.player"></span>
     </ng-container>
-    <strong>{{ playerCount }}/{{ maxPlayers }} joueurs {{ isDuelLobby ? 'dans le Duel 2v2' : 'connectés dans la salle' }}</strong>
+    <strong>{{ playerCount }}/{{ maxPlayers }} players {{ isDuelLobby ? 'in the 2v2 Duel' : 'connected in the room' }}</strong>
   </div>
 
   <!-- ACTIONS DE SALLE D'ATTENTE -->
@@ -590,9 +590,9 @@
       [class.already-ready]="isReady"
       (click)="toggleReady()"
       [disabled]="!allConnected">
-      <span *ngIf="!allConnected">En attente de {{ maxPlayers - playerCount }} joueur(s)...</span>
-      <span *ngIf="allConnected && !isReady">Je suis prêt</span>
-      <span *ngIf="allConnected && isReady">✓ Prêt (Cliquer pour annuler)</span>
+      <span *ngIf="!allConnected">Waiting for {{ maxPlayers - playerCount }} player(s)...</span>
+      <span *ngIf="allConnected && !isReady">I'm ready</span>
+      <span *ngIf="allConnected && isReady">✓ Ready (Click to cancel)</span>
     </button>
 
     <button
@@ -600,10 +600,10 @@
       class="btn-start-gaming"
       *ngIf="allReady"
       (click)="startManually()">
-      Lancer la mission maintenant &rarr;
+      Launch the mission now &rarr;
     </button>
 
-    <button type="button" class="btn-leave-gaming" (click)="leaveRoom()">Quitter la salle</button>
+    <button type="button" class="btn-leave-gaming" (click)="leaveRoom()">Leave the room</button>
   </div>
 
   <div *ngIf="errorMsg" class="error-banner gaming-error">{{ errorMsg }}</div>
@@ -615,7 +615,7 @@
         <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2">
           <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path>
         </svg>
-        <span>Canal Tactique d'Équipe</span>
+        <span>Team Tactical Channel</span>
       </div>
       <span class="ch-badge">Direct</span>
     </div>
@@ -633,7 +633,7 @@
         <p class="msg-content">{{ msg.content }}</p>
       </div>
       <div *ngIf="chatMessages.length === 0" class="chat-empty">
-        Canal ouvert. Coordonnez votre stratégie avec votre coéquipier avant de démarrer.
+        Channel open. Coordinate your strategy with your teammate before starting.
       </div>
     </div>
 
@@ -643,9 +643,9 @@
         class="chat-input-gaming"
         [(ngModel)]="chatInput"
         (keydown)="onChatKeyDown($event)"
-        placeholder="Écrire un message à votre binôme..."
+        placeholder="Write a message to your teammate..."
         maxlength="300" />
-      <button type="button" class="btn-send-gaming" (click)="sendChat()">Envoyer</button>
+      <button type="button" class="btn-send-gaming" (click)="sendChat()">Send</button>
     </div>
   </div>
 </div>

@@ -57,10 +57,10 @@ export class MiniLessonsInteractiveComponent implements OnInit, OnChanges, OnDes
   obSpreadChallengeCorrect: boolean | null = null;
 
   readonly spreadCases = [
-    { key: 'A', label: 'Meilleur Bid = 99.90 € • Meilleur Ask = 100.10 €', spread: '0.20 €' },
-    { key: 'B', label: 'Meilleur Bid = 99.50 € • Meilleur Ask = 100.00 €', spread: '0.50 €' },
-    { key: 'C', label: 'Meilleur Bid = 99.00 € • Meilleur Ask = 100.00 €', spread: '1.00 €' },
-    { key: 'D', label: 'Meilleur Bid = 99.95 € • Meilleur Ask = 100.00 €', spread: '0.05 €' }
+    { key: 'A', label: 'Best Bid = €99.90 • Best Ask = €100.10', spread: '€0.20' },
+    { key: 'B', label: 'Best Bid = €99.50 • Best Ask = €100.00', spread: '€0.50' },
+    { key: 'C', label: 'Best Bid = €99.00 • Best Ask = €100.00', spread: '€1.00' },
+    { key: 'D', label: 'Best Bid = €99.95 • Best Ask = €100.00', spread: '€0.05' }
   ];
 
   constructor(private voiceCopilot: VoiceCopilotService) {}
@@ -106,12 +106,12 @@ export class MiniLessonsInteractiveComponent implements OnInit, OnChanges, OnDes
   get slCoachExplanation(): string {
     const loss = this.slTheoreticalLossEur;
     if (loss <= 2) {
-      return `Votre Stop-Loss est très proche (${this.slStopEur} €). La perte théorique est faible (${loss} €), mais un simple bruit de marché peut déclencher la sortie.`;
+      return `Your Stop-Loss is very close (€${this.slStopEur}). The theoretical loss is small (€${loss}), but ordinary market noise could trigger the exit.`;
     }
     if (loss <= 6) {
-      return `À ${this.slStopEur} €, votre perte théorique pour une unité (hors frais et en supposant une exécution à ${this.slStopEur} €) est de ${loss} €. Lorsque vous éloignez le Stop-Loss du prix d'entrée, la perte potentielle augmente si la taille de position ne change pas.`;
+      return `At €${this.slStopEur}, your theoretical loss for one unit (excluding fees and assuming execution at €${this.slStopEur}) is €${loss}. When you move the Stop-Loss further from the entry price, the potential loss increases if the position size stays the same.`;
     }
-    return `Attention : à ${this.slStopEur} €, votre perte potentielle atteint ${loss} € (${this.slDistancePercent}%). Réfléchissez toujours au risque maximal acceptable avant d'entrer.`;
+    return `Careful: at €${this.slStopEur}, your potential loss reaches €${loss} (${this.slDistancePercent}%). Always think about the maximum acceptable risk before entering.`;
   }
 
   get slEntryY(): number {
@@ -159,19 +159,19 @@ export class MiniLessonsInteractiveComponent implements OnInit, OnChanges, OnDes
   get candlePartExplanation(): string {
     switch (this.selectedCandlePart) {
       case 'UPPER_WICK':
-        return 'Cette mèche haute indique le prix le plus haut atteint pendant la période avant un reflux.';
+        return 'This upper wick shows the highest price reached during the period before a pullback.';
       case 'LOWER_WICK':
-        return 'Cette mèche basse indique le prix le plus bas atteint pendant la période avant un rebond.';
+        return 'This lower wick shows the lowest price reached during the period before a rebound.';
       case 'BODY':
-        return 'Le corps représente l\'écart entre le prix d\'ouverture et le prix de clôture de la période.';
+        return 'The body represents the gap between the opening price and the closing price of the period.';
       case 'OPEN':
-        return 'Le niveau d\'ouverture marque le premier prix négocié au début de la période.';
+        return 'The opening level marks the first price traded at the start of the period.';
       case 'CLOSE':
         return this.candleType === 'BULLISH'
-          ? 'La clôture est située au-dessus de l\'ouverture : les acheteurs ont terminé la période en position de force (indépendamment de la couleur configurée).'
-          : 'La clôture est située en dessous de l\'ouverture : les vendeurs ont dominé la période (indépendamment de la couleur configurée).';
+          ? 'The close is above the open: buyers ended the period in a position of strength (regardless of the configured colour).'
+          : 'The close is below the open: sellers dominated the period (regardless of the configured colour).';
       default:
-        return 'Cliquez sur une partie de la bougie (mèche, corps, ouverture ou clôture) pour découvrir son rôle.';
+        return 'Click on a part of the candle (wick, body, open or close) to discover its role.';
     }
   }
 
@@ -194,9 +194,9 @@ export class MiniLessonsInteractiveComponent implements OnInit, OnChanges, OnDes
 
   inspectOrderBookSide(side: 'BID' | 'ASK', price: number, vol: number): void {
     if (side === 'ASK') {
-      this.selectedObLevelInfo = `Prix vendeur (Ask) à ${price.toFixed(2)} € : ${vol} unités disponibles. ${price === this.obAsks[0].price ? 'C\'est le meilleur prix vendeur disponible pour un acheteur immédiat.' : 'Ce niveau est exécuté seulement si le niveau inférieur est entièrement consommé.'}`;
+      this.selectedObLevelInfo = `Sell price (Ask) at €${price.toFixed(2)}: ${vol} units available. ${price === this.obAsks[0].price ? 'This is the best sell price available to an immediate buyer.' : 'This level is only executed once the level below is fully consumed.'}`;
     } else {
-      this.selectedObLevelInfo = `Prix acheteur (Bid) à ${price.toFixed(2)} € : ${vol} unités demandées. ${price === this.obBids[0].price ? 'C\'est le meilleur prix acheteur disponible.' : 'Niveau d\'achat en attente plus bas dans le carnet.'}`;
+      this.selectedObLevelInfo = `Buy price (Bid) at €${price.toFixed(2)}: ${vol} units wanted. ${price === this.obBids[0].price ? 'This is the best buy price available.' : 'A pending buy level lower down the order book.'}`;
     }
   }
 

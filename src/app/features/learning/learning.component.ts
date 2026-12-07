@@ -119,7 +119,7 @@ export class LearningComponent implements OnInit, OnDestroy, AfterViewInit {
   coachPlayingVoice = false;
   coachListening = false;
   coachLiveTranscript = '';
-  coachExplanationTitle = 'Briefing de Séance';
+  coachExplanationTitle = 'Session Briefing';
   coachExplanationText = '';
   coachIsDemoMode = true;
   coachInputQuestion = '';
@@ -177,7 +177,7 @@ export class LearningComponent implements OnInit, OnDestroy, AfterViewInit {
       connectedCount: 2,
       status: 'COMPLETED',
       scenarioCode: 'COOP_FLASH_CRASH',
-      missionName: 'Mission Flash Crash — Sauvez votre Capital',
+      missionName: 'Flash Crash Mission — Save your Capital',
       asset: 'EUR/USD',
       seed: 42,
       initialCapital: 10000,
@@ -186,7 +186,7 @@ export class LearningComponent implements OnInit, OnDestroy, AfterViewInit {
       totalSteps: 3,
       currentPrice: 1.0845,
       recentPrices: [1.0820, 1.0810, 1.0790, 1.0830, 1.0845],
-      currentStepSituation: 'Mission accomplie : la tempête de liquidité a été traversée avec une gestion rigoureuse du risque.',
+      currentStepSituation: 'Mission accomplished: the liquidity storm was weathered with rigorous risk management.',
       currentDrawdownPercent: 1.8,
       availableChoices: [],
       decisionHistory: [
@@ -195,39 +195,39 @@ export class LearningComponent implements OnInit, OnDestroy, AfterViewInit {
           stepIndex: 1,
           choiceId: 'C-1',
           action: 'BUY',
-          label: 'Achat d\'anticipation avec Stop-Loss strict à 1.0780',
-          traderRationale: 'Cassure technique confirmée au carnet',
+          label: 'Anticipatory buy with a strict Stop-Loss at 1.0780',
+          traderRationale: 'Technical breakout confirmed in the order book',
           riskManagerDecision: 'APPROVED',
           executedPrice: 1.0810,
           stepPnl: 340,
           ruleMet: true,
-          explanation: 'Excellente entrée sur rebond de support.'
+          explanation: 'Excellent entry on a support bounce.'
         },
         {
           decisionId: 'D-2',
           stepIndex: 2,
           choiceId: 'C-2',
           action: 'HOLD',
-          label: 'Maintien de la position sous forte volatilité',
-          traderRationale: 'Poursuite de la tendance haussière',
+          label: 'Holding the position through high volatility',
+          traderRationale: 'Continuation of the uptrend',
           riskManagerDecision: 'APPROVED',
           executedPrice: 1.0820,
           stepPnl: 480,
           ruleMet: true,
-          explanation: 'Patience récompensée et gestion du risque maîtrisée.'
+          explanation: 'Patience rewarded and risk management under control.'
         },
         {
           decisionId: 'D-3',
           stepIndex: 3,
           choiceId: 'C-3',
           action: 'SELL',
-          label: 'Prise de profit finale sur objectif institutionnel',
-          traderRationale: 'Sortie intégrale avant le communiqué BCE',
+          label: 'Final profit-taking at the institutional target',
+          traderRationale: 'Full exit before the ECB announcement',
           riskManagerDecision: 'APPROVED',
           executedPrice: 1.0845,
           stepPnl: 600,
           ruleMet: true,
-          explanation: 'Objectif de gain sécurisé avec succès.'
+          explanation: 'Profit target successfully secured.'
         }
       ],
       player1: { userId: 1, pseudo: 'Yasmine', role: 'TRADER', ready: true, connected: true },
@@ -245,27 +245,27 @@ export class LearningComponent implements OnInit, OnDestroy, AfterViewInit {
         returnPercent: 14.2,
         maxDrawdownPercent: 1.8,
         passed: true,
-        scoringFormula: 'Score = (Discipline × 40%) + (Risque × 30%) + (PnL × 30%)',
+        scoringFormula: 'Score = (Discipline × 40%) + (Risk × 30%) + (PnL × 30%)',
         penaltiesApplied: [],
         whatWentWell: [
-          'Excellente synchronisation entre le Trader et le Risk Manager sur chaque acte.',
-          'Stop-Loss positionné systématiquement avant chaque engagement de capital.',
-          'Prise de profit méthodique dès que l\'objectif de couverture a été atteint.'
+          'Excellent coordination between the Trader and the Risk Manager on every action.',
+          'Stop-Loss systematically placed before every capital commitment.',
+          'Methodical profit-taking as soon as the hedging target was reached.'
         ],
         mistakesMade: [],
-        whyExplanation: 'Votre binôme a fait preuve d\'une rigueur exemplaire, digne d\'un desk de trading institutionnel professionnel.',
+        whyExplanation: 'Your pair showed exemplary rigour, worthy of a professional institutional trading desk.',
         howToImprove: [
-          'Sur les prochaines sessions, essayez d\'optimiser le timing de sortie de quelques secondes pour réduire le spread payé au marché.'
+          'In your next sessions, try to fine-tune your exit timing by a few seconds to reduce the spread paid to the market.'
         ]
       },
       recentChat: [],
       timestamp: new Date().toISOString()
     };
-    this.showToast('🏆 Démonstration activée : Écran de Victoire d\'Équipe !');
+    this.showToast('🏆 Demo enabled: Team Victory Screen!');
   }
 
   revealLessonHint(): void {
-    this.lessonMissionHint = 'Indice : Surveillez l\'écart entre le meilleur Bid (acheteur) et le meilleur Ask (vendeur). Un ordre au marché trop volumineux consomme plusieurs niveaux du carnet (slippage).';
+    this.lessonMissionHint = 'Hint: Watch the gap between the best Bid (buyer) and the best Ask (seller). An oversized market order consumes several levels of the order book (slippage).';
   }
 
   // =============================================
@@ -370,9 +370,9 @@ export class LearningComponent implements OnInit, OnDestroy, AfterViewInit {
 
   // --- Interactive Practical Exercises ---
   practicalExercises = [
-    { id: 1, code: 'POSITION_SIZING_01', title: 'Calcul de Position Sizing & Money Management', difficulty: 'Intermédiaire', category: 'RISK_MANAGEMENT', scenario: 'Capital de 50 000 €, risque maximal de 1,5 %, entrée NVIDIA à 120 € et stop-loss à 114 €.', question: 'Combien d’actions entières peut-on acheter sans dépasser le budget de risque ?', unit: 'actions', xpAwarded: 0, explanation: '', userAnswer: null as number | null, isSubmitted: false, isCorrect: false, isSubmitting: false, feedbackMessage: '' },
-    { id: 2, code: 'RISK_REWARD_01', title: 'Calcul du Ratio Risk / Reward & Seuil de Rentabilité', difficulty: 'Débutant', category: 'TECHNICAL_ANALYSIS', scenario: 'Position longue EUR/USD à 1,0820, stop-loss à 1,0780 et take-profit à 1,0940.', question: 'Quel est le multiplicateur rendement/risque ?', unit: 'R', xpAwarded: 0, explanation: '', userAnswer: null as number | null, isSubmitted: false, isCorrect: false, isSubmitting: false, feedbackMessage: '' },
-    { id: 3, code: 'ORDER_BOOK_VWAP_01', title: 'Absorption du Carnet d’Ordres & Slippage Réel', difficulty: 'Avancé', category: 'MARKET_BASICS', scenario: 'Un achat au marché de 1 500 actions consomme 500 actions à 100 €, 500 à 100,50 € et 500 à 101 €.', question: 'Quel est le prix moyen pondéré d’exécution (VWAP) ?', unit: '€', xpAwarded: 0, explanation: '', userAnswer: null as number | null, isSubmitted: false, isCorrect: false, isSubmitting: false, feedbackMessage: '' }
+    { id: 1, code: 'POSITION_SIZING_01', title: 'Position Sizing & Money Management Calculation', difficulty: 'Intermediate', category: 'RISK_MANAGEMENT', scenario: 'Capital of €50,000, maximum risk of 1.5%, NVIDIA entry at €120 and stop-loss at €114.', question: 'How many whole shares can be bought without exceeding the risk budget?', unit: 'shares', xpAwarded: 0, explanation: '', userAnswer: null as number | null, isSubmitted: false, isCorrect: false, isSubmitting: false, feedbackMessage: '' },
+    { id: 2, code: 'RISK_REWARD_01', title: 'Risk / Reward Ratio & Break-even Calculation', difficulty: 'Beginner', category: 'TECHNICAL_ANALYSIS', scenario: 'Long EUR/USD position at 1.0820, stop-loss at 1.0780 and take-profit at 1.0940.', question: 'What is the reward-to-risk multiple?', unit: 'R', xpAwarded: 0, explanation: '', userAnswer: null as number | null, isSubmitted: false, isCorrect: false, isSubmitting: false, feedbackMessage: '' },
+    { id: 3, code: 'ORDER_BOOK_VWAP_01', title: 'Order Book Absorption & Real Slippage', difficulty: 'Advanced', category: 'MARKET_BASICS', scenario: 'A market buy of 1,500 shares consumes 500 shares at €100, 500 at €100.50 and 500 at €101.', question: 'What is the volume-weighted average execution price (VWAP)?', unit: '€', xpAwarded: 0, explanation: '', userAnswer: null as number | null, isSubmitted: false, isCorrect: false, isSubmitting: false, feedbackMessage: '' }
   ];
 
   // Matrice Comparative des Actifs Financiers (Enrichissement du cours des Actifs)
@@ -381,62 +381,62 @@ export class LearningComponent implements OnInit, OnDestroy, AfterViewInit {
   assetClassesCatalog = [
     {
       code: 'EQUITIES',
-      name: 'Actions d\'Entreprises (Equities)',
-      type: 'Titre de Propriété',
-      riskLevel: 'Modéré à Élevé (3/5)',
-      expectedReturn: '7% à 10% / an (historique)',
-      liquidity: 'Très Forte (Bourses mondiales)',
-      tradingHours: 'Heures de Bourse (ex: 9h00 - 17h30)',
-      advantages: 'Participation aux bénéfices (dividendes), appréciation du capital, liquidité immédiate.',
-      risks: 'Volatilité des marchés, risque économique sectoriel, faillite d\'entreprise.',
+      name: 'Corporate Shares (Equities)',
+      type: 'Ownership Security',
+      riskLevel: 'Moderate to High (3/5)',
+      expectedReturn: '7% to 10% / year (historical)',
+      liquidity: 'Very High (Global exchanges)',
+      tradingHours: 'Exchange hours (e.g. 9:00 am - 5:30 pm)',
+      advantages: 'Share in profits (dividends), capital appreciation, immediate liquidity.',
+      risks: 'Market volatility, sector economic risk, company bankruptcy.',
       instrumentExamples: 'NVIDIA, Apple, LVMH, ETF S&P 500'
     },
     {
       code: 'BONDS',
-      name: 'Obligations (Fixed Income)',
-      type: 'Titre de Créance',
-      riskLevel: 'Faible à Modéré (1 à 2/5)',
-      expectedReturn: '3% à 5% / an (coupons)',
-      liquidity: 'Forte (Marché de gré à gré OTC)',
-      tradingHours: 'Séances interbancaires (9h00 - 18h00)',
-      advantages: 'Régularité des coupons, remboursement du nominal à échéance, amortisseur en cas de krach action.',
-      risks: 'Sensibilité aux taux d\'intérêt (duration), inflation qui érode le rendement réel, risque de défaut de l\'émetteur.',
-      instrumentExamples: 'Bons du Trésor US (10Y T-Note), OAT France, Bunds allemands'
+      name: 'Bonds (Fixed Income)',
+      type: 'Debt Security',
+      riskLevel: 'Low to Moderate (1 to 2/5)',
+      expectedReturn: '3% to 5% / year (coupons)',
+      liquidity: 'High (Over-the-counter OTC market)',
+      tradingHours: 'Interbank sessions (9:00 am - 6:00 pm)',
+      advantages: 'Regular coupons, repayment of principal at maturity, a cushion during an equity crash.',
+      risks: 'Interest rate sensitivity (duration), inflation eroding the real return, issuer default risk.',
+      instrumentExamples: 'US Treasuries (10Y T-Note), French OATs, German Bunds'
     },
     {
       code: 'COMMODITIES',
-      name: 'Matières Premières (Commodities)',
-      type: 'Actif Réel & Contrats Futures',
-      riskLevel: 'Modéré à Élevé (3 à 4/5)',
-      expectedReturn: 'Cycles cycliques / Protection inflation',
-      liquidity: 'Élevée sur Futures (CME, ICE)',
-      tradingHours: 'Quasi-continu 23h/24 (Dimanche au Vendredi)',
-      advantages: 'Excellente couverture contre les chocs d\'inflation et crises géopolitiques, décorrélé des actions.',
-      risks: 'Contango / Backwardation lors du roulement des contrats (roll cost), forte dépendance géopolitique.',
-      instrumentExamples: 'Or physique / XAUUSD, Pétrole Brent, Cuivre, Blé'
+      name: 'Commodities',
+      type: 'Real Assets & Futures Contracts',
+      riskLevel: 'Moderate to High (3 to 4/5)',
+      expectedReturn: 'Cyclical / Inflation protection',
+      liquidity: 'High on Futures (CME, ICE)',
+      tradingHours: 'Near-continuous 23h/24 (Sunday to Friday)',
+      advantages: 'Excellent hedge against inflation shocks and geopolitical crises, uncorrelated with equities.',
+      risks: 'Contango / Backwardation when rolling contracts (roll cost), strong geopolitical dependence.',
+      instrumentExamples: 'Physical gold / XAUUSD, Brent crude, Copper, Wheat'
     },
     {
       code: 'FOREX',
-      name: 'Marché des Devises (Forex)',
-      type: 'Parités Monétaires',
-      riskLevel: 'Élevé avec effet de levier (4/5)',
-      expectedReturn: 'Spéculation & Différentiels de taux',
-      liquidity: 'Marché le plus liquide au monde (7 500 Md$/j)',
-      tradingHours: '24h/24 du Dimanche 23h au Vendredi 23h',
-      advantages: 'Exécution instantanée, zéro commission sur les spreads institutionnels, opportunités haussières et baissières.',
-      risks: 'Effet de levier dangereux, interventions surprises des banques centrales, risque de slippage lors des annonces.',
+      name: 'Currency Market (Forex)',
+      type: 'Currency Pairs',
+      riskLevel: 'High with leverage (4/5)',
+      expectedReturn: 'Speculation & Rate differentials',
+      liquidity: 'The most liquid market in the world ($7.5 trillion/day)',
+      tradingHours: '24/5 from Sunday 11 pm to Friday 11 pm',
+      advantages: 'Instant execution, zero commission on institutional spreads, opportunities in rising and falling markets.',
+      risks: 'Dangerous leverage, surprise central bank interventions, slippage risk during announcements.',
       instrumentExamples: 'EUR/USD, USD/JPY, GBP/USD'
     },
     {
       code: 'CRYPTO',
-      name: 'Crypto-Actifs & Finance Numérique',
-      type: 'Actif Numérique Décentralisé',
-      riskLevel: 'Très Élevé (5/5)',
-      expectedReturn: 'Asymétrique / Forte croissance',
-      liquidity: 'Élevée sur plateformes mondiales',
-      tradingHours: 'Cotation continue 24h/24, 7j/7, 365j/an',
-      advantages: 'Innovation technologique, réserve de valeur numérique décentralisée (Bitcoin), écosystèmes DeFi et Smart Contracts (Ethereum).',
-      risks: 'Volatilité extrême (drawdowns de -70% possibles), risque technologique et de conservation, évolutions réglementaires.',
+      name: 'Crypto-Assets & Digital Finance',
+      type: 'Decentralised Digital Asset',
+      riskLevel: 'Very High (5/5)',
+      expectedReturn: 'Asymmetric / High growth',
+      liquidity: 'High on global platforms',
+      tradingHours: 'Continuous trading 24/7, 365 days a year',
+      advantages: 'Technological innovation, decentralised digital store of value (Bitcoin), DeFi ecosystems and Smart Contracts (Ethereum).',
+      risks: 'Extreme volatility (drawdowns of -70% possible), technology and custody risk, regulatory changes.',
       instrumentExamples: 'Bitcoin (BTC), Ethereum (ETH), Solana (SOL)'
     }
   ];
@@ -475,14 +475,14 @@ export class LearningComponent implements OnInit, OnDestroy, AfterViewInit {
   mentorMessages: { sender: 'user' | 'mentor'; text: string; time: string; persona?: string }[] = [
     {
       sender: 'mentor',
-      text: 'Bonjour ! Je suis votre Mentor IA TradeX Pro. Je m\'appuie sur votre diagnostic réel, vos résultats de quiz/simulations et le contexte de votre séance. Posez-moi une question technique, demandez votre bilan ou un calcul de taille de position.',
+      text: 'Hello! I am your TradeX Pro AI Mentor. I draw on your actual diagnostic, your quiz/simulation results and the context of your session. Ask me a technical question, request your review or a position size calculation.',
       time: 'Maintenant'
     }
   ];
   mentorFollowUps: string[] = [
-    'Fais le bilan complet de mon profil et mes scores',
-    'Calcule ma taille de position avec 10000€, 1.5% risque, entrée 120, stop 114',
-    'Explique le carnet d\'ordres, le spread et le slippage'
+    'Give me a full review of my profile and my scores',
+    'Calculate my position size with €10000, 1.5% risk, entry 120, stop 114',
+    'Explain the order book, the spread and slippage'
   ];
   mentorInput = '';
   mentorLoading = false;
@@ -641,7 +641,7 @@ export class LearningComponent implements OnInit, OnDestroy, AfterViewInit {
   ): SimulatorCoachRequest {
     const step = this.currentScenarioStep!;
     const lastFb = feedbackData || this.lastDecisionFeedback;
-    const chartSummary = `${step.scenarioTitle || 'Simulation'} | Actif ${step.primaryAsset} @ ${step.currentPrice} | Étape ${step.stepIndex}/${step.totalSteps}`;
+    const chartSummary = `${step.scenarioTitle || 'Simulation'} | Asset ${step.primaryAsset} @ ${step.currentPrice} | Step ${step.stepIndex}/${step.totalSteps}`;
     return {
       action,
       scenarioCode: this.currentActiveScenarioCode || this.scenarioCompletion?.scenarioCode || undefined,
@@ -685,14 +685,14 @@ export class LearningComponent implements OnInit, OnDestroy, AfterViewInit {
     this.stopCoachVoice();
     this.coachErrorMsg = '';
     this.coachLoading = true;
-    this.coachExplanationTitle = `Briefing de Séance — Étape ${this.currentScenarioStep.stepIndex}/${this.currentScenarioStep.totalSteps}`;
+    this.coachExplanationTitle = `Session Briefing — Step ${this.currentScenarioStep.stepIndex}/${this.currentScenarioStep.totalSteps}`;
 
     const req = this.buildSimulatorCoachContext('BRIEFING');
     this.voiceCopilotService.askSimulatorCoach(req).pipe(takeUntil(this.destroy$)).subscribe({
       next: res => this.applySimulatorCoachResponse(res),
       error: () => {
         this.coachLoading = false;
-        this.coachErrorMsg = 'Impossible de joindre le Coach IA.';
+        this.coachErrorMsg = 'Unable to reach the Coach IA.';
       }
     });
   }
@@ -702,14 +702,14 @@ export class LearningComponent implements OnInit, OnDestroy, AfterViewInit {
     this.stopCoachVoice();
     this.coachErrorMsg = '';
     this.coachLoading = true;
-    this.coachExplanationTitle = 'Analyse Pédagogique du Graphique';
+    this.coachExplanationTitle = 'Chart Analysis';
 
     const req = this.buildSimulatorCoachContext('EXPLAIN_CHART');
     this.voiceCopilotService.askSimulatorCoach(req).pipe(takeUntil(this.destroy$)).subscribe({
       next: res => this.applySimulatorCoachResponse(res),
       error: () => {
         this.coachLoading = false;
-        this.coachErrorMsg = 'Impossible de joindre le Coach IA.';
+        this.coachErrorMsg = 'Unable to reach the Coach IA.';
       }
     });
   }
@@ -750,7 +750,7 @@ export class LearningComponent implements OnInit, OnDestroy, AfterViewInit {
     this.stopCoachVoice();
     this.coachErrorMsg = '';
     this.coachLoading = true;
-    this.coachExplanationTitle = `Question : "${q}"`;
+    this.coachExplanationTitle = `Question: "${q}"`;
     this.coachInputQuestion = '';
 
     const req = this.buildSimulatorCoachContext('ASK', q);
@@ -758,14 +758,14 @@ export class LearningComponent implements OnInit, OnDestroy, AfterViewInit {
       next: res => this.applySimulatorCoachResponse(res),
       error: () => {
         this.coachLoading = false;
-        this.coachErrorMsg = 'Impossible de joindre le Coach IA.';
+        this.coachErrorMsg = 'Unable to reach the Coach IA.';
       }
     });
   }
 
   private reactToLearnerDecision(choiceLabel: string, feedbackData: any): void {
     if (!this.currentScenarioStep) return;
-    this.coachExplanationTitle = `Analyse de votre décision — Étape ${this.currentScenarioStep.stepIndex}`;
+    this.coachExplanationTitle = `Analysis of your decision — Step ${this.currentScenarioStep.stepIndex}`;
     const req = this.buildSimulatorCoachContext('DECISION_FEEDBACK', undefined, choiceLabel, feedbackData);
     this.voiceCopilotService.askSimulatorCoach(req).pipe(takeUntil(this.destroy$)).subscribe({
       next: res => {
@@ -822,7 +822,7 @@ export class LearningComponent implements OnInit, OnDestroy, AfterViewInit {
     if (this.voiceCopilotOpen && this.copilotHistory.length === 0) {
       this.copilotHistory.push({
         role: 'ai',
-        text: 'Bonjour Trader. Je suis votre Voice Copilot TradeX. Posez-moi une question vocale ou choisissez un scénario rapide ci-dessous.',
+        text: 'Hello Trader. I am your TradeX Voice Copilot. Ask me a question by voice or choose a quick scenario below.',
         time: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
       });
     }
@@ -837,7 +837,7 @@ export class LearningComponent implements OnInit, OnDestroy, AfterViewInit {
     this.voiceLiveTranscript = '';
 
     if (!this.voiceCopilotService.isSpeechRecognitionSupported()) {
-      this.voiceErrorMsg = 'Votre navigateur ne supporte pas la reconnaissance vocale. Utilisez Chrome ou Edge.';
+      this.voiceErrorMsg = 'Your browser does not support speech recognition. Please use Chrome or Edge.';
       return;
     }
 
@@ -895,7 +895,7 @@ export class LearningComponent implements OnInit, OnDestroy, AfterViewInit {
       },
       error: () => {
         this.voiceIsLoading = false;
-        this.voiceErrorMsg = 'Erreur de connexion. Vérifiez le backend.';
+        this.voiceErrorMsg = 'Connection error. Please check the backend.';
       }
     });
   }
@@ -908,7 +908,7 @@ export class LearningComponent implements OnInit, OnDestroy, AfterViewInit {
         (window as any)._ChartJS = ChartModule.default || ChartModule;
         this.chartJsLoaded = true;
       } catch (e) {
-        console.error('Chart.js non disponible:', e);
+        console.error('Chart.js unavailable:', e);
         return;
       }
     }
@@ -1093,7 +1093,7 @@ export class LearningComponent implements OnInit, OnDestroy, AfterViewInit {
       error: () => {
         this.recommendationsLoading = false;
         this.recommendationsList = [];
-        this.recommendationsError = 'Les recommandations sont momentanément indisponibles.';
+        this.recommendationsError = 'Recommendations are temporarily unavailable.';
       }
     });
 
@@ -1127,7 +1127,7 @@ export class LearningComponent implements OnInit, OnDestroy, AfterViewInit {
       },
       error: err => {
         this.loading = false;
-        this.errorMessage = err.error?.message || 'Erreur de chargement des parcours.';
+        this.errorMessage = err.error?.message || 'Error loading paths.';
       }
     });
   }
@@ -1139,11 +1139,11 @@ export class LearningComponent implements OnInit, OnDestroy, AfterViewInit {
         if (res.success) {
           this.resumeData = res.data || null;
         } else {
-          this.errorMessage = res.message || 'Impossible de charger la reprise du parcours.';
+          this.errorMessage = res.message || 'Unable to load your path progress.';
         }
       },
       error: err => {
-        this.errorMessage = err.error?.message || 'Impossible de charger la reprise du parcours.';
+        this.errorMessage = err.error?.message || 'Unable to load your path progress.';
       }
     });
   }
@@ -1155,14 +1155,14 @@ export class LearningComponent implements OnInit, OnDestroy, AfterViewInit {
       next: res => {
         this.loading = false;
         if (res.success) {
-          this.showToast('Inscription confirmée ! Ouverture du Cours #1...');
+          this.showToast('Enrolment confirmed! Opening Course #1...');
           this.learningService.getPaths().pipe(takeUntil(this.destroy$)).subscribe(pathsRes => {
             if (pathsRes.success && pathsRes.data) {
               this.paths = pathsRes.data;
               const p = this.paths.find(x => x.id === pathId);
               const targetCourseId = p?.courses?.[0]?.id;
               if (targetCourseId) this.openCourse(targetCourseId);
-              else this.errorMessage = 'Ce parcours ne contient aucun cours disponible.';
+              else this.errorMessage = 'This path has no available courses.';
             }
           });
         }
@@ -1170,10 +1170,10 @@ export class LearningComponent implements OnInit, OnDestroy, AfterViewInit {
       error: err => {
         this.loading = false;
         const msg = err.error?.message || '';
-        if (msg.includes('deja inscrit') || msg.includes('déjà inscrit')) {
-          this.showToast('Vous êtes déjà inscrit. Ouvrez un cours depuis le parcours.');
+        if (msg.includes('already enrolled') || msg.includes('deja inscrit') || msg.includes('déjà inscrit')) {
+          this.showToast('You are already enrolled. Open a course from the path.');
         } else {
-          this.errorMessage = msg || 'Impossible de s\'inscrire au parcours.';
+          this.errorMessage = msg || 'Unable to enrol in the path.';
         }
       }
     });
@@ -1272,12 +1272,12 @@ export class LearningComponent implements OnInit, OnDestroy, AfterViewInit {
             const pick = this.coursesOfCurrentPath.find(c => c.isUnlocked) || this.coursesOfCurrentPath[0];
             this.openCourse(pick.id);
           } else {
-            this.errorMessage = 'Aucun cours publié disponible pour le moment.';
+            this.errorMessage = 'No published courses available at the moment.';
           }
         },
         error: () => {
           this.loading = false;
-          this.errorMessage = 'Impossible de charger les cours disponibles.';
+          this.errorMessage = 'Unable to load the available courses.';
         }
       });
       return;
@@ -1311,7 +1311,7 @@ export class LearningComponent implements OnInit, OnDestroy, AfterViewInit {
       },
       error: err => {
         this.loading = false;
-        this.errorMessage = err.error?.message || 'Impossible d\'ouvrir le cours.';
+        this.errorMessage = err.error?.message || 'Unable to open the course.';
       }
     });
   }
@@ -1332,14 +1332,14 @@ export class LearningComponent implements OnInit, OnDestroy, AfterViewInit {
           };
           this.activeTab = 'lesson';
           this.lessonViewMode = 'practice';
-          this.lessonCoachMessage = `Bonjour Trader. Nous étudions "${this.selectedLesson?.title || 'cette notion'}". Observez la situation de mission, répondez au défi interactif ou demandez-moi un indice à tout moment.`;
+          this.lessonCoachMessage = `Hello Trader. We are studying "${this.selectedLesson?.title || 'this concept'}". Observe the mission situation, answer the interactive challenge or ask me for a hint at any time.`;
           const pId = this.selectedLesson!.pathId || (this.selectedCourse && this.selectedCourse.pathId) || 1;
           this.learningService.enrollPath(pId).subscribe({ next: () => {}, error: () => {} });
         }
       },
       error: err => {
         this.loading = false;
-        this.errorMessage = err.error?.message || 'Impossible de charger la leçon.';
+        this.errorMessage = err.error?.message || 'Unable to load the lesson.';
       }
     });
   }
@@ -1355,7 +1355,7 @@ export class LearningComponent implements OnInit, OnDestroy, AfterViewInit {
           this.completingLesson = false;
           if (res.success) {
             if (this.selectedLesson) this.selectedLesson.isCompleted = true;
-            this.showToast('Leçon validée avec succès ! +50 XP accordés.');
+            this.showToast('Lesson completed successfully! +50 XP awarded.');
             if (this.selectedCourse) {
               this.openCourse(this.selectedCourse.id);
             }
@@ -1363,7 +1363,7 @@ export class LearningComponent implements OnInit, OnDestroy, AfterViewInit {
         },
         error: err => {
           this.completingLesson = false;
-          this.errorMessage = err.error?.message || 'Erreur lors de la validation.';
+          this.errorMessage = err.error?.message || 'Error during validation.';
         }
       });
     };
@@ -1378,7 +1378,7 @@ export class LearningComponent implements OnInit, OnDestroy, AfterViewInit {
   goToCourseQuiz(): void {
     const courseId = this.selectedLesson?.courseId || this.selectedCourse?.id;
     if (!courseId) {
-      this.errorMessage = 'Aucun module sélectionné pour démarrer le quiz.';
+      this.errorMessage = 'No module selected to start the quiz.';
       return;
     }
 
@@ -1389,14 +1389,14 @@ export class LearningComponent implements OnInit, OnDestroy, AfterViewInit {
       next: res => {
         this.loading = false;
         if (!res.success || !res.data) {
-          this.errorMessage = res.message || 'Impossible de charger le module.';
+          this.errorMessage = res.message || 'Unable to load the module.';
           return;
         }
 
         this.selectedCourse = this.normalizeCourseDetail(res.data);
         const quizId = this.selectedCourse.quizId || this.selectedCourse.quiz?.id;
         if (!quizId) {
-          this.errorMessage = 'Aucun quiz de validation n’est configuré pour ce module.';
+          this.errorMessage = 'No assessment quiz is configured for this module.';
           return;
         }
 
@@ -1404,7 +1404,7 @@ export class LearningComponent implements OnInit, OnDestroy, AfterViewInit {
       },
       error: err => {
         this.loading = false;
-        this.errorMessage = err.error?.message || 'Impossible de charger le quiz du module.';
+        this.errorMessage = err.error?.message || 'Unable to load the module quiz.';
       }
     });
   }
@@ -1444,7 +1444,7 @@ export class LearningComponent implements OnInit, OnDestroy, AfterViewInit {
       error: err => {
         this.loading = false;
         const msg = err.error?.message || '';
-        this.errorMessage = msg || 'Impossible de démarrer le quiz.';
+        this.errorMessage = msg || 'Unable to start the quiz.';
         window.scrollTo({ top: 0, behavior: 'smooth' });
       }
     });
@@ -1466,7 +1466,7 @@ export class LearningComponent implements OnInit, OnDestroy, AfterViewInit {
     const questionsList = this.quizSession.questions || [];
     const answeredCount = questionsList.filter(q => !!this.userQuizAnswers[q.id]).length;
     if (!isAuto && answeredCount < questionsList.length) {
-      this.errorMessage = `Veuillez répondre à toutes les questions avant de soumettre (${answeredCount}/${questionsList.length} répondues).`;
+      this.errorMessage = `Please answer all the questions before submitting (${answeredCount}/${questionsList.length} answered).`;
       this.showToast(this.errorMessage);
       return;
     }
@@ -1510,12 +1510,12 @@ export class LearningComponent implements OnInit, OnDestroy, AfterViewInit {
           }
 
           if (normalizedResult.passed) {
-            this.showToast(`Félicitations ! Quiz validé avec ${normalizedResult.score}% (+${normalizedResult.xpEarned} XP)`);
+            this.showToast(`Congratulations! Quiz passed with ${normalizedResult.score}% (+${normalizedResult.xpEarned} XP)`);
             if (this.selectedCourse) {
               this.openCourse(this.selectedCourse.id);
             }
           } else {
-            this.showToast(`Quiz complété : Score ${normalizedResult.score}%. Consultez vos erreurs ci-dessous.`);
+            this.showToast(`Quiz completed: Score ${normalizedResult.score}%. Review your mistakes below.`);
           }
           this.loadUserProgressAndBadges();
           this.loadQuizHistory();
@@ -1524,7 +1524,7 @@ export class LearningComponent implements OnInit, OnDestroy, AfterViewInit {
       },
       error: err => {
         this.quizSubmitting = false;
-        this.errorMessage = err.error?.message || 'Erreur lors de la soumission du quiz.';
+        this.errorMessage = err.error?.message || 'Error while submitting the quiz.';
       }
     });
   }
@@ -1544,7 +1544,7 @@ export class LearningComponent implements OnInit, OnDestroy, AfterViewInit {
     choice: string | null | undefined
   ): string {
     if (!choice) {
-      return 'Non répondu';
+      return 'Not answered';
     }
     const clean = choice.replace('OPTION_', '').trim().toUpperCase();
     const map: Record<string, string | undefined> = {
@@ -1592,20 +1592,20 @@ export class LearningComponent implements OnInit, OnDestroy, AfterViewInit {
           }
           window.scrollTo({ top: 0, behavior: 'smooth' });
         } else {
-          this.attemptResultError = res?.message || 'Résultat de tentative indisponible.';
+          this.attemptResultError = res?.message || 'Attempt result unavailable.';
         }
       },
       error: err => {
         this.attemptResultLoading = false;
         if (err?.status === 404) {
-          this.attemptResultError = `Tentative #${attemptId} introuvable.`;
+          this.attemptResultError = `Attempt #${attemptId} not found.`;
           sessionStorage.removeItem(this.LAST_ATTEMPT_KEY);
         } else if (err?.status === 403) {
-          this.attemptResultError = 'Accès refusé : vous ne pouvez consulter que vos propres tentatives de quiz.';
+          this.attemptResultError = 'Access denied: you can only view your own quiz attempts.';
         } else if (err?.status === 0) {
-          this.attemptResultError = 'Serveur inaccessible. Impossible de charger les corrections.';
+          this.attemptResultError = 'Server unreachable. Unable to load the corrections.';
         } else {
-          this.attemptResultError = err?.error?.message || 'Impossible de récupérer les corrections de cette tentative.';
+          this.attemptResultError = err?.error?.message || 'Unable to retrieve the corrections for this attempt.';
         }
       }
     });
@@ -1649,8 +1649,8 @@ export class LearningComponent implements OnInit, OnDestroy, AfterViewInit {
         this.mistakesLoading = false;
         this.mistakesList = [];
         this.mistakesError = err?.status === 0
-          ? 'Serveur inaccessible lors du chargement du cahier d’erreurs.'
-          : (err?.error?.message || 'Impossible de charger vos erreurs.');
+          ? 'Server unreachable while loading the mistake log.'
+          : (err?.error?.message || 'Unable to load your mistakes.');
       }
     });
   }
@@ -1669,7 +1669,7 @@ export class LearningComponent implements OnInit, OnDestroy, AfterViewInit {
       },
       error: err => {
         this.scenarioLoading = false;
-        this.errorMessage = err.error?.message || 'Impossible de charger les scénarios.';
+        this.errorMessage = err.error?.message || 'Unable to load the scenarios.';
       }
     });
   }
@@ -1687,14 +1687,14 @@ export class LearningComponent implements OnInit, OnDestroy, AfterViewInit {
       next: (res: any) => {
         if (!res.success || !res.data) {
           this.scenarioLoading = false;
-          this.errorMessage = res.message || 'Impossible de démarrer la session.';
+          this.errorMessage = res.message || 'Unable to start the session.';
           return;
         }
 
         const sid = res.data.id ?? res.data.sessionId;
         if (!sid) {
           this.scenarioLoading = false;
-          this.errorMessage = 'Le serveur n’a pas renvoyé l’identifiant de session.';
+          this.errorMessage = 'The server did not return the session identifier.';
           return;
         }
         this.currentScenarioSessionId = sid;
@@ -1710,10 +1710,10 @@ export class LearningComponent implements OnInit, OnDestroy, AfterViewInit {
         if (match && match[1]) {
           const activeSid = Number(match[1]);
           this.currentScenarioSessionId = activeSid;
-          this.showToast(`Reprise de la session en cours #${activeSid}...`);
+          this.showToast(`Resuming session in progress #${activeSid}...`);
           this.loadScenarioStep(activeSid);
         } else {
-          this.errorMessage = msg || 'Impossible de démarrer la session.';
+          this.errorMessage = msg || 'Unable to start the session.';
         }
       }
     });
@@ -1731,16 +1731,16 @@ export class LearningComponent implements OnInit, OnDestroy, AfterViewInit {
           this.generateOrderBook(this.currentScenarioStep.currentPrice, this.currentScenarioStep.primaryAsset);
         } else {
           this.currentScenarioStep = null;
-          this.errorMessage = res.message || 'Le serveur n’a pas renvoyé l’étape de la session.';
+          this.errorMessage = res.message || 'The server did not return the session step.';
         }
       },
       error: err => {
         this.scenarioLoading = false;
         const msg = err.error?.message || '';
-        if (msg.includes('POST /finish') || msg.includes('finaliser la session')) {
+        if (msg.includes('POST /finish') || msg.includes('finaliser la session') || msg.includes('finalising the session')) {
           this.completeScenario();
         } else {
-          this.errorMessage = msg || 'Erreur lors du chargement de l\'étape.';
+          this.errorMessage = msg || 'Error loading the step.';
         }
       }
     });
@@ -1772,19 +1772,19 @@ export class LearningComponent implements OnInit, OnDestroy, AfterViewInit {
           const isLast = !!(res.data.lastStep ?? res.data.isLastStep ?? res.data.liquidated);
           if (isLast) {
             this.showToast(res.data.liquidated
-              ? 'Compte liquidé (>80% de perte). Clôture et débriefing en cours...'
-              : 'Dernière étape validée ! Calcul du bilan final...');
+              ? 'Account liquidated (>80% loss). Closing and debriefing in progress...'
+              : 'Final step completed! Calculating the final review...');
             this.completeScenario();
           } else {
             const pnlStr = res.data.resultPnl != null ? ` (PnL: ${res.data.resultPnl >= 0 ? '+' : ''}${res.data.resultPnl} EUR)` : '';
-            this.showToast(`Ordre exécuté à ${res.data.executedPrice || ''}${pnlStr} • ${res.data.feedbackMessage || 'Étape franchie'}`);
+            this.showToast(`Order executed at ${res.data.executedPrice || ''}${pnlStr} • ${res.data.feedbackMessage || 'Step completed'}`);
             this.loadScenarioStep(this.currentScenarioSessionId!);
           }
         }
       },
       error: err => {
         this.scenarioSubmitting = false;
-        this.errorMessage = err.error?.message || 'Erreur lors de la transmission de l\'ordre.';
+        this.errorMessage = err.error?.message || 'Error while sending the order.';
       }
     });
   }
@@ -1902,7 +1902,7 @@ export class LearningComponent implements OnInit, OnDestroy, AfterViewInit {
         bestAsk.executedFlash = true;
         bestAsk.size = Math.max(500, Math.round(bestAsk.size * 0.4));
       }
-      this.orderBookExecutionToast = `Ordre Achat exécuté @ ${executedPrice || bestAsk?.price} • Liquidité absorbée au Best Ask`;
+      this.orderBookExecutionToast = `Buy order executed @ ${executedPrice || bestAsk?.price} • Liquidity absorbed at the Best Ask`;
     } else if (upper.includes('VENTE') || upper.includes('SELL') || upper.includes('SHORT')) {
       this.lastOrderBookAction = 'SELL';
       const bestBid = this.orderBook.bids[0];
@@ -1910,10 +1910,10 @@ export class LearningComponent implements OnInit, OnDestroy, AfterViewInit {
         bestBid.executedFlash = true;
         bestBid.size = Math.max(500, Math.round(bestBid.size * 0.4));
       }
-      this.orderBookExecutionToast = `Ordre Vente exécuté @ ${executedPrice || bestBid?.price} • Liquidité absorbée au Best Bid`;
+      this.orderBookExecutionToast = `Sell order executed @ ${executedPrice || bestBid?.price} • Liquidity absorbed at the Best Bid`;
     } else {
       this.lastOrderBookAction = 'WAIT';
-      this.orderBookExecutionToast = 'Position neutre • Carnet stable';
+      this.orderBookExecutionToast = 'Neutral position • Stable order book';
     }
 
     this.orderBookFlashTimer = setTimeout(() => {
@@ -1932,20 +1932,20 @@ export class LearningComponent implements OnInit, OnDestroy, AfterViewInit {
     const pnl = data.resultPnl != null ? Number(data.resultPnl) : 0;
     const isWin = pnl >= 0;
     const pnlFormatted = `${isWin ? '+' : ''}${Math.round(pnl)} EUR`;
-    const feedback = data.feedbackMessage || (isWin ? 'Décision technique conforme aux règles de marché.' : 'Décision à risque élevé.');
+    const feedback = data.feedbackMessage || (isWin ? 'Technically sound decision, in line with market rules.' : 'High-risk decision.');
 
     this.stopCoachVoice();
-    this.coachExplanationTitle = isWin ? `Décision Gagnante (${pnlFormatted})` : `Décision Risquée (${pnlFormatted})`;
+    this.coachExplanationTitle = isWin ? `Winning Decision (${pnlFormatted})` : `Risky Decision (${pnlFormatted})`;
 
     let spoken: string;
     let display: string;
 
     if (isWin) {
-      spoken = `Bravo Trader ! Ordre bien exécuté. ${feedback} Votre position enregistre un gain de ${Math.round(pnl)} euros. Vous avez respecté la discipline.`;
-      display = `Débriefing du Coach — Décision maîtrisée :\n\n• Résultat financier : ${pnlFormatted}\n• Analyse technique : ${feedback}\n• Règle validée : Positionnement optimal et préservation du capital.`;
+      spoken = `Well done, Trader! Order executed cleanly. ${feedback} Your position shows a gain of ${Math.round(pnl)} euros. You stayed disciplined.`;
+      display = `Coach Debrief — Well-managed decision:\n\n• Financial result: ${pnlFormatted}\n• Technical analysis: ${feedback}\n• Rule validated: Optimal positioning and capital preservation.`;
     } else {
-      spoken = `Attention Trader ! ${feedback} Cette décision engendre une perte de ${Math.abs(Math.round(pnl))} euros. Observez l'invalidation sur le graphique.`;
-      display = `Débriefing du Coach — Point d'amélioration :\n\n• Résultat financier : ${pnlFormatted}\n• Écart identifié : ${feedback}\n• Conseil du Mentor : Attendez une confirmation claire et protégez toujours votre position par un Stop-Loss adapté.`;
+      spoken = `Careful, Trader! ${feedback} This decision results in a loss of ${Math.abs(Math.round(pnl))} euros. Look at the invalidation on the chart — it is a great learning moment.`;
+      display = `Coach Debrief — Area for improvement:\n\n• Financial result: ${pnlFormatted}\n• Gap identified: ${feedback}\n• Mentor's advice: Wait for clear confirmation and always protect your position with a suitable Stop-Loss.`;
     }
 
     this.coachExplanationText = display;
@@ -1972,8 +1972,8 @@ export class LearningComponent implements OnInit, OnDestroy, AfterViewInit {
           this.currentScenarioStep = null;
           this.currentScenarioSessionId = null;
           this.lastDecisionFeedback = null;
-          this.showToast(`Session clôturée : Score ${res.data.finalScore}/100 (+${res.data.xpEarned} XP)`);
-          const finalSpoken = `Séance de trading terminée ! Vous obtenez un score final de ${res.data.finalScore} sur 100 avec un gain de ${res.data.xpEarned} points d'expérience. ${res.data.passed ? 'Félicitations pour votre rigueur et votre discipline de marché !' : 'Poursuivez votre entraînement sur la gestion du risque et le Stop-Loss.'}`;
+          this.showToast(`Session closed: Score ${res.data.finalScore}/100 (+${res.data.xpEarned} XP)`);
+          const finalSpoken = `Trading session complete! You scored ${res.data.finalScore} out of 100 and earned ${res.data.xpEarned} experience points. ${res.data.passed ? 'Congratulations on your rigour and market discipline!' : 'Keep training on risk management and the Stop-Loss — you are making progress.'}`;
           this.voiceCopilotService.speak(finalSpoken);
           this.loadSimulationHistory();
           this.loadUserProgressAndBadges();
@@ -1984,7 +1984,7 @@ export class LearningComponent implements OnInit, OnDestroy, AfterViewInit {
       },
       error: err => {
         this.scenarioLoading = false;
-        this.errorMessage = err.error?.message || 'Erreur lors de la clôture de la session.';
+        this.errorMessage = err.error?.message || 'Error while closing the session.';
       }
     });
   }
@@ -1999,39 +1999,39 @@ export class LearningComponent implements OnInit, OnDestroy, AfterViewInit {
     const c = this.scenarioCompletion;
     if (!c) {
       return {
-        headline: 'Continuez votre progression pratique',
-        reason: 'Enchaînez avec un atelier ciblé pour ancrer vos réflexes.',
+        headline: 'Keep up your practical progress',
+        reason: 'Follow up with a targeted workshop to anchor your reflexes.',
         actionType: 'SCENARIO',
         targetCode: 'EXERCISE_RISK_SIZING',
-        actionLabel: 'Atelier Gestion du Risque →'
+        actionLabel: 'Risk Management Workshop →'
       };
     }
     const riskScore = c.riskManagementScore ?? 100;
     const discScore = c.disciplineScore ?? 100;
     if (c.liquidated || riskScore < 70) {
       return {
-        headline: 'Axe prioritaire : dimensionnement & Stop-Loss',
-        reason: 'Votre protection du capital peut être renforcée. Cet exercice pratique entraîne le réglage exact de la taille de position.',
+        headline: 'Priority focus: position sizing & Stop-Loss',
+        reason: 'Your capital protection can be strengthened. This practical exercise trains you to set the exact position size.',
         actionType: 'EXERCISE',
         targetCode: 'EXERCISE_RISK_SIZING',
-        actionLabel: 'S\'entraîner sur Risk Sizing →'
+        actionLabel: 'Practise Risk Sizing →'
       };
     }
     if (discScore < 70) {
       return {
-        headline: 'Axe prioritaire : lecture du carnet & timing d\'entrée',
-        reason: 'Attendre la confirmation de liquidité avant d\'entrer améliore nettement votre discipline.',
+        headline: 'Priority focus: reading the order book & entry timing',
+        reason: 'Waiting for liquidity confirmation before entering clearly improves your discipline.',
         actionType: 'EXERCISE',
         targetCode: 'EXERCISE_BREAKOUT_CONFIRMATION',
-        actionLabel: 'Pratiquer Validation Breakout →'
+        actionLabel: 'Practise Breakout Validation →'
       };
     }
     return {
-      headline: 'Excellente maîtrise ! Passez au scénario dynamique suivant.',
-      reason: 'Vos indicateurs de discipline et de risque sont solides. Testez votre réactivité face à une tendance multi-étapes.',
+      headline: 'Excellent mastery! Move on to the next dynamic scenario.',
+      reason: 'Your discipline and risk indicators are solid. Test your reactivity against a multi-step trend.',
       actionType: 'SCENARIO',
       targetCode: 'SIMULATION_TREND_FOLLOWING',
-      actionLabel: 'Lancer Suivi de Tendance →'
+      actionLabel: 'Launch Trend Following →'
     };
   }
 
@@ -2072,12 +2072,12 @@ export class LearningComponent implements OnInit, OnDestroy, AfterViewInit {
         this.currentScenarioSessionId = null;
         this.currentScenarioStep = null;
         this.lastDecisionFeedback = null;
-        this.showToast('Session abandonnée. Vous pouvez démarrer un nouvel exercice.');
+        this.showToast('Session abandoned. You can start a new exercise.');
         this.loadSimulationHistory();
       },
       error: () => {
         this.scenarioLoading = false;
-        this.errorMessage = 'Impossible d’abandonner la session. Elle est conservée pour que vous puissiez réessayer.';
+        this.errorMessage = 'Unable to abandon the session. It has been kept so you can try again.';
       }
     });
   }
@@ -2118,14 +2118,14 @@ export class LearningComponent implements OnInit, OnDestroy, AfterViewInit {
       next: (res: any) => {
         if (!res.success || !res.data) {
           this.scenarioLoading = false;
-          this.errorMessage = res.message || 'Impossible de démarrer l’exercice.';
+          this.errorMessage = res.message || 'Unable to start the exercise.';
           return;
         }
 
         const sid = res.data.id ?? res.data.sessionId;
         if (!sid) {
           this.scenarioLoading = false;
-          this.errorMessage = 'Le serveur n’a pas renvoyé l’identifiant de session.';
+          this.errorMessage = 'The server did not return the session identifier.';
           return;
         }
         this.currentScenarioSessionId = sid;
@@ -2141,10 +2141,10 @@ export class LearningComponent implements OnInit, OnDestroy, AfterViewInit {
         if (match && match[1]) {
           const activeSid = Number(match[1]);
           this.currentScenarioSessionId = activeSid;
-          this.showToast(`Reprise de l'exercice en cours #${activeSid}...`);
+          this.showToast(`Resuming exercise in progress #${activeSid}...`);
           this.loadScenarioStep(activeSid);
         } else {
-          this.errorMessage = msg || 'Impossible de démarrer l\'exercice.';
+          this.errorMessage = msg || 'Unable to start the exercise.';
         }
       }
     });
@@ -2229,7 +2229,7 @@ export class LearningComponent implements OnInit, OnDestroy, AfterViewInit {
       },
       error: err => {
         this.duelLoading = false;
-        this.showToast(err?.error?.message || 'Duel indisponible pour le moment.');
+        this.showToast(err?.error?.message || 'Duel unavailable at the moment.');
       }
     });
   }
@@ -2244,16 +2244,16 @@ export class LearningComponent implements OnInit, OnDestroy, AfterViewInit {
 
   getChallengeCategoryLabel(category?: string): string {
     switch (category) {
-      case 'DAILY': return 'Défi Quotidien';
-      case 'WEEKLY': return 'Mission Hebdo';
-      case 'DUEL': return 'Comparer mon score';
-      case 'THEMATIC': return 'Thématique';
-      default: return 'Compétition';
+      case 'DAILY': return 'Daily Challenge';
+      case 'WEEKLY': return 'Weekly Mission';
+      case 'DUEL': return 'Compare my score';
+      case 'THEMATIC': return 'Thematic';
+      default: return 'Competition';
     }
   }
 
   getChallengeScenarioTitle(code?: string): string {
-    if (!code) return 'Scénario Salle de Marché';
+    if (!code) return 'Trading Floor Scenario';
     const found = this.scenariosList.find(s => s.code === code) || this.exercisesList.find(e => e.code === code);
     return found?.title || code.replace(/_/g, ' ');
   }
@@ -2261,7 +2261,7 @@ export class LearningComponent implements OnInit, OnDestroy, AfterViewInit {
   playChallenge(challenge: WeeklyChallenge): void {
     this.selectedChallengeDetail = null;
     this.activeChallengeContext = challenge;
-    this.showToast(`Défi classé : ${challenge.title} (+${challenge.completionBonusXp || challenge.firstPlaceBonusXp} XP en jeu)`);
+    this.showToast(`Ranked challenge: ${challenge.title} (+${challenge.completionBonusXp || challenge.firstPlaceBonusXp} XP at stake)`);
     this.setTab('simulator');
     this.startScenario(challenge.targetScenarioCode);
   }
@@ -2271,8 +2271,8 @@ export class LearningComponent implements OnInit, OnDestroy, AfterViewInit {
     this.activeChallengeContext = null;
     this.showToast(
       mode === 'SQUAD'
-        ? `Entraînement libre Escouade 4J sur « ${this.getChallengeScenarioTitle(challenge.targetScenarioCode)} » (hors classement Solo).`
-        : `Entraînement libre Duo 2J sur « ${this.getChallengeScenarioTitle(challenge.targetScenarioCode)} » (hors classement Solo).`
+        ? `Free Squad 4P practice on "${this.getChallengeScenarioTitle(challenge.targetScenarioCode)}" (outside the Solo ranking).`
+        : `Free Duo 2P practice on "${this.getChallengeScenarioTitle(challenge.targetScenarioCode)}" (outside the Solo ranking).`
     );
     this.enterCoopMode(mode, challenge.targetScenarioCode);
   }
@@ -2289,7 +2289,7 @@ export class LearningComponent implements OnInit, OnDestroy, AfterViewInit {
   }
 
   formatRemainingTime(seconds?: number): string {
-    if (!seconds || seconds <= 0) return 'Clôturé';
+    if (!seconds || seconds <= 0) return 'Closed';
     const d = Math.floor(seconds / 86400);
     const h = Math.floor((seconds % 86400) / 3600);
     const m = Math.floor((seconds % 3600) / 60);
@@ -2301,31 +2301,31 @@ export class LearningComponent implements OnInit, OnDestroy, AfterViewInit {
   getBadgeLabel(code: string): { iconType: string; title: string; desc: string; category: string } {
     const map: Record<string, { iconType: string; title: string; desc: string; category: string }> = {
       // Énumération standard BadgeType
-      FIRST_COURSE_COMPLETED: { iconType: 'course', title: 'Premier Cours Validé', desc: 'Validation avec succès du premier cours théorique', category: 'achievement' },
-      PERFECT_QUIZ: { iconType: 'quiz', title: 'Score Parfait Quiz', desc: 'Excellence académique : 100% de réussite à une évaluation', category: 'achievement' },
-      DISCIPLINED_TRADER: { iconType: 'target', title: 'Trader Discipliné', desc: 'Respect strict du plan de trading et des règles d\'exécution', category: 'skill' },
-      PORTFOLIO_MASTER: { iconType: 'portfolio', title: 'Gestionnaire Portefeuille', desc: 'Maîtrise de la diversification et de l\'allocation d\'actifs', category: 'skill' },
-      RISK_GUARDIAN: { iconType: 'shield', title: 'Gardien du Risque', desc: 'Protection stricte du capital et Stop-Loss systématique', category: 'risk' },
-      PATH_GRADUATE: { iconType: 'graduate', title: 'Diplômé du Cursus', desc: 'Validation officielle de l\'ensemble d\'un parcours académique', category: 'elite' },
-      XP_CENTURION: { iconType: 'xp', title: 'Centurion XP', desc: 'Plafond des 100 points d\'expérience de marché franchi', category: 'achievement' },
-      XP_MASTER: { iconType: 'xp', title: 'Maître de Séance XP', desc: 'Palier supérieur des 500 XP validé avec distinction', category: 'elite' },
-      MARKET_DETECTIVE: { iconType: 'analyst', title: 'Analyste Chartist', desc: 'Détection précise des figures graphiques et cassures', category: 'skill' },
-      VOLATILITY_SURVIVOR: { iconType: 'chart', title: 'Survie Volatilité', desc: 'Maintien de la position sans dépassement du drawdown max', category: 'risk' },
-      DUEL_CHAMPION: { iconType: 'trophy', title: 'Champion de Défi', desc: 'Victoire en session compétitive sur le simulateur', category: 'elite' },
-      CONSISTENT_IMPROVER: { iconType: 'chart', title: 'Progression Régulière', desc: 'Amélioration constante du ratio gains/pertes', category: 'skill' },
-      STREAK_3_DAYS: { iconType: 'streak', title: 'Discipline 3 Jours', desc: '3 séances de marché consécutives complétées', category: 'achievement' },
-      STREAK_7_DAYS: { iconType: 'streak', title: 'Discipline 7 Jours', desc: '7 séances de marché consécutives complétées', category: 'elite' },
+      FIRST_COURSE_COMPLETED: { iconType: 'course', title: 'First Course Completed', desc: 'Successfully completed the first theory course', category: 'achievement' },
+      PERFECT_QUIZ: { iconType: 'quiz', title: 'Perfect Quiz Score', desc: 'Academic excellence: 100% on an assessment', category: 'achievement' },
+      DISCIPLINED_TRADER: { iconType: 'target', title: 'Disciplined Trader', desc: 'Strict adherence to the trading plan and execution rules', category: 'skill' },
+      PORTFOLIO_MASTER: { iconType: 'portfolio', title: 'Portfolio Manager', desc: 'Mastery of diversification and asset allocation', category: 'skill' },
+      RISK_GUARDIAN: { iconType: 'shield', title: 'Risk Guardian', desc: 'Strict capital protection and systematic Stop-Loss', category: 'risk' },
+      PATH_GRADUATE: { iconType: 'graduate', title: 'Curriculum Graduate', desc: 'Official completion of an entire academic path', category: 'elite' },
+      XP_CENTURION: { iconType: 'xp', title: 'XP Centurion', desc: 'Passed the 100 market experience points mark', category: 'achievement' },
+      XP_MASTER: { iconType: 'xp', title: 'XP Session Master', desc: 'Reached the 500 XP tier with distinction', category: 'elite' },
+      MARKET_DETECTIVE: { iconType: 'analyst', title: 'Chartist Analyst', desc: 'Accurate detection of chart patterns and breakouts', category: 'skill' },
+      VOLATILITY_SURVIVOR: { iconType: 'chart', title: 'Volatility Survivor', desc: 'Held the position without exceeding the maximum drawdown', category: 'risk' },
+      DUEL_CHAMPION: { iconType: 'trophy', title: 'Challenge Champion', desc: 'Won a competitive session on the simulator', category: 'elite' },
+      CONSISTENT_IMPROVER: { iconType: 'chart', title: 'Steady Progress', desc: 'Consistent improvement of the win/loss ratio', category: 'skill' },
+      STREAK_3_DAYS: { iconType: 'streak', title: '3-Day Discipline', desc: '3 consecutive market sessions completed', category: 'achievement' },
+      STREAK_7_DAYS: { iconType: 'streak', title: '7-Day Discipline', desc: '7 consecutive market sessions completed', category: 'elite' },
 
       // Alias et défis
-      FIRST_LESSON: { iconType: 'course', title: 'Première Leçon', desc: 'Première leçon pédagogique assimilée', category: 'achievement' },
-      QUIZ_MASTER: { iconType: 'quiz', title: 'Maître des Quiz', desc: 'Excellence répétée sur les évaluations chronométrées', category: 'achievement' },
-      MARKET_ANALYST: { iconType: 'analyst', title: 'Analyste de Marché', desc: 'Simulations multi-étapes franchies avec succès', category: 'skill' },
-      PORTFOLIO_ARCHITECT: { iconType: 'portfolio', title: 'Architecte Portefeuille', desc: 'Calculs d\'allocation et R:R validés', category: 'skill' },
-      CHALLENGE_STREAK_3: { iconType: 'streak', title: 'Série 3 Jours', desc: '3 défis consécutifs réussis', category: 'achievement' },
-      CHALLENGE_STREAK_7: { iconType: 'streak', title: 'Série 7 Jours', desc: '7 défis consécutifs réussis', category: 'elite' },
-      CHALLENGE_RISK_MASTER: { iconType: 'shield', title: 'Maître du Risque', desc: 'Défi complété avec ratio de risque exemplaire', category: 'risk' },
-      CHALLENGE_DUEL_WINNER: { iconType: 'trophy', title: 'Vainqueur de Duel', desc: 'Victoire en duel 1v1 sur les marchés', category: 'elite' },
-      CHALLENGE_ALL_ROUNDER: { iconType: 'trophy', title: 'Polyvalence Marché', desc: 'Participation active à plusieurs catégories de défis', category: 'elite' }
+      FIRST_LESSON: { iconType: 'course', title: 'First Lesson', desc: 'First lesson mastered', category: 'achievement' },
+      QUIZ_MASTER: { iconType: 'quiz', title: 'Quiz Master', desc: 'Repeated excellence on timed assessments', category: 'achievement' },
+      MARKET_ANALYST: { iconType: 'analyst', title: 'Market Analyst', desc: 'Multi-step simulations completed successfully', category: 'skill' },
+      PORTFOLIO_ARCHITECT: { iconType: 'portfolio', title: 'Portfolio Architect', desc: 'Allocation and R:R calculations validated', category: 'skill' },
+      CHALLENGE_STREAK_3: { iconType: 'streak', title: '3-Day Streak', desc: '3 consecutive challenges completed', category: 'achievement' },
+      CHALLENGE_STREAK_7: { iconType: 'streak', title: '7-Day Streak', desc: '7 consecutive challenges completed', category: 'elite' },
+      CHALLENGE_RISK_MASTER: { iconType: 'shield', title: 'Risk Master', desc: 'Challenge completed with an exemplary risk ratio', category: 'risk' },
+      CHALLENGE_DUEL_WINNER: { iconType: 'trophy', title: 'Duel Winner', desc: 'Won a 1v1 market duel', category: 'elite' },
+      CHALLENGE_ALL_ROUNDER: { iconType: 'trophy', title: 'Market All-Rounder', desc: 'Active participation in several challenge categories', category: 'elite' }
     };
 
     if (map[code]) return map[code];
@@ -2336,7 +2336,7 @@ export class LearningComponent implements OnInit, OnDestroy, AfterViewInit {
       .map(w => w.charAt(0).toUpperCase() + w.slice(1))
       .join(' ');
 
-    return { iconType: 'default', title: cleanTitle, desc: 'Accréditation officielle TradeX Academy', category: 'achievement' };
+    return { iconType: 'default', title: cleanTitle, desc: 'Official TradeX Academy accreditation', category: 'achievement' };
   }
 
   // --- SVG Radar Geometry Helpers ---
@@ -2388,13 +2388,13 @@ export class LearningComponent implements OnInit, OnDestroy, AfterViewInit {
   getStrategyTermExplanation(term: string | null): { title: string; text: string } | null {
     switch (term) {
       case 'DCA':
-        return { title: 'DCA (Dollar Cost Averaging)', text: 'Investissement programmé à somme fixe chaque mois : achète plus d\'unités quand les prix baissent et lisse le coût d\'entrée.' };
+        return { title: 'DCA (Dollar Cost Averaging)', text: 'Scheduled investment of a fixed amount every month: buys more units when prices fall and smooths the entry cost.' };
       case 'LUMP':
-        return { title: 'Achat Unique (Lump-Sum)', text: 'Engagement total du capital dès le premier mois : capte plus vite les marchés haussiers mais subit pleinement une correction précoce.' };
+        return { title: 'Lump-Sum Purchase', text: 'Commits all capital from the first month: captures rising markets faster but takes the full hit of an early correction.' };
       case 'PRU':
-        return { title: 'PRU (Prix de Revient Unitaire)', text: 'Coût d\'acquisition moyen pondéré de vos titres : en dessous de ce seuil, votre position cumulée est bénéficiaire.' };
+        return { title: 'ACP (Average Cost Price)', text: 'Weighted average acquisition cost of your securities: above this level, your cumulative position is in profit.' };
       case 'DD':
-        return { title: 'Drawdown Maximal', text: 'Baisse maximale mesurée entre un sommet historique du portefeuille et le creux suivant avant récupération.' };
+        return { title: 'Maximum Drawdown', text: 'The largest decline measured between a portfolio peak and the following trough before recovery.' };
       default:
         return null;
     }
@@ -2436,8 +2436,8 @@ export class LearningComponent implements OnInit, OnDestroy, AfterViewInit {
       error: err => {
         this.historyLoading = false;
         this.historyError = err?.status === 0
-          ? 'Serveur inaccessible lors du chargement de l’historique.'
-          : (err?.error?.message || 'Impossible de charger votre historique de quiz.');
+          ? 'Server unreachable while loading the history.'
+          : (err?.error?.message || 'Unable to load your quiz history.');
       }
     });
   }
@@ -2448,7 +2448,7 @@ export class LearningComponent implements OnInit, OnDestroy, AfterViewInit {
   verifyCertificateCode(): void {
     const code = this.verifyCodeInput.trim();
     if (!code) {
-      this.verificationMessage = 'Veuillez saisir un code de certificat.';
+      this.verificationMessage = 'Please enter a certificate code.';
       return;
     }
 
@@ -2461,14 +2461,14 @@ export class LearningComponent implements OnInit, OnDestroy, AfterViewInit {
         this.verifyingCertificate = false;
         if (res.success && res.data) {
           this.verificationResult = res.data;
-          this.verificationMessage = res.data.valid ? 'Certificat authentique et validé par TradeX Academy !' : 'Certificat introuvable ou invalide.';
+          this.verificationMessage = res.data.valid ? 'Authentic certificate, validated by TradeX Academy!' : 'Certificate not found or invalid.';
         } else {
-          this.verificationMessage = 'Certificat introuvable.';
+          this.verificationMessage = 'Certificate not found.';
         }
       },
       error: err => {
         this.verifyingCertificate = false;
-        this.verificationMessage = err.error?.message || 'Certificat non reconnu ou introuvable.';
+        this.verificationMessage = err.error?.message || 'Certificate not recognised or not found.';
       }
     });
   }
@@ -2497,7 +2497,7 @@ export class LearningComponent implements OnInit, OnDestroy, AfterViewInit {
   
   getInteractiveTopicForLesson(): 'STOP_LOSS' | 'CANDLES' | 'ORDER_BOOK' {
     const t = ((this.selectedLesson?.title || '') + ' ' + (this.selectedLesson?.courseTitle || '')).toLowerCase();
-    if (t.includes('stop') || t.includes('risque')) return 'STOP_LOSS';
+    if (t.includes('stop') || t.includes('risque') || t.includes('risk')) return 'STOP_LOSS';
     if (t.includes('bougie') || t.includes('chandelier') || t.includes('candle')) return 'CANDLES';
     return 'ORDER_BOOK';
   }
@@ -2523,12 +2523,12 @@ export class LearningComponent implements OnInit, OnDestroy, AfterViewInit {
       currentPrice: 1.0880,
       stepIndex: this.selectedLesson?.position || 1,
       totalSteps: this.selectedCourse?.totalLessons || 3,
-      situation: `Leçon : ${this.selectedLesson?.title || ''} (${this.selectedLesson?.courseTitle || ''})`,
+      situation: `Lesson: ${this.selectedLesson?.title || ''} (${this.selectedLesson?.courseTitle || ''})`,
       userQuestion: q
     }).subscribe({
       next: (resp: any) => {
         this.coachLoading = false;
-        const msg = resp?.data?.display_text || resp?.data?.spoken_response || "Voici l'explication pédagogique pour cette notion.";
+        const msg = resp?.data?.display_text || resp?.data?.spoken_response || "Here is the explanation for this concept.";
         this.lessonCoachMessage = msg;
         if (this.voiceIsSpeaking) {
           this.voiceCopilotService.stopSpeaking();
@@ -2537,7 +2537,7 @@ export class LearningComponent implements OnInit, OnDestroy, AfterViewInit {
       },
       error: () => {
         this.coachLoading = false;
-        this.lessonCoachMessage = 'Analysez attentivement le graphique et appliquez une gestion stricte du risque.';
+        this.lessonCoachMessage = 'Analyse the chart carefully and apply strict risk management.';
       }
     });
   }
@@ -2548,7 +2548,7 @@ export class LearningComponent implements OnInit, OnDestroy, AfterViewInit {
       this.voiceIsSpeaking = false;
       return;
     }
-    const txt = this.lessonCoachMessage || `Bienvenue sur la leçon ${this.selectedLesson?.title || ''}. Observez la mission et posez-moi vos questions.`;
+    const txt = this.lessonCoachMessage || `Welcome to the lesson ${this.selectedLesson?.title || ''}. Look at the mission and ask me your questions.`;
     this.voiceIsSpeaking = true;
     this.voiceCopilotService.speak(txt, () => {
       this.voiceIsSpeaking = false;
@@ -2584,7 +2584,7 @@ export class LearningComponent implements OnInit, OnDestroy, AfterViewInit {
       this.setTab('simulator');
       this.startScenario(rec.targetCode);
     } else {
-      this.recommendationsError = 'Le scénario recommandé n’est plus disponible.';
+      this.recommendationsError = 'The recommended scenario is no longer available.';
     }
   }
 
@@ -2594,9 +2594,9 @@ export class LearningComponent implements OnInit, OnDestroy, AfterViewInit {
       next: result => {
         const quizId = result.success ? result.data?.quizId : undefined;
         if (quizId && quizId > 0) this.startQuiz(quizId);
-        else this.recommendationsError = 'Aucun quiz disponible pour ce cours recommandé.';
+        else this.recommendationsError = 'No quiz available for this recommended course.';
       },
-      error: () => this.recommendationsError = 'Le cours recommandé n’est plus disponible.'
+      error: () => this.recommendationsError = 'The recommended course is no longer available.'
     });
   }
 
@@ -2614,12 +2614,12 @@ export class LearningComponent implements OnInit, OnDestroy, AfterViewInit {
           this.skillsList = res.data || [];
         } else {
           this.skillsList = [];
-          this.skillsError = res.message || 'Les compétences sont momentanément indisponibles.';
+          this.skillsError = res.message || 'Skills are temporarily unavailable.';
         }
       },
       error: err => {
         this.skillsList = [];
-        this.skillsError = err?.error?.message || 'Les compétences sont momentanément indisponibles.';
+        this.skillsError = err?.error?.message || 'Skills are temporarily unavailable.';
       }
     });
 
@@ -2633,7 +2633,7 @@ export class LearningComponent implements OnInit, OnDestroy, AfterViewInit {
         this.loading = false;
         this.recommendationsLoading = false;
         this.recommendationsList = [];
-        this.recommendationsError = 'Les recommandations sont momentanément indisponibles.';
+        this.recommendationsError = 'Recommendations are temporarily unavailable.';
       }
     });
   }
@@ -2684,7 +2684,7 @@ export class LearningComponent implements OnInit, OnDestroy, AfterViewInit {
             .replace(/\*\*(.*?)\*\*/g, '$1')
             .replace(/`([^`]+)`/g, '$1')
             .replace(/^#{1,4}\s+/gm, '')
-            .trim() || 'Analyse générée.';
+            .trim() || 'Analysis generated.';
           this.mentorMessages.push({
             sender: 'mentor',
             text: cleaned,
@@ -2698,7 +2698,7 @@ export class LearningComponent implements OnInit, OnDestroy, AfterViewInit {
         } else {
           this.mentorMessages.push({
             sender: 'mentor',
-            text: 'Désolé, une anomalie temporaire est survenue. Veuillez reformuler.',
+            text: 'Sorry, a temporary issue occurred. Please rephrase your question.',
             time: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
           });
           this.scrollMentorChatToBottom();
@@ -2708,7 +2708,7 @@ export class LearningComponent implements OnInit, OnDestroy, AfterViewInit {
         this.mentorLoading = false;
         this.mentorMessages.push({
           sender: 'mentor',
-          text: 'Connexion temporairement indisponible au service de mentorat IA.',
+          text: 'The AI mentoring service is temporarily unavailable.',
           time: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
         });
         this.scrollMentorChatToBottom();
@@ -2734,14 +2734,14 @@ export class LearningComponent implements OnInit, OnDestroy, AfterViewInit {
     this.mentorMessages = [
       {
         sender: 'mentor',
-        text: 'Nouvelle session ouverte. Posez une question sur votre profil, vos graphiques ou demandez un calcul chiffré (Position Sizing, Ratio R:R).',
+        text: 'New session started. Ask a question about your profile or your charts, or request a calculation (Position Sizing, R:R Ratio).',
         time: 'Maintenant'
       }
     ];
     this.mentorFollowUps = [
-      'Fais le bilan complet de mon profil et mes scores',
-      'Calcule ma taille de position avec 10000€, 1.5% risque, entrée 120, stop 114',
-      'Explique le carnet d\'ordres, le spread et le slippage'
+      'Give me a full review of my profile and my scores',
+      'Calculate my position size with €10000, 1.5% risk, entry 120, stop 114',
+      'Explain the order book, the spread and slippage'
     ];
   }
 
@@ -2904,7 +2904,7 @@ export class LearningComponent implements OnInit, OnDestroy, AfterViewInit {
     const validDirection = this.rrDirection === 'LONG' ? sl < entry && tp > entry : sl > entry && tp < entry;
     if (!validPositive || capital < 100 || riskPct > 100 || !Number.isFinite(winRate) || winRate < 0 || winRate > 100 || !validDirection) {
       this.rrResults = null;
-      this.rrErrorMessage = 'Saisissez des valeurs positives. Pour un LONG, le stop doit être sous l’entrée et l’objectif au-dessus ; inversement pour un SHORT.';
+      this.rrErrorMessage = 'Enter positive values. For a LONG, the stop must be below the entry and the target above it; the reverse for a SHORT.';
       return;
     }
     this.rrErrorMessage = '';
@@ -2975,22 +2975,22 @@ export class LearningComponent implements OnInit, OnDestroy, AfterViewInit {
         expected: 125,
         tolerance: 0,
         xp: 35,
-        formula: 'Risque Total = 50 000 € × 1,5% = 750 €\nRisque par action = 120 € - 114 € = 6 €\nTaille = 750 € / 6 € = 125 actions',
-        expl: 'Parfait ! En achetant exactement 125 actions NVIDIA, votre perte maximale en cas de déclenchement du stop-loss à 114 € sera de 125 × 6 € = 750 €, soit rigoureusement vos 1,5% de capital alloué.'
+        formula: 'Total Risk = €50,000 × 1.5% = €750\nRisk per share = €120 - €114 = €6\nSize = €750 / €6 = 125 shares',
+        expl: 'Perfect! By buying exactly 125 NVIDIA shares, your maximum loss if the stop-loss at €114 is triggered will be 125 × €6 = €750, exactly your allocated 1.5% of capital.'
       },
       'RISK_REWARD_01': {
         expected: 3,
         tolerance: 0.1,
         xp: 25,
-        formula: 'Risque (R) = 1,0820 - 1,0780 = 40 pips (0,0040)\nGain Espéré = 1,0940 - 1,0820 = 120 pips (0,0120)\nRatio R:R = 120 / 40 = 3 (ou 1:3)',
-        expl: 'Excellent ! Votre ratio de 3:1 signifie que vous visez 3 fois votre risque initial. Avec ce ratio, un taux de réussite de seulement 33% suffit pour être rentable à long terme.'
+        formula: 'Risk (R) = 1.0820 - 1.0780 = 40 pips (0.0040)\nExpected Gain = 1.0940 - 1.0820 = 120 pips (0.0120)\nR:R Ratio = 120 / 40 = 3 (or 1:3)',
+        expl: 'Excellent! Your 3:1 ratio means you are targeting 3 times your initial risk. With this ratio, a win rate of just 33% is enough to be profitable in the long run.'
       },
       'ORDER_BOOK_VWAP_01': {
         expected: 100.50,
         tolerance: 0.05,
         xp: 45,
-        formula: 'Total Déboursé = (500 × 100 €) + (500 × 100,50 €) + (500 × 101 €) = 50 000 + 50 250 + 50 500 = 150 750 €\nVWAP = 150 750 € / 1 500 actions = 100,50 €',
-        expl: 'Brillant ! Le prix moyen pondéré (VWAP) est de 100,50 €. Vous constatez l\'effet du slippage : votre ordre a consommé plusieurs lignes du carnet vendeur, augmentant le coût moyen d\'exécution.'
+        formula: 'Total Paid = (500 × €100) + (500 × €100.50) + (500 × €101) = 50,000 + 50,250 + 50,500 = €150,750\nVWAP = €150,750 / 1,500 shares = €100.50',
+        expl: 'Brilliant! The volume-weighted average price (VWAP) is €100.50. You can see the effect of slippage: your order consumed several levels of the sell side of the book, raising the average execution cost.'
       }
     };
 
@@ -3007,17 +3007,17 @@ export class LearningComponent implements OnInit, OnDestroy, AfterViewInit {
         ex.isSubmitted = true;
         ex.xpAwarded = res.data.xpAwarded;
         if (res.data.correct) {
-          ex.feedbackMessage = res.data.feedback || `✓ Réponse exacte ! Calcul validé (+${localCheck?.xp || 35} XP).`;
-          ex.explanation = res.data.explanation || (localCheck ? `${localCheck.expl}\n\n[Détail du Calcul et Formule]\n${localCheck.formula}` : '');
-          this.showToast(res.data.xpAwarded > 0 ? `Exercice validé : +${res.data.xpAwarded} XP.` : 'Exercice déjà validé.');
+          ex.feedbackMessage = res.data.feedback || `✓ Correct answer! Calculation validated (+${localCheck?.xp || 35} XP).`;
+          ex.explanation = res.data.explanation || (localCheck ? `${localCheck.expl}\n\n[Calculation Breakdown and Formula]\n${localCheck.formula}` : '');
+          this.showToast(res.data.xpAwarded > 0 ? `Exercise completed: +${res.data.xpAwarded} XP.` : 'Exercise already completed.');
           this.loadUserProgressAndBadges();
         } else {
           ex.xpAwarded = 0;
           ex.feedbackMessage = localCheck
-            ? `❌ Résultat saisi (${answer} ${ex.unit}) incorrect. La bonne réponse attendue est : ${localCheck.expected} ${ex.unit}.`
-            : (res.data.feedback || 'Réponse incorrecte.');
+            ? `❌ Your answer (${answer} ${ex.unit}) is not quite right. The expected answer is: ${localCheck.expected} ${ex.unit}.`
+            : (res.data.feedback || 'Incorrect answer — have another go.');
           ex.explanation = localCheck
-            ? `💡 Comprendre la méthode de calcul :\n\n${localCheck.formula}\n\n${localCheck.expl}`
+            ? `💡 Understanding the calculation method:\n\n${localCheck.formula}\n\n${localCheck.expl}`
             : (res.data.explanation || '');
         }
       },
@@ -3043,13 +3043,13 @@ export class LearningComponent implements OnInit, OnDestroy, AfterViewInit {
 
     if (isMatch) {
       ex.xpAwarded = check.xp;
-      ex.feedbackMessage = `✓ Réponse exacte ! Calcul validé (+${check.xp} XP).`;
-      ex.explanation = `${check.expl}\n\n[Détail du Calcul et Formule]\n${check.formula}`;
-      this.showToast(`Exercice pratique validé : +${check.xp} XP !`);
+      ex.feedbackMessage = `✓ Correct answer! Calculation validated (+${check.xp} XP).`;
+      ex.explanation = `${check.expl}\n\n[Calculation Breakdown and Formula]\n${check.formula}`;
+      this.showToast(`Practical exercise completed: +${check.xp} XP!`);
     } else {
       ex.xpAwarded = 0;
-      ex.feedbackMessage = `❌ Résultat saisi (${answer} ${ex.unit}) incorrect. La bonne réponse attendue est : ${check.expected} ${ex.unit}.`;
-      ex.explanation = `💡 Comprendre la méthode de calcul :\n\n${check.formula}\n\n${check.expl}`;
+      ex.feedbackMessage = `❌ Your answer (${answer} ${ex.unit}) is not quite right. The expected answer is: ${check.expected} ${ex.unit}.`;
+      ex.explanation = `💡 Understanding the calculation method:\n\n${check.formula}\n\n${check.expl}`;
     }
   }
 
@@ -3072,7 +3072,7 @@ export class LearningComponent implements OnInit, OnDestroy, AfterViewInit {
             exercise.isCorrect = true;
             exercise.isSubmitted = true;
             exercise.xpAwarded = state.xpAwarded;
-            exercise.feedbackMessage = 'Exercice déjà validé.';
+            exercise.feedbackMessage = 'Exercise already completed.';
           }
         }
       }

@@ -3,9 +3,9 @@
   <div *ngIf="isAdminPreview" class="admin-preview-topbar" style="background: #080a0d; color: rgba(255, 255, 255, 0.7); padding: 9px 24px; display: flex; justify-content: space-between; align-items: center; font-size: 0.78125rem; font-weight: 500; border-bottom: 1px solid rgba(255, 255, 255, 0.08); letter-spacing: 0.02em;">
     <span style="display: inline-flex; align-items: center; gap: 8px;">
       <span style="display: inline-block; width: 6px; height: 6px; border-radius: 50%; background: #ffffff; opacity: 0.8;"></span>
-      MODE APERÇU ÉTUDIANT — Vous visualisez l'espace apprenant avec un compte Administrateur
+      STUDENT PREVIEW MODE — You are viewing the learner area with an Administrator account
     </span>
-    <a routerLink="/admin" style="background: rgba(255, 255, 255, 0.06); color: #ffffff; border: 1px solid rgba(255, 255, 255, 0.15); padding: 5px 14px; border-radius: 6px; text-decoration: none; font-size: 0.75rem; font-weight: 600; letter-spacing: 0.03em; transition: all 0.2s ease;">← Retour au Cockpit Admin</a>
+    <a routerLink="/admin" style="background: rgba(255, 255, 255, 0.06); color: #ffffff; border: 1px solid rgba(255, 255, 255, 0.15); padding: 5px 14px; border-radius: 6px; text-decoration: none; font-size: 0.75rem; font-weight: 600; letter-spacing: 0.03em; transition: all 0.2s ease;">← Back to the Admin Cockpit</a>
   </div>
   <!-- Top Navigation Header -->
   <header class="learning-topbar">
@@ -18,7 +18,7 @@
         <div class="divider"></div>
         <div class="title-meta">
           <span class="badge-tag">TRADING ACADEMY</span>
-          <h1>Académie de Trading</h1>
+          <h1>Trading Academy</h1>
         </div>
       </div>
 
@@ -26,31 +26,31 @@
       <nav class="learning-tabs">
         <button type="button" [class.active]="activeTab === 'overview'" (click)="setTab('overview')">
           <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
-          <span>Parcours</span>
+          <span>Paths</span>
         </button>
         <button type="button" [class.active]="activeTab === 'course'" (click)="openDefaultCourseTab()">
           <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg>
-          <span>Cours</span>
+          <span>Courses</span>
         </button>
         <button type="button" [class.active]="activeTab === 'simulator'" (click)="setTab('simulator')">
           <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2"><polyline points="22 7 13.5 15.5 8.5 10.5 2 17"/><polyline points="16 7 22 7 22 13"/></svg>
-          <span>Simulateur &amp; Exercices</span>
+          <span>Simulator &amp; Exercises</span>
         </button>
         <button type="button" [class.active]="activeTab === 'challenges'" (click)="setTab('challenges')" class="tab-arena">
           <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
-          <span>Défis &amp; CO-OP</span>
+          <span>Challenges &amp; CO-OP</span>
         </button>
         <button type="button" [class.active]="activeTab === 'skills'" (click)="setTab('skills')" class="tab-ai">
           <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
-          <span>IA & Recommandations</span>
+          <span>AI & Recommendations</span>
         </button>
         <button type="button" [class.active]="activeTab === 'mistakes'" (click)="setTab('mistakes')">
           <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
-          <span>Mes Erreurs</span>
+          <span>My Mistakes</span>
         </button>
         <button type="button" [class.active]="activeTab === 'certificate'" (click)="setTab('certificate')" class="tab-gold">
           <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="8" r="7"/><polyline points="8.21 13.89 7 23 12 20 17 23 15.79 13.88"/></svg>
-          <span>Certificats & Palmarès</span>
+          <span>Certificates & Leaderboard</span>
         </button>
       </nav>
     </div>
@@ -77,8 +77,8 @@
       <!-- Reprise d'activité Banner (Coursera style) -->
       <div *ngIf="resumeData && (resumeData.status === 'in progress' || resumeData.hasActiveLearning)" class="resume-hero">
         <div class="resume-copy">
-          <span class="eyebrow"><i class="pulse-dot"></i> REPRISE RECOMMANDÉE &bull; {{ resumeData.activityType || 'FORMATION' }}</span>
-          <h2>{{ resumeData.activityTitle || resumeData.nextActionMessage || 'Reprendre votre parcours' }}</h2>
+          <span class="eyebrow"><i class="pulse-dot"></i> RECOMMENDED NEXT STEP &bull; {{ resumeData.activityType || 'TRAINING' }}</span>
+          <h2>{{ resumeData.activityTitle || resumeData.nextActionMessage || 'Resume your path' }}</h2>
           <p>
             {{ resumeData.pathTitle || '' }}
             <ng-container *ngIf="resumeData.courseTitle"> &bull; {{ resumeData.courseTitle }}</ng-container>
@@ -86,7 +86,7 @@
           </p>
         </div>
         <button type="button" class="btn btn-primary" (click)="onResumeAction()">
-          <span>Continuer ma formation</span>
+          <span>Continue my training</span>
           <svg viewBox="0 0 24 24"><path d="M5 12H19M12 5L19 12L12 19"/></svg>
         </button>
       </div>
@@ -95,23 +95,23 @@
       <div *ngIf="userProgress" class="trader-progress-hero">
         <div class="user-stats-strip">
           <div class="stat-bubble">
-            <span class="label">Niveau Actuel</span>
-            <strong class="gold">Niveau {{ userProgress.currentLevel || 1 }}</strong>
+            <span class="label">Current Level</span>
+            <strong class="gold">Level {{ userProgress.currentLevel || 1 }}</strong>
           </div>
           <div class="stat-bubble">
             <span class="label">Total XP</span>
             <strong class="green">+{{ userProgress.totalXP || 0 }} XP</strong>
           </div>
           <div class="stat-bubble">
-            <span class="label">Cours Validés</span>
+            <span class="label">Courses Completed</span>
             <strong>{{ userProgress.completedCoursesCount || 0 }}</strong>
           </div>
           <div class="stat-bubble">
-            <span class="label">Quiz Réussis</span>
+            <span class="label">Quizzes Passed</span>
             <strong>{{ userProgress.passedQuizzesCount || 0 }}</strong>
           </div>
           <div class="stat-bubble">
-            <span class="label">Simulations Jouées</span>
+            <span class="label">Simulations Played</span>
             <strong>{{ userProgress.completedScenariosCount || 0 }}</strong>
           </div>
         </div>
@@ -119,11 +119,11 @@
         <div *ngIf="userBadges && userBadges.length > 0" class="badges-row">
           <div class="badges-meta-bar" style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px;">
             <div class="badges-title-group">
-              <span class="badges-kicker">DISTINCTIONS DE SALLE DES MARCHÉS</span>
-              <span class="badges-counter">{{ userBadges.length }} accréditation{{ userBadges.length > 1 ? 's' : '' }} débloquée{{ userBadges.length > 1 ? 's' : '' }}</span>
+              <span class="badges-kicker">TRADING FLOOR DISTINCTIONS</span>
+              <span class="badges-counter">{{ userBadges.length }} accreditation{{ userBadges.length > 1 ? 's' : '' }} unlocked</span>
             </div>
             <button type="button" class="btn btn-ghost" style="padding: 5px 12px; font-size: 0.75rem;" (click)="showOverviewBadges = !showOverviewBadges">
-              {{ showOverviewBadges ? 'Masquer mes distinctions' : 'Voir mes distinctions' }}
+              {{ showOverviewBadges ? 'Hide my distinctions' : 'View my distinctions' }}
             </button>
           </div>
           <div class="badges-list" *ngIf="showOverviewBadges">
@@ -199,8 +199,8 @@
       <!-- Grille des Parcours -->
       <div class="section-heading">
         <div>
-          <span class="sub-label">PROGRAMME ACADÉMIQUE</span>
-          <h2>Cursus de Formation Professionnelle</h2>
+          <span class="sub-label">ACADEMIC PROGRAMME</span>
+          <h2>Professional Training Curriculum</h2>
         </div>
       </div>
 
@@ -209,7 +209,7 @@
           <div class="path-header">
             <span class="level-tag">{{ path.level }}</span>
             <span class="status-pill" [class.enrolled]="path.isEnrolled">
-              {{ path.isEnrolled ? 'Inscrit' : 'Non inscrit' }}
+              {{ path.isEnrolled ? 'Enrolled' : 'Not enrolled' }}
             </span>
           </div>
 
@@ -218,7 +218,7 @@
 
           <div class="progress-wrap" *ngIf="path.isEnrolled">
             <div class="progress-meta">
-              <span>Progression Globale</span>
+              <span>Overall Progress</span>
               <strong>{{ path.userProgress || 0 }}%</strong>
             </div>
             <div class="progress-bar">
@@ -228,10 +228,10 @@
 
           <div class="path-actions" style="display: flex; flex-direction: column; gap: 8px;">
             <button *ngIf="!path.isEnrolled" type="button" class="btn btn-primary w-full" (click)="onEnroll(path.id)">
-              S'inscrire au cursus
+              Enrol in the curriculum
             </button>
             <button type="button" class="btn btn-ghost w-full" (click)="openCourse(path.courses && path.courses[0] ? path.courses[0].id : 1)">
-              {{ path.isEnrolled ? 'Accéder au Cours #1 & Leçons →' : 'Aperçu du Cours #1 →' }}
+              {{ path.isEnrolled ? 'Go to Course #1 & Lessons →' : 'Preview Course #1 →' }}
             </button>
           </div>
         </article>
@@ -245,33 +245,33 @@
               <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="#c7cbd1" stroke-width="2"><path d="M12 2v4M12 18v4M4.93 4.93l2.83 2.83M16.24 16.24l2.83 2.83M2 12h4M18 12h4M4.93 19.07l2.83-2.83M16.24 7.76l2.83-2.83"/></svg>
             </div>
             <div>
-              <span class="sub-label ai-label">MOTEUR IA ADAPTATIF &bull; TRADEX INTELLIGENCE</span>
-              <h2>Recommandations Personnalisées pour Votre Profil</h2>
+              <span class="sub-label ai-label">ADAPTIVE AI ENGINE &bull; TRADEX INTELLIGENCE</span>
+              <h2>Personalised Recommendations for Your Profile</h2>
             </div>
           </div>
-          <button type="button" class="btn btn-ghost" (click)="setTab('skills')">Espace IA & Radar &rarr;</button>
+          <button type="button" class="btn btn-ghost" (click)="setTab('skills')">AI Space & Radar &rarr;</button>
         </div>
 
-        <div *ngIf="recommendationsLoading" class="empty-state">Chargement des recommandations…</div>
+        <div *ngIf="recommendationsLoading" class="empty-state">Loading recommendations…</div>
         <div *ngIf="recommendationsError" class="empty-state" role="alert">{{ recommendationsError }}</div>
-        <div *ngIf="!recommendationsLoading && !recommendationsError && recommendationsList.length === 0" class="empty-state">Aucune recommandation disponible pour le moment.</div>
+        <div *ngIf="!recommendationsLoading && !recommendationsError && recommendationsList.length === 0" class="empty-state">No recommendations available at the moment.</div>
         <div class="recs-stack" style="display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 16px;">
           <article *ngFor="let r of recommendationsList" class="rec-item ai-card">
             <div class="rec-meta">
-              <span class="prio-tag">Priorité #{{ r.priority }}</span>
+              <span class="prio-tag">Priority #{{ r.priority }}</span>
               <span class="type-tag">{{ r.actionType }}</span>
             </div>
             <h4>{{ r.title }}</h4>
             <p>{{ r.reason }}</p>
             <div style="margin-top: 14px;">
               <button *ngIf="r.actionType === 'START_COURSE' && r.targetId" type="button" class="btn btn-primary w-full" (click)="openRecommendedCourse(r)">
-                Démarrer le module &rarr;
+                Start the module &rarr;
               </button>
               <button *ngIf="(r.actionType === 'PLAY_SCENARIO' || r.actionType === 'ADVANCED_SCENARIO') && r.targetCode" type="button" class="btn btn-primary w-full" (click)="startRecommendedScenario(r)">
-                Lancer la simulation &rarr;
+                Launch the simulation &rarr;
               </button>
               <button *ngIf="r.actionType === 'RETAKE_QUIZ' && r.targetId" type="button" class="btn btn-primary w-full" (click)="startRecommendedQuiz(r)">
-                Passer l'évaluation validante &rarr;
+                Take the qualifying assessment &rarr;
               </button>
             </div>
           </article>
@@ -282,43 +282,43 @@
       <div *ngIf="challengesList && challengesList.length > 0" class="dashboard-section" style="margin-top: 40px;">
         <div class="section-heading">
           <div>
-            <span class="sub-label">TRADING ARENA • COMPÉTITION</span>
-            <h2>Défi Hebdomadaire Actif</h2>
+            <span class="sub-label">TRADING ARENA • COMPETITION</span>
+            <h2>Active Weekly Challenge</h2>
           </div>
-          <button type="button" class="btn btn-ghost" (click)="showCoopMode = false; setTab('challenges')">Tous les défis &rarr;</button>
+          <button type="button" class="btn btn-ghost" (click)="showCoopMode = false; setTab('challenges')">All challenges &rarr;</button>
         </div>
 
         <div class="challenge-box" style="background: linear-gradient(135deg, rgba(245, 158, 11, 0.05), rgba(10, 10, 10, 0.8)); border: 1px solid rgba(245, 158, 11, 0.25); border-radius: 12px; padding: 24px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 20px;">
           <div style="flex: 1; min-width: 280px;">
             <div class="ch-badge" style="background: rgba(245, 158, 11, 0.14); color: #fcd34d; font-size: 0.75rem; font-weight: 700; padding: 3px 10px; border-radius: 4px; display: inline-block; margin-bottom: 8px;">
-              SEMAINE {{ challengesList[0].isoWeek }} EN COURS
+              WEEK {{ challengesList[0].isoWeek }} IN PROGRESS
             </div>
             <h3 style="margin: 0 0 6px 0; font-size: 1.25rem; color: #ffffff;">{{ challengesList[0].title }}</h3>
             <p style="margin: 0 0 14px 0; color: #94a3b8; font-size: 0.875rem;">{{ challengesList[0].description }}</p>
             <div class="ch-rewards">
               <span class="reward-pill pill-gold">
                 <svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="8" r="6"></circle><path d="M15.477 12.89 17 22l-5-3-5 3 1.523-9.11"></path></svg>
-                <span class="rank-name">1er Rang :</span>
+                <span class="rank-name">1st Place:</span>
                 <strong>+{{ challengesList[0].firstPlaceBonusXp }} XP</strong>
               </span>
               <span class="reward-pill pill-silver">
                 <svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="8" r="6"></circle><path d="M15.477 12.89 17 22l-5-3-5 3 1.523-9.11"></path></svg>
-                <span class="rank-name">2e Rang :</span>
+                <span class="rank-name">2nd Place:</span>
                 <strong>+{{ challengesList[0].secondPlaceBonusXp }} XP</strong>
               </span>
               <span class="reward-pill pill-bronze">
                 <svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="8" r="6"></circle><path d="M15.477 12.89 17 22l-5-3-5 3 1.523-9.11"></path></svg>
-                <span class="rank-name">3e Rang :</span>
+                <span class="rank-name">3rd Place:</span>
                 <strong>+{{ challengesList[0].thirdPlaceBonusXp }} XP</strong>
               </span>
             </div>
           </div>
           <div style="display: flex; flex-direction: column; gap: 8px; min-width: 200px;">
             <button type="button" class="btn btn-primary" (click)="playChallenge(challengesList[0])">
-              Participer au Défi &rarr;
+              Join the Challenge &rarr;
             </button>
             <button type="button" class="btn btn-ghost" (click)="showCoopMode = false; setTab('challenges'); openChallengeLeaderboard(challengesList[0])">
-              Voir le Palmarès en direct
+              View the live Leaderboard
             </button>
           </div>
         </div>
@@ -328,21 +328,21 @@
       <div class="dashboard-section" style="margin-top: 40px; margin-bottom: 20px;">
         <div class="section-heading">
           <div>
-            <span class="sub-label">ACCRÉDITATION PROFESSIONNELLE</span>
-            <h2>Certificat de Réussite & Vérification</h2>
+            <span class="sub-label">PROFESSIONAL ACCREDITATION</span>
+            <h2>Certificate of Achievement & Verification</h2>
           </div>
-          <button type="button" class="btn btn-ghost" (click)="setTab('certificate')">Accéder à l'espace Certificats &rarr;</button>
+          <button type="button" class="btn btn-ghost" (click)="setTab('certificate')">Go to the Certificates area &rarr;</button>
         </div>
 
         <div style="background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 24px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 20px;">
           <div>
-            <h4 style="margin: 0 0 6px 0; color: #fff; font-size: 1.1rem;">Certificat Officiel Trading Academy • ESPRIT</h4>
+            <h4 style="margin: 0 0 6px 0; color: #fff; font-size: 1.1rem;">Official Trading Academy Certificate • ESPRIT</h4>
             <p style="margin: 0; color: var(--text-muted); font-size: 0.875rem;">
-              Chaque parcours validé génère un diplôme certifié avec code d'authenticité cryptographique vérifiable publiquement.
+              Every completed path generates a certified diploma with a publicly verifiable cryptographic authenticity code.
             </p>
           </div>
           <button type="button" class="btn btn-primary" (click)="setTab('certificate')">
-            Consulter mon Certificat & Vérificateur &rarr;
+            View my Certificate & Verifier &rarr;
           </button>
         </div>
       </div>
@@ -353,11 +353,11 @@
          ======================================================== -->
     <section *ngIf="activeTab === 'course' && !selectedCourse" class="tab-view fade-in">
       <div class="empty-card">
-        <h3>Sélectionnez un cours</h3>
-        <p *ngIf="loading">Chargement du premier cours disponible...</p>
-        <p *ngIf="!loading">Aucun cours actif sélectionné pour le moment. Choisissez un parcours dans l'onglet Parcours.</p>
+        <h3>Select a course</h3>
+        <p *ngIf="loading">Loading the first available course...</p>
+        <p *ngIf="!loading">No active course selected yet. Choose a path in the Paths tab.</p>
         <button type="button" class="btn btn-primary" (click)="setTab('overview')">
-          Voir les parcours &rarr;
+          View paths &rarr;
         </button>
       </div>
     </section>
@@ -365,23 +365,23 @@
     <section *ngIf="activeTab === 'course' && selectedCourse" class="tab-view fade-in">
       <div class="course-header-card">
         <div class="course-meta-top">
-          <button type="button" class="back-btn" (click)="setTab('overview')">&larr; Tous les parcours</button>
+          <button type="button" class="back-btn" (click)="setTab('overview')">&larr; All paths</button>
           <span class="skill-badge">{{ selectedCourse.skillCategory }}</span>
         </div>
-        <h2>Cours #{{ selectedCourse.position }} : {{ selectedCourse.title }}</h2>
+        <h2>Course #{{ selectedCourse.position }}: {{ selectedCourse.title }}</h2>
         <p>{{ selectedCourse.description }}</p>
 
         <div class="checklist-summary">
           <div class="metric">
-            <span>Leçons validées</span>
+            <span>Lessons completed</span>
             <strong>{{ selectedCourse.lessonsCompleted || 0 }} / {{ selectedCourse.totalLessons || selectedCourse.lessons.length }}</strong>
           </div>
           <div class="metric">
-            <span>Évaluation Quiz</span>
-            <strong [class.green]="selectedCourse.quizPassed">{{ selectedCourse.quizPassed ? 'Validé' : 'À passer' }}</strong>
+            <span>Quiz Assessment</span>
+            <strong [class.green]="selectedCourse.quizPassed">{{ selectedCourse.quizPassed ? 'Passed' : 'To take' }}</strong>
           </div>
           <div class="metric">
-            <span>Difficulté</span>
+            <span>Difficulty</span>
             <strong>{{ selectedCourse.difficulty }}</strong>
           </div>
         </div>
@@ -389,18 +389,18 @@
 
       <!-- Leçons du cours -->
       <div class="lessons-container">
-        <h3>1. Leçons Pédagogiques</h3>
+        <h3>1. Lessons</h3>
         <div class="lesson-row" *ngFor="let l of selectedCourse.lessons" (click)="openLesson(l.id)">
           <div class="lesson-leading">
             <span class="lesson-idx">#{{ l.position }}</span>
             <div class="lesson-info">
               <strong>{{ l.title }}</strong>
-              <small>Fiche synthétique A4 + Notions fondamentales</small>
+              <small>A4 summary sheet + Core concepts</small>
             </div>
           </div>
           <div class="lesson-trailing">
-            <span *ngIf="l.isCompleted" class="badge-done">&check; Validée (+50 XP)</span>
-            <span *ngIf="!l.isCompleted" class="badge-pending">À étudier</span>
+            <span *ngIf="l.isCompleted" class="badge-done">&check; Completed (+50 XP)</span>
+            <span *ngIf="!l.isCompleted" class="badge-pending">To study</span>
             <svg class="chevron" viewBox="0 0 24 24"><polyline points="9 18 15 12 9 6"></polyline></svg>
           </div>
         </div>
@@ -409,22 +409,22 @@
       <!-- Bouton et Matrice Comparative des Classes d'Actifs (Pour enrichir le cours des Actifs) -->
       <div style="margin-top: 16px; display: flex; justify-content: flex-end;">
         <button type="button" class="btn btn-secondary btn-sm" (click)="showAssetMatrix = !showAssetMatrix" style="display: inline-flex; align-items: center; gap: 8px;">
-          <span>{{ showAssetMatrix ? '▲ Masquer le Guide des Actifs' : 'Explorer la Matrice Comparative des 5 Classes d\'Actifs (Actions, Forex, Crypto, Matières 1ères, Obligations)' }}</span>
+          <span>{{ showAssetMatrix ? '▲ Hide the Asset Guide' : 'Explore the Comparison Matrix of the 5 Asset Classes (Equities, Forex, Crypto, Commodities, Bonds)' }}</span>
         </button>
       </div>
 
       <div *ngIf="showAssetMatrix || selectedCourse.position === 3" class="asset-matrix-container">
         <div class="matrix-header">
           <div>
-            <span class="sub-label">GUIDE INTERACTIF DES MARCHÉS DE CAPITAUX</span>
-            <h3>Matrice Comparative des Classes d'Actifs Financiers</h3>
-            <p>Comparez d'un coup d'œil les caractéristiques des 5 grandes familles d'instruments cotés :</p>
+            <span class="sub-label">INTERACTIVE CAPITAL MARKETS GUIDE</span>
+            <h3>Financial Asset Classes Comparison Matrix</h3>
+            <p>Compare at a glance the characteristics of the 5 main families of listed instruments:</p>
           </div>
           <div class="matrix-filter-pills">
-            <button type="button" class="pill-sm" [class.active]="selectedAssetCategory === 'ALL'" (click)="selectedAssetCategory = 'ALL'">Tous (5)</button>
-            <button type="button" class="pill-sm" [class.active]="selectedAssetCategory === 'EQUITIES'" (click)="selectedAssetCategory = 'EQUITIES'">Actions</button>
-            <button type="button" class="pill-sm" [class.active]="selectedAssetCategory === 'BONDS'" (click)="selectedAssetCategory = 'BONDS'">Obligations</button>
-            <button type="button" class="pill-sm" [class.active]="selectedAssetCategory === 'COMMODITIES'" (click)="selectedAssetCategory = 'COMMODITIES'">Matières 1ères</button>
+            <button type="button" class="pill-sm" [class.active]="selectedAssetCategory === 'ALL'" (click)="selectedAssetCategory = 'ALL'">All (5)</button>
+            <button type="button" class="pill-sm" [class.active]="selectedAssetCategory === 'EQUITIES'" (click)="selectedAssetCategory = 'EQUITIES'">Equities</button>
+            <button type="button" class="pill-sm" [class.active]="selectedAssetCategory === 'BONDS'" (click)="selectedAssetCategory = 'BONDS'">Bonds</button>
+            <button type="button" class="pill-sm" [class.active]="selectedAssetCategory === 'COMMODITIES'" (click)="selectedAssetCategory = 'COMMODITIES'">Commodities</button>
             <button type="button" class="pill-sm" [class.active]="selectedAssetCategory === 'FOREX'" (click)="selectedAssetCategory = 'FOREX'">Forex</button>
             <button type="button" class="pill-sm" [class.active]="selectedAssetCategory === 'CRYPTO'" (click)="selectedAssetCategory = 'CRYPTO'">Crypto</button>
           </div>
@@ -440,15 +440,15 @@
             <div class="am-type">{{ asset.type }}</div>
 
             <div class="am-details">
-              <div class="am-row"><span>Rendement espéré :</span> <strong>{{ asset.expectedReturn }}</strong></div>
-              <div class="am-row"><span>Liquidité :</span> <strong>{{ asset.liquidity }}</strong></div>
-              <div class="am-row"><span>Horaires de trading :</span> <strong>{{ asset.tradingHours }}</strong></div>
-              <div class="am-row"><span>Instruments types :</span> <strong class="text-gold">{{ asset.instrumentExamples }}</strong></div>
+              <div class="am-row"><span>Expected return:</span> <strong>{{ asset.expectedReturn }}</strong></div>
+              <div class="am-row"><span>Liquidity:</span> <strong>{{ asset.liquidity }}</strong></div>
+              <div class="am-row"><span>Trading hours:</span> <strong>{{ asset.tradingHours }}</strong></div>
+              <div class="am-row"><span>Typical instruments:</span> <strong class="text-gold">{{ asset.instrumentExamples }}</strong></div>
             </div>
 
             <div class="am-footer">
-              <div class="am-adv"><span>Avantages :</span> {{ asset.advantages }}</div>
-              <div class="am-risk-desc"><span>Risques majeurs :</span> {{ asset.risks }}</div>
+              <div class="am-adv"><span>Advantages:</span> {{ asset.advantages }}</div>
+              <div class="am-risk-desc"><span>Major risks:</span> {{ asset.risks }}</div>
             </div>
           </article>
         </div>
@@ -457,34 +457,34 @@
       <!-- 2. Exercice Pratique de Simulation du cours -->
       <div class="exercise-launch-card" style="margin-top: 24px; background: rgba(255, 255, 255, 0.03); border: 1px solid rgba(255, 255, 255, 0.12); border-radius: 10px; padding: 20px; display: flex; justify-content: space-between; align-items: center; gap: 16px;">
         <div>
-          <span class="sub-label" style="color: #c7cbd1; font-size: 0.75rem; font-weight: 700; letter-spacing: 0.05em; display: block; margin-bottom: 4px;">2. EXERCICE PRATIQUE DE SIMULATION</span>
+          <span class="sub-label" style="color: #c7cbd1; font-size: 0.75rem; font-weight: 700; letter-spacing: 0.05em; display: block; margin-bottom: 4px;">2. PRACTICAL SIMULATION EXERCISE</span>
           <h4 style="margin: 0 0 6px 0; color: #ffffff; font-size: 1.05rem;">
-            {{ selectedCourse.position === 1 ? 'Exercice Pratique : Validation de Breakout Technique et Carnet' : 'Exercice Pratique : Calcul de Taille de Position (1-2% Max Risk)' }}
+            {{ selectedCourse.position === 1 ? 'Practical Exercise: Technical Breakout and Order Book Validation' : 'Practical Exercise: Position Size Calculation (1-2% Max Risk)' }}
           </h4>
           <p style="margin: 0; font-size: 0.8125rem; color: #94a3b8; line-height: 1.4;">
-            Mettez immédiatement en pratique vos acquis théoriques sur un carnet d'ordres en direct avec 100 000 EUR de capital virtuel.
+            Put your theory into practice right away on a live order book with EUR 100,000 of virtual capital.
           </p>
         </div>
         <button type="button" class="btn btn-primary" style="white-space: nowrap;" (click)="startExercise(selectedCourse.position === 1 ? 'EXERCISE_BREAKOUT_CONFIRMATION' : 'EXERCISE_RISK_SIZING')">
-          Lancer l'exercice pratique &rarr;
+          Launch the practical exercise &rarr;
         </button>
       </div>
 
       <!-- Quiz du cours -->
       <div class="quiz-launch-card" *ngIf="selectedCourse.quizId || selectedCourse.quiz?.id" style="margin-top: 24px;">
         <div class="quiz-copy">
-          <span class="sub-label">3. ÉVALUATION VALIDANTE DU COURS</span>
-          <h4>Quiz Chronométré Anti-Triche • Cours #{{ selectedCourse.position }}</h4>
-          <p>Durée : {{ selectedCourse.quiz?.duration || 15 }} min • Seuil éliminatoire : {{ selectedCourse.quiz?.passingScore || 70 }}% • Timer serveur strict</p>
+          <span class="sub-label">3. QUALIFYING COURSE ASSESSMENT</span>
+          <h4>Timed Anti-Cheat Quiz • Course #{{ selectedCourse.position }}</h4>
+          <p>Duration: {{ selectedCourse.quiz?.duration || 15 }} min • Pass mark: {{ selectedCourse.quiz?.passingScore || 70 }}% • Strict server timer</p>
         </div>
         <button type="button" class="btn btn-primary" (click)="goToCourseQuiz()">
-          Démarrer le Quiz chrono &rarr;
+          Start the timed Quiz &rarr;
         </button>
       </div>
 
       <!-- 4. Déblocage Séquentiel des Cours du Cursus -->
       <div class="sequential-courses-section" *ngIf="coursesOfCurrentPath.length" style="margin-top: 32px;">
-        <h3 style="font-size: 1rem; color: #fff; margin-bottom: 14px;">4. Progression du Cursus & Modules Suivants</h3>
+        <h3 style="font-size: 1rem; color: #fff; margin-bottom: 14px;">4. Curriculum Progress & Next Modules</h3>
         <div class="courses-timeline" style="display: flex; flex-direction: column; gap: 10px;">
           <div *ngFor="let c of coursesOfCurrentPath" class="course-prog-card"
                [style.opacity]="(!c.isUnlocked && c.position > 1) ? '0.55' : '1'"
@@ -493,7 +493,7 @@
                (click)="(c.isUnlocked || c.position === 1) ? openCourse(c.id) : null">
             <div style="display: flex; align-items: center; gap: 12px;">
               <span style="background: rgba(255,255,255,0.08); color: #fff; font-family: 'Courier New', monospace; font-size: 0.7rem; font-weight: 700; padding: 4px 8px; border-radius: 4px;">
-                Cours #{{ c.position }}
+                Course #{{ c.position }}
               </span>
               <div>
                 <strong style="color: #fff; font-size: 0.85rem; display: block;">{{ c.title }}</strong>
@@ -502,11 +502,11 @@
             </div>
             <div>
               <span *ngIf="c.isUnlocked || c.position === 1" style="color: #34d399; font-size: 0.72rem; font-weight: 600;">
-                {{ c.isCompleted ? '✓ Terminé' : (c.id === selectedCourse.id ? '● En cours' : 'Débloqué →') }}
+                {{ c.isCompleted ? '✓ Completed' : (c.id === selectedCourse.id ? '● In progress' : 'Unlocked →') }}
               </span>
               <span *ngIf="!c.isUnlocked && c.position > 1" style="color: #fca5a5; font-size: 0.72rem; font-weight: 600; display: flex; align-items: center; gap: 6px;">
                 <svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect><path d="M7 11V7a5 5 0 0 1 10 0v4"></path></svg>
-                Validez le Quiz du Cours 1 pour débloquer
+                Pass the Course 1 Quiz to unlock
               </span>
             </div>
           </div>
@@ -521,12 +521,12 @@
       <!-- 1. ZONE GAUCHE : NAVIGATION PÉDAGOGIQUE -->
       <aside class="lesson-zone-left">
         <button type="button" class="btn-back-course" (click)="setTab('course')">
-          &larr; Retour au cours
+          &larr; Back to the course
         </button>
         <div class="course-nav-header">
-          <span class="sub-label">CURSUS PÉDAGOGIQUE</span>
+          <span class="sub-label">LEARNING CURRICULUM</span>
           <h4>{{ selectedCourse?.title || selectedLesson.courseTitle }}</h4>
-          <span class="level-pill">{{ selectedCourse?.difficulty || 'Intermédiaire' }}</span>
+          <span class="level-pill">{{ selectedCourse?.difficulty || 'Intermediate' }}</span>
         </div>
 
         <div class="lesson-stepper-list">
@@ -545,15 +545,15 @@
             </span>
             <div class="stepper-info">
               <strong>{{ l.title }}</strong>
-              <small>{{ l.isCompleted || l.completed ? 'Validée' : (l.id === selectedLesson.id ? 'En cours' : 'À faire') }}</small>
+              <small>{{ l.isCompleted || l.completed ? 'Completed' : (l.id === selectedLesson.id ? 'In progress' : 'To do') }}</small>
             </div>
           </button>
         </div>
 
         <div class="course-quiz-shortcut" *ngIf="selectedCourse?.quizId || selectedCourse?.quiz?.id">
-          <span>Évaluation Finale :</span>
+          <span>Final Assessment:</span>
           <button type="button" class="btn-sidebar-quiz" (click)="goToCourseQuiz()">
-            Passer le Quiz Anti-Triche →
+            Take the Anti-Cheat Quiz →
           </button>
         </div>
       </aside>
@@ -562,28 +562,28 @@
       <main class="lesson-zone-center">
         <div class="center-header">
           <div class="ch-titles">
-            <span class="sub-label">LEÇON #{{ selectedLesson.position }} &bull; {{ selectedLesson.courseTitle }}</span>
+            <span class="sub-label">LESSON #{{ selectedLesson.position }} &bull; {{ selectedLesson.courseTitle }}</span>
             <h2>{{ selectedLesson.title }}</h2>
           </div>
-          <button type="button" class="print-doc-btn" (click)="printLesson()" title="Imprimer ou exporter en PDF A4">
+          <button type="button" class="print-doc-btn" (click)="printLesson()" title="Print or export as an A4 PDF">
             <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 6 2 18 2 18 9"></polyline><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"></path><rect x="6" y="14" width="12" height="8"></rect></svg>
-            <span>Fiche PDF</span>
+            <span>PDF Sheet</span>
           </button>
         </div>
 
         <!-- BARRE DE MODE D'APPRENTISSAGE -->
-        <div class="lesson-mode-bar" role="tablist" aria-label="Mode d'apprentissage de la leçon">
+        <div class="lesson-mode-bar" role="tablist" aria-label="Lesson learning mode">
           <button type="button" [class.active]="lessonViewMode === 'practice'" (click)="lessonViewMode = 'practice'">
-            Mission Interactive & Mini-Jeu
+            Interactive Mission & Mini-Game
           </button>
           <button type="button" [class.active]="lessonViewMode === 'read'" (click)="lessonViewMode = 'read'">
-            Fiche de Cours Officielle
+            Official Course Sheet
           </button>
           <button type="button" [class.active]="lessonViewMode === 'interactive'" (click)="lessonViewMode = 'interactive'">
-            Laboratoire Manipulable
+            Hands-on Lab
           </button>
           <button type="button" class="mode-sim-link" (click)="setTab('simulator')">
-            Simulateur &rarr;
+            Simulator &rarr;
           </button>
         </div>
 
@@ -605,31 +605,31 @@
         <!-- VUE 3 : DOCUMENT OFFICIEL & FICHE ACADÉMIQUE -->
         <div class="reader-document" *ngIf="lessonViewMode === 'read'">
           <div class="doc-header-row">
-            <span class="doc-badge">DOCUMENT OFFICIEL TRADING ACADEMY</span>
-            <span class="doc-read-time">Lecture estimée : 6-8 min</span>
+            <span class="doc-badge">OFFICIAL TRADING ACADEMY DOCUMENT</span>
+            <span class="doc-read-time">Estimated reading time: 6-8 min</span>
           </div>
 
           <div class="academic-sheet">
             <div class="sheet-section intro-section">
-              <span class="sec-label">CONTEXTE &amp; OBJECTIF OPÉRATIONNEL</span>
+              <span class="sec-label">CONTEXT &amp; OPERATIONAL OBJECTIVE</span>
               <p class="lead-text">{{ selectedLesson.content }}</p>
             </div>
 
             <!-- Concepts Clés Décomposés -->
             <div class="sheet-section">
-              <h3 class="sec-title">1. Notions Clés et Structure Financière</h3>
+              <h3 class="sec-title">1. Key Concepts and Financial Structure</h3>
               <div class="concept-cards-grid">
                 <div class="c-card">
-                  <strong>MICROSTRUCTURE &amp; CARNET</strong>
-                  <p>Registre électronique centralisant les ordres d'achat (Bid) et de vente (Ask), classés selon la priorité prix/temps.</p>
+                  <strong>MICROSTRUCTURE &amp; ORDER BOOK</strong>
+                  <p>Electronic register centralising buy (Bid) and sell (Ask) orders, ranked by price/time priority.</p>
                 </div>
                 <div class="c-card">
-                  <strong>LE SPREAD BID-ASK</strong>
-                  <p>Écart entre meilleur prix acheteur et vendeur : un spread serré traduit une forte liquidité du marché.</p>
+                  <strong>THE BID-ASK SPREAD</strong>
+                  <p>Gap between the best bid and the best ask: a tight spread reflects strong market liquidity.</p>
                 </div>
                 <div class="c-card">
-                  <strong>GESTION STRICTE DU RISQUE</strong>
-                  <p>Invalidation mathématique préalable par Stop-Loss pour garantir la survie du compte face à la volatilité.</p>
+                  <strong>STRICT RISK MANAGEMENT</strong>
+                  <p>Predefined mathematical invalidation via a Stop-Loss to ensure the account survives volatility.</p>
                 </div>
               </div>
             </div>
@@ -637,10 +637,10 @@
             <!-- Validation en bas de lecture -->
             <div class="sheet-footer-validation">
               <button *ngIf="!selectedLesson.isCompleted" type="button" class="btn btn-primary" [disabled]="completingLesson" (click)="onCompleteLesson(selectedLesson.id)">
-                {{ completingLesson ? 'Validation...' : 'Valider la leçon (+50 XP)' }}
+                {{ completingLesson ? 'Validating...' : 'Complete the lesson (+50 XP)' }}
               </button>
               <button type="button" class="btn btn-primary" (click)="goToCourseQuiz()">
-                Passer au Quiz du Cours →
+                Go to the Course Quiz →
               </button>
             </div>
           </div>
@@ -658,24 +658,24 @@
           </div>
           <div>
             <strong>Coach IA TradeX</strong>
-            <small>Assistant Pédagogique Vocal</small>
+            <small>Voice Learning Assistant</small>
           </div>
         </div>
 
         <div class="coach-bubble-msg">
-          <span *ngIf="coachLoading" class="typing-pill">Analyse pédagogique en cours...</span>
-          <p *ngIf="!coachLoading">{{ lessonCoachMessage || 'Posez une question sur le concept étudié ou demandez un indice sur la mission !' }}</p>
+          <span *ngIf="coachLoading" class="typing-pill">Analysing your question...</span>
+          <p *ngIf="!coachLoading">{{ lessonCoachMessage || 'Ask a question about the concept you are studying, or ask for a hint on the mission!' }}</p>
         </div>
 
         <div class="coach-quick-prompts">
-          <button type="button" class="prompt-chip" (click)="askLessonCoach('Peux-tu m\'expliquer ce concept avec un exemple concret et simple ?')">
-            Exemple concret
+          <button type="button" class="prompt-chip" (click)="askLessonCoach('Can you explain this concept with a simple, concrete example?')">
+            Concrete example
           </button>
-          <button type="button" class="prompt-chip" (click)="askLessonCoach('Donne-moi un indice pédagogique sans donner la réponse directe.')">
-            Indice de mission
+          <button type="button" class="prompt-chip" (click)="askLessonCoach('Give me a learning hint without giving away the answer.')">
+            Mission hint
           </button>
-          <button type="button" class="prompt-chip" (click)="askLessonCoach('Pourquoi les traders débutants font-ils souvent des erreurs sur cette notion ?')">
-            Pièges à éviter
+          <button type="button" class="prompt-chip" (click)="askLessonCoach('Why do beginner traders often make mistakes with this concept?')">
+            Pitfalls to avoid
           </button>
         </div>
 
@@ -685,7 +685,7 @@
               <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
               <path d="M15.54 8.46a5 5 0 0 1 0 7.07"></path>
             </svg>
-            <span>{{ voiceIsSpeaking ? 'Arrêter la voix' : 'Écouter le Coach' }}</span>
+            <span>{{ voiceIsSpeaking ? 'Stop the voice' : 'Listen to the Coach' }}</span>
           </button>
         </div>
 
@@ -694,10 +694,10 @@
             type="text"
             [(ngModel)]="lessonCoachQuestion"
             (keydown.enter)="submitLessonCoachQuestion()"
-            placeholder="Poser une question au Coach..."
+            placeholder="Ask the Coach a question..."
             class="coach-text-input" />
           <button type="button" class="btn-send-coach" (click)="submitLessonCoachQuestion()">
-            Envoyer
+            Send
           </button>
         </div>
       </aside>
@@ -710,7 +710,7 @@
       <div *ngIf="!quizResult" class="quiz-runner">
         <div class="quiz-timer-bar">
           <div class="timer-copy">
-            <span class="sub-label">TIMER SERVEUR ANTI-TRICHE</span>
+            <span class="sub-label">ANTI-CHEAT SERVER TIMER</span>
             <h3>{{ quizSession.quizTitle }}</h3>
           </div>
           <div class="countdown-badge" [class.urgent]="quizTimeRemaining < 120">
@@ -746,18 +746,18 @@
 
         <div class="quiz-footer-actions">
           <button type="button" class="btn btn-primary" [disabled]="quizSubmitting" (click)="submitQuiz(false)">
-            {{ quizSubmitting ? 'Validation...' : 'Soumettre l\'évaluation' }}
+            {{ quizSubmitting ? 'Validating...' : 'Submit the assessment' }}
           </button>
         </div>
       </div>
 
       <!-- Chargement / Erreur lors de la restauration d'une tentative (F5 / Reconnexion) -->
       <div *ngIf="attemptResultLoading && !quizSession && !quizResult" class="state-banner loading">
-        Chargement de vos résultats et corrections...
+        Loading your results and corrections...
       </div>
       <div *ngIf="attemptResultError && !quizSession && !quizResult" class="state-banner error">
         <span>{{ attemptResultError }}</span>
-        <button type="button" class="btn btn-ghost" (click)="setTab('mistakes')">Aller à mon historique</button>
+        <button type="button" class="btn btn-ghost" (click)="setTab('mistakes')">Go to my history</button>
       </div>
 
       <!-- Résultat Quiz -->
@@ -768,38 +768,38 @@
             <svg *ngIf="!quizResult.passed" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><line x1="15" y1="9" x2="9" y2="15"/><line x1="9" y1="9" x2="15" y2="15"/></svg>
           </div>
 
-          <h2>{{ quizResult.passed ? 'Évaluation validée !' : 'À consolider — poursuivez votre progression' }}</h2>
+          <h2>{{ quizResult.passed ? 'Assessment passed!' : 'Needs consolidation — keep progressing' }}</h2>
           <div class="score-display">{{ quizResult.score }}%</div>
-          <p>{{ quizResult.passed ? 'Félicitations ! Vous avez débloqué le module suivant et acquis +' + quizResult.xpEarned + ' XP.' : 'Vous avez obtenu ' + quizResult.score + '% (seuil : ' + quizResult.passingScore + '%). Consultez les explications ci-dessous pour consolider ces notions avant votre prochaine tentative.' }}</p>
+          <p>{{ quizResult.passed ? 'Congratulations! You have unlocked the next module and earned +' + quizResult.xpEarned + ' XP.' : 'You scored ' + quizResult.score + '% (pass mark: ' + quizResult.passingScore + '%). Review the explanations below to consolidate these concepts before your next attempt.' }}</p>
 
           <div class="result-actions">
             <button type="button" class="btn btn-primary" (click)="setTab(quizResult.passed ? 'simulator' : 'mistakes')">
-              {{ quizResult.passed ? 'Passer au simulateur' : 'Revoir mes explications' }}
+              {{ quizResult.passed ? 'Go to the simulator' : 'Review my explanations' }}
             </button>
             <button *ngIf="selectedCourse" type="button" class="btn btn-ghost" (click)="setTab('course')">
-              Reprendre le cours
+              Back to the course
             </button>
           </div>
         </div>
 
         <!-- Détail des corrections du Quiz -->
         <div *ngIf="quizResult.corrections && quizResult.corrections.length > 0" class="corrections-section">
-          <h3>Corrections et explications pédagogiques ({{ quizResult.correctAnswersCount ?? 0 }}/{{ quizResult.totalQuestionsCount ?? quizResult.corrections.length }})</h3>
+          <h3>Corrections and explanations ({{ quizResult.correctAnswersCount ?? 0 }}/{{ quizResult.totalQuestionsCount ?? quizResult.corrections.length }})</h3>
           <div class="corrections-grid">
             <div *ngFor="let c of quizResult.corrections; let i = index" class="correction-card" [class.correct]="c.isCorrect" [class.wrong]="!c.isCorrect">
               <div class="c-header">
                 <span class="c-badge" [class.badge-ok]="c.isCorrect" [class.badge-ko]="!c.isCorrect">
-                  {{ c.isCorrect ? '✓ Réponse exacte' : 'À revoir' }}
+                  {{ c.isCorrect ? '✓ Correct answer' : 'To review' }}
                 </span>
                 <span class="c-qnum">Question {{ i + 1 }}</span>
               </div>
               <p class="c-text">{{ c.questionContent }}</p>
               <div class="c-choices">
-                <span class="choice-tag" [class.choice-wrong]="!c.isCorrect">Votre réponse : <strong>{{ getOptionLabel(c, c.selectedOption) }}</strong></span>
-                <span class="choice-tag choice-correct">Bonne réponse : <strong>{{ getOptionLabel(c, c.correctOption) }}</strong></span>
+                <span class="choice-tag" [class.choice-wrong]="!c.isCorrect">Your answer: <strong>{{ getOptionLabel(c, c.selectedOption) }}</strong></span>
+                <span class="choice-tag choice-correct">Correct answer: <strong>{{ getOptionLabel(c, c.correctOption) }}</strong></span>
               </div>
               <div *ngIf="c.explanation" class="c-explanation">
-                <strong>Analyse :</strong> {{ c.explanation }}
+                <strong>Analysis:</strong> {{ c.explanation }}
               </div>
             </div>
           </div>
@@ -813,38 +813,38 @@
     <section *ngIf="activeTab === 'mistakes'" class="tab-view fade-in">
       <div class="section-heading">
         <div>
-          <span class="sub-label">ANALYSE PÉDAGOGIQUE</span>
-          <h2>Cahier d'Erreurs & Révisions Ciblées</h2>
+          <span class="sub-label">LEARNING ANALYSIS</span>
+          <h2>Mistake Log & Targeted Review</h2>
         </div>
       </div>
 
       <!-- Chargement / Erreur sur la consultation d'une tentative précise -->
       <div *ngIf="attemptResultLoading" class="state-banner loading">
-        Chargement complet de la tentative et de ses corrections...
+        Loading the full attempt and its corrections...
       </div>
       <div *ngIf="attemptResultError" class="state-banner error">
         <span>{{ attemptResultError }}</span>
-        <button type="button" class="btn btn-ghost" (click)="attemptResultError = ''">Fermer</button>
+        <button type="button" class="btn btn-ghost" (click)="attemptResultError = ''">Close</button>
       </div>
 
       <!-- Panneau détail complet d'une tentative sélectionnée (depuis soumission, F5, ou historique) -->
       <div *ngIf="selectedAttemptResult && !attemptResultLoading" class="attempt-detail-panel">
         <div class="attempt-detail-header">
           <div>
-            <span class="sub-label">CORRECTION COMPLÈTE &bull; TENTATIVE #{{ selectedAttemptResult.attemptId }}</span>
+            <span class="sub-label">FULL CORRECTION &bull; ATTEMPT #{{ selectedAttemptResult.attemptId }}</span>
             <h3>
-              {{ selectedAttemptResult.quizTitle || 'Évaluation' }}
+              {{ selectedAttemptResult.quizTitle || 'Assessment' }}
               <span class="badge" [class.badge-ok]="selectedAttemptResult.passed" [class.badge-ko]="!selectedAttemptResult.passed">
-                {{ selectedAttemptResult.score }}% ({{ selectedAttemptResult.passed ? 'RÉUSSI' : 'NON VALIDÉ' }})
+                {{ selectedAttemptResult.score }}% ({{ selectedAttemptResult.passed ? 'PASSED' : 'NOT PASSED' }})
               </span>
             </h3>
             <p class="attempt-submeta">
-              {{ selectedAttemptResult.correctAnswersCount ?? 0 }}/{{ selectedAttemptResult.totalQuestionsCount ?? (selectedAttemptResult.corrections?.length || 0) }} bonnes réponses
-              &bull; Seuil requis : {{ selectedAttemptResult.passingScore }}%
-              <span *ngIf="selectedAttemptResult.completedAt"> &bull; Terminé le {{ selectedAttemptResult.completedAt | date:'short' }}</span>
+              {{ selectedAttemptResult.correctAnswersCount ?? 0 }}/{{ selectedAttemptResult.totalQuestionsCount ?? (selectedAttemptResult.corrections?.length || 0) }} correct answers
+              &bull; Required pass mark: {{ selectedAttemptResult.passingScore }}%
+              <span *ngIf="selectedAttemptResult.completedAt"> &bull; Completed on {{ selectedAttemptResult.completedAt | date:'short' }}</span>
             </p>
           </div>
-          <button type="button" class="btn btn-ghost" (click)="closeAttemptDetail()">Fermer le détail</button>
+          <button type="button" class="btn btn-ghost" (click)="closeAttemptDetail()">Close details</button>
         </div>
 
         <div *ngIf="selectedAttemptResult.corrections && selectedAttemptResult.corrections.length > 0" class="corrections-section">
@@ -858,11 +858,11 @@
               </div>
               <p class="c-text">{{ c.questionContent }}</p>
               <div class="c-choices">
-                <span class="choice-tag" [class.choice-wrong]="!c.isCorrect">Votre réponse : <strong>{{ getOptionLabel(c, c.selectedOption) }}</strong></span>
-                <span class="choice-tag choice-correct">Bonne réponse : <strong>{{ getOptionLabel(c, c.correctOption) }}</strong></span>
+                <span class="choice-tag" [class.choice-wrong]="!c.isCorrect">Your answer: <strong>{{ getOptionLabel(c, c.selectedOption) }}</strong></span>
+                <span class="choice-tag choice-correct">Correct answer: <strong>{{ getOptionLabel(c, c.correctOption) }}</strong></span>
               </div>
               <div *ngIf="c.explanation" class="c-explanation">
-                <strong>Explication :</strong> {{ c.explanation }}
+                <strong>Explanation:</strong> {{ c.explanation }}
               </div>
             </div>
           </div>
@@ -870,28 +870,28 @@
       </div>
 
       <div *ngIf="mistakesLoading" class="state-banner loading">
-        Chargement de votre cahier d'erreurs...
+        Loading your mistake log...
       </div>
       <div *ngIf="mistakesError" class="state-banner error">
         <span>{{ mistakesError }}</span>
-        <button type="button" class="btn btn-ghost" (click)="loadMistakes()">Réessayer</button>
+        <button type="button" class="btn btn-ghost" (click)="loadMistakes()">Retry</button>
       </div>
 
       <div *ngIf="!mistakesLoading && !mistakesError && (!mistakesList || mistakesList.length === 0)" class="empty-mistakes-card">
         <div class="empty-icon-circle">
           <svg viewBox="0 0 24 24" width="38" height="38" fill="none" stroke="#34d399" stroke-width="2"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>
         </div>
-        <div class="empty-badge">0 FAUTE DÉTECTÉE &bull; ANALYSE PARFAITE</div>
-        <h3>Cahier d'Erreurs Vierge &bull; Maîtrise Optimale</h3>
+        <div class="empty-badge">0 MISTAKES DETECTED &bull; PERFECT ANALYSIS</div>
+        <h3>Clean Mistake Log &bull; Optimal Mastery</h3>
         <p>
-          Félicitations ! Toutes vos réponses récentes aux évaluations sont rigoureusement exactes, ou vous n'avez pas encore passé d'évaluation sous chrono. Continuez vos cours et quiz pour alimenter votre carnet d'analyse.
+          Congratulations! All your recent assessment answers are exactly right, or you have not taken a timed assessment yet. Keep going with your courses and quizzes to build up your analysis log.
         </p>
         <div class="empty-actions">
           <button type="button" class="btn btn-primary" (click)="openCourse(1)">
-            Passer le Quiz Validant du Cours #1 &rarr;
+            Take the Course #1 Qualifying Quiz &rarr;
           </button>
           <button type="button" class="btn btn-ghost" (click)="setTab('simulator')">
-            Accéder au Simulateur &rarr;
+            Go to the Simulator &rarr;
           </button>
         </div>
       </div>
@@ -900,30 +900,30 @@
         <article *ngFor="let m of mistakesList" class="mistake-card">
           <div class="mistake-meta">
             <span class="skill-tag">{{ m.skillCategory || 'TRADING' }}</span>
-            <span class="attempt-date">{{ m.courseTitle || m.quizTitle || 'Évaluation' }}</span>
+            <span class="attempt-date">{{ m.courseTitle || m.quizTitle || 'Assessment' }}</span>
           </div>
 
           <h4>{{ m.text || m.questionContent }}</h4>
 
           <div class="answers-comparison">
             <div class="ans-box wrong">
-              <span class="lbl">Votre choix :</span>
-              <strong>{{ m.optionA ? getOptionLabel(m, m.yourAnswer || m.yourWrongChoice) : (m.yourAnswerText || m.yourAnswer || m.yourWrongChoice || 'Non répondu') }}</strong>
+              <span class="lbl">Your choice:</span>
+              <strong>{{ m.optionA ? getOptionLabel(m, m.yourAnswer || m.yourWrongChoice) : (m.yourAnswerText || m.yourAnswer || m.yourWrongChoice || 'Not answered') }}</strong>
             </div>
             <div class="ans-box correct">
-              <span class="lbl">Bonne réponse attendue :</span>
+              <span class="lbl">Expected correct answer:</span>
               <strong>{{ m.optionA ? getOptionLabel(m, m.correctAnswer || m.correctChoice) : (m.correctAnswerText || m.correctAnswer || m.correctChoice) }}</strong>
             </div>
           </div>
 
           <div class="explanation-box" *ngIf="m.explanation">
-            <strong>Explication pédagogique du marché :</strong>
+            <strong>Market explanation:</strong>
             <p>{{ m.explanation }}</p>
           </div>
 
           <div class="mistake-footer-action" *ngIf="m.attemptId">
             <button type="button" class="btn-xs-outline" (click)="viewQuizAttemptResult(m.attemptId!, true)">
-              Voir toute la tentative #{{ m.attemptId }}
+              View the full attempt #{{ m.attemptId }}
             </button>
           </div>
         </article>
@@ -931,17 +931,17 @@
 
       <!-- Historique des tentatives de Quiz -->
       <div *ngIf="historyLoading" class="state-banner loading" style="margin-top: 24px;">
-        Chargement de l'historique des tentatives...
+        Loading attempt history...
       </div>
       <div *ngIf="historyError" class="state-banner error" style="margin-top: 24px;">
         <span>{{ historyError }}</span>
-        <button type="button" class="btn btn-ghost" (click)="loadQuizHistory()">Réessayer</button>
+        <button type="button" class="btn btn-ghost" (click)="loadQuizHistory()">Retry</button>
       </div>
       <div *ngIf="!historyLoading && quizHistory && quizHistory.length > 0" class="quiz-history-panel" style="margin-top: 40px;">
         <div class="section-heading">
           <div>
-            <span class="sub-label">ÉVALUATIONS PASSÉES</span>
-            <h3>Historique de mes tentatives de Quiz</h3>
+            <span class="sub-label">PAST ASSESSMENTS</span>
+            <h3>My Quiz Attempt History</h3>
           </div>
         </div>
 
@@ -949,13 +949,13 @@
           <table class="trade-history-table">
             <thead>
               <tr>
-                <th>Tentative #</th>
+                <th>Attempt #</th>
                 <th>Quiz</th>
-                <th>Score Obtenu</th>
-                <th>Statut</th>
-                <th>Gain XP</th>
+                <th>Score</th>
+                <th>Status</th>
+                <th>XP Earned</th>
                 <th>Date</th>
-                <th>Correction</th>
+                <th>Corrections</th>
               </tr>
             </thead>
             <tbody>
@@ -972,9 +972,9 @@
                     type="button"
                     class="btn-xs-outline"
                     (click)="viewQuizAttemptResult(qh.attemptId, true)">
-                    Voir corrections
+                    View corrections
                   </button>
-                  <span *ngIf="qh.status === 'IN_PROGRESS'" class="status-tag">En cours</span>
+                  <span *ngIf="qh.status === 'IN_PROGRESS'" class="status-tag">In progress</span>
                 </td>
               </tr>
             </tbody>
@@ -991,22 +991,22 @@
       <div *ngIf="!currentScenarioStep && !scenarioCompletion" class="scenario-catalog">
         <div class="section-heading">
           <div>
-            <span class="sub-label">EXERCICES PRATIQUES &amp; SIMULATIONS</span>
-            <h2>Simulateur Pratique d'Ordres &amp; Risque</h2>
+            <span class="sub-label">PRACTICAL EXERCISES &amp; SIMULATIONS</span>
+            <h2>Order &amp; Risk Practice Simulator</h2>
           </div>
           <!-- Sous-navigation Simulateur -->
           <div class="sub-nav-pills">
             <button type="button" class="pill-btn" [class.active]="simulatorSubTab === 'scenarios'" (click)="simulatorSubTab = 'scenarios'">
-              Scénarios de Marché ({{ scenariosList.length }})
+              Market Scenarios ({{ scenariosList.length }})
             </button>
             <button type="button" class="pill-btn" [class.active]="simulatorSubTab === 'strategies'" (click)="simulatorSubTab = 'strategies'">
-              Simulateur de Stratégies (DCA & R:R)
+              Strategy Simulator (DCA & R:R)
             </button>
             <button type="button" class="pill-btn" [class.active]="simulatorSubTab === 'exercises'" (click)="simulatorSubTab = 'exercises'">
-              Exercices Pratiques Chiffrés ({{ practicalExercises.length }})
+              Quantitative Practical Exercises ({{ practicalExercises.length }})
             </button>
             <button type="button" class="pill-btn" [class.active]="simulatorSubTab === 'history'" (click)="simulatorSubTab = 'history'">
-              Mon Historique ({{ simulationHistory.length }})
+              My History ({{ simulationHistory.length }})
             </button>
           </div>
         </div>
@@ -1023,12 +1023,12 @@
             <p>{{ sc.description }}</p>
 
             <div class="sc-meta-row">
-              <div><span>Capital Virtuel :</span> <strong>{{ sc.initialCapital | number }} EUR</strong></div>
-              <div><span>Durée :</span> <strong>{{ sc.durationMinutes }} min</strong></div>
+              <div><span>Virtual Capital:</span> <strong>{{ sc.initialCapital | number }} EUR</strong></div>
+              <div><span>Duration:</span> <strong>{{ sc.durationMinutes }} min</strong></div>
             </div>
 
             <button type="button" class="btn btn-primary w-full" (click)="startScenario(sc.code)">
-              Prendre position sur le marché &rarr;
+              Take a position in the market &rarr;
             </button>
           </article>
         </div>
@@ -1037,10 +1037,10 @@
         <div *ngIf="simulatorSubTab === 'strategies'" class="strategy-simulator-container">
           <div class="strategy-mode-selector">
             <button type="button" class="mode-tab" [class.active]="strategyMode === 'dca'" (click)="strategyMode = 'dca'">
-              Stratégie 1 : DCA (Dollar Cost Averaging) vs Achat Unique (Lump-Sum)
+              Strategy 1: DCA (Dollar Cost Averaging) vs Lump-Sum Purchase
             </button>
             <button type="button" class="mode-tab" [class.active]="strategyMode === 'risk_reward'" (click)="strategyMode = 'risk_reward'">
-              Stratégie 2 : Calculateur de Risk/Reward & Espérance Mathématique
+              Strategy 2: Risk/Reward & Expected Value Calculator
             </button>
           </div>
 
@@ -1048,46 +1048,46 @@
           <div *ngIf="strategyMode === 'dca'" class="strategy-card">
             <div class="strategy-header">
               <div>
-                <span class="sub-label">ACCUMULATION & LISSAGE DU RISQUE</span>
-                <h3>Simulateur Pédagogique DCA vs Investissement Forfaitaire</h3>
+                <span class="sub-label">ACCUMULATION & RISK SMOOTHING</span>
+                <h3>Educational Simulator: DCA vs Lump-Sum Investment</h3>
               </div>
-              <span class="pedagogical-badge">Module Éducatif Sans Risque</span>
+              <span class="pedagogical-badge">Risk-Free Educational Module</span>
             </div>
             <p class="strategy-intro">
-              Le <strong>Dollar Cost Averaging (DCA)</strong> consiste à investir une somme fixe à intervalles réguliers (ex: chaque mois), 
-              indépendamment des fluctuations du marché. Cette stratégie institutionnelle réduit le stress émotionnel et optimise votre 
-              <strong>Prix de Revient Unitaire (PRU)</strong> lors des creux de marché.
+              <strong>Dollar Cost Averaging (DCA)</strong> means investing a fixed amount at regular intervals (e.g. every month), 
+              regardless of market fluctuations. This institutional strategy reduces emotional stress and optimises your 
+              <strong>Average Cost Price (ACP)</strong> during market dips.
             </p>
 
             <div class="strategy-params-grid">
               <div class="param-box">
-                <label>Versement Mensuel (€) :</label>
+                <label>Monthly Contribution (€):</label>
                 <input type="number" [(ngModel)]="dcaMonthly" (change)="runDcaSimulation()" min="50" max="2000" step="50" class="input-dark">
               </div>
               <div class="param-box">
-                <label>Durée d'investissement :</label>
+                <label>Investment horizon:</label>
                 <select [(ngModel)]="dcaMonths" (change)="runDcaSimulation()" class="input-dark">
-                  <option [ngValue]="12">1 an (12 mois)</option>
-                  <option [ngValue]="24">2 ans (24 mois)</option>
-                  <option [ngValue]="36">3 ans (36 mois)</option>
-                  <option [ngValue]="60">5 ans (60 mois)</option>
+                  <option [ngValue]="12">1 year (12 months)</option>
+                  <option [ngValue]="24">2 years (24 months)</option>
+                  <option [ngValue]="36">3 years (36 months)</option>
+                  <option [ngValue]="60">5 years (60 months)</option>
                 </select>
               </div>
               <div class="param-box">
-                <label>Actif Financier simulé :</label>
+                <label>Simulated financial asset:</label>
                 <select [(ngModel)]="dcaAsset" (change)="runDcaSimulation()" class="input-dark">
-                  <option value="SP500">S&P 500 (Actions US - Rendement régulier)</option>
-                  <option value="CAC40">CAC 40 (Actions Européennes - Cyclique)</option>
-                  <option value="GOLD">Or / Gold (Matière Première - Valeur refuge)</option>
-                  <option value="BTC">Bitcoin (Crypto-Actif - Forte volatilité)</option>
+                  <option value="SP500">S&P 500 (US Equities - Steady return)</option>
+                  <option value="CAC40">CAC 40 (European Equities - Cyclical)</option>
+                  <option value="GOLD">Gold (Commodity - Safe haven)</option>
+                  <option value="BTC">Bitcoin (Crypto-Asset - High volatility)</option>
                 </select>
               </div>
               <div class="param-box">
-                <label>Scénario de Marché :</label>
+                <label>Market scenario:</label>
                 <select [(ngModel)]="dcaScenario" (change)="runDcaSimulation()" class="input-dark">
-                  <option value="bull_volatile">Marché Haussier avec Volatilité modérée</option>
-                  <option value="crash_recovery">Krach Boursier puis Reprise en V (Idéal DCA)</option>
-                  <option value="range">Marché Stagnant / En Range (Oscillations)</option>
+                  <option value="bull_volatile">Bull Market with moderate volatility</option>
+                  <option value="crash_recovery">Market Crash then V-shaped Recovery (Ideal for DCA)</option>
+                  <option value="range">Flat / Range-bound Market (Oscillations)</option>
                 </select>
               </div>
             </div>
@@ -1096,29 +1096,29 @@
             <div *ngIf="dcaResults" class="dca-results-deck">
               <div class="dca-comparison-grid">
                 <div class="result-tile dca-tile">
-                  <span class="tile-tag">APPROCHE 1 : DCA PROGRESSIF</span>
+                  <span class="tile-tag">APPROACH 1: GRADUAL DCA</span>
                   <div class="tile-val highlight-green">{{ dcaResults.dcaFinalValue | number }} €</div>
-                  <div class="tile-sub">Rendement net : <strong>{{ dcaResults.dcaGainPercent >= 0 ? '+' : '' }}{{ dcaResults.dcaGainPercent }}%</strong></div>
-                  <div class="tile-metric">PRU Moyen obtenu : <strong>{{ dcaResults.dcaPru | number:'1.2-2' }} €</strong></div>
-                  <div class="tile-metric">Drawdown maximal : <strong>{{ dcaResults.dcaMaxDrawdown }}%</strong></div>
+                  <div class="tile-sub">Net return: <strong>{{ dcaResults.dcaGainPercent >= 0 ? '+' : '' }}{{ dcaResults.dcaGainPercent }}%</strong></div>
+                  <div class="tile-metric">Average ACP achieved: <strong>{{ dcaResults.dcaPru | number:'1.2-2' }} €</strong></div>
+                  <div class="tile-metric">Maximum drawdown: <strong>{{ dcaResults.dcaMaxDrawdown }}%</strong></div>
                 </div>
 
                 <div class="result-tile lump-tile">
-                  <span class="tile-tag">APPROCHE 2 : ACHAT UNIQUE (LUMP-SUM)</span>
+                  <span class="tile-tag">APPROACH 2: LUMP-SUM PURCHASE</span>
                   <div class="tile-val" [class.highlight-green]="dcaResults.lumpSumGainPercent >= 0" [class.highlight-red]="dcaResults.lumpSumGainPercent < 0">
                     {{ dcaResults.lumpSumFinalValue | number }} €
                   </div>
-                  <div class="tile-sub">Gain net : <strong>{{ dcaResults.lumpSumGainPercent >= 0 ? '+' : '' }}{{ dcaResults.lumpSumGainPercent }}%</strong></div>
-                  <div class="tile-metric">Prix d'achat initial : <strong>{{ dcaResults.lumpSumPru | number }} €</strong></div>
-                  <div class="tile-metric">Drawdown maximal : <strong>{{ dcaResults.lumpSumMaxDrawdown }}%</strong></div>
+                  <div class="tile-sub">Net gain: <strong>{{ dcaResults.lumpSumGainPercent >= 0 ? '+' : '' }}{{ dcaResults.lumpSumGainPercent }}%</strong></div>
+                  <div class="tile-metric">Initial purchase price: <strong>{{ dcaResults.lumpSumPru | number }} €</strong></div>
+                  <div class="tile-metric">Maximum drawdown: <strong>{{ dcaResults.lumpSumMaxDrawdown }}%</strong></div>
                 </div>
 
                 <div class="result-tile summary-tile">
-                  <span class="tile-tag">SYNTHÈSE DU CAPITAL</span>
+                  <span class="tile-tag">CAPITAL SUMMARY</span>
                   <div class="tile-val text-white">{{ dcaResults.totalInvested | number }} €</div>
-                  <div class="tile-sub">Capital total versé</div>
-                  <div class="tile-metric">Durée : <strong>{{ dcaMonths }} mensualités</strong></div>
-                  <div class="tile-metric">Valeur DCA finale : <strong>{{ dcaResults.dcaFinalValue | number }} €</strong></div>
+                  <div class="tile-sub">Total capital invested</div>
+                  <div class="tile-metric">Duration: <strong>{{ dcaMonths }} monthly instalments</strong></div>
+                  <div class="tile-metric">Final DCA value: <strong>{{ dcaResults.dcaFinalValue | number }} €</strong></div>
                 </div>
               </div>
 
@@ -1126,18 +1126,18 @@
               <div class="chart-box">
                 <div class="chart-header">
                   <div>
-                    <span>Simulation d'Évolution de Portefeuille (Mois par Mois)</span>
+                    <span>Portfolio Evolution Simulation (Month by Month)</span>
                     <div class="dca-glossary-row">
                       <button type="button" class="dca-term-btn" [class.active]="activeStrategyGlossary === 'DCA'" (click)="activeStrategyGlossary = activeStrategyGlossary === 'DCA' ? null : 'DCA'">DCA ?</button>
                       <button type="button" class="dca-term-btn" [class.active]="activeStrategyGlossary === 'LUMP'" (click)="activeStrategyGlossary = activeStrategyGlossary === 'LUMP' ? null : 'LUMP'">Lump-Sum ?</button>
-                      <button type="button" class="dca-term-btn" [class.active]="activeStrategyGlossary === 'PRU'" (click)="activeStrategyGlossary = activeStrategyGlossary === 'PRU' ? null : 'PRU'">PRU ?</button>
+                      <button type="button" class="dca-term-btn" [class.active]="activeStrategyGlossary === 'PRU'" (click)="activeStrategyGlossary = activeStrategyGlossary === 'PRU' ? null : 'PRU'">ACP ?</button>
                       <button type="button" class="dca-term-btn" [class.active]="activeStrategyGlossary === 'DD'" (click)="activeStrategyGlossary = activeStrategyGlossary === 'DD' ? null : 'DD'">Drawdown ?</button>
                     </div>
                   </div>
                   <div class="legend-row">
-                    <span class="legend-item"><span class="dot dca-dot"></span> Portefeuille DCA</span>
-                    <span class="legend-item"><span class="dot lump-dot"></span> Achat Unique</span>
-                    <span class="legend-item"><span class="dot inv-dot"></span> Capital Injecté</span>
+                    <span class="legend-item"><span class="dot dca-dot"></span> DCA Portfolio</span>
+                    <span class="legend-item"><span class="dot lump-dot"></span> Lump-Sum</span>
+                    <span class="legend-item"><span class="dot inv-dot"></span> Capital Invested</span>
                   </div>
                 </div>
 
@@ -1147,10 +1147,10 @@
 
                 <div class="dca-telemetry-bar">
                   <ng-container *ngIf="hoveredDcaPoint || dcaResults.chartPoints[dcaResults.chartPoints.length - 1] as pt">
-                    <span class="dt-month">Mois {{ pt.month }} / {{ dcaMonths }}</span>
+                    <span class="dt-month">Month {{ pt.month }} / {{ dcaMonths }}</span>
                     <span>DCA : <strong class="highlight-green">{{ pt.dcaVal | number }} €</strong></span>
-                    <span>Achat unique : <strong>{{ pt.lumpVal | number }} €</strong></span>
-                    <span>Injecté : <strong class="dt-muted">{{ pt.invested | number }} €</strong></span>
+                    <span>Lump-sum: <strong>{{ pt.lumpVal | number }} €</strong></span>
+                    <span>Invested: <strong class="dt-muted">{{ pt.invested | number }} €</strong></span>
                   </ng-container>
                 </div>
 
@@ -1165,7 +1165,7 @@
                          class="bar-col"
                          (mouseenter)="hoveredDcaPoint = pt"
                          (mouseleave)="hoveredDcaPoint = null"
-                         [title]="'Mois ' + pt.month + ' : DCA ' + pt.dcaVal + '€ / Lump-Sum ' + pt.lumpVal + '€'">
+                         [title]="'Month ' + pt.month + ': DCA ' + pt.dcaVal + '€ / Lump-Sum ' + pt.lumpVal + '€'">
                       <div class="bar-stack">
                         <div class="bar-seg dca-bar" [style.height.%]="(pt.dcaVal / dcaChartScale) * 100"></div>
                         <div class="bar-seg lump-bar" [style.height.%]="(pt.lumpVal / dcaChartScale) * 100"></div>
@@ -1182,10 +1182,10 @@
                   <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"></circle><line x1="12" y1="16" x2="12" y2="12"></line><line x1="12" y1="8" x2="12.01" y2="8"></line></svg>
                 </div>
                 <div class="takeaway-text">
-                  <strong>Enseignement Pédagogique de Salle de Marché :</strong>
+                  <strong>Trading Floor Lesson:</strong>
                   <p>
-                    Lors des phases de panique ou de forte correction, la stratégie DCA permet de capter des titres à bas prix sans stresser. 
-                    Le trader ou l'investisseur institutionnel privilégie souvent le DCA pour constituer des positions lourdes sans décaler le carnet d'ordres.
+                    During phases of panic or sharp correction, the DCA strategy lets you pick up securities at low prices without stress. 
+                    Traders and institutional investors often favour DCA to build large positions without moving the order book.
                   </p>
                 </div>
               </div>
@@ -1196,51 +1196,51 @@
           <div *ngIf="strategyMode === 'risk_reward'" class="strategy-card">
             <div class="strategy-header">
               <div>
-                <span class="sub-label">MATHÉMATIQUES DU TRADING</span>
-                <h3>Calculateur de Risk/Reward & Espérance Mathématique</h3>
+                <span class="sub-label">TRADING MATHEMATICS</span>
+                <h3>Risk/Reward & Expected Value Calculator</h3>
               </div>
-              <span class="pedagogical-badge">Gestion du Risque Institutionnelle</span>
+              <span class="pedagogical-badge">Institutional Risk Management</span>
             </div>
             <p class="strategy-intro">
-              Sur les marchés, la rentabilité ne dépend pas du fait d'avoir raison à chaque fois, mais de l'asymétrie entre vos gains et vos pertes. 
-              La formule de l'espérance mathématique : <strong>E = (WinRate × Gain) - (LossRate × Perte)</strong>.
+              In the markets, profitability does not depend on being right every time, but on the asymmetry between your gains and your losses. 
+              The expected value formula: <strong>E = (WinRate × Gain) - (LossRate × Loss)</strong>.
             </p>
 
             <div class="strategy-params-grid rr-grid">
               <div class="param-box">
-                <label>Sens de la position :</label>
+                <label>Position direction:</label>
                 <select [(ngModel)]="rrDirection" (change)="runRiskRewardCalculation()" class="input-dark">
-                  <option value="LONG">LONG (Achat)</option>
-                  <option value="SHORT">SHORT (Vente)</option>
+                  <option value="LONG">LONG (Buy)</option>
+                  <option value="SHORT">SHORT (Sell)</option>
                 </select>
               </div>
               <div class="param-box">
-                <label>Capital de Compte (€) :</label>
+                <label>Account Capital (€):</label>
                 <input type="number" [(ngModel)]="rrCapital" (change)="runRiskRewardCalculation()" min="1000" step="1000" class="input-dark">
               </div>
               <div class="param-box">
-                <label>Risque Maximal par Trade (%) :</label>
+                <label>Maximum Risk per Trade (%):</label>
                 <select [(ngModel)]="rrRiskPercent" (change)="runRiskRewardCalculation()" class="input-dark">
-                  <option [ngValue]="0.5">0.5% (Très prudent / Institutionnel)</option>
-                  <option [ngValue]="1.0">1.0% (Règle d'or de Salle de Marché)</option>
-                  <option [ngValue]="1.5">1.5% (Modéré)</option>
-                  <option [ngValue]="2.0">2.0% (Agressif)</option>
+                  <option [ngValue]="0.5">0.5% (Very cautious / Institutional)</option>
+                  <option [ngValue]="1.0">1.0% (Trading Floor golden rule)</option>
+                  <option [ngValue]="1.5">1.5% (Moderate)</option>
+                  <option [ngValue]="2.0">2.0% (Aggressive)</option>
                 </select>
               </div>
               <div class="param-box">
-                <label>Prix d'Entrée (€) :</label>
+                <label>Entry Price (€):</label>
                 <input type="number" [(ngModel)]="rrEntryPrice" (change)="runRiskRewardCalculation()" step="0.5" class="input-dark">
               </div>
               <div class="param-box">
-                <label>Niveau de Stop-Loss (€) :</label>
+                <label>Stop-Loss Level (€):</label>
                 <input type="number" [(ngModel)]="rrStopLoss" (change)="runRiskRewardCalculation()" step="0.5" class="input-dark">
               </div>
               <div class="param-box">
-                <label>Objectif Take-Profit (€) :</label>
+                <label>Take-Profit Target (€):</label>
                 <input type="number" [(ngModel)]="rrTakeProfit" (change)="runRiskRewardCalculation()" step="0.5" class="input-dark">
               </div>
               <div class="param-box">
-                <label>Taux de Réussite Estimé (Win Rate : {{ rrWinRate }}%) :</label>
+                <label>Estimated Win Rate ({{ rrWinRate }}%):</label>
                 <input type="range" [(ngModel)]="rrWinRate" (change)="runRiskRewardCalculation()" min="25" max="75" step="5" class="slider-dark">
               </div>
             </div>
@@ -1250,58 +1250,58 @@
             <div *ngIf="rrResults" class="rr-results-deck">
               <div class="rr-kpi-row">
                 <div class="kpi-card">
-                  <span class="kpi-label">Perte Max Autorisée (1R)</span>
+                  <span class="kpi-label">Maximum Allowed Loss (1R)</span>
                   <span class="kpi-value text-red">-{{ rrResults.maxRiskAmount | number }} €</span>
-                  <span class="kpi-sub">Strictement limitée par le Stop-Loss</span>
+                  <span class="kpi-sub">Strictly capped by the Stop-Loss</span>
                 </div>
                 <div class="kpi-card">
-                  <span class="kpi-label">Gain Potentiel Cible</span>
+                  <span class="kpi-label">Target Potential Gain</span>
                   <span class="kpi-value text-green">+{{ rrResults.potentialGainAmount | number }} €</span>
-                  <span class="kpi-sub">Distance Take-Profit</span>
+                  <span class="kpi-sub">Take-Profit Distance</span>
                 </div>
                 <div class="kpi-card highlight-border">
                   <span class="kpi-label">Ratio Risk / Reward (R:R)</span>
                   <span class="kpi-value text-gold">1 : {{ rrResults.ratio }}</span>
-                  <span class="kpi-sub">{{ rrResults.ratio >= 2.0 ? 'Excellente asymétrie' : 'Ratio modeste' }}</span>
+                  <span class="kpi-sub">{{ rrResults.ratio >= 2.0 ? 'Excellent asymmetry' : 'Modest ratio' }}</span>
                 </div>
                 <div class="kpi-card">
-                  <span class="kpi-label">Taille de Position Autorisée</span>
-                  <span class="kpi-value text-white">{{ rrResults.positionSize }} titres</span>
-                  <span class="kpi-sub">Total engagé : {{ rrResults.totalPositionValue | number }} €</span>
+                  <span class="kpi-label">Allowed Position Size</span>
+                  <span class="kpi-value text-white">{{ rrResults.positionSize }} shares</span>
+                  <span class="kpi-sub">Total committed: {{ rrResults.totalPositionValue | number }} €</span>
                 </div>
               </div>
 
               <!-- Espérance mathématique -->
               <div class="expectancy-card" [class.profitable]="rrResults.expectancyPerTrade > 0" [class.unprofitable]="rrResults.expectancyPerTrade <= 0">
                 <div class="exp-header">
-                  <span class="sub-label">ESPÉRANCE STATISTIQUE DE TRADING</span>
-                  <h4>Espérance Mathématique par Trade : 
+                  <span class="sub-label">STATISTICAL TRADING EXPECTANCY</span>
+                  <h4>Expected Value per Trade: 
                     <strong [class.text-green]="rrResults.expectancyPerTrade > 0" [class.text-red]="rrResults.expectancyPerTrade <= 0">
                       {{ rrResults.expectancyPerTrade > 0 ? '+' : '' }}{{ rrResults.expectancyPerTrade | number:'1.2-2' }} €
                     </strong>
                   </h4>
                 </div>
                 <p>
-                  Avec un taux de réussite de <strong>{{ rrWinRate }}%</strong> et un ratio de <strong>1:{{ rrResults.ratio }}</strong>, 
-                  chaque prise de position rapporte en moyenne statistique <strong>{{ rrResults.expectancyPerTrade }} €</strong>.
+                  With a win rate of <strong>{{ rrWinRate }}%</strong> and a ratio of <strong>1:{{ rrResults.ratio }}</strong>, 
+                  each position earns on statistical average <strong>{{ rrResults.expectancyPerTrade }} €</strong>.
                 </p>
               </div>
 
               <!-- Simulation Monte-Carlo -->
               <div class="monte-carlo-box">
                 <div class="mc-header">
-                  <span>Monte Carlo : {{ rrResults.monteCarloRuns }} séries aléatoires de {{ rrResults.monteCarloTradesPerRun }} trades</span>
+                  <span>Monte Carlo: {{ rrResults.monteCarloRuns }} random series of {{ rrResults.monteCarloTradesPerRun }} trades</span>
                   <button type="button" class="btn btn-secondary btn-sm" (click)="runRiskRewardCalculation()" style="display: inline-flex; align-items: center; gap: 6px;">
                     <svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2"><polyline points="23 4 23 10 17 10"></polyline><polyline points="1 20 1 14 7 14"></polyline><path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"></path></svg>
-                    <span>Relancer la Série</span>
+                    <span>Rerun the Series</span>
                   </button>
                 </div>
-                <p>Probabilité de finir en gain : <strong>{{ rrResults.probabilityOfProfit }}%</strong> · Solde final moyen : <strong>{{ rrResults.averageFinalBalance | number:'1.2-2' }} €</strong> · Plus grand drawdown observé : <strong>{{ rrResults.worstMaxDrawdownPercent }}%</strong></p>
-                <p>Échantillon de 20 trades d’une série aléatoire. Hypothèses : taux de réussite saisi et risque monétaire fixe par trade, sans frais ni glissement.</p>
+                <p>Probability of ending in profit: <strong>{{ rrResults.probabilityOfProfit }}%</strong> · Average final balance: <strong>{{ rrResults.averageFinalBalance | number:'1.2-2' }} €</strong> · Largest observed drawdown: <strong>{{ rrResults.worstMaxDrawdownPercent }}%</strong></p>
+                <p>Sample of 20 trades from a random series. Assumptions: the entered win rate and a fixed monetary risk per trade, with no fees or slippage.</p>
                 <div class="trades-strip">
                   <div *ngFor="let t of rrResults.monteCarloTrades" class="trade-chip" [class.win-chip]="t.outcome === 'WIN'" [class.loss-chip]="t.outcome === 'LOSS'">
                     <span class="trade-num">#{{ t.tradeNo }}</span>
-                    <span class="trade-res">{{ t.outcome === 'WIN' ? '+Gain' : '-Perte' }}</span>
+                    <span class="trade-res">{{ t.outcome === 'WIN' ? '+Gain' : '-Loss' }}</span>
                     <span class="trade-pnl">{{ t.pnl > 0 ? '+' : '' }}{{ t.pnl }} €</span>
                   </div>
                 </div>
@@ -1314,9 +1314,9 @@
         <div *ngIf="simulatorSubTab === 'exercises'" class="practical-exercises-container">
           <div class="exercises-banner">
             <div>
-              <span class="sub-label">APPLICATIONS MATHÉMATIQUES & CAS RÉELS</span>
-              <h3>Exercices Pratiques de Trading et de Gestion du Risque</h3>
-              <p>Calculez les valeurs numériques requises dans chaque cas pratique de salle de marché. Entrez votre réponse pour valider la compétence et gagner des XP.</p>
+              <span class="sub-label">MATHEMATICAL APPLICATIONS & REAL CASES</span>
+              <h3>Practical Trading and Risk Management Exercises</h3>
+              <p>Calculate the numerical values required in each trading floor case study. Enter your answer to validate the skill and earn XP.</p>
             </div>
           </div>
 
@@ -1328,7 +1328,7 @@
                   <span class="skill-tag">{{ ex.category }}</span>
                   <span *ngIf="ex.isCorrect" class="xp-chip">+{{ ex.xpAwarded }} XP</span>
                 </div>
-                <span *ngIf="ex.isCorrect" class="status-validated-badge">✓ Validé (+{{ ex.xpAwarded }} XP)</span>
+                <span *ngIf="ex.isCorrect" class="status-validated-badge">✓ Completed (+{{ ex.xpAwarded }} XP)</span>
               </div>
 
               <h4>{{ ex.title }}</h4>
@@ -1343,11 +1343,11 @@
 
               <div class="ex-input-action-row" *ngIf="!ex.isCorrect">
                 <div class="input-with-unit">
-                  <input type="number" [(ngModel)]="ex.userAnswer" placeholder="Votre calcul..." class="input-number-calc">
+                  <input type="number" [(ngModel)]="ex.userAnswer" placeholder="Your calculation..." class="input-number-calc">
                   <span class="unit-tag">{{ ex.unit }}</span>
                 </div>
                 <button type="button" class="btn btn-primary" (click)="submitPracticalExercise(ex)" [disabled]="ex.isSubmitting || ex.userAnswer === null || ex.userAnswer === undefined">
-                  Vérifier mon calcul &rarr;
+                  Check my calculation &rarr;
                 </button>
               </div>
 
@@ -1355,13 +1355,13 @@
               <div *ngIf="ex.isSubmitted" class="ex-feedback-box" [class.feedback-success]="ex.isCorrect" [class.feedback-error]="!ex.isCorrect">
                 <div class="feedback-text">{{ ex.feedbackMessage }}</div>
                 <button *ngIf="!ex.isCorrect" type="button" class="btn btn-ghost btn-sm" (click)="resetPracticalExercise(ex)">
-                  Réessayer
+                  Retry
                 </button>
               </div>
 
               <!-- Explication détaillée de la formule -->
               <div *ngIf="ex.isSubmitted && ex.explanation" class="ex-formula-box" style="margin-top: 14px; padding: 14px; background: rgba(255, 255, 255, 0.03); border: 1px solid var(--border); border-radius: 8px;">
-                <div class="formula-title" style="font-weight: 700; font-size: 0.85rem; color: #4ade80; margin-bottom: 8px;">Détail de la Formule Académique &amp; Explication :</div>
+                <div class="formula-title" style="font-weight: 700; font-size: 0.85rem; color: #4ade80; margin-bottom: 8px;">Formula Breakdown &amp; Explanation:</div>
                 <pre class="formula-code" style="white-space: pre-wrap; font-family: inherit; font-size: 0.82rem; color: var(--text-secondary); line-height: 1.5; margin: 0;">{{ ex.explanation }}</pre>
               </div>
             </article>
@@ -1374,12 +1374,12 @@
             <thead>
               <tr>
                 <th>Session</th>
-                <th>Scénario</th>
+                <th>Scenario</th>
                 <th>Score</th>
-                <th>Résultat PnL</th>
+                <th>PnL Result</th>
                 <th>Discipline</th>
                 <th>XP</th>
-                <th>Statut</th>
+                <th>Status</th>
               </tr>
             </thead>
             <tbody>
@@ -1397,7 +1397,7 @@
             </tbody>
           </table>
           <div *ngIf="!simulationHistory.length" class="empty-card">
-            <p>Aucune session de simulation enregistrée pour l'instant. Lancez un scénario pour tester vos ordres !</p>
+            <p>No simulation sessions recorded yet. Launch a scenario to test your orders!</p>
           </div>
         </div>
       </div>
@@ -1406,55 +1406,55 @@
       <div *ngIf="currentScenarioStep" class="live-terminal">
         <div *ngIf="activeChallengeContext" class="solo-challenge-context-banner">
           <div class="sccb-left">
-            <span class="sccb-pill">DÉFI CLASSÉ ACTIF • {{ getChallengeCategoryLabel(activeChallengeContext.category) }}</span>
+            <span class="sccb-pill">ACTIVE RANKED CHALLENGE • {{ getChallengeCategoryLabel(activeChallengeContext.category) }}</span>
             <strong>{{ activeChallengeContext.title }}</strong>
-            <span *ngIf="activeChallengeContext.objectiveSummary">• Objectif : {{ activeChallengeContext.objectiveSummary }}</span>
+            <span *ngIf="activeChallengeContext.objectiveSummary">• Objective: {{ activeChallengeContext.objectiveSummary }}</span>
           </div>
-          <span class="sccb-coach-mode">Mode Évaluation (Coach sans spoiler)</span>
+          <span class="sccb-coach-mode">Assessment Mode (Coach without spoilers)</span>
         </div>
 
         <div class="terminal-header">
           <div class="terminal-title">
             <span class="live-pulse"></span>
-            <strong>SESSION DE MARCHÉ EN DIRECT #{{ currentScenarioStep.sessionId }}</strong>
+            <strong>LIVE MARKET SESSION #{{ currentScenarioStep.sessionId }}</strong>
           </div>
-          <button type="button" class="btn-abandon" (click)="abandonScenario()">Abandonner</button>
+          <button type="button" class="btn-abandon" (click)="abandonScenario()">Abandon</button>
         </div>
 
         <div class="market-status-bar">
           <div class="status-box">
-            <span>Actif Négocié</span>
+            <span>Traded Asset</span>
             <strong>{{ currentScenarioStep.primaryAsset }}</strong>
           </div>
           <div class="status-box">
-            <span>Dernier Cours</span>
+            <span>Last Price</span>
             <strong class="green">{{ currentScenarioStep.currentPrice | number:'1.4-4' }}</strong>
           </div>
           <div class="status-box">
-            <span>Portefeuille</span>
+            <span>Portfolio</span>
             <strong>{{ currentScenarioStep.currentBalance | number:'1.2-2' }} EUR</strong>
           </div>
           <div class="status-box">
-            <span>Drawdown Actuel</span>
+            <span>Current Drawdown</span>
             <strong [style.color]="(currentScenarioStep.currentDrawdownPercent || 0) > 5 ? '#f87171' : '#34d399'">
               {{ (currentScenarioStep.currentDrawdownPercent || 0) | number:'1.2-2' }}%
             </strong>
           </div>
           <div class="status-box">
-            <span>Étape</span>
+            <span>Step</span>
             <strong>{{ currentScenarioStep.stepIndex }} / {{ currentScenarioStep.totalSteps }}</strong>
           </div>
           <button type="button"
                   class="orderbook-toggle-btn"
                   [class.btn-active]="showOrderBook"
                   (click)="toggleOrderBook()"
-                  title="Afficher/Masquer le Carnet d'Ordres Level 2 (DOM)">
+                  title="Show/Hide the Level 2 Order Book (DOM)">
             <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2">
               <rect x="3" y="3" width="18" height="18" rx="2"></rect>
               <line x1="3" y1="9" x2="21" y2="9"></line>
               <line x1="9" y1="21" x2="9" y2="9"></line>
             </svg>
-            <span>Carnet L2 (DOM)</span>
+            <span>L2 Order Book (DOM)</span>
           </button>
         </div>
 
@@ -1489,11 +1489,11 @@
                   <line x1="9" y1="21" x2="9" y2="9"></line>
                 </svg>
                 <div class="ob-title-text">
-                  <h4>CARNET D'ORDRES L2</h4>
+                  <h4>L2 ORDER BOOK</h4>
                   <span class="ob-sub">DOM MICROSTRUCTURE</span>
                 </div>
               </div>
-              <div class="ob-spread-badge" title="Écart entre le meilleur vendeur et le meilleur acheteur">
+              <div class="ob-spread-badge" title="Gap between the best seller and the best buyer">
                 <span class="spread-dot"></span>
                 <span>Spread: {{ orderBook.spreadPips }} pips</span>
               </div>
@@ -1501,8 +1501,8 @@
 
             <!-- Colonnes d'en-tête du carnet -->
             <div class="ob-col-headers">
-              <span class="col-price">PRIX (EUR)</span>
-              <span class="col-size">TAILLE</span>
+              <span class="col-price">PRICE (EUR)</span>
+              <span class="col-size">SIZE</span>
               <span class="col-total">TOTAL</span>
             </div>
 
@@ -1527,7 +1527,7 @@
                 </span>
               </div>
               <div class="mid-right">
-                <span class="mid-spread">Écart: {{ orderBook.spread.toFixed(getOrderBookPrecision()) }}</span>
+                <span class="mid-spread">Spread: {{ orderBook.spread.toFixed(getOrderBookPrecision()) }}</span>
               </div>
             </div>
 
@@ -1551,7 +1551,7 @@
             <div class="ob-imbalance-box">
               <div class="imbalance-labels">
                 <span class="lbl-bid text-green">Bids: {{ orderBook.bidPressurePercent }}%</span>
-                <span class="lbl-center">Pression Marché</span>
+                <span class="lbl-center">Market Pressure</span>
                 <span class="lbl-ask text-red">Asks: {{ orderBook.askPressurePercent }}%</span>
               </div>
               <div class="imbalance-bar-track">
@@ -1576,7 +1576,7 @@
                 <div class="coach-kicker">
                   <span>COACH IA TRADEX</span>
                   <span class="mode-tag" [class.mode-demo]="coachIsDemoMode">
-                    {{ coachIsDemoMode ? 'MODE SECOURS LOCAL' : 'GEMINI IA LIVE' }}
+                    {{ coachIsDemoMode ? 'LOCAL FALLBACK MODE' : 'GEMINI AI LIVE' }}
                   </span>
                 </div>
                 <h4>Senior Market Mentor</h4>
@@ -1609,7 +1609,7 @@
                     <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
                     <path d="M19.07 4.93a10 10 0 0 1 0 14.14M15.54 8.46a5 5 0 0 1 0 7.07"></path>
                   </svg>
-                  <span>Lecture en cours...</span>
+                  <span>Speaking...</span>
                 </span>
               </div>
               <div class="speech-body">
@@ -1618,7 +1618,7 @@
                   <span class="c-dot"></span>
                   <span class="c-dot"></span>
                   <span class="c-dot"></span>
-                  <span>Analyse pédagogique en cours...</span>
+                  <span>Analysing your question...</span>
                 </div>
               </div>
             </div>
@@ -1630,20 +1630,20 @@
                   <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
                   <path d="M19.07 4.93a10 10 0 0 1 0 14.14M15.54 8.46a5 5 0 0 1 0 7.07"></path>
                 </svg>
-                <span>Écouter le briefing</span>
+                <span>Listen to the briefing</span>
               </button>
 
               <button type="button" class="coach-action-btn btn-explain" (click)="explainCurrentChart()" [disabled]="coachLoading">
                 <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2">
                   <polyline points="22 12 18 12 15 21 9 3 6 12 2 12"></polyline>
                 </svg>
-                <span>Expliquer le graphique</span>
+                <span>Explain the chart</span>
               </button>
             </div>
 
             <!-- Suggestions professionnelles rapides (Fast Terminal Action Chips) -->
             <div class="coach-suggestion-chips">
-              <button type="button" class="coach-chip-btn" (click)="submitCoachQuestion('C\'est quoi un ordre ?')" [disabled]="coachLoading" title="Comprendre la typologie des ordres de marché">
+              <button type="button" class="coach-chip-btn" (click)="submitCoachQuestion('What is an order?')" [disabled]="coachLoading" title="Understand the types of market orders">
                 <span class="chip-icon-box chip-order">
                   <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                     <line x1="12" y1="2" x2="12" y2="6"></line>
@@ -1654,33 +1654,33 @@
                     <line x1="5" y1="16" x2="5" y2="18"></line>
                   </svg>
                 </span>
-                <span class="chip-label">C'est quoi un ordre ?</span>
+                <span class="chip-label">What is an order?</span>
                 <svg class="chip-arrow" viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2">
                   <polyline points="9 18 15 12 9 6"></polyline>
                 </svg>
               </button>
 
-              <button type="button" class="coach-chip-btn" (click)="submitCoachQuestion('Que dois-je faire maintenant ?')" [disabled]="coachLoading" title="Analyse décisionnelle et recommandation de position">
+              <button type="button" class="coach-chip-btn" (click)="submitCoachQuestion('What should I do now?')" [disabled]="coachLoading" title="Decision analysis and position recommendation">
                 <span class="chip-icon-box chip-strategy">
                   <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                     <circle cx="12" cy="12" r="9"></circle>
                     <path d="M16.24 7.76l-2.12 6.36-6.36 2.12 2.12-6.36z"></path>
                   </svg>
                 </span>
-                <span class="chip-label">Que dois-je faire ?</span>
+                <span class="chip-label">What should I do?</span>
                 <svg class="chip-arrow" viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2">
                   <polyline points="9 18 15 12 9 6"></polyline>
                 </svg>
               </button>
 
-              <button type="button" class="coach-chip-btn" (click)="submitCoachQuestion('C\'est quoi un Stop-Loss ?')" [disabled]="coachLoading" title="Règle de gestion de risque et protection du capital">
+              <button type="button" class="coach-chip-btn" (click)="submitCoachQuestion('What is a Stop-Loss?')" [disabled]="coachLoading" title="Risk management rule and capital protection">
                 <span class="chip-icon-box chip-risk">
                   <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                     <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path>
                     <line x1="9" y1="12" x2="15" y2="12"></line>
                   </svg>
                 </span>
-                <span class="chip-label">C'est quoi un Stop-Loss ?</span>
+                <span class="chip-label">What is a Stop-Loss?</span>
                 <svg class="chip-arrow" viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2">
                   <polyline points="9 18 15 12 9 6"></polyline>
                 </svg>
@@ -1703,14 +1703,14 @@
                   <rect x="6" y="4" width="4" height="16"></rect>
                   <rect x="14" y="4" width="4" height="16"></rect>
                 </svg>
-                <span>{{ coachListening ? 'Arrêter écoute' : 'Parler au Coach' }}</span>
+                <span>{{ coachListening ? 'Stop listening' : 'Talk to the Coach' }}</span>
               </button>
 
-              <button type="button" class="coach-stop-voice-btn" *ngIf="coachPlayingVoice" (click)="stopCoachVoice()" title="Couper la voix">
+              <button type="button" class="coach-stop-voice-btn" *ngIf="coachPlayingVoice" (click)="stopCoachVoice()" title="Mute the voice">
                 <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2">
                   <rect x="3" y="3" width="18" height="18" rx="2"></rect>
                 </svg>
-                <span>Couper</span>
+                <span>Mute</span>
               </button>
             </div>
 
@@ -1719,7 +1719,7 @@
               <input type="text"
                      [(ngModel)]="coachInputQuestion"
                      name="coachInputQuestion"
-                     placeholder="Ou posez une question au Coach (ex: c'est quoi le pullback ?)..."
+                     placeholder="Or ask the Coach a question (e.g. what is a pullback?)..."
                      [disabled]="coachLoading"
                      class="coach-query-input">
               <button type="submit" [disabled]="!coachInputQuestion.trim() || coachLoading" class="coach-submit-btn">
@@ -1736,7 +1736,7 @@
         <div *ngIf="lastDecisionFeedback" class="decision-feedback-banner" [style.background]="lastDecisionFeedback.ruleMet ? 'rgba(34, 197, 94, 0.12)' : 'rgba(239, 68, 68, 0.12)'" [style.border]="lastDecisionFeedback.ruleMet ? '1px solid rgba(34, 197, 94, 0.3)' : '1px solid rgba(239, 68, 68, 0.3)'" style="margin-bottom: 20px; padding: 14px 18px; border-radius: 8px; display: flex; align-items: center; justify-content: space-between; gap: 12px;">
           <div>
             <strong [style.color]="lastDecisionFeedback.ruleMet ? '#4ade80' : '#f87171'" style="font-size: 0.875rem;">
-              {{ lastDecisionFeedback.ruleMet ? 'Règle de trading et carnet respectée' : 'Alerte de gestion du risque' }}
+              {{ lastDecisionFeedback.ruleMet ? 'Trading rule and order book respected' : 'Risk management alert' }}
             </strong>
             <p style="margin: 4px 0 0 0; font-size: 0.8125rem; color: #fff;">{{ lastDecisionFeedback.feedbackMessage }}</p>
           </div>
@@ -1746,12 +1746,12 @@
         </div>
 
         <div class="decision-zone">
-          <h3>Sélectionnez votre ordre de bourse :</h3>
+          <h3>Select your market order:</h3>
           <div class="choices-stack">
             <button *ngFor="let c of currentScenarioStep.choices" type="button" class="choice-row" [class.active]="selectedChoiceId === (c.choiceId || c.id)" (click)="selectChoice(c)">
               <div class="choice-info">
                 <strong>{{ c.label }}</strong>
-                <small>Action : {{ c.action }} &bull; Protection Stop-Loss : {{ c.stopLoss ? 'OUI' : 'NON' }}</small>
+                <small>Action: {{ c.action }} &bull; Stop-Loss protection: {{ c.stopLoss ? 'YES' : 'NO' }}</small>
               </div>
               <span class="radio-indicator"></span>
             </button>
@@ -1759,7 +1759,7 @@
 
           <div class="decision-actions">
             <button type="button" class="btn btn-primary" [disabled]="!selectedChoiceId || scenarioSubmitting" (click)="submitScenarioDecision()">
-              {{ scenarioSubmitting ? 'Transmission...' : 'Exécuter l\'ordre sur le marché' }}
+              {{ scenarioSubmitting ? 'Sending...' : 'Execute the order in the market' }}
             </button>
           </div>
         </div>
@@ -1768,18 +1768,18 @@
       <!-- Résultat Performance Finale + Débriefing 40/30/30 -->
       <div *ngIf="scenarioCompletion" class="scenario-result-card">
         <span class="sub-label" *ngIf="scenarioCompletion.scoringFormula">{{ scenarioCompletion.scoringFormula }}</span>
-        <h2>{{ scenarioCompletion.passed ? 'Séance Validée — Félicitations !' : 'Une nouvelle occasion de progresser — Analysons ensemble vos décisions' }}</h2>
+        <h2>{{ scenarioCompletion.passed ? 'Session Passed — Congratulations!' : 'A new opportunity to improve — Let us review your decisions together' }}</h2>
 
         <div *ngIf="activeChallengeContext" class="solo-challenge-verdict-banner" [class.passed]="scenarioCompletion.finalScore >= (activeChallengeContext.targetScore || 70)">
           <div>
-            <strong>Défi : {{ activeChallengeContext.title }}</strong>
+            <strong>Challenge: {{ activeChallengeContext.title }}</strong>
             <span>
               {{ scenarioCompletion.finalScore >= (activeChallengeContext.targetScore || 70)
-                ? 'Objectif du défi atteint ! Vos points sont enregistrés au classement officiel.'
-                : 'Score encore en dessous du seuil du défi (' + (activeChallengeContext.targetScore || 70) + '%) — chaque essai reste conservé avec bienveillance.' }}
+                ? 'Challenge target reached! Your points are recorded on the official leaderboard.'
+                : 'Score still below the challenge threshold (' + (activeChallengeContext.targetScore || 70) + '%) — every attempt is kept, so keep practising.' }}
             </span>
           </div>
-          <button type="button" class="btn btn-ghost" (click)="showCoopMode = false; setTab('challenges')">Voir les Défis &rarr;</button>
+          <button type="button" class="btn btn-ghost" (click)="showCoopMode = false; setTab('challenges')">View Challenges &rarr;</button>
         </div>
 
         <div class="score-badge-wrapper">
@@ -1787,13 +1787,13 @@
             {{ scenarioCompletion.finalScore }}/100
           </div>
           <span class="badge" [class.badge-ok]="scenarioCompletion.passed" [class.badge-warn]="!scenarioCompletion.passed">
-            {{ scenarioCompletion.passed ? '✓ Objectif atteint (≥ 70%)' : 'Compétence à renforcer (< 70%)' }}
+            {{ scenarioCompletion.passed ? '✓ Target reached (≥ 70%)' : 'Skill to strengthen (< 70%)' }}
           </span>
         </div>
 
         <div class="pnl-summary">
           <div class="pnl-box" [class.green]="scenarioCompletion.profitLoss >= 0" [class.red]="scenarioCompletion.profitLoss < 0">
-            <span>Profit / Perte Réalisé (PnL)</span>
+            <span>Realised Profit / Loss (PnL)</span>
             <strong>{{ scenarioCompletion.profitLoss | number:'1.2-2' }} EUR ({{ scenarioCompletion.returnPercent }}%)</strong>
           </div>
           <div class="pnl-box">
@@ -1801,7 +1801,7 @@
             <strong>{{ scenarioCompletion.disciplineScore ?? (100 - (scenarioCompletion.riskScore || 0)) }} / 100</strong>
           </div>
           <div class="pnl-box">
-            <span>Gestion du Risque (30%)</span>
+            <span>Risk Management (30%)</span>
             <strong>{{ scenarioCompletion.riskManagementScore ?? 0 }} / 100</strong>
           </div>
           <div class="pnl-box">
@@ -1818,10 +1818,10 @@
 
         <div *ngIf="scenarioCompletion.xpEarned || scenarioCompletion.bestPreviousScore != null" style="margin: 16px 0; display: flex; justify-content: center; gap: 12px; flex-wrap: wrap;">
           <strong *ngIf="scenarioCompletion.xpEarned" style="color: #4ade80; font-size: 1rem; background: rgba(34, 197, 94, 0.15); padding: 6px 16px; border-radius: 9999px;">
-            +{{ scenarioCompletion.xpEarned }} XP Acquis
+            +{{ scenarioCompletion.xpEarned }} XP Earned
           </strong>
           <strong *ngIf="scenarioCompletion.bestPreviousScore != null" style="color: #f4f6f8; font-size: 0.9rem; background: rgba(255, 255, 255, 0.08); padding: 6px 14px; border-radius: 9999px;">
-            Ancien record : {{ scenarioCompletion.bestPreviousScore }}/100
+            Previous best: {{ scenarioCompletion.bestPreviousScore }}/100
             <span *ngIf="scenarioCompletion.deltaScore != null"> ({{ scenarioCompletion.deltaScore >= 0 ? '+' : '' }}{{ scenarioCompletion.deltaScore }})</span>
           </strong>
         </div>
@@ -1830,7 +1830,7 @@
 
         <!-- Pénalités Anti-Gambling -->
         <div *ngIf="scenarioCompletion.penaltiesApplied?.length" class="debrief-block debrief-warn">
-          <h4>Pénalités de Discipline &amp; Garde-Fous Appliqués</h4>
+          <h4>Discipline Penalties &amp; Safeguards Applied</h4>
           <ul>
             <li *ngFor="let pen of scenarioCompletion.penaltiesApplied">{{ pen }}</li>
           </ul>
@@ -1839,19 +1839,19 @@
         <!-- Débriefing Structuré en 4 Parties -->
         <div class="debrief-4grid" *ngIf="scenarioCompletion.whatWentWell?.length || scenarioCompletion.whyExplanation">
           <div class="debrief-block debrief-ok" *ngIf="scenarioCompletion.whatWentWell?.length">
-            <h4>1. Points Forts de la Séance</h4>
+            <h4>1. Session Strengths</h4>
             <ul><li *ngFor="let w of scenarioCompletion.whatWentWell">{{ w }}</li></ul>
           </div>
           <div class="debrief-block debrief-bad" *ngIf="scenarioCompletion.mistakesMade?.length">
-            <h4>2. Écarts d'Exécution &amp; Erreurs</h4>
+            <h4>2. Execution Gaps &amp; Mistakes</h4>
             <ul><li *ngFor="let m of scenarioCompletion.mistakesMade">{{ m }}</li></ul>
           </div>
           <div class="debrief-block debrief-why" *ngIf="scenarioCompletion.whyExplanation">
-            <h4>3. Analyse Diagnostique du Score</h4>
+            <h4>3. Score Diagnostic Analysis</h4>
             <p>{{ scenarioCompletion.whyExplanation }}</p>
           </div>
           <div class="debrief-block debrief-next" *ngIf="scenarioCompletion.howToImprove?.length">
-            <h4>4. Plan d'Action Recommandé</h4>
+            <h4>4. Recommended Action Plan</h4>
             <ul><li *ngFor="let h of scenarioCompletion.howToImprove">{{ h }}</li></ul>
           </div>
         </div>
@@ -1859,7 +1859,7 @@
         <!-- Coach IA Post-Mission : Prescription Bienveillante en 1 clic -->
         <div class="solo-post-coach-card">
           <div class="spc-copy">
-            <span class="spc-tag">COACH IA TRADEX • PROCHAINE ÉTAPE RECOMMANDÉE</span>
+            <span class="spc-tag">COACH IA TRADEX • RECOMMENDED NEXT STEP</span>
             <h4>{{ soloPostMissionCoachAdvice.headline }}</h4>
             <p>{{ soloPostMissionCoachAdvice.reason }}</p>
           </div>
@@ -1872,13 +1872,13 @@
 
         <div class="solo-completion-footer-actions">
           <button type="button" class="btn btn-primary" *ngIf="currentActiveScenarioCode" (click)="startScenario(currentActiveScenarioCode)">
-            Rejouer ce scénario &rarr;
+            Replay this scenario &rarr;
           </button>
           <button type="button" class="btn btn-ghost" (click)="abandonSoloCompletion()">
-            Retour au catalogue Simulateur
+            Back to the Simulator catalogue
           </button>
           <button *ngIf="activeChallengeContext" type="button" class="btn btn-ghost" (click)="abandonSoloCompletion(); showCoopMode = false; setTab('challenges')">
-            Retour à Trading Arena
+            Back to Trading Arena
           </button>
         </div>
       </div>
@@ -1892,13 +1892,13 @@
       <div *ngIf="!coopRoomState" style="display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 10px; margin-bottom: 18px; padding: 10px 14px; background: rgba(255, 255, 255, 0.02); border: 1px solid rgba(245, 158, 11, 0.22); border-radius: 10px;">
         <div *ngIf="!showCoopMode" style="display: flex; align-items: center; justify-content: space-between; width: 100%; flex-wrap: wrap; gap: 10px;">
           <span style="font-size: 0.82rem; color: rgba(255, 255, 255, 0.78); font-weight: 600;">
-            Trading Arena — Défis Solo Classés
+            Trading Arena — Ranked Solo Challenges
           </span>
           <button
             type="button"
             (click)="enterCoopMode('DUO')"
             style="padding: 7px 14px; font-weight: 700; font-size: 0.82rem; border-radius: 8px; border: 1px solid rgba(245, 158, 11, 0.45); background: rgba(245, 158, 11, 0.12); color: #fcd34d; cursor: pointer;">
-            Passer en CO-OP (Duo / Duel 2v2) →
+            Switch to CO-OP (Duo / Duel 2v2) →
           </button>
         </div>
 
@@ -1911,7 +1911,7 @@
               [style.color]="preferredCoopMode === 'DUO' ? '#000000' : 'rgba(255, 255, 255, 0.82)'"
               [style.borderColor]="preferredCoopMode === 'DUO' ? '#f59e0b' : 'rgba(255, 255, 255, 0.14)'"
               style="padding: 7px 14px; font-weight: 700; font-size: 0.84rem; border-radius: 8px; border: 1px solid; cursor: pointer;">
-              Duo — 2 joueurs : collaborer
+              Duo — 2 players: collaborate
             </button>
             <button
               type="button"
@@ -1920,7 +1920,7 @@
               [style.color]="preferredCoopMode === 'DUEL' ? '#000000' : 'rgba(255, 255, 255, 0.82)'"
               [style.borderColor]="preferredCoopMode === 'DUEL' ? '#f59e0b' : 'rgba(255, 255, 255, 0.14)'"
               style="padding: 7px 14px; font-weight: 700; font-size: 0.84rem; border-radius: 8px; border: 1px solid; cursor: pointer;">
-              Duel 2v2 — 4 joueurs : affronter une autre équipe
+              Duel 2v2 — 4 players: face another team
             </button>
           </div>
 
@@ -1931,13 +1931,13 @@
               [style.borderColor]="preferredCoopMode === 'SQUAD' ? '#f59e0b' : 'rgba(255, 255, 255, 0.16)'"
               [style.color]="preferredCoopMode === 'SQUAD' ? '#fcd34d' : 'rgba(255, 255, 255, 0.68)'"
               style="padding: 6px 11px; font-weight: 600; font-size: 0.78rem; border-radius: 7px; border: 1px solid; background: transparent; cursor: pointer;">
-              Option avancée : Escouade (4 joueurs)
+              Advanced option: Squad (4 players)
             </button>
             <button
               type="button"
               (click)="previewCoopVictory()"
               style="padding: 6px 11px; font-weight: 700; font-size: 0.78rem; border-radius: 7px; border: 1px dashed #f59e0b; background: rgba(245, 158, 11, 0.12); color: #fcd34d; cursor: pointer;">
-              Aperçu Victoire d'Équipe (Démo)
+              Team Victory Preview (Demo)
             </button>
             <button
               type="button"
@@ -1949,7 +1949,7 @@
         </div>
       </div>
 
-      <!-- Mode CO-OP Temps Réel (Duo 2J ou Escouade 4J) -->
+      <!-- Mode CO-OP Real Time (Duo 2J ou Escouade 4J) -->
       <div *ngIf="showCoopMode">
         <app-trading-room-lobby
           *ngIf="!coopRoomState"
@@ -1979,38 +1979,38 @@
       <div *ngIf="!showCoopMode">
         <div class="section-heading">
           <div>
-            <span class="sub-label">TRADING ARENA &bull; DÉFIS CLASSÉS</span>
-            <h2>Défis Périodiques &amp; Comparaisons</h2>
+            <span class="sub-label">TRADING ARENA &bull; RANKED CHALLENGES</span>
+            <h2>Periodic Challenges &amp; Comparisons</h2>
           </div>
         </div>
 
         <div class="challenge-filter-pills" style="margin-bottom: 20px;">
-          <button type="button" class="pill-filter" [class.active]="challengeCategoryFilter === 'ALL'" (click)="challengeCategoryFilter = 'ALL'">Tous</button>
-          <button type="button" class="pill-filter" [class.active]="challengeCategoryFilter === 'DAILY'" (click)="challengeCategoryFilter = 'DAILY'">Quotidien</button>
-          <button type="button" class="pill-filter" [class.active]="challengeCategoryFilter === 'WEEKLY'" (click)="challengeCategoryFilter = 'WEEKLY'">Hebdo</button>
-          <button type="button" class="pill-filter" [class.active]="challengeCategoryFilter === 'DUEL'" (click)="challengeCategoryFilter = 'DUEL'">Comparer mon score</button>
-          <button type="button" class="pill-filter" [class.active]="challengeCategoryFilter === 'THEMATIC'" (click)="challengeCategoryFilter = 'THEMATIC'">Thématique</button>
+          <button type="button" class="pill-filter" [class.active]="challengeCategoryFilter === 'ALL'" (click)="challengeCategoryFilter = 'ALL'">All</button>
+          <button type="button" class="pill-filter" [class.active]="challengeCategoryFilter === 'DAILY'" (click)="challengeCategoryFilter = 'DAILY'">Daily</button>
+          <button type="button" class="pill-filter" [class.active]="challengeCategoryFilter === 'WEEKLY'" (click)="challengeCategoryFilter = 'WEEKLY'">Weekly</button>
+          <button type="button" class="pill-filter" [class.active]="challengeCategoryFilter === 'DUEL'" (click)="challengeCategoryFilter = 'DUEL'">Compare my score</button>
+          <button type="button" class="pill-filter" [class.active]="challengeCategoryFilter === 'THEMATIC'" (click)="challengeCategoryFilter = 'THEMATIC'">Thematic</button>
         </div>
 
         <!-- Résumé Global & Streak de l'utilisateur -->
         <div *ngIf="challengeSummary" class="challenge-summary-hero">
           <div class="cs-metric">
-            <span class="eyebrow">SÉANCE EN SÉRIE</span>
-            <strong>{{ challengeSummary.currentDailyStreak }} j consécutifs</strong>
-            <small>Record : {{ challengeSummary.bestDailyStreak }} j</small>
+            <span class="eyebrow">SESSION STREAK</span>
+            <strong>{{ challengeSummary.currentDailyStreak }} consecutive days</strong>
+            <small>Record: {{ challengeSummary.bestDailyStreak }} d</small>
           </div>
           <div class="cs-metric">
-            <span class="eyebrow">DÉFIS VALIDÉS</span>
+            <span class="eyebrow">CHALLENGES COMPLETED</span>
             <strong>{{ challengeSummary.totalChallengesCompleted }}</strong>
-            <small>{{ challengeSummary.distinctChallengesCompleted }} distincts</small>
+            <small>{{ challengeSummary.distinctChallengesCompleted }} distinct</small>
           </div>
           <div class="cs-metric">
-            <span class="eyebrow">XP ENGAGEMENT</span>
+            <span class="eyebrow">ENGAGEMENT XP</span>
             <strong class="green">+{{ challengeSummary.totalEngagementBonusXp }} XP</strong>
             <small>Podiums : +{{ challengeSummary.totalPodiumBonusXp }} XP</small>
           </div>
           <div class="cs-milestones" *ngIf="challengeSummary.unlockedMilestones?.length">
-            <span class="eyebrow">PALIERS DÉBLOQUÉS</span>
+            <span class="eyebrow">TIERS UNLOCKED</span>
             <div class="milestone-chips">
               <span class="badge badge-ok" *ngFor="let m of challengeSummary.unlockedMilestones">{{ m }}</span>
             </div>
@@ -2032,43 +2032,43 @@
             <p>{{ ch.description }}</p>
 
             <div class="target-scenario">
-              <span class="lbl">Scénario :</span>
+              <span class="lbl">Scenario:</span>
               <strong>{{ getChallengeScenarioTitle(ch.targetScenarioCode) }}</strong>
-              <span *ngIf="ch.targetScore" style="color: var(--text-muted); margin-left: 8px;">(Objectif ≥ {{ ch.targetScore }}%)</span>
+              <span *ngIf="ch.targetScore" style="color: var(--text-muted); margin-left: 8px;">(Target ≥ {{ ch.targetScore }}%)</span>
             </div>
 
             <div class="podium-rewards">
               <div class="pod-box gold">
-                <span class="pod-badge">1er Rang</span>
+                <span class="pod-badge">1st Place</span>
                 <strong>+{{ ch.firstPlaceBonusXp }} XP</strong>
               </div>
               <div class="pod-box silver">
-                <span class="pod-badge">2e Rang</span>
+                <span class="pod-badge">2nd Place</span>
                 <strong>+{{ ch.secondPlaceBonusXp }} XP</strong>
               </div>
               <div class="pod-box bronze">
-                <span class="pod-badge">3e Rang</span>
+                <span class="pod-badge">3rd Place</span>
                 <strong>+{{ ch.thirdPlaceBonusXp }} XP</strong>
               </div>
             </div>
 
             <ng-container *ngIf="getMyChallengeStatus(ch.code) as mySt">
               <div class="my-card-status" *ngIf="mySt.participated" style="margin-bottom: 14px;">
-                <span>Mon meilleur score : <strong>{{ mySt.myBestScore }}%</strong></span>
-                <span *ngIf="mySt.myRank">Rang #{{ mySt.myRank }}</span>
+                <span>My best score: <strong>{{ mySt.myBestScore }}%</strong></span>
+                <span *ngIf="mySt.myRank">Rank #{{ mySt.myRank }}</span>
               </div>
             </ng-container>
 
             <div class="ch-actions">
               <button type="button" class="btn btn-primary w-full" (click)="playChallenge(ch)">
-                Participer au Défi &rarr;
+                Join the Challenge &rarr;
               </button>
               <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 8px;">
                 <button type="button" class="btn btn-ghost" (click)="openChallengeLeaderboard(ch)">
-                  Classement
+                  Leaderboard
                 </button>
                 <button type="button" class="btn btn-ghost" (click)="openChallengeDuel(ch)">
-                  Comparer mon score
+                  Compare my score
                 </button>
               </div>
             </div>
@@ -2091,33 +2091,33 @@
 
           <div class="ch-detail-specs">
             <div class="cds-box">
-              <span>Scénario Support</span>
+              <span>Underlying Scenario</span>
               <strong>{{ getChallengeScenarioTitle(selectedChallengeDetail.targetScenarioCode) }}</strong>
             </div>
             <div class="cds-box">
-              <span>Critère de Validation</span>
+              <span>Validation Criterion</span>
               <strong>Score ≥ {{ selectedChallengeDetail.targetScore || 70 }}%</strong>
             </div>
             <div class="cds-box" *ngIf="selectedChallengeDetail.riskConstraintSummary">
-              <span>Contrainte Risque</span>
+              <span>Risk Constraint</span>
               <strong class="warn">{{ selectedChallengeDetail.riskConstraintSummary }}</strong>
             </div>
             <div class="cds-box">
-              <span>Récompenses XP</span>
-              <strong class="gold">1er : +{{ selectedChallengeDetail.firstPlaceBonusXp }} XP • Fin : +{{ selectedChallengeDetail.completionBonusXp || 25 }} XP</strong>
+              <span>XP Rewards</span>
+              <strong class="gold">1st: +{{ selectedChallengeDetail.firstPlaceBonusXp }} XP • Completion: +{{ selectedChallengeDetail.completionBonusXp || 25 }} XP</strong>
             </div>
           </div>
 
           <div class="ch-detail-launch-modes">
             <button type="button" class="btn btn-primary w-full" (click)="playChallenge(selectedChallengeDetail)">
-              Lancer en Solo Classé (Valide le Défi &amp; le Classement XP) &rarr;
+              Launch Ranked Solo (Validates the Challenge &amp; XP Ranking) &rarr;
             </button>
             <div class="ch-team-practice-row">
               <button type="button" class="btn btn-ghost" (click)="practiceChallengeInTeam(selectedChallengeDetail, 'DUO')">
-                Pratiquer ce scénario en Duo (2J • Libre)
+                Practise this scenario in Duo (2P • Free)
               </button>
               <button type="button" class="btn btn-ghost" (click)="practiceChallengeInTeam(selectedChallengeDetail, 'SQUAD')">
-                Pratiquer en Escouade (4J • Libre)
+                Practise as a Squad (4P • Free)
               </button>
             </div>
           </div>
@@ -2129,18 +2129,18 @@
         <div class="challenge-modal" (click)="$event.stopPropagation()">
           <div class="modal-header">
             <div>
-              <span class="sub-label">CLASSEMENT EN DIRECT</span>
+              <span class="sub-label">LIVE LEADERBOARD</span>
               <h3>{{ selectedChallenge.title }} ({{ selectedChallenge.isoWeek }})</h3>
             </div>
             <button type="button" class="close-btn" (click)="selectedChallenge = null">&times;</button>
           </div>
 
-          <div *ngIf="challengeLeaderboardLoading" class="modal-loading">Chargement des scores...</div>
+          <div *ngIf="challengeLeaderboardLoading" class="modal-loading">Loading scores...</div>
 
           <table *ngIf="!challengeLeaderboardLoading && challengeLeaderboard.length" class="trade-history-table">
             <thead>
               <tr>
-                <th>Rang</th>
+                <th>Rank</th>
                 <th>Trader</th>
                 <th>Score</th>
                 <th>DD Max</th>
@@ -2151,7 +2151,7 @@
             <tbody>
               <tr *ngFor="let row of challengeLeaderboard" [class.current-user-row]="row.isCurrentUser || row.currentUser">
                 <td><strong class="gold">#{{ row.rank }}</strong></td>
-                <td>{{ row.pseudo }} <span *ngIf="row.isCurrentUser || row.currentUser" class="badge badge-ok">Vous</span></td>
+                <td>{{ row.pseudo }} <span *ngIf="row.isCurrentUser || row.currentUser" class="badge badge-ok">You</span></td>
                 <td><span class="badge badge-ok">{{ row.bestScore }}%</span></td>
                 <td>{{ row.maxDrawdownPercent != null ? (row.maxDrawdownPercent | number:'1.1-1') + '%' : '—' }}</td>
                 <td><strong class="green">+{{ row.podiumBonusXp }} XP</strong></td>
@@ -2161,7 +2161,7 @@
           </table>
 
           <div *ngIf="!challengeLeaderboardLoading && !challengeLeaderboard.length" class="empty-card">
-            <p>Soyez le premier à tenter ce défi et prenez la tête du classement !</p>
+            <p>Be the first to take on this challenge and top the leaderboard!</p>
           </div>
         </div>
       </div>
@@ -2171,13 +2171,13 @@
         <div class="challenge-modal duel-modal" (click)="$event.stopPropagation()">
           <div class="modal-header">
             <div>
-              <span class="sub-label">COMPARAISON DE SCORES</span>
-              <h3>{{ selectedDuel?.challengeTitle || 'Chargement de la comparaison...' }}</h3>
+              <span class="sub-label">SCORE COMPARISON</span>
+              <h3>{{ selectedDuel?.challengeTitle || 'Loading the comparison...' }}</h3>
             </div>
             <button type="button" class="close-btn" (click)="selectedDuel = null; duelLoading = false">&times;</button>
           </div>
 
-          <div *ngIf="duelLoading" class="modal-loading">Analyse des performances comparées...</div>
+          <div *ngIf="duelLoading" class="modal-loading">Analysing compared performance...</div>
 
           <div *ngIf="selectedDuel && !duelLoading">
             <div class="duel-winner-banner" [class.win]="selectedDuel.winner === 'PLAYER'" [class.loss]="selectedDuel.winner === 'OPPONENT'">
@@ -2186,19 +2186,19 @@
 
             <div class="duel-arena-grid">
               <div class="duel-side">
-                <h4>Vous ({{ selectedDuel.player?.pseudo || 'En attente' }})</h4>
+                <h4>You ({{ selectedDuel.player?.pseudo || 'Waiting' }})</h4>
                 <ng-container *ngIf="selectedDuel.userParticipated && selectedDuel.player as p; else noPlayerDuel">
                   <div class="duel-metrics">
-                    <div><span>Score Global</span><strong>{{ p.finalScore | number:'1.0-1' }}%</strong></div>
+                    <div><span>Overall Score</span><strong>{{ p.finalScore | number:'1.0-1' }}%</strong></div>
                     <div><span>Discipline (40%)</span><strong>{{ p.disciplineScore | number:'1.0-0' }}%</strong></div>
                     <div><span>Risk Management (30%)</span><strong>{{ p.riskManagementScore | number:'1.0-0' }}%</strong></div>
-                    <div><span>Rentabilité PnL (30%)</span><strong>{{ p.pnlScore | number:'1.0-0' }}%</strong></div>
+                    <div><span>PnL Profitability (30%)</span><strong>{{ p.pnlScore | number:'1.0-0' }}%</strong></div>
                     <div><span>Drawdown Max</span><strong>{{ p.maxDrawdownPercent | number:'1.1-1' }}%</strong></div>
-                    <div><span>Profit / Perte</span><strong>{{ p.profitLoss >= 0 ? '+' : '' }}{{ p.profitLoss | number:'1.0-0' }} $</strong></div>
+                    <div><span>Profit / Loss</span><strong>{{ p.profitLoss >= 0 ? '+' : '' }}{{ p.profitLoss | number:'1.0-0' }} $</strong></div>
                   </div>
                 </ng-container>
                 <ng-template #noPlayerDuel>
-                  <p class="hint">Lancez ce défi pour comparer votre score avec cet étudiant ou ce benchmark !</p>
+                  <p class="hint">Launch this challenge to compare your score with this student or benchmark!</p>
                 </ng-template>
               </div>
 
@@ -2207,12 +2207,12 @@
               <div class="duel-side opponent">
                 <h4>{{ selectedDuel.opponent.pseudo }} <small *ngIf="!selectedDuel.opponent.realOpponent">(Benchmark)</small></h4>
                 <div class="duel-metrics">
-                  <div><span>Score Global</span><strong>{{ selectedDuel.opponent.finalScore | number:'1.0-1' }}%</strong></div>
+                  <div><span>Overall Score</span><strong>{{ selectedDuel.opponent.finalScore | number:'1.0-1' }}%</strong></div>
                   <div><span>Discipline (40%)</span><strong>{{ selectedDuel.opponent.disciplineScore | number:'1.0-0' }}%</strong></div>
                   <div><span>Risk Management (30%)</span><strong>{{ selectedDuel.opponent.riskManagementScore | number:'1.0-0' }}%</strong></div>
-                  <div><span>Rentabilité PnL (30%)</span><strong>{{ selectedDuel.opponent.pnlScore | number:'1.0-0' }}%</strong></div>
+                  <div><span>PnL Profitability (30%)</span><strong>{{ selectedDuel.opponent.pnlScore | number:'1.0-0' }}%</strong></div>
                   <div><span>Drawdown Max</span><strong>{{ selectedDuel.opponent.maxDrawdownPercent | number:'1.1-1' }}%</strong></div>
-                  <div><span>Profit / Perte</span><strong>{{ selectedDuel.opponent.profitLoss >= 0 ? '+' : '' }}{{ selectedDuel.opponent.profitLoss | number:'1.0-0' }} $</strong></div>
+                  <div><span>Profit / Loss</span><strong>{{ selectedDuel.opponent.profitLoss >= 0 ? '+' : '' }}{{ selectedDuel.opponent.profitLoss | number:'1.0-0' }} $</strong></div>
                 </div>
               </div>
             </div>
@@ -2230,8 +2230,8 @@
         <div class="skills-card">
           <div class="section-heading">
             <div>
-              <span class="sub-label">RADAR ANALYTIQUE</span>
-              <h2>Maîtrise des Compétences</h2>
+              <span class="sub-label">ANALYTICS RADAR</span>
+              <h2>Skill Mastery</h2>
             </div>
           </div>
 
@@ -2243,7 +2243,7 @@
               <span>{{ hoveredRadarSkill.categoryLabel || hoveredRadarSkill.category }}</span>
               <strong>{{ hoveredRadarSkill.mastery }}% &bull; {{ hoveredRadarSkill.level }}</strong>
             </div>
-            <svg viewBox="-52 -24 384 328" width="320" height="280" aria-label="Radar des compétences Trading">
+            <svg viewBox="-52 -24 384 328" width="320" height="280" aria-label="Trading skills radar">
               <polygon *ngFor="let pct of [25, 50, 75, 100]" [attr.points]="getRadarGridPolygon(pct)"
                        fill="none" stroke="rgba(255,255,255,0.09)" stroke-width="1"/>
               <text x="142" y="92" fill="rgba(255,255,255,0.32)" font-size="8.5" font-family="monospace">50%</text>
@@ -2302,18 +2302,18 @@
         <div class="recs-card">
           <div class="section-heading">
             <div>
-              <span class="sub-label">IA PÉDAGOGIQUE ADAPTATIVE (XAI)</span>
-              <h2>Recommandations Personnalisées</h2>
+              <span class="sub-label">ADAPTIVE LEARNING AI (XAI)</span>
+              <h2>Personalised Recommendations</h2>
             </div>
           </div>
 
-          <div *ngIf="recommendationsLoading" class="empty-state">Chargement des recommandations…</div>
+          <div *ngIf="recommendationsLoading" class="empty-state">Loading recommendations…</div>
           <div *ngIf="recommendationsError" class="empty-state" role="alert">{{ recommendationsError }}</div>
-          <div *ngIf="!recommendationsLoading && !recommendationsError && recommendationsList.length === 0" class="empty-state">Aucune recommandation disponible pour le moment.</div>
+          <div *ngIf="!recommendationsLoading && !recommendationsError && recommendationsList.length === 0" class="empty-state">No recommendations available at the moment.</div>
           <div class="recs-stack">
             <article *ngFor="let r of recommendationsList" class="rec-item ai-card">
               <div class="rec-meta">
-                <span class="prio-tag">Priorité #{{ r.priority }}</span>
+                <span class="prio-tag">Priority #{{ r.priority }}</span>
                 <span class="type-tag">{{ r.actionType }}</span>
                 <span *ngIf="r.targetedSkill" class="type-tag">{{ r.targetedSkill }}</span>
               </div>
@@ -2323,21 +2323,21 @@
               <!-- XAI Facteurs Explicables -->
               <div *ngIf="r.factors?.length" class="xai-factors">
                 <div class="xai-factor-pill" *ngFor="let f of r.factors">
-                  <span>{{ f.name }} : <strong>{{ f.value }}</strong> (seuil {{ f.threshold }})</span>
+                  <span>{{ f.name }}: <strong>{{ f.value }}</strong> (threshold {{ f.threshold }})</span>
                 </div>
               </div>
-              <p *ngIf="r.expectedBenefit" class="xai-benefit">Impact attendu : {{ r.expectedBenefit }}</p>
-              <p *ngIf="r.whatIf" class="xai-whatif">Simulation : {{ r.whatIf }}</p>
+              <p *ngIf="r.expectedBenefit" class="xai-benefit">Expected impact: {{ r.expectedBenefit }}</p>
+              <p *ngIf="r.whatIf" class="xai-whatif">Simulation: {{ r.whatIf }}</p>
 
               <div style="margin-top: 14px;">
                 <button *ngIf="r.actionType === 'START_COURSE' && r.targetId" type="button" class="btn btn-primary w-full" (click)="openRecommendedCourse(r)">
-                  Suivre le cours recommandé &rarr;
+                  Follow the recommended course &rarr;
                 </button>
                 <button *ngIf="(r.actionType === 'PLAY_SCENARIO' || r.actionType === 'ADVANCED_SCENARIO') && r.targetCode" type="button" class="btn btn-primary w-full" (click)="startRecommendedScenario(r)">
-                  Lancer la simulation &rarr;
+                  Launch the simulation &rarr;
                 </button>
                 <button *ngIf="r.actionType === 'RETAKE_QUIZ' && r.targetId" type="button" class="btn btn-primary w-full" (click)="startRecommendedQuiz(r)">
-                  Passer l'évaluation validante &rarr;
+                  Take the qualifying assessment &rarr;
                 </button>
               </div>
             </article>
@@ -2364,14 +2364,14 @@
             </div>
             <div class="header-text-block">
               <div class="kicker-row">
-                <span class="ai-kicker">TERMINAL COGNITIF IA</span>
+                <span class="ai-kicker">AI COGNITIVE TERMINAL</span>
                 <span class="ai-live-indicator">
-                  <span class="live-dot"></span> OPÉRATIONNEL
+                  <span class="live-dot"></span> OPERATIONAL
                 </span>
                 <span class="ai-model-tag">GEMINI AI</span>
               </div>
-              <h2 class="ai-main-title">TradeX AI Copilot — Tuteur &amp; Stratège de Marché</h2>
-              <p class="ai-subtitle">Analyse continue de votre discipline, vos seuils de risque et vos décisions en simulation.</p>
+              <h2 class="ai-main-title">TradeX AI Copilot — Market Tutor &amp; Strategist</h2>
+              <p class="ai-subtitle">Continuous analysis of your discipline, your risk thresholds and your simulation decisions.</p>
             </div>
           </div>
           
@@ -2385,8 +2385,8 @@
                   </svg>
                 </div>
                 <div class="kpi-info">
-                  <span class="kpi-label">SURVEILLANCE RISQUE</span>
-                  <span class="kpi-val text-green">Stop-Loss Actif</span>
+                  <span class="kpi-label">RISK MONITORING</span>
+                  <span class="kpi-val text-green">Active Stop-Loss</span>
                 </div>
               </div>
 
@@ -2397,8 +2397,8 @@
                   </svg>
                 </div>
                 <div class="kpi-info">
-                  <span class="kpi-label">DISCIPLINE COGNITIVE</span>
-                  <span class="kpi-val text-cyan">Temps Réel</span>
+                  <span class="kpi-label">COGNITIVE DISCIPLINE</span>
+                  <span class="kpi-val text-cyan">Real Time</span>
                 </div>
               </div>
 
@@ -2411,7 +2411,7 @@
                   </svg>
                 </div>
                 <div class="kpi-info">
-                  <span class="kpi-label">PROFIL DÉTECTÉ</span>
+                  <span class="kpi-label">DETECTED PROFILE</span>
                   <span class="kpi-val text-gold">{{ currentTraderPersona }}</span>
                 </div>
               </div>
@@ -2421,7 +2421,7 @@
 
         <!-- 4 Cartes Stratégiques Interactives avec icônes vectorielles professionnelles -->
         <div class="strategy-cards-grid">
-          <div class="strat-card card-risk" (click)="sendQuickMentorPrompt('Comment calibrer mon risque, mon levier et mes stop-loss ?')">
+          <div class="strat-card card-risk" (click)="sendQuickMentorPrompt('How should I calibrate my risk, my leverage and my stop-losses?')">
             <div class="strat-card-header">
               <div class="strat-badge-icon">
                 <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8">
@@ -2436,11 +2436,11 @@
                 </svg>
               </span>
             </div>
-            <h4 class="strat-title">Calibrage Risque &amp; Stop-Loss</h4>
-            <p class="strat-desc">Calculer la taille de position et le risque max selon votre capital.</p>
+            <h4 class="strat-title">Risk &amp; Stop-Loss Calibration</h4>
+            <p class="strat-desc">Calculate position size and maximum risk based on your capital.</p>
           </div>
 
-          <div class="strat-card card-plan" (click)="sendQuickMentorPrompt('Donne-moi un plan de progression ciblé sur mes faiblesses')">
+          <div class="strat-card card-plan" (click)="sendQuickMentorPrompt('Give me a progress plan targeted at my weaknesses')">
             <div class="strat-card-header">
               <div class="strat-badge-icon">
                 <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8">
@@ -2456,11 +2456,11 @@
                 </svg>
               </span>
             </div>
-            <h4 class="strat-title">Plan de Progression Ciblé</h4>
-            <p class="strat-desc">Prescription personnalisée selon vos quiz et simulations récentes.</p>
+            <h4 class="strat-title">Targeted Progress Plan</h4>
+            <p class="strat-desc">Personalised prescription based on your recent quizzes and simulations.</p>
           </div>
 
-          <div class="strat-card card-psy" (click)="sendQuickMentorPrompt('Comment surmonter le FOMO et rester discipliné après une perte ?')">
+          <div class="strat-card card-psy" (click)="sendQuickMentorPrompt('How can I overcome FOMO and stay disciplined after a loss?')">
             <div class="strat-card-header">
               <div class="strat-badge-icon">
                 <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8">
@@ -2476,11 +2476,11 @@
                 </svg>
               </span>
             </div>
-            <h4 class="strat-title">Psychologie &amp; Biais FOMO</h4>
-            <p class="strat-desc">Neutraliser le tilt, le revenge trading et respecter votre plan froidement.</p>
+            <h4 class="strat-title">Psychology &amp; FOMO Bias</h4>
+            <p class="strat-desc">Neutralise tilt and revenge trading, and stick to your plan with a cool head.</p>
           </div>
 
-          <div class="strat-card card-market" (click)="sendQuickMentorPrompt('Comment analyser la liquidité, le carnet d\'ordres et le slippage ?')">
+          <div class="strat-card card-market" (click)="sendQuickMentorPrompt('How do I analyse liquidity, the order book and slippage?')">
             <div class="strat-card-header">
               <div class="strat-badge-icon">
                 <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8">
@@ -2496,8 +2496,8 @@
                 </svg>
               </span>
             </div>
-            <h4 class="strat-title">Microstructure &amp; Carnet</h4>
-            <p class="strat-desc">Comprendre le flux des ordres, la profondeur et l'impact de marché.</p>
+            <h4 class="strat-title">Microstructure &amp; Order Book</h4>
+            <p class="strat-desc">Understand order flow, depth and market impact.</p>
           </div>
         </div>
 
@@ -2508,7 +2508,7 @@
                [ngClass]="{'bubble-row-user': m.sender === 'user', 'bubble-row-mentor': m.sender === 'mentor'}">
             
             <div class="bubble-avatar-box">
-              <span *ngIf="m.sender === 'user'" class="avatar-user">VOUS</span>
+              <span *ngIf="m.sender === 'user'" class="avatar-user">YOU</span>
               <span *ngIf="m.sender === 'mentor'" class="avatar-mentor">
                 <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8">
                   <rect x="3" y="4" width="18" height="15" rx="3"></rect>
@@ -2522,7 +2522,7 @@
             <div class="bubble-content-card">
               <div class="bubble-header-meta">
                 <div class="author-badge-group">
-                  <span class="author-name">{{ m.sender === 'user' ? 'Vous' : 'TradeX AI Copilot' }}</span>
+                  <span class="author-name">{{ m.sender === 'user' ? 'You' : 'TradeX AI Copilot' }}</span>
                   <span *ngIf="m.sender === 'mentor'" class="mentor-role-tag">Senior Advisor</span>
                 </div>
                 <span class="message-timestamp">{{ m.time }}</span>
@@ -2547,14 +2547,14 @@
               <div class="typing-wave">
                 <span></span><span></span><span></span>
               </div>
-              <span class="loading-label">Le Mentor analyse vos métriques de trading et formule sa recommandation...</span>
+              <span class="loading-label">The Mentor is analysing your trading metrics and preparing a recommendation...</span>
             </div>
           </div>
         </div>
 
         <!-- Relances suggérées contextuelles -->
         <div class="mentor-followups-row" *ngIf="mentorFollowUps.length && !mentorLoading">
-          <span class="mf-label">Relances :</span>
+          <span class="mf-label">Follow-ups:</span>
           <button
             type="button"
             *ngFor="let f of mentorFollowUps"
@@ -2563,7 +2563,7 @@
             {{ f }}
           </button>
           <button type="button" class="mf-chip mf-reset" (click)="clearMentorChat()" *ngIf="mentorMessages.length > 1">
-            Nouvelle discussion
+            New conversation
           </button>
         </div>
 
@@ -2576,14 +2576,14 @@
             <input type="text"
                    [(ngModel)]="mentorInput"
                    name="mentorInput"
-                   placeholder="Posez une question technique, stratégique ou demandez un conseil sur votre trading..."
+                   placeholder="Ask a technical or strategic question, or ask for advice on your trading..."
                    [disabled]="mentorLoading"
                    autocomplete="off"
                    class="mentor-command-input">
             <button type="submit"
                     [disabled]="!mentorInput.trim() || mentorLoading"
                     class="mentor-execute-btn">
-              <span>ENVOYER</span>
+              <span>SEND</span>
               <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.5">
                 <line x1="22" y1="2" x2="11" y2="13"></line>
                 <polygon points="22 2 15 22 11 13 2 9 22 2"></polygon>
@@ -2596,7 +2596,7 @@
               <line x1="12" y1="16" x2="12" y2="12"></line>
               <line x1="12" y1="8" x2="12.01" y2="8"></line>
             </svg>
-            <span><strong>Astuce :</strong> Vous pouvez demander une analyse de vos points faibles, un calcul de taille de lot ou une explication de stratégie.</span>
+            <span><strong>Tip:</strong> You can ask for an analysis of your weak points, a lot size calculation or an explanation of a strategy.</span>
           </div>
         </form>
       </div>
@@ -2611,8 +2611,8 @@
         <div class="certificate-panel">
           <div class="section-heading">
             <div>
-              <span class="sub-label">ACCRÉDITATION OFFICIELLE</span>
-              <h2>Certificat de Cursus Professionnel</h2>
+              <span class="sub-label">OFFICIAL ACCREDITATION</span>
+              <h2>Professional Curriculum Certificate</h2>
             </div>
           </div>
 
@@ -2624,43 +2624,43 @@
                 <path d="M7 11V7a5 5 0 0 1 10 0v4"></path>
               </svg>
             </div>
-            <span class="cert-status-badge">CURSUS EN COURS D'APPRENTISSAGE</span>
-            <h3>Certificat Officiel en Cours d'Acquisition</h3>
+            <span class="cert-status-badge">CURRICULUM IN PROGRESS</span>
+            <h3>Official Certificate in Progress</h3>
             <p class="lock-explainer">
-              Le certificat officiel avec code d'authenticité cryptographique SHA est nominativement réservé à <strong>{{ (authService.currentUser$ | async)?.firstName }} {{ (authService.currentUser$ | async)?.lastName }}</strong>.
-              Pour débloquer et obtenir votre diplôme officiel, vous devez valider l'ensemble des modules obligatoires :
+              The official certificate with its SHA cryptographic authenticity code is issued personally to <strong>{{ (authService.currentUser$ | async)?.firstName }} {{ (authService.currentUser$ | async)?.lastName }}</strong>.
+              To unlock and obtain your official diploma, you must complete all the mandatory modules:
             </p>
 
             <div class="requirements-checklist">
               <div class="req-item" [class.done]="selectedPath && (selectedPath.lessonsCompletedPercent || 0) >= 100">
                 <span class="req-icon">{{ (selectedPath && (selectedPath.lessonsCompletedPercent || 0) >= 100) ? '✓' : '○' }}</span>
                 <div>
-                  <strong>Cours Pédagogiques du Parcours</strong>
-                  <small>{{ selectedPath ? (selectedPath.lessonsCompletedPercent || 0) + '% des leçons terminées' : 'Sélectionnez un parcours' }}</small>
+                  <strong>Path Courses</strong>
+                  <small>{{ selectedPath ? (selectedPath.lessonsCompletedPercent || 0) + '% of lessons completed' : 'Select a path' }}</small>
                 </div>
               </div>
               <div class="req-item" [class.done]="selectedPath && (selectedPath.quizzesPassed || 0) >= (selectedPath.totalQuizzes || 0)">
                 <span class="req-icon">{{ (selectedPath && (selectedPath.quizzesPassed || 0) >= (selectedPath.totalQuizzes || 0)) ? '✓' : '○' }}</span>
                 <div>
-                  <strong>Évaluations Chronométrées Anti-Triche (&ge; 70%)</strong>
-                  <small>{{ selectedPath ? (selectedPath.quizzesPassed || 0) + '/' + (selectedPath.totalQuizzes || 0) + ' quiz réussis' : 'Sélectionnez un parcours' }}</small>
+                  <strong>Timed Anti-Cheat Assessments (&ge; 70%)</strong>
+                  <small>{{ selectedPath ? (selectedPath.quizzesPassed || 0) + '/' + (selectedPath.totalQuizzes || 0) + ' quizzes passed' : 'Select a path' }}</small>
                 </div>
               </div>
               <div class="req-item" [class.done]="selectedPath && (selectedPath.scenariosPassed || 0) >= (selectedPath.totalScenarios || 0)">
                 <span class="req-icon">{{ (selectedPath && (selectedPath.scenariosPassed || 0) >= (selectedPath.totalScenarios || 0)) ? '✓' : '○' }}</span>
                 <div>
-                  <strong>Exercices Pratiques de Simulation</strong>
-                  <small>{{ selectedPath ? (selectedPath.scenariosPassed || 0) + '/' + (selectedPath.totalScenarios || 0) + ' scénarios réussis' : 'Sélectionnez un parcours' }}</small>
+                  <strong>Practical Simulation Exercises</strong>
+                  <small>{{ selectedPath ? (selectedPath.scenariosPassed || 0) + '/' + (selectedPath.totalScenarios || 0) + ' scenarios passed' : 'Select a path' }}</small>
                 </div>
               </div>
             </div>
 
             <div class="lock-actions-row">
               <button type="button" class="btn btn-primary" (click)="onResumeAction()" [disabled]="!resumeData">
-                Continuer mon apprentissage &rarr;
+                Continue learning &rarr;
               </button>
               <button type="button" class="btn btn-ghost" (click)="showSpecimenPreview = !showSpecimenPreview">
-                {{ showSpecimenPreview ? 'Masquer le spécimen' : 'Consulter le Spécimen Officiel' }}
+                {{ showSpecimenPreview ? 'Hide the specimen' : 'View the Official Specimen' }}
               </button>
             </div>
           </div>
@@ -2668,7 +2668,7 @@
           <!-- 2. Diplôme Présentable (Débloqué ou Mode Aperçu Spécimen) -->
           <div *ngIf="certificateUnlocked || showSpecimenPreview" class="cert-card printable-certificate-target" style="margin-top: 24px;">
             <div *ngIf="!certificateUnlocked" class="specimen-watermark-bar">
-              SPÉCIMEN OFFICIEL &bull; DIPLÔME EN COURS D'ACQUISITION (NON DÉFINITIF)
+              OFFICIAL SPECIMEN &bull; DIPLOMA IN PROGRESS (NOT FINAL)
             </div>
 
             <div class="cert-ornate-frame">
@@ -2693,15 +2693,15 @@
                   </div>
                 </div>
                 <div class="cert-accreditation-seal">
-                  <span>{{ certificateUnlocked ? 'ACCRÉDITATION OFFICIELLE VALIDÉE' : 'SPÉCIMEN OFFICIEL 2026' }}</span>
+                  <span>{{ certificateUnlocked ? 'OFFICIAL ACCREDITATION VALIDATED' : 'OFFICIAL SPECIMEN 2026' }}</span>
                 </div>
               </div>
 
               <!-- Titre du Diplôme -->
               <div class="cert-body-intro">
-                <span class="cert-ribbon-tag">CERTIFICAT D'EXCELLENCE &bull; ACCRÉDITATION DE MARCHÉ</span>
-                <h3 class="cert-main-title">DIPLÔME D'OPÉRATEUR DE SALLE DE MARCHÉ</h3>
-                <p class="cert-attestation">Le Conseil Pédagogique et le Jury Académique de TradeX Pro certifient par la présente que :</p>
+                <span class="cert-ribbon-tag">CERTIFICATE OF EXCELLENCE &bull; MARKET ACCREDITATION</span>
+                <h3 class="cert-main-title">TRADING FLOOR OPERATOR DIPLOMA</h3>
+                <p class="cert-attestation">The Academic Board and Examination Panel of TradeX Pro hereby certify that:</p>
               </div>
 
               <!-- Nom du Récipiendaire -->
@@ -2712,18 +2712,18 @@
 
               <!-- Motif et Parcours -->
               <div class="cert-statement">
-                <p>A satisfait avec succès à toutes les exigences théoriques, épreuves chronométrées et simulations d'arbitrage en direct pour la validation du cursus professionnel :</p>
+                <p>Has successfully met all the theoretical requirements, timed examinations and live arbitrage simulations to complete the professional curriculum:</p>
                 <div class="cert-path-title">{{ certificateData?.pathTitle || '—' }}</div>
               </div>
 
               <!-- Métriques d'Excellence -->
               <div class="cert-metrics-row">
                 <div class="cert-metric-badge">
-                  <span>NOTE GLOBALE D'ÉVALUATION</span>
+                  <span>OVERALL ASSESSMENT GRADE</span>
                   <strong>{{ certificateData?.averageScore ?? '—' }}% · {{ certificateData?.pathTitle || '' }}</strong>
                 </div>
                 <div class="cert-metric-badge">
-                  <span>IDENTIFIANT DE SÉCURITÉ SHA</span>
+                  <span>SHA SECURITY IDENTIFIER</span>
                   <code>{{ certificateData?.certificateCode || '—' }}</code>
                 </div>
               </div>
@@ -2739,7 +2739,7 @@
                   </div>
                   <div class="signature-line"></div>
                   <strong class="sign-name">Marc De Villepin</strong>
-                  <span class="sign-role">Chef de Salle de Marché &bull; TradeX</span>
+                  <span class="sign-role">Head of Trading Floor &bull; TradeX</span>
                 </div>
 
                 <!-- Sceau d'Or Central de Sécurité -->
@@ -2751,7 +2751,7 @@
                       <path d="M50 20 L58 36 L76 39 L63 52 L66 70 L50 61 L34 70 L37 52 L24 39 L42 36 Z" fill="none" stroke="#d4af37" stroke-width="1.5"/>
                       <circle cx="50" cy="50" r="6" fill="#d4af37"/>
                     </svg>
-                    <span class="seal-caption">SCEAU OFFICIEL</span>
+                    <span class="seal-caption">OFFICIAL SEAL</span>
                   </div>
                 </div>
 
@@ -2759,7 +2759,7 @@
 
               <!-- Pied de page officiel du diplôme -->
               <div class="cert-footer-meta">
-                <span>DIPLÔME &bull; DATE DE DÉLIVRANCE : {{ (certificateData?.completedAt || null) | date:'mediumDate' }}</span>
+                <span>DIPLOMA &bull; DATE OF ISSUE: {{ (certificateData?.completedAt || null) | date:'mediumDate' }}</span>
               </div>
             </div>
 
@@ -2771,7 +2771,7 @@
                   <polyline points="7 10 12 15 17 10"></polyline>
                   <line x1="12" y1="15" x2="12" y2="3"></line>
                 </svg>
-                <span>Télécharger le Diplôme Officiel (PDF / A4)</span>
+                <span>Download the Official Diploma (PDF / A4)</span>
               </button>
             </div>
           </div>
@@ -2781,15 +2781,15 @@
             <div class="verifier-header">
               <svg viewBox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
               <div>
-                <strong>Vérificateur Public d'Authenticité Tradefy</strong>
-                <p>Contrôlez l'authenticité d'un diplôme émis par la Trading Academy via son code officiel (ex: CERT-TA-1-...).</p>
+                <strong>Tradefy Public Authenticity Verifier</strong>
+                <p>Check the authenticity of a diploma issued by the Trading Academy using its official code (e.g. CERT-TA-1-...).</p>
               </div>
             </div>
 
             <div class="verify-input-group">
-              <input type="text" [(ngModel)]="verifyCodeInput" placeholder="Exemple : CERT-TA-1-A1B2C3D4E5F67890" class="verify-input" />
+              <input type="text" [(ngModel)]="verifyCodeInput" placeholder="Example: CERT-TA-1-A1B2C3D4E5F67890" class="verify-input" />
               <button type="button" class="btn btn-primary" [disabled]="verifyingCertificate || !verifyCodeInput" (click)="verifyCertificateCode()">
-                {{ verifyingCertificate ? 'Vérification...' : 'Vérifier' }}
+                {{ verifyingCertificate ? 'Verifying...' : 'Verify' }}
               </button>
             </div>
 
@@ -2798,10 +2798,10 @@
             </div>
 
             <div *ngIf="verificationResult && verificationResult.valid" class="verified-details-card">
-              <div class="verified-row"><span>Titulaire certifié :</span> <strong>{{ verificationResult.learnerDisplayName }}</strong></div>
-              <div class="verified-row"><span>Programme :</span> <strong>{{ verificationResult.pathTitle }}</strong></div>
-              <div class="verified-row"><span>Moyenne obtenue :</span> <strong class="green">{{ verificationResult.averageScore }}%</strong></div>
-              <div class="verified-row"><span>Date d'obtention :</span> <strong>{{ verificationResult.issuedAt | date:'mediumDate' }}</strong></div>
+              <div class="verified-row"><span>Certified holder:</span> <strong>{{ verificationResult.learnerDisplayName }}</strong></div>
+              <div class="verified-row"><span>Programme:</span> <strong>{{ verificationResult.pathTitle }}</strong></div>
+              <div class="verified-row"><span>Average score:</span> <strong class="green">{{ verificationResult.averageScore }}%</strong></div>
+              <div class="verified-row"><span>Date awarded:</span> <strong>{{ verificationResult.issuedAt | date:'mediumDate' }}</strong></div>
             </div>
           </div>
         </div>
@@ -2810,8 +2810,8 @@
         <div class="side-column">
           <div class="leaderboard-box">
             <div class="lb-header">
-              <span class="sub-label">PROMOTION 2026</span>
-              <h4>Palmarès des Traders</h4>
+              <span class="sub-label">CLASS OF 2026</span>
+              <h4>Traders' Leaderboard</h4>
             </div>
 
             <div class="leader-row" *ngFor="let u of leaderboardList">
@@ -2820,13 +2820,13 @@
               </span>
               <div class="user-copy">
                 <strong>{{ u.fullName || u.pseudo }}</strong>
-                <small>Niveau {{ u.currentLevel }} &bull; {{ u.completedCoursesCount || u.completedCourses || 0 }} cours validés</small>
+                <small>Level {{ u.currentLevel }} &bull; {{ u.completedCoursesCount || u.completedCourses || 0 }} courses completed</small>
               </div>
               <span class="xp-badge">+{{ u.totalXP }} XP</span>
             </div>
 
             <div *ngIf="!leaderboardList.length" class="empty-card">
-              <p>Classement en cours de calcul...</p>
+              <p>Leaderboard being calculated...</p>
             </div>
           </div>
         </div>

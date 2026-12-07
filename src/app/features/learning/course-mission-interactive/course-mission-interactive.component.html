@@ -2,8 +2,8 @@
   <!-- EN-TÊTE NARRATIF DE LA MISSION -->
   <div class="mission-narrative-header">
     <div class="mnh-top">
-      <span class="mnh-badge">MISSION PÉDAGOGIQUE ACTIVE</span>
-      <span class="mnh-asset">{{ missionConfig.asset }} • PRIX SIMULÉ {{ missionConfig.currentPrice | number:'1.4-4' }}</span>
+      <span class="mnh-badge">ACTIVE LEARNING MISSION</span>
+      <span class="mnh-asset">{{ missionConfig.asset }} • SIMULATED PRICE {{ missionConfig.currentPrice | number:'1.4-4' }}</span>
     </div>
     <h3>{{ missionConfig.lessonTitle }}</h3>
     <p class="story-desc">{{ missionConfig.storytelling }}</p>
@@ -16,10 +16,10 @@
         </svg>
       </div>
       <div class="obj-text">
-        <strong>Objectif opérationnel :</strong> {{ missionConfig.objective }}
+        <strong>Operational objective:</strong> {{ missionConfig.objective }}
       </div>
-      <button type="button" class="btn-hint" (click)="askCoachHint()" title="Obtenir un indice du Coach">
-        Indice Coach
+      <button type="button" class="btn-hint" (click)="askCoachHint()" title="Get a hint from the Coach">
+        Coach Hint
       </button>
     </div>
   </div>
@@ -48,7 +48,7 @@
     <!-- MINI-JEU 1 : ANATOMIE DE BOUGIE SUR ÉCHELLE FINANCIÈRE -->
     <div *ngIf="missionConfig.gameType === 'CANDLE_GUESS'" class="candle-guess-box">
       <div class="svg-stage" style="background: #080a0e; border: 1px solid rgba(255,255,255,0.08); border-radius: 10px; padding: 14px 18px;">
-        <svg viewBox="0 0 240 240" width="220" height="220" class="candle-svg" aria-label="Structure OHLC du chandelier japonais">
+        <svg viewBox="0 0 240 240" width="220" height="220" class="candle-svg" aria-label="OHLC structure of the candlestick">
           <!-- Grille institutionnelle horizontale -->
           <line x1="20" y1="36" x2="180" y2="36" stroke="rgba(255,255,255,0.06)" stroke-dasharray="3 3"/>
           <line x1="20" y1="70" x2="180" y2="70" stroke="rgba(255,255,255,0.06)" stroke-dasharray="3 3"/>
@@ -66,7 +66,7 @@
           <!-- Longue mèche basse de rejet -->
           <line x1="95" y1="108" x2="95" y2="204" stroke="#089981" stroke-width="2.5"/>
         </svg>
-        <span class="candle-caption">Observation OHLC • Rejet mesuré sur zone de support 1.0845</span>
+        <span class="candle-caption">OHLC observation • Measured rejection at the 1.0845 support zone</span>
       </div>
       <div class="options-grid">
         <button
@@ -85,14 +85,14 @@
     <!-- MINI-JEU 2 : DRAW THE LINE -->
     <div *ngIf="missionConfig.gameType === 'DRAW_LINE'" class="draw-line-controls">
       <div class="dl-instruction">
-        Positionnez le niveau clé sur le graphique ci-dessus :
+        Place the key level on the chart above:
       </div>
       <div class="dl-buttons">
         <button type="button" class="btn-line-action" [class.placed]="placedSupportPrice" (click)="placeSupportLine()">
-          {{ placedSupportPrice ? '✓ Ligne de Support placée à 1.0845' : 'Tracer la Ligne de Support' }}
+          {{ placedSupportPrice ? '✓ Support Line placed at 1.0845' : 'Draw the Support Line' }}
         </button>
         <button type="button" class="btn-line-action" [class.placed]="placedResistancePrice" (click)="placeResistanceLine()">
-          {{ placedResistancePrice ? '✓ Ligne de Résistance placée à 1.0915' : 'Tracer la Ligne de Résistance' }}
+          {{ placedResistancePrice ? '✓ Resistance Line placed at 1.0915' : 'Draw the Resistance Line' }}
         </button>
       </div>
     </div>
@@ -101,38 +101,38 @@
     <div *ngIf="missionConfig.gameType === 'RISK_CHALLENGE'" class="risk-challenge-box">
       <div class="risk-params-grid">
         <div class="rp-card">
-          <span>Capital Virtuel</span>
+          <span>Virtual Capital</span>
           <strong>{{ userCapital | number:'1.0-0' }} €</strong>
         </div>
         <div class="rp-card">
-          <span>Règle de Risque Max</span>
+          <span>Max Risk Rule</span>
           <strong>{{ maxRiskPercent }} %</strong>
         </div>
         <div class="rp-card">
-          <span>Distance Stop-Loss</span>
+          <span>Stop-Loss Distance</span>
           <strong>{{ userStopLossPips }} pips</strong>
         </div>
       </div>
       <div class="risk-input-area">
-        <label for="riskInput">Perte maximale tolérée en cas d'invalidation (en €) :</label>
+        <label for="riskInput">Maximum loss tolerated if the setup is invalidated (in €):</label>
         <div class="input-with-btn">
           <input
             id="riskInput"
             type="number"
             [(ngModel)]="userCalculatedRisk"
-            placeholder="Ex : 200"
+            placeholder="E.g. 200"
             [disabled]="validationStatus === 'CORRECT'"
             class="risk-input" />
           <span class="currency-tag">EUR (€)</span>
         </div>
-        <small class="hint-small">Indice : Quel montant représente exactement 2% de 10 000 € ?</small>
+        <small class="hint-small">Hint: what amount is exactly 2% of €10,000?</small>
       </div>
     </div>
 
     <!-- MINI-JEU 4 : MARKET DETECTIVE -->
     <div *ngIf="missionConfig.gameType === 'MARKET_DETECTIVE'" class="detective-box">
       <div class="detective-question">
-        Quelle configuration majeure décelez-vous sur le graphique ci-dessus ?
+        What major pattern do you spot on the chart above?
       </div>
       <div class="detective-options">
         <button
@@ -149,24 +149,24 @@
 
     <!-- MINI-JEU 5 : BUY, SELL OR WAIT -->
     <div *ngIf="missionConfig.gameType === 'BUY_SELL_WAIT'" class="bsw-box">
-      <div class="bsw-question">Quelle décision tactique prenez-vous face à cette bougie ?</div>
+      <div class="bsw-question">What tactical decision do you take on this candle?</div>
       <div class="bsw-buttons">
-        <button type="button" class="btn-bsw buy" [class.selected]="decisionChoice === 'BUY'" (click)="selectDecision('BUY')">Acheter</button>
-        <button type="button" class="btn-bsw sell" [class.selected]="decisionChoice === 'SELL'" (click)="selectDecision('SELL')">Vendre</button>
-        <button type="button" class="btn-bsw wait" [class.selected]="decisionChoice === 'WAIT'" (click)="selectDecision('WAIT')">Attendre (Observation)</button>
+        <button type="button" class="btn-bsw buy" [class.selected]="decisionChoice === 'BUY'" (click)="selectDecision('BUY')">Buy</button>
+        <button type="button" class="btn-bsw sell" [class.selected]="decisionChoice === 'SELL'" (click)="selectDecision('SELL')">Sell</button>
+        <button type="button" class="btn-bsw wait" [class.selected]="decisionChoice === 'WAIT'" (click)="selectDecision('WAIT')">Wait (Observe)</button>
       </div>
     </div>
 
     <!-- MINI-JEU 6 : SPOT THE ERROR -->
     <div *ngIf="missionConfig.gameType === 'SPOT_ERROR'" class="spot-error-box">
       <div class="ticket-preview">
-        <div class="tp-header">Ticket d'ordre soumis pour exécution</div>
-        <div class="tp-row"><span>Actif :</span><strong>EUR/USD</strong></div>
-        <div class="tp-row"><span>Sens :</span><strong>ACHAT (BUY)</strong></div>
-        <div class="tp-row"><span>Taille :</span><strong>1.5 Lots (150 000 € d'exposition)</strong></div>
-        <div class="tp-row"><span>Ordre Stop-Loss :</span><strong class="warn">AUCUN (Désactivé)</strong></div>
+        <div class="tp-header">Order ticket submitted for execution</div>
+        <div class="tp-row"><span>Asset:</span><strong>EUR/USD</strong></div>
+        <div class="tp-row"><span>Direction:</span><strong>BUY</strong></div>
+        <div class="tp-row"><span>Size:</span><strong>1.5 Lots (€150,000 exposure)</strong></div>
+        <div class="tp-row"><span>Stop-Loss order:</span><strong class="warn">NONE (Disabled)</strong></div>
       </div>
-      <div class="error-question">Quelle est l'anomalie critique sur ce ticket ?</div>
+      <div class="error-question">What is the critical problem with this ticket?</div>
       <div class="options-grid">
         <button
           type="button"
@@ -184,12 +184,12 @@
   <!-- ZONE DE VALIDATION & FEEDBACK IMMÉDIAT -->
   <div class="mission-footer-action">
     <div *ngIf="validationStatus === 'CORRECT'" class="feedback-banner success">
-      <span class="fb-badge">Mission Accomplie</span>
+      <span class="fb-badge">Mission Accomplished</span>
       <p>{{ validationFeedback }}</p>
     </div>
 
     <div *ngIf="validationStatus === 'INCORRECT'" class="feedback-banner retry">
-      <span class="fb-badge">À consolider</span>
+      <span class="fb-badge">Needs consolidation</span>
       <p>{{ validationFeedback }}</p>
     </div>
 
@@ -199,7 +199,7 @@
         type="button"
         class="btn-validate"
         (click)="validateMission()">
-        Valider la réponse
+        Submit the answer
       </button>
 
       <button
@@ -207,7 +207,7 @@
         type="button"
         class="btn-retry"
         (click)="retryMission()">
-        Réessayer
+        Try again
       </button>
 
       <button
@@ -215,7 +215,7 @@
         type="button"
         class="btn-complete-lesson"
         (click)="finishMission()">
-        Valider la leçon & Enregistrer (+50 XP) →
+        Complete the lesson & Save (+50 XP) →
       </button>
     </div>
   </div>
