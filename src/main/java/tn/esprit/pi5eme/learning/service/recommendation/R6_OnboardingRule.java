@@ -41,17 +41,17 @@ public class R6_OnboardingRule implements RecommendationRule {
                     .priority(6)
                     .targetedSkill(firstCourse.getSkillCategory() != null ? firstCourse.getSkillCategory() : SkillCategory.MARKET_BASICS)
                     .currentMasteryScore(BigDecimal.ZERO)
-                    .reason("Bienvenue sur la Trading Academy ! Démarrez votre formation professionnelle avec le cours introductif '" + firstCourse.getTitle() + "'.")
+                    .reason("Welcome to the Trading Academy! Start your professional training with the introductory course '" + firstCourse.getTitle() + "'.")
                     .factors(List.of(
                             RecommendationFactorResponse.builder()
-                                    .name("Progression globale dans le cursus")
+                                    .name("Overall programme progress")
                                     .value(BigDecimal.ZERO)
                                     .threshold(BigDecimal.valueOf(100.00))
                                     .impact(FactorImpact.HIGH)
                                     .build()
                     ))
-                    .expectedBenefit("Assimilation des fondamentaux de microstructure et premier palier de 50 XP.")
-                    .whatIf("Ce cours est le prérequis nécessaire pour débloquer l'ensemble des modules supérieurs.")
+                    .expectedBenefit("Grasp the fundamentals of microstructure and reach the first 50 XP tier.")
+                    .whatIf("This course is the prerequisite for unlocking all the higher modules.")
                     .build());
         }
 

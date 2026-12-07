@@ -28,6 +28,6 @@ public class MentorChatController {
             @Valid @RequestBody MentorChatRequest request) {
         MentorChatResponse response = mentorChatService.chat(request);
         return ResponseEntity.ok(ApiResponse.success(
-                "Réponse du Mentor IA générée avec succès", response));
+                "AI Mentor response generated successfully", response));
     }
 }

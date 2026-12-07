@@ -99,13 +99,13 @@ public class CoopMatchmakingService {
     public MatchmakingStateDto setAvailability(User user, boolean available) {
         if (available) {
             if (tradingRoomService.findActiveRoomForUser(user.getId()).isPresent()) {
-                throw new ConflictException("Vous êtes déjà dans une salle CO-OP active.");
+                throw new ConflictException("You are already in an active CO-OP room.");
             }
             availablePlayers.put(user.getId(), new AvailablePlayer(user.getId(), user.getEmail(), formatPseudo(user)));
-            log.info("[CO-OP MATCH] userId={} est maintenant disponible pour jouer", user.getId());
+            log.info("[CO-OP MATCH] userId={} is now available to play", user.getId());
         } else {
             availablePlayers.remove(user.getId());
-            log.info("[CO-OP MATCH] userId={} n'est plus disponible", user.getId());
+            log.info("[CO-OP MATCH] userId={} is no longer available", user.getId());
         }
         return getState(user.getId());
     }
@@ -114,21 +114,21 @@ public class CoopMatchmakingService {
 
     public MatchmakingStateDto findPartnerAndInvite(User requester, String scenarioCode) {
         if (tradingRoomService.findActiveRoomForUser(requester.getId()).isPresent()) {
-            throw new ConflictException("Vous êtes déjà dans une salle CO-OP active.");
+            throw new ConflictException("You are already in an active CO-OP room.");
         }
 
         String existingInvId = userActiveInvitation.get(requester.getId());
         if (existingInvId != null) {
             MatchInvitation existing = invitations.get(existingInvId);
             if (existing != null && existing.getStatus() == InvitationStatus.INVITED && Instant.now().isBefore(existing.getExpiresAt())) {
-                throw new ConflictException("Une invitation est déjà en cours. Patientez ou annulez-la d'abord.");
+                throw new ConflictException("An invitation is already pending. Wait or cancel it first.");
             }
             userActiveInvitation.remove(requester.getId());
         }
 
         String resolvedCode = (scenarioCode == null || scenarioCode.isBlank()) ? "COOP_FLASH_CRASH" : scenarioCode.trim();
         MarketScenarioCatalog.ScenarioDefinition scenarioDef = MarketScenarioCatalog.findByCode(resolvedCode)
-                .orElseThrow(() -> new ResourceNotFoundException("Scénario introuvable : " + resolvedCode));
+                .orElseThrow(() -> new ResourceNotFoundException("Scenario not found: " + resolvedCode));
 
         // Rechercher un partenaire volontairement disponible (B != A, pas en salle, pas déjà invité)
         AvailablePlayer candidate = null;
@@ -172,17 +172,17 @@ public class CoopMatchmakingService {
         // Notification privée sécurisée uniquement vers B (destinataire) et confirmation d'envoi vers A
         sendPrivateEvent(candidate.getEmail(), MatchmakingWsEventDto.builder()
                 .eventType("MATCH_INVITATION_RECEIVED")
-                .message(inv.getFromPseudo() + " vous invite à jouer en CO-OP : " + inv.getMissionName())
+                .message(inv.getFromPseudo() + " invites you to play CO-OP: " + inv.getMissionName())
                 .invitation(dto)
                 .build());
 
         sendPrivateEvent(requester.getEmail(), MatchmakingWsEventDto.builder()
                 .eventType("MATCH_INVITATION_SENT")
-                .message("Invitation envoyée à " + candidate.getPseudo() + ". En attente de son acceptation...")
+                .message("Invitation sent to " + candidate.getPseudo() + ". Waiting for them to accept...")
                 .invitation(dto)
                 .build());
 
-        log.info("[CO-OP MATCH] Invitation {} envoyée de userId={} vers userId={}", invId, requester.getId(), candidate.getUserId());
+        log.info("[CO-OP MATCH] Invitation {} sent from userId={} to userId={}", invId, requester.getId(), candidate.getUserId());
         return getState(requester.getId());
     }
 
@@ -191,28 +191,28 @@ public class CoopMatchmakingService {
     public CoopRoomStateDto acceptInvitation(User recipient, String invitationId) {
         MatchInvitation inv = invitations.get(invitationId);
         if (inv == null) {
-            throw new ResourceNotFoundException("Invitation introuvable ou expirée.");
+            throw new ResourceNotFoundException("Invitation not found or expired.");
         }
 
         // Vérification stricte côté serveur : seul le destinataire réel B peut accepter
         if (!inv.getToUserId().equals(recipient.getId())) {
-            throw new AccessDeniedException("Vous n'êtes pas le destinataire de cette invitation.");
+            throw new AccessDeniedException("You are not the recipient of this invitation.");
         }
 
         synchronized (inv) {
             if (inv.getStatus() != InvitationStatus.INVITED) {
-                throw new BadRequestException("Cette invitation n'est plus en attente (statut : " + inv.getStatus() + ").");
+                throw new BadRequestException("This invitation is no longer pending (status: " + inv.getStatus() + ").");
             }
             if (Instant.now().isAfter(inv.getExpiresAt())) {
                 expireInvitationInternal(inv);
-                throw new BadRequestException("Cette invitation a expiré.");
+                throw new BadRequestException("This invitation has expired.");
             }
             if (!inv.getResolved().compareAndSet(false, true)) {
-                throw new ConflictException("Cette invitation a déjà été traitée.");
+                throw new ConflictException("This invitation has already been handled.");
             }
 
             User userA = userRepository.findById(inv.getFromUserId())
-                    .orElseThrow(() -> new ResourceNotFoundException("Partenaire introuvable."));
+                    .orElseThrow(() -> new ResourceNotFoundException("Partner not found."));
 
             inv.setStatus(InvitationStatus.ACCEPTED);
             availablePlayers.remove(inv.getFromUserId());
@@ -227,19 +227,19 @@ public class CoopMatchmakingService {
 
             sendPrivateEvent(inv.getFromEmail(), MatchmakingWsEventDto.builder()
                     .eventType("MATCH_ACCEPTED")
-                    .message(inv.getToPseudo() + " a accepté votre invitation ! Entrée dans la salle...")
+                    .message(inv.getToPseudo() + " accepted your invitation! Entering the room...")
                     .invitation(invDto)
                     .roomState(roomDto)
                     .build());
 
             sendPrivateEvent(inv.getToEmail(), MatchmakingWsEventDto.builder()
                     .eventType("MATCH_ACCEPTED")
-                    .message("Invitation acceptée ! Vous rejoignez la salle en tant que Risk Manager.")
+                    .message("Invitation accepted! You are joining the room as Risk Manager.")
                     .invitation(invDto)
                     .roomState(roomDto)
                     .build());
 
-            log.info("[CO-OP MATCH] Invitation {} ACCEPTÉE par userId={} -> salle {}", invitationId, recipient.getId(), room.getRoomId());
+            log.info("[CO-OP MATCH] Invitation {} ACCEPTED by userId={} -> room {}", invitationId, recipient.getId(), room.getRoomId());
             return roomDto;
         }
     }
@@ -249,10 +249,10 @@ public class CoopMatchmakingService {
     public MatchmakingStateDto declineInvitation(User recipient, String invitationId) {
         MatchInvitation inv = invitations.get(invitationId);
         if (inv == null) {
-            throw new ResourceNotFoundException("Invitation introuvable.");
+            throw new ResourceNotFoundException("Invitation not found.");
         }
         if (!inv.getToUserId().equals(recipient.getId())) {
-            throw new AccessDeniedException("Vous n'êtes pas le destinataire de cette invitation.");
+            throw new AccessDeniedException("You are not the recipient of this invitation.");
         }
 
         synchronized (inv) {
@@ -270,17 +270,17 @@ public class CoopMatchmakingService {
             MatchInvitationDto invDto = toDto(inv);
             sendPrivateEvent(inv.getFromEmail(), MatchmakingWsEventDto.builder()
                     .eventType("MATCH_DECLINED")
-                    .message(inv.getToPseudo() + " a refusé l'invitation. Vous pouvez rechercher un autre partenaire.")
+                    .message(inv.getToPseudo() + " declined the invitation. You can look for another partner.")
                     .invitation(invDto)
                     .build());
 
             sendPrivateEvent(inv.getToEmail(), MatchmakingWsEventDto.builder()
                     .eventType("MATCH_DECLINED")
-                    .message("Invitation refusée.")
+                    .message("Invitation declined.")
                     .invitation(invDto)
                     .build());
 
-            log.info("[CO-OP MATCH] Invitation {} REFUSÉE par userId={}", invitationId, recipient.getId());
+            log.info("[CO-OP MATCH] Invitation {} DECLINED by userId={}", invitationId, recipient.getId());
             return getState(recipient.getId());
         }
     }
@@ -293,7 +293,7 @@ public class CoopMatchmakingService {
             return getState(requester.getId());
         }
         if (!inv.getFromUserId().equals(requester.getId())) {
-            throw new AccessDeniedException("Seul l'expéditeur peut annuler cette invitation.");
+            throw new AccessDeniedException("Only the sender can cancel this invitation.");
         }
 
         synchronized (inv) {
@@ -311,17 +311,17 @@ public class CoopMatchmakingService {
             MatchInvitationDto invDto = toDto(inv);
             sendPrivateEvent(inv.getToEmail(), MatchmakingWsEventDto.builder()
                     .eventType("MATCH_CANCELLED")
-                    .message(inv.getFromPseudo() + " a annulé l'invitation.")
+                    .message(inv.getFromPseudo() + " cancelled the invitation.")
                     .invitation(invDto)
                     .build());
 
             sendPrivateEvent(inv.getFromEmail(), MatchmakingWsEventDto.builder()
                     .eventType("MATCH_CANCELLED")
-                    .message("Invitation annulée.")
+                    .message("Invitation cancelled.")
                     .invitation(invDto)
                     .build());
 
-            log.info("[CO-OP MATCH] Invitation {} ANNULÉE par userId={}", invitationId, requester.getId());
+            log.info("[CO-OP MATCH] Invitation {} CANCELLED by userId={}", invitationId, requester.getId());
             return getState(requester.getId());
         }
     }
@@ -370,7 +370,7 @@ public class CoopMatchmakingService {
                         String otherEmail = inv.getFromUserId().equals(userId) ? inv.getToEmail() : inv.getFromEmail();
                         sendPrivateEvent(otherEmail, MatchmakingWsEventDto.builder()
                                 .eventType("MATCH_CANCELLED")
-                                .message("L'autre étudiant s'est déconnecté. L'invitation a été annulée.")
+                                .message("The other student disconnected. The invitation has been cancelled.")
                                 .invitation(toDto(inv))
                                 .build());
                     }
@@ -401,17 +401,17 @@ public class CoopMatchmakingService {
             MatchInvitationDto dto = toDto(inv);
             sendPrivateEvent(inv.getFromEmail(), MatchmakingWsEventDto.builder()
                     .eventType("MATCH_EXPIRED")
-                    .message("L'invitation envoyée à " + inv.getToPseudo() + " a expiré sans réponse.")
+                    .message("The invitation sent to " + inv.getToPseudo() + " expired without a reply.")
                     .invitation(dto)
                     .build());
 
             sendPrivateEvent(inv.getToEmail(), MatchmakingWsEventDto.builder()
                     .eventType("MATCH_EXPIRED")
-                    .message("L'invitation de " + inv.getFromPseudo() + " a expiré.")
+                    .message("The invitation from " + inv.getFromPseudo() + " has expired.")
                     .invitation(dto)
                     .build());
 
-            log.info("[CO-OP MATCH] Invitation {} EXPIRÉE", inv.getInvitationId());
+            log.info("[CO-OP MATCH] Invitation {} EXPIRED", inv.getInvitationId());
         }
     }
 

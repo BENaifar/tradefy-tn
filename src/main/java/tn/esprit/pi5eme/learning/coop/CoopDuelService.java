@@ -63,12 +63,12 @@ public class CoopDuelService implements TradingRoomService.DuelLifecycleObserver
 
     public CoopDuelStateDto createDuel(User creator, String scenarioCode) {
         if (roomService.isUserActiveInAnyRoom(creator.getId()) || findActiveDuelForUser(creator.getId()).isPresent()) {
-            throw new ConflictException("Vous participez déjà à une session CO-OP ou à un Duel actif. Quittez-la avant d'en créer un nouveau.");
+            throw new ConflictException("You are already in an active CO-OP session or Duel. Leave it before creating a new one.");
         }
 
         String resolvedCode = (scenarioCode == null || scenarioCode.isBlank()) ? "COOP_FLASH_CRASH" : scenarioCode.trim();
         MarketScenarioCatalog.ScenarioDefinition def = MarketScenarioCatalog.findByCode(resolvedCode)
-                .orElseThrow(() -> new ResourceNotFoundException("Scénario introuvable : " + resolvedCode));
+                .orElseThrow(() -> new ResourceNotFoundException("Scenario not found: " + resolvedCode));
 
         String duelId = "DUEL-" + UUID.randomUUID().toString().substring(0, 8).toUpperCase();
         String inviteCode = generateUniqueDuelCode();
@@ -103,7 +103,7 @@ public class CoopDuelService implements TradingRoomService.DuelLifecycleObserver
         codeToDuel.put(inviteCode, duelId);
         userActiveDuel.put(creator.getId(), duelId);
 
-        log.info("[DUEL 2v2] Duel créé {} (code={}) par userId={} (Équipe A={}, Équipe B={})",
+        log.info("[DUEL 2v2] Duel created {} (code={}) by userId={} (Team A={}, Team B={})",
                 duelId, inviteCode, creator.getId(), roomA.getRoomId(), roomB.getRoomId());
         return toDto(duel, "DUEL_CREATED", creator.getId());
     }
@@ -138,17 +138,17 @@ public class CoopDuelService implements TradingRoomService.DuelLifecycleObserver
 
     public CoopDuelStateDto joinDuel(User joiner, String inviteCode, String preferredTeam) {
         if (inviteCode == null || inviteCode.isBlank()) {
-            throw new BadRequestException("Le code d'invitation du Duel est obligatoire.");
+            throw new BadRequestException("The Duel invitation code is required.");
         }
         String normalizedCode = inviteCode.trim().toUpperCase(Locale.ROOT);
         String duelId = codeToDuel.get(normalizedCode);
         if (duelId == null) {
-            throw new ResourceNotFoundException("Code de Duel invalide ou duel introuvable.");
+            throw new ResourceNotFoundException("Invalid Duel code or duel not found.");
         }
 
         CoopDuelMatch duel = duels.get(duelId);
         if (duel == null || duel.getStatus() == DuelStatus.CANCELLED || duel.getStatus() == DuelStatus.COMPLETED) {
-            throw new BadRequestException("Ce Duel 2v2 n'est plus disponible.");
+            throw new BadRequestException("This 2v2 Duel is no longer available.");
         }
 
         synchronized (duel) {
@@ -161,25 +161,25 @@ public class CoopDuelService implements TradingRoomService.DuelLifecycleObserver
             }
 
             if (roomService.isUserActiveInAnyRoom(joiner.getId()) || findActiveDuelForUser(joiner.getId()).isPresent()) {
-                throw new ConflictException("Vous participez déjà à une autre session CO-OP active.");
+                throw new ConflictException("You are already in another active CO-OP session.");
             }
 
             TradingRoom roomA = roomService.getRoomById(duel.getRoomAId());
             TradingRoom roomB = roomService.getRoomById(duel.getRoomBId());
             if (roomA == null || roomB == null) {
-                throw new ResourceNotFoundException("Salles du duel introuvables.");
+                throw new ResourceNotFoundException("Duel rooms not found.");
             }
             if (roomA.isFull() && roomB.isFull()) {
-                throw new ConflictException("Ce Duel 2v2 est déjà complet (4/4 joueurs).");
+                throw new ConflictException("This 2v2 Duel is already full (4/4 players).");
             }
 
             TradingRoom targetRoom;
             String pref = preferredTeam != null ? preferredTeam.trim().toUpperCase(Locale.ROOT) : "AUTO";
             if ("A".equals(pref)) {
-                if (roomA.isFull()) throw new ConflictException("L'Équipe A est déjà complète (2/2).");
+                if (roomA.isFull()) throw new ConflictException("Team A is already full (2/2).");
                 targetRoom = roomA;
             } else if ("B".equals(pref)) {
-                if (roomB.isFull()) throw new ConflictException("L'Équipe B est déjà complète (2/2).");
+                if (roomB.isFull()) throw new ConflictException("Team B is already full (2/2).");
                 targetRoom = roomB;
             } else {
                 // AUTO : équilibrer les équipes (remplir B en priorité si A a déjà plus de joueurs, sinon première place libre)
@@ -241,10 +241,10 @@ public class CoopDuelService implements TradingRoomService.DuelLifecycleObserver
             TradingRoom roomB = roomService.getRoomById(duel.getRoomBId());
             if (roomA == null || roomB == null || !roomA.isFull() || !roomB.isFull()) {
                 int count = (roomA != null ? roomA.getOccupiedCount() : 0) + (roomB != null ? roomB.getOccupiedCount() : 0);
-                throw new BadRequestException("En attente des 4 participants (" + count + "/4) pour démarrer le Duel.");
+                throw new BadRequestException("Waiting for all 4 participants (" + count + "/4) to start the Duel.");
             }
             if (!roomA.isAllReady() || !roomB.isAllReady()) {
-                throw new BadRequestException("Les 4 joueurs des deux équipes doivent être prêts avant le lancement.");
+                throw new BadRequestException("All 4 players on both teams must be ready before the start.");
             }
             startDuelSimultaneously(duel, roomA, roomB);
             return toDto(duel, "DUEL_STARTED", userId);
@@ -253,7 +253,7 @@ public class CoopDuelService implements TradingRoomService.DuelLifecycleObserver
 
     private void startDuelSimultaneously(CoopDuelMatch duel, TradingRoom roomA, TradingRoom roomB) {
         MarketScenarioCatalog.ScenarioDefinition def = MarketScenarioCatalog.findByCode(duel.getScenarioCode())
-                .orElseThrow(() -> new ResourceNotFoundException("Scénario introuvable : " + duel.getScenarioCode()));
+                .orElseThrow(() -> new ResourceNotFoundException("Scenario not found: " + duel.getScenarioCode()));
 
         duel.setDuelTickIndex(0);
         duel.setCurrentPrice(duel.getBaseAnchorPrice());
@@ -265,7 +265,7 @@ public class CoopDuelService implements TradingRoomService.DuelLifecycleObserver
         roomService.startDuelTeamRoom(roomB.getRoomId(), def, duel.getBaseAnchorPrice(), duel.getRecentPrices());
 
         broadcastPublicDuel(duel, "DUEL_STARTED");
-        log.info("[DUEL 2v2] Duel démarré simultanément {} (seed={}, prix initial={})",
+        log.info("[DUEL 2v2] Duel started simultaneously {} (seed={}, initial price={})",
                 duel.getDuelId(), duel.getSharedSeed(), duel.getBaseAnchorPrice());
     }
 
@@ -281,7 +281,7 @@ public class CoopDuelService implements TradingRoomService.DuelLifecycleObserver
                 try {
                     advanceDuelTick(duel.getDuelId());
                 } catch (Exception ex) {
-                    log.debug("[DUEL 2v2] Erreur tick duel {}: {}", duel.getDuelId(), ex.getMessage());
+                    log.debug("[DUEL 2v2] Duel tick error {}: {}", duel.getDuelId(), ex.getMessage());
                 }
             }
         }
@@ -290,7 +290,7 @@ public class CoopDuelService implements TradingRoomService.DuelLifecycleObserver
     public CoopDuelStateDto advanceDuelTick(String duelId) {
         CoopDuelMatch duel = duels.get(duelId);
         if (duel == null) {
-            throw new ResourceNotFoundException("Duel introuvable : " + duelId);
+            throw new ResourceNotFoundException("Duel not found: " + duelId);
         }
         synchronized (duel) {
             if (duel.getStatus() != DuelStatus.IN_PROGRESS) {
@@ -328,10 +328,10 @@ public class CoopDuelService implements TradingRoomService.DuelLifecycleObserver
 
             if (nextTick >= MAX_DUEL_SAFETY_TICKS && duel.getStatus() == DuelStatus.IN_PROGRESS) {
                 if (roomA != null && roomA.getStatus() == RoomStatus.IN_PROGRESS) {
-                    roomService.forceFinishDuelRoom(roomA.getRoomId(), "Temps maximal du Duel atteint (180 ticks).", false);
+                    roomService.forceFinishDuelRoom(roomA.getRoomId(), "Maximum Duel time reached (180 ticks).", false);
                 }
                 if (roomB != null && roomB.getStatus() == RoomStatus.IN_PROGRESS) {
-                    roomService.forceFinishDuelRoom(roomB.getRoomId(), "Temps maximal du Duel atteint (180 ticks).", false);
+                    roomService.forceFinishDuelRoom(roomB.getRoomId(), "Maximum Duel time reached (180 ticks).", false);
                 }
             }
 
@@ -364,7 +364,7 @@ public class CoopDuelService implements TradingRoomService.DuelLifecycleObserver
                 int total = (roomA != null ? roomA.getOccupiedCount() : 0) + (roomB != null ? roomB.getOccupiedCount() : 0);
                 if (userId.equals(duel.getHostUserId()) || total == 0) {
                     duel.setStatus(DuelStatus.CANCELLED);
-                    duel.setFinishReason("Duel annulé par l'hôte avant le démarrage.");
+                    duel.setFinishReason("Duel cancelled by the host before the start.");
                     broadcastPublicDuel(duel, "DUEL_CANCELLED");
                     cleanupDuelMappings(duel);
                 } else {
@@ -422,11 +422,11 @@ public class CoopDuelService implements TradingRoomService.DuelLifecycleObserver
             duel.setWinnerTeam(winner);
             duel.setStatus(DuelStatus.COMPLETED);
             duel.setCompletedAt(Instant.now());
-            duel.setFinishReason("Victoire de l'Équipe " + ("TEAM_A".equals(winner) ? "A" : "B")
-                    + " par forfait (" + pseudo + " — Équipe " + forfeitingTeam + " a abandonné le duel).");
+            duel.setFinishReason("Team " + ("TEAM_A".equals(winner) ? "A" : "B") + " wins"
+                    + " by forfeit (" + pseudo + " — Team " + forfeitingTeam + " abandoned the duel).");
             duel.setRankingSummary(duel.getFinishReason());
 
-            roomService.forceFinishDuelRoom(otherRoomId, "Duel remporté par forfait de l'équipe adverse.", false);
+            roomService.forceFinishDuelRoom(otherRoomId, "Duel won by forfeit of the opposing team.", false);
             broadcastPublicDuel(duel, "DUEL_COMPLETED");
         }
     }
@@ -461,27 +461,27 @@ public class CoopDuelService implements TradingRoomService.DuelLifecycleObserver
         int scoreCmp = scoreA.compareTo(scoreB);
         if (scoreCmp > 0) {
             duel.setWinnerTeam("TEAM_A");
-            duel.setFinishReason("Victoire Équipe A (" + scoreA + "/100 vs " + scoreB + "/100).");
+            duel.setFinishReason("Team A wins (" + scoreA + "/100 vs " + scoreB + "/100).");
         } else if (scoreCmp < 0) {
             duel.setWinnerTeam("TEAM_B");
-            duel.setFinishReason("Victoire Équipe B (" + scoreB + "/100 vs " + scoreA + "/100).");
+            duel.setFinishReason("Team B wins (" + scoreB + "/100 vs " + scoreA + "/100).");
         } else {
             BigDecimal pnlA = roomA.getTeamCapital().subtract(roomA.getInitialCapital()).setScale(2, RoundingMode.HALF_UP);
             BigDecimal pnlB = roomB.getTeamCapital().subtract(roomB.getInitialCapital()).setScale(2, RoundingMode.HALF_UP);
             int pnlCmp = pnlA.compareTo(pnlB);
             if (pnlCmp > 0) {
                 duel.setWinnerTeam("TEAM_A");
-                duel.setFinishReason("Score égal (" + scoreA + "/100) — Équipe A l'emporte au PnL net (+" + pnlA + " € vs " + pnlB + " €).");
+                duel.setFinishReason("Tied score (" + scoreA + "/100) — Team A wins on net PnL (+" + pnlA + " € vs " + pnlB + " €).");
             } else if (pnlCmp < 0) {
                 duel.setWinnerTeam("TEAM_B");
-                duel.setFinishReason("Score égal (" + scoreB + "/100) — Équipe B l'emporte au PnL net (" + pnlB + " € vs " + pnlA + " €).");
+                duel.setFinishReason("Tied score (" + scoreB + "/100) — Team B wins on net PnL (" + pnlB + " € vs " + pnlA + " €).");
             } else {
                 duel.setWinnerTeam("DRAW");
-                duel.setFinishReason("Égalité parfaite (" + scoreA + "/100 et PnL identique " + pnlA + " €).");
+                duel.setFinishReason("Perfect tie (" + scoreA + "/100 and identical PnL " + pnlA + " €).");
             }
         }
         duel.setRankingSummary(duel.getFinishReason());
-        log.info("[DUEL 2v2] Duel {} terminé : {}", duel.getDuelId(), duel.getFinishReason());
+        log.info("[DUEL 2v2] Duel {} finished: {}", duel.getDuelId(), duel.getFinishReason());
     }
 
     /**
@@ -529,7 +529,7 @@ public class CoopDuelService implements TradingRoomService.DuelLifecycleObserver
 
     private CoopDuelMatch getActiveDuelOfUser(Long userId) {
         return findActiveDuelForUser(userId)
-                .orElseThrow(() -> new ResourceNotFoundException("Vous ne participez à aucun Duel 2v2 actif."));
+                .orElseThrow(() -> new ResourceNotFoundException("You are not in any active 2v2 Duel."));
     }
 
     private TradingRoom findUserTeamRoom(CoopDuelMatch duel, Long userId) {
@@ -607,8 +607,8 @@ public class CoopDuelService implements TradingRoomService.DuelLifecycleObserver
                 .recentPrices(duel.getRecentPrices() != null ? List.copyOf(duel.getRecentPrices()) : List.of())
                 .myTeam(myTeam)
                 .myRoomId(myRoomId)
-                .teamA(toPublicTeamDto("A", "Équipe A", roomA, duel.getTeamADuelScore(), duel.getTeamAPassivityPenalty(), revealFinals))
-                .teamB(toPublicTeamDto("B", "Équipe B", roomB, duel.getTeamBDuelScore(), duel.getTeamBPassivityPenalty(), revealFinals))
+                .teamA(toPublicTeamDto("A", "Team A", roomA, duel.getTeamADuelScore(), duel.getTeamAPassivityPenalty(), revealFinals))
+                .teamB(toPublicTeamDto("B", "Team B", roomB, duel.getTeamBDuelScore(), duel.getTeamBPassivityPenalty(), revealFinals))
                 .winnerTeam(duel.getWinnerTeam())
                 .finishReason(duel.getFinishReason())
                 .forfeitedByTeam(duel.getForfeitedByTeam())

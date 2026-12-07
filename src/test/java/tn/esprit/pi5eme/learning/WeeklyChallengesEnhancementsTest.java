@@ -298,7 +298,7 @@ class WeeklyChallengesEnhancementsTest {
 
         assertThat(period.getPeriodKey()).isEqualTo("2026-W46");
         assertThat(period.contains(sunday2330)).isTrue();
-        assertThat(period.getWeekLabel()).contains("novembre 2026");
+        assertThat(period.getWeekLabel()).contains("November");
         assertThat(period.getEndsAt()).isNotNull();
 
         // Une session le lundi suivant a 00:05 n'est PLUS dans cette semaine
@@ -347,7 +347,7 @@ class WeeklyChallengesEnhancementsTest {
         JsonNode first = json.path("data").get(0);
 
         assertThat(first.path("endsAt").asText()).isNotEmpty();
-        assertThat(first.path("weekLabel").asText()).contains("Semaine");
+        assertThat(first.path("weekLabel").asText()).contains("Week");
         assertThat(first.path("rewards").path("participation").asInt()).isEqualTo(20);
         assertThat(first.path("rewards").path("rank1").asInt()).isGreaterThan(0);
         assertThat(first.path("monStatut").asText()).isIn("PAS_ENCORE_PARTICIPE", "TERMINE");

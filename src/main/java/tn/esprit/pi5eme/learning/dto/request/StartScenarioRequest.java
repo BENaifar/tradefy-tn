@@ -9,7 +9,7 @@ import lombok.*;
 @Builder
 public class StartScenarioRequest {
 
-    @NotBlank(message = "Le code du scenario est obligatoire")
+    @NotBlank(message = "The scenario code is required")
     private String scenarioCode;
 }
 

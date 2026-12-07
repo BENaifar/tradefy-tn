@@ -34,12 +34,12 @@ public final class AdminLearningDtos {
     @AllArgsConstructor
     @Builder
     public static class PathRequest {
-        @NotBlank(message = "Le titre du parcours est obligatoire")
+        @NotBlank(message = "The path title is required")
         private String title;
 
         private String description;
 
-        @NotNull(message = "Le niveau de difficulte est obligatoire")
+        @NotNull(message = "The difficulty level is required")
         private DifficultyLevel level;
 
         private PublishStatus status;
@@ -53,26 +53,26 @@ public final class AdminLearningDtos {
     public static class CourseRequest {
         private String code;
 
-        @NotBlank(message = "Le titre du cours est obligatoire")
+        @NotBlank(message = "The course title is required")
         private String title;
 
         private String description;
 
-        @NotNull(message = "La difficulte du cours est obligatoire")
+        @NotNull(message = "The course difficulty is required")
         private DifficultyLevel difficulty;
 
-        @NotNull(message = "La duree du cours est obligatoire")
-        @Min(value = 1, message = "La duree du cours doit etre d'au moins 1 minute")
+        @NotNull(message = "The course duration is required")
+        @Min(value = 1, message = "The course duration must be at least 1 minute")
         private Integer duration;
 
-        @NotNull(message = "La position du cours est obligatoire")
-        @Min(value = 1, message = "La position du cours doit etre >= 1")
+        @NotNull(message = "The course position is required")
+        @Min(value = 1, message = "The course position must be >= 1")
         private Integer position;
 
-        @NotNull(message = "La categorie de competence est obligatoire")
+        @NotNull(message = "The skill category is required")
         private SkillCategory skillCategory;
 
-        @NotNull(message = "L'identifiant du parcours (pathId) est obligatoire")
+        @NotNull(message = "The path ID (pathId) is required")
         private Long pathId;
 
         private PublishStatus status;
@@ -84,21 +84,21 @@ public final class AdminLearningDtos {
     @AllArgsConstructor
     @Builder
     public static class LessonRequest {
-        @NotBlank(message = "Le titre de la lecon est obligatoire")
+        @NotBlank(message = "The lesson title is required")
         private String title;
 
-        @NotBlank(message = "Le contenu de la lecon est obligatoire")
+        @NotBlank(message = "The lesson content is required")
         private String content;
 
         private String videoUrl;
 
         private String resourceUrl;
 
-        @NotNull(message = "La position de la lecon est obligatoire")
-        @Min(value = 1, message = "La position de la lecon doit etre >= 1")
+        @NotNull(message = "The lesson position is required")
+        @Min(value = 1, message = "The lesson position must be >= 1")
         private Integer position;
 
-        @NotNull(message = "L'identifiant du cours (courseId) est obligatoire")
+        @NotNull(message = "The course ID (courseId) is required")
         private Long courseId;
     }
 
@@ -108,19 +108,19 @@ public final class AdminLearningDtos {
     @AllArgsConstructor
     @Builder
     public static class QuizRequest {
-        @NotBlank(message = "Le titre du quiz est obligatoire")
+        @NotBlank(message = "The quiz title is required")
         private String title;
 
-        @NotNull(message = "La duree du quiz est obligatoire")
-        @Min(value = 1, message = "La duree du quiz doit etre d'au moins 1 minute")
+        @NotNull(message = "The quiz duration is required")
+        @Min(value = 1, message = "The quiz duration must be at least 1 minute")
         private Integer duration;
 
-        @NotNull(message = "Le score de reussite (passingScore) est obligatoire")
-        @DecimalMin(value = "0.0", message = "Le score de reussite doit etre >= 0")
-        @DecimalMax(value = "100.0", message = "Le score de reussite doit etre <= 100")
+        @NotNull(message = "The passing score (passingScore) is required")
+        @DecimalMin(value = "0.0", message = "The passing score must be >= 0")
+        @DecimalMax(value = "100.0", message = "The passing score must be <= 100")
         private BigDecimal passingScore;
 
-        @NotNull(message = "L'identifiant du cours (courseId) est obligatoire")
+        @NotNull(message = "The course ID (courseId) is required")
         private Long courseId;
     }
 
@@ -130,34 +130,34 @@ public final class AdminLearningDtos {
     @AllArgsConstructor
     @Builder
     public static class QuestionRequest {
-        @NotBlank(message = "Le contenu de la question est obligatoire")
+        @NotBlank(message = "The question content is required")
         private String content;
 
-        @NotNull(message = "Le type de question est obligatoire")
+        @NotNull(message = "The question type is required")
         private QuestionType type;
 
-        @NotNull(message = "La difficulte de la question est obligatoire")
+        @NotNull(message = "The question difficulty is required")
         private DifficultyLevel difficulty;
 
         private String explanation;
 
-        @NotNull(message = "La categorie de competence est obligatoire")
+        @NotNull(message = "The skill category is required")
         private SkillCategory skillCategory;
 
-        @NotBlank(message = "L'option A est obligatoire")
+        @NotBlank(message = "Option A is required")
         private String optionA;
 
-        @NotBlank(message = "L'option B est obligatoire")
+        @NotBlank(message = "Option B is required")
         private String optionB;
 
         private String optionC;
 
         private String optionD;
 
-        @NotNull(message = "La bonne reponse (correctOption) est obligatoire")
+        @NotNull(message = "The correct answer (correctOption) is required")
         private AnswerChoice correctOption;
 
-        @NotNull(message = "L'identifiant du quiz (quizId) est obligatoire")
+        @NotNull(message = "The quiz ID (quizId) is required")
         private Long quizId;
     }
 
@@ -167,8 +167,8 @@ public final class AdminLearningDtos {
     @AllArgsConstructor
     @Builder
     public static class ReorderRequest {
-        @NotEmpty(message = "La liste ordonnee des identifiants (orderedIds) ne peut pas etre vide")
-        private List<@NotNull(message = "Chaque identifiant ne peut pas etre null") Long> orderedIds;
+        @NotEmpty(message = "The ordered list of IDs (orderedIds) cannot be empty")
+        private List<@NotNull(message = "No ID can be null") Long> orderedIds;
     }
 
     @Data
@@ -364,24 +364,24 @@ public final class AdminLearningDtos {
         private String objectiveSummary;
         private String riskConstraintSummary;
 
-        @DecimalMin(value = "0.0", message = "Le score cible doit etre >= 0")
-        @DecimalMax(value = "100.0", message = "Le score cible doit etre <= 100")
+        @DecimalMin(value = "0.0", message = "The target score must be >= 0")
+        @DecimalMax(value = "100.0", message = "The target score must be <= 100")
         private BigDecimal targetScore;
 
-        @DecimalMin(value = "0.0", message = "Le risque maximal autorise doit etre >= 0")
-        @DecimalMax(value = "100.0", message = "Le risque maximal autorise doit etre <= 100")
+        @DecimalMin(value = "0.0", message = "The maximum allowed risk must be >= 0")
+        @DecimalMax(value = "100.0", message = "The maximum allowed risk must be <= 100")
         private BigDecimal maxRiskAllowed;
 
-        @Min(value = 0, message = "Le bonus XP de completion doit etre >= 0")
+        @Min(value = 0, message = "The completion XP bonus must be >= 0")
         private Integer completionBonusXp;
 
-        @Min(value = 0, message = "Le bonus XP de 1ere place doit etre >= 0")
+        @Min(value = 0, message = "The 1st place XP bonus must be >= 0")
         private Integer firstPlaceBonusXp;
 
-        @Min(value = 0, message = "Le bonus XP de 2e place doit etre >= 0")
+        @Min(value = 0, message = "The 2nd place XP bonus must be >= 0")
         private Integer secondPlaceBonusXp;
 
-        @Min(value = 0, message = "Le bonus XP de 3e place doit etre >= 0")
+        @Min(value = 0, message = "The 3rd place XP bonus must be >= 0")
         private Integer thirdPlaceBonusXp;
 
         private Boolean active;

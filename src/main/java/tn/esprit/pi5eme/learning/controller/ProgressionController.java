@@ -28,49 +28,49 @@ public class ProgressionController {
     @GetMapping("/me/dashboard")
     public ResponseEntity<ApiResponse<LearningDashboardResponse>> getMyDashboard() {
         LearningDashboardResponse dashboard = progressionService.getMyDashboard();
-        return ResponseEntity.ok(ApiResponse.success("Tableau de bord d'apprentissage recupere avec succes", dashboard));
+        return ResponseEntity.ok(ApiResponse.success("Learning dashboard retrieved successfully", dashboard));
     }
 
     @GetMapping("/me/progress")
     public ResponseEntity<ApiResponse<UserProgressResponse>> getMyProgress() {
         UserProgressResponse progress = progressionService.getMyProgress();
-        return ResponseEntity.ok(ApiResponse.success("Progression et niveau recuperes avec succes", progress));
+        return ResponseEntity.ok(ApiResponse.success("Progress and level retrieved successfully", progress));
     }
 
     @GetMapping("/me/skills")
     public ResponseEntity<ApiResponse<List<SkillMasteryDetailResponse>>> getMySkills() {
         List<SkillMasteryDetailResponse> skills = progressionService.getMySkills();
-        return ResponseEntity.ok(ApiResponse.success("Scores de maitrise des competences recuperes avec succes", skills));
+        return ResponseEntity.ok(ApiResponse.success("Skill mastery scores retrieved successfully", skills));
     }
 
     @GetMapping("/me/badges")
     public ResponseEntity<ApiResponse<List<BadgeType>>> getMyBadges() {
         List<BadgeType> badges = progressionService.getMyBadges();
-        return ResponseEntity.ok(ApiResponse.success("Badges et distinctions recuperes avec succes", badges));
+        return ResponseEntity.ok(ApiResponse.success("Badges and awards retrieved successfully", badges));
     }
 
     @GetMapping("/leaderboard")
     public ResponseEntity<ApiResponse<List<LeaderboardEntryResponse>>> getLeaderboard() {
         List<LeaderboardEntryResponse> leaderboard = progressionService.getLeaderboard();
-        return ResponseEntity.ok(ApiResponse.success("Classement general des apprenants recupere avec succes", leaderboard));
+        return ResponseEntity.ok(ApiResponse.success("Overall learner leaderboard retrieved successfully", leaderboard));
     }
 
     @GetMapping("/me/recommendations")
     public ResponseEntity<ApiResponse<List<RecommendationResponse>>> getMyRecommendations() {
         List<RecommendationResponse> recommendations = progressionService.getMyRecommendations();
-        return ResponseEntity.ok(ApiResponse.success("Recommandations adaptatives generees avec succes", recommendations));
+        return ResponseEntity.ok(ApiResponse.success("Adaptive recommendations generated successfully", recommendations));
     }
 
     @GetMapping("/me/ai-diagnosis")
     public ResponseEntity<ApiResponse<AiDiagnosisResponse>> getMyAiDiagnosis() {
         AiDiagnosisResponse diagnosis = learningAiTutorService.generateTraderDiagnosis();
-        return ResponseEntity.ok(ApiResponse.success("Diagnostic adaptatif et profilage de trader generes avec succes", diagnosis));
+        return ResponseEntity.ok(ApiResponse.success("Adaptive diagnosis and trader profile generated successfully", diagnosis));
     }
 
     @GetMapping("/me/resume")
     public ResponseEntity<ApiResponse<ResumeLearningResponse>> getMyResume() {
         ResumeLearningResponse resume = progressionService.getResume();
-        return ResponseEntity.ok(ApiResponse.success("Prochaine activite a faire recuperee avec succes", resume));
+        return ResponseEntity.ok(ApiResponse.success("Next activity retrieved successfully", resume));
     }
 
     @GetMapping("/me/mistakes")
@@ -78,6 +78,6 @@ public class ProgressionController {
             @RequestParam(defaultValue = "0") int page,
             @RequestParam(defaultValue = "20") int size) {
         PagedMistakesResponse mistakes = progressionService.getMyMistakes(page, size);
-        return ResponseEntity.ok(ApiResponse.success("Questions ratees recentes recuperees avec succes", mistakes));
+        return ResponseEntity.ok(ApiResponse.success("Recently missed questions retrieved successfully", mistakes));
     }
 }

@@ -19,7 +19,7 @@ import java.util.List;
 @RequestMapping("/api/admin/learning")
 @RequiredArgsConstructor
 @PreAuthorize("hasRole('ADMIN')")
-@Tag(name = "Learning Admin - Gestion du Contenu", description = "Administration complete des parcours, cours, lecons, quiz et questions (ROLE_ADMIN requis)")
+@Tag(name = "Learning Admin - Content Management", description = "Full administration of paths, courses, lessons, quizzes and questions (ROLE_ADMIN required)")
 public class LearningAdminController {
 
     private final LearningAdminService learningAdminService;
@@ -29,62 +29,62 @@ public class LearningAdminController {
     // =========================================================================
 
     @GetMapping("/paths")
-    @Operation(summary = "Lister tous les parcours (DRAFT, PUBLISHED, ARCHIVED) pour l'administration")
+    @Operation(summary = "List all paths (DRAFT, PUBLISHED, ARCHIVED) for administration")
     public ResponseEntity<ApiResponse<List<LearningPathResponse>>> getAllPaths() {
         List<LearningPathResponse> paths = learningAdminService.getAllPathsForAdmin();
-        return ResponseEntity.ok(ApiResponse.success("Liste complete des parcours recuperee", paths));
+        return ResponseEntity.ok(ApiResponse.success("Full list of paths retrieved", paths));
     }
 
     @GetMapping("/paths/{id}")
-    @Operation(summary = "Consulter un parcours par son identifiant (quel que soit son statut)")
+    @Operation(summary = "Get a path by its ID (whatever its status)")
     public ResponseEntity<ApiResponse<LearningPathResponse>> getPathById(@PathVariable Long id) {
         LearningPathResponse path = learningAdminService.getPathByIdForAdmin(id);
-        return ResponseEntity.ok(ApiResponse.success("Detail du parcours recupere", path));
+        return ResponseEntity.ok(ApiResponse.success("Path details retrieved", path));
     }
 
     @PostMapping("/paths")
-    @Operation(summary = "Creer un nouveau parcours d'apprentissage (en statut DRAFT)")
+    @Operation(summary = "Create a new learning path (in DRAFT status)")
     public ResponseEntity<ApiResponse<LearningPathResponse>> createPath(@Valid @RequestBody PathRequest request) {
         LearningPathResponse created = learningAdminService.createPath(request);
         return ResponseEntity.status(HttpStatus.CREATED)
-                .body(ApiResponse.success("Parcours cree avec succes", created));
+                .body(ApiResponse.success("Path created successfully", created));
     }
 
     @PutMapping("/paths/{id}")
-    @Operation(summary = "Mettre a jour un parcours d'apprentissage")
+    @Operation(summary = "Update a learning path")
     public ResponseEntity<ApiResponse<LearningPathResponse>> updatePath(
             @PathVariable Long id,
             @Valid @RequestBody PathRequest request) {
         LearningPathResponse updated = learningAdminService.updatePath(id, request);
-        return ResponseEntity.ok(ApiResponse.success("Parcours mis a jour avec succes", updated));
+        return ResponseEntity.ok(ApiResponse.success("Path updated successfully", updated));
     }
 
     @PatchMapping("/paths/{id}/publish")
-    @Operation(summary = "Publier un parcours complet (statut = PUBLISHED)")
+    @Operation(summary = "Publish a complete path (status = PUBLISHED)")
     public ResponseEntity<ApiResponse<LearningPathResponse>> publishPath(@PathVariable Long id) {
         LearningPathResponse published = learningAdminService.publishPath(id);
-        return ResponseEntity.ok(ApiResponse.success("Parcours publie avec succes", published));
+        return ResponseEntity.ok(ApiResponse.success("Path published successfully", published));
     }
 
     @PatchMapping("/paths/{id}/unpublish")
-    @Operation(summary = "Depublier un parcours d'apprentissage (statut = DRAFT)")
+    @Operation(summary = "Unpublish a learning path (status = DRAFT)")
     public ResponseEntity<ApiResponse<LearningPathResponse>> unpublishPath(@PathVariable Long id) {
         LearningPathResponse unpublished = learningAdminService.unpublishPath(id);
-        return ResponseEntity.ok(ApiResponse.success("Parcours depublie (DRAFT) avec succes", unpublished));
+        return ResponseEntity.ok(ApiResponse.success("Path unpublished (DRAFT) successfully", unpublished));
     }
 
     @PatchMapping("/paths/{id}/archive")
-    @Operation(summary = "Archiver un parcours d'apprentissage (statut = ARCHIVED)")
+    @Operation(summary = "Archive a learning path (status = ARCHIVED)")
     public ResponseEntity<ApiResponse<LearningPathResponse>> archivePath(@PathVariable Long id) {
         LearningPathResponse archived = learningAdminService.archivePath(id);
-        return ResponseEntity.ok(ApiResponse.success("Parcours archive avec succes", archived));
+        return ResponseEntity.ok(ApiResponse.success("Path archived successfully", archived));
     }
 
     @DeleteMapping("/paths/{id}")
-    @Operation(summary = "Supprimer un parcours d'apprentissage non utilise")
+    @Operation(summary = "Delete an unused learning path")
     public ResponseEntity<ApiResponse<Void>> deletePath(@PathVariable Long id) {
         learningAdminService.deletePath(id);
-        return ResponseEntity.ok(ApiResponse.success("Parcours supprime avec succes", null));
+        return ResponseEntity.ok(ApiResponse.success("Path deleted successfully", null));
     }
 
     // =========================================================================
@@ -92,71 +92,71 @@ public class LearningAdminController {
     // =========================================================================
 
     @GetMapping("/paths/{pathId}/courses")
-    @Operation(summary = "Lister tous les cours d'un parcours (DRAFT, PUBLISHED, ARCHIVED)")
+    @Operation(summary = "List all courses in a path (DRAFT, PUBLISHED, ARCHIVED)")
     public ResponseEntity<ApiResponse<List<CourseSummaryResponse>>> getCoursesByPath(@PathVariable Long pathId) {
         List<CourseSummaryResponse> courses = learningAdminService.getCoursesByPathForAdmin(pathId);
-        return ResponseEntity.ok(ApiResponse.success("Cours du parcours recuperes", courses));
+        return ResponseEntity.ok(ApiResponse.success("Path courses retrieved", courses));
     }
 
     @GetMapping("/courses/{id}")
-    @Operation(summary = "Consulter un cours par son identifiant (quel que soit son statut)")
+    @Operation(summary = "Get a course by its ID (whatever its status)")
     public ResponseEntity<ApiResponse<CourseDetailResponse>> getCourseById(@PathVariable Long id) {
         CourseDetailResponse course = learningAdminService.getCourseByIdForAdmin(id);
-        return ResponseEntity.ok(ApiResponse.success("Detail du cours recupere", course));
+        return ResponseEntity.ok(ApiResponse.success("Course details retrieved", course));
     }
 
     @PostMapping("/courses")
-    @Operation(summary = "Creer un nouveau cours dans un parcours")
+    @Operation(summary = "Create a new course in a path")
     public ResponseEntity<ApiResponse<CourseSummaryResponse>> createCourse(@Valid @RequestBody CourseRequest request) {
         CourseSummaryResponse created = learningAdminService.createCourse(request);
         return ResponseEntity.status(HttpStatus.CREATED)
-                .body(ApiResponse.success("Cours cree avec succes", created));
+                .body(ApiResponse.success("Course created successfully", created));
     }
 
     @PutMapping("/courses/{id}")
-    @Operation(summary = "Mettre a jour un cours")
+    @Operation(summary = "Update a course")
     public ResponseEntity<ApiResponse<CourseSummaryResponse>> updateCourse(
             @PathVariable Long id,
             @Valid @RequestBody CourseRequest request) {
         CourseSummaryResponse updated = learningAdminService.updateCourse(id, request);
-        return ResponseEntity.ok(ApiResponse.success("Cours mis a jour avec succes", updated));
+        return ResponseEntity.ok(ApiResponse.success("Course updated successfully", updated));
     }
 
     @PutMapping("/paths/{pathId}/courses/reorder")
-    @Operation(summary = "Reordonner les cours d'un parcours sans conflit de position")
+    @Operation(summary = "Reorder a path's courses without position conflicts")
     public ResponseEntity<ApiResponse<List<CourseSummaryResponse>>> reorderCourses(
             @PathVariable Long pathId,
             @Valid @RequestBody ReorderRequest request) {
         List<CourseSummaryResponse> reordered = learningAdminService.reorderCourses(pathId, request);
-        return ResponseEntity.ok(ApiResponse.success("Cours reordonnes avec succes", reordered));
+        return ResponseEntity.ok(ApiResponse.success("Courses reordered successfully", reordered));
     }
 
     @PatchMapping("/courses/{id}/publish")
-    @Operation(summary = "Publier un cours complet (statut = PUBLISHED)")
+    @Operation(summary = "Publish a complete course (status = PUBLISHED)")
     public ResponseEntity<ApiResponse<CourseSummaryResponse>> publishCourse(@PathVariable Long id) {
         CourseSummaryResponse published = learningAdminService.publishCourse(id);
-        return ResponseEntity.ok(ApiResponse.success("Cours publie avec succes", published));
+        return ResponseEntity.ok(ApiResponse.success("Course published successfully", published));
     }
 
     @PatchMapping("/courses/{id}/unpublish")
-    @Operation(summary = "Depublier un cours (statut = DRAFT)")
+    @Operation(summary = "Unpublish a course (status = DRAFT)")
     public ResponseEntity<ApiResponse<CourseSummaryResponse>> unpublishCourse(@PathVariable Long id) {
         CourseSummaryResponse unpublished = learningAdminService.unpublishCourse(id);
-        return ResponseEntity.ok(ApiResponse.success("Cours depublie (DRAFT) avec succes", unpublished));
+        return ResponseEntity.ok(ApiResponse.success("Course unpublished (DRAFT) successfully", unpublished));
     }
 
     @PatchMapping("/courses/{id}/archive")
-    @Operation(summary = "Archiver un cours (statut = ARCHIVED)")
+    @Operation(summary = "Archive a course (status = ARCHIVED)")
     public ResponseEntity<ApiResponse<CourseSummaryResponse>> archiveCourse(@PathVariable Long id) {
         CourseSummaryResponse archived = learningAdminService.archiveCourse(id);
-        return ResponseEntity.ok(ApiResponse.success("Cours archive avec succes", archived));
+        return ResponseEntity.ok(ApiResponse.success("Course archived successfully", archived));
     }
 
     @DeleteMapping("/courses/{id}")
-    @Operation(summary = "Supprimer un cours non utilise")
+    @Operation(summary = "Delete an unused course")
     public ResponseEntity<ApiResponse<Void>> deleteCourse(@PathVariable Long id) {
         learningAdminService.deleteCourse(id);
-        return ResponseEntity.ok(ApiResponse.success("Cours supprime avec succes", null));
+        return ResponseEntity.ok(ApiResponse.success("Course deleted successfully", null));
     }
 
     // =========================================================================
@@ -164,50 +164,50 @@ public class LearningAdminController {
     // =========================================================================
 
     @GetMapping("/courses/{courseId}/lessons")
-    @Operation(summary = "Lister toutes les lecons d'un cours par position")
+    @Operation(summary = "List all lessons in a course by position")
     public ResponseEntity<ApiResponse<List<LessonResponse>>> getLessonsByCourse(@PathVariable Long courseId) {
         List<LessonResponse> lessons = learningAdminService.getLessonsByCourseForAdmin(courseId);
-        return ResponseEntity.ok(ApiResponse.success("Lecons du cours recuperees", lessons));
+        return ResponseEntity.ok(ApiResponse.success("Course lessons retrieved", lessons));
     }
 
     @GetMapping("/lessons/{id}")
-    @Operation(summary = "Consulter une lecon par son identifiant")
+    @Operation(summary = "Get a lesson by its ID")
     public ResponseEntity<ApiResponse<LessonResponse>> getLessonById(@PathVariable Long id) {
         LessonResponse lesson = learningAdminService.getLessonByIdForAdmin(id);
-        return ResponseEntity.ok(ApiResponse.success("Detail de la lecon recupere", lesson));
+        return ResponseEntity.ok(ApiResponse.success("Lesson details retrieved", lesson));
     }
 
     @PostMapping("/lessons")
-    @Operation(summary = "Creer une nouvelle lecon dans un cours")
+    @Operation(summary = "Create a new lesson in a course")
     public ResponseEntity<ApiResponse<LessonResponse>> createLesson(@Valid @RequestBody LessonRequest request) {
         LessonResponse created = learningAdminService.createLesson(request);
         return ResponseEntity.status(HttpStatus.CREATED)
-                .body(ApiResponse.success("Lecon creee avec succes", created));
+                .body(ApiResponse.success("Lesson created successfully", created));
     }
 
     @PutMapping("/lessons/{id}")
-    @Operation(summary = "Mettre a jour une lecon")
+    @Operation(summary = "Update a lesson")
     public ResponseEntity<ApiResponse<LessonResponse>> updateLesson(
             @PathVariable Long id,
             @Valid @RequestBody LessonRequest request) {
         LessonResponse updated = learningAdminService.updateLesson(id, request);
-        return ResponseEntity.ok(ApiResponse.success("Lecon mise a jour avec succes", updated));
+        return ResponseEntity.ok(ApiResponse.success("Lesson updated successfully", updated));
     }
 
     @PutMapping("/courses/{courseId}/lessons/reorder")
-    @Operation(summary = "Reordonner les lecons d'un cours sans conflit de position")
+    @Operation(summary = "Reorder a course's lessons without position conflicts")
     public ResponseEntity<ApiResponse<List<LessonResponse>>> reorderLessons(
             @PathVariable Long courseId,
             @Valid @RequestBody ReorderRequest request) {
         List<LessonResponse> reordered = learningAdminService.reorderLessons(courseId, request);
-        return ResponseEntity.ok(ApiResponse.success("Lecons reordonnees avec succes", reordered));
+        return ResponseEntity.ok(ApiResponse.success("Lessons reordered successfully", reordered));
     }
 
     @DeleteMapping("/lessons/{id}")
-    @Operation(summary = "Supprimer une lecon non validee par les apprenants")
+    @Operation(summary = "Delete a lesson that no learner has completed")
     public ResponseEntity<ApiResponse<Void>> deleteLesson(@PathVariable Long id) {
         learningAdminService.deleteLesson(id);
-        return ResponseEntity.ok(ApiResponse.success("Lecon supprimee avec succes", null));
+        return ResponseEntity.ok(ApiResponse.success("Lesson deleted successfully", null));
     }
 
     // =========================================================================
@@ -215,41 +215,41 @@ public class LearningAdminController {
     // =========================================================================
 
     @GetMapping("/courses/{courseId}/quiz")
-    @Operation(summary = "Consulter le quiz associe a un cours (avec ses questions et corrections)")
+    @Operation(summary = "Get the quiz linked to a course (with its questions and answers)")
     public ResponseEntity<ApiResponse<QuizResponse>> getQuizByCourse(@PathVariable Long courseId) {
         QuizResponse quiz = learningAdminService.getQuizByCourseForAdmin(courseId);
-        return ResponseEntity.ok(ApiResponse.success("Quiz du cours recupere", quiz));
+        return ResponseEntity.ok(ApiResponse.success("Course quiz retrieved", quiz));
     }
 
     @GetMapping("/quizzes/{id}")
-    @Operation(summary = "Consulter un quiz par son identifiant")
+    @Operation(summary = "Get a quiz by its ID")
     public ResponseEntity<ApiResponse<QuizResponse>> getQuizById(@PathVariable Long id) {
         QuizResponse quiz = learningAdminService.getQuizByIdForAdmin(id);
-        return ResponseEntity.ok(ApiResponse.success("Detail du quiz recupere", quiz));
+        return ResponseEntity.ok(ApiResponse.success("Quiz details retrieved", quiz));
     }
 
     @PostMapping("/quizzes")
-    @Operation(summary = "Creer le quiz d'un cours (un seul quiz par cours)")
+    @Operation(summary = "Create a course's quiz (one quiz per course)")
     public ResponseEntity<ApiResponse<QuizResponse>> createQuiz(@Valid @RequestBody QuizRequest request) {
         QuizResponse created = learningAdminService.createQuiz(request);
         return ResponseEntity.status(HttpStatus.CREATED)
-                .body(ApiResponse.success("Quiz cree avec succes", created));
+                .body(ApiResponse.success("Quiz created successfully", created));
     }
 
     @PutMapping("/quizzes/{id}")
-    @Operation(summary = "Mettre a jour un quiz")
+    @Operation(summary = "Update a quiz")
     public ResponseEntity<ApiResponse<QuizResponse>> updateQuiz(
             @PathVariable Long id,
             @Valid @RequestBody QuizRequest request) {
         QuizResponse updated = learningAdminService.updateQuiz(id, request);
-        return ResponseEntity.ok(ApiResponse.success("Quiz mis a jour avec succes", updated));
+        return ResponseEntity.ok(ApiResponse.success("Quiz updated successfully", updated));
     }
 
     @DeleteMapping("/quizzes/{id}")
-    @Operation(summary = "Supprimer un quiz non utilise")
+    @Operation(summary = "Delete an unused quiz")
     public ResponseEntity<ApiResponse<Void>> deleteQuiz(@PathVariable Long id) {
         learningAdminService.deleteQuiz(id);
-        return ResponseEntity.ok(ApiResponse.success("Quiz supprime avec succes", null));
+        return ResponseEntity.ok(ApiResponse.success("Quiz deleted successfully", null));
     }
 
     // =========================================================================
@@ -257,50 +257,50 @@ public class LearningAdminController {
     // =========================================================================
 
     @GetMapping("/quizzes/{quizId}/questions")
-    @Operation(summary = "Lister toutes les questions d'un quiz (avec bonne reponse et explication)")
+    @Operation(summary = "List all questions in a quiz (with the correct answer and explanation)")
     public ResponseEntity<ApiResponse<List<QuestionResponse>>> getQuestionsByQuiz(@PathVariable Long quizId) {
         List<QuestionResponse> questions = learningAdminService.getQuestionsByQuizForAdmin(quizId);
-        return ResponseEntity.ok(ApiResponse.success("Questions du quiz recuperees", questions));
+        return ResponseEntity.ok(ApiResponse.success("Quiz questions retrieved", questions));
     }
 
     @GetMapping("/questions/{id}")
-    @Operation(summary = "Consulter une question par son identifiant")
+    @Operation(summary = "Get a question by its ID")
     public ResponseEntity<ApiResponse<QuestionResponse>> getQuestionById(@PathVariable Long id) {
         QuestionResponse question = learningAdminService.getQuestionByIdForAdmin(id);
-        return ResponseEntity.ok(ApiResponse.success("Detail de la question recupere", question));
+        return ResponseEntity.ok(ApiResponse.success("Question details retrieved", question));
     }
 
     @PostMapping("/questions")
-    @Operation(summary = "Creer une question dans un quiz (verifie que correctOption correspond a un choix renseigne)")
+    @Operation(summary = "Create a question in a quiz (checks that correctOption matches a filled-in option)")
     public ResponseEntity<ApiResponse<QuestionResponse>> createQuestion(@Valid @RequestBody QuestionRequest request) {
         QuestionResponse created = learningAdminService.createQuestion(request);
         return ResponseEntity.status(HttpStatus.CREATED)
-                .body(ApiResponse.success("Question creee avec succes", created));
+                .body(ApiResponse.success("Question created successfully", created));
     }
 
     @PutMapping("/questions/{id}")
-    @Operation(summary = "Mettre a jour une question")
+    @Operation(summary = "Update a question")
     public ResponseEntity<ApiResponse<QuestionResponse>> updateQuestion(
             @PathVariable Long id,
             @Valid @RequestBody QuestionRequest request) {
         QuestionResponse updated = learningAdminService.updateQuestion(id, request);
-        return ResponseEntity.ok(ApiResponse.success("Question mise a jour avec succes", updated));
+        return ResponseEntity.ok(ApiResponse.success("Question updated successfully", updated));
     }
 
     @PutMapping("/quizzes/{quizId}/questions/reorder")
-    @Operation(summary = "Reordonner les questions d'un quiz")
+    @Operation(summary = "Reorder a quiz's questions")
     public ResponseEntity<ApiResponse<List<QuestionResponse>>> reorderQuestions(
             @PathVariable Long quizId,
             @Valid @RequestBody ReorderRequest request) {
         List<QuestionResponse> reordered = learningAdminService.reorderQuestions(quizId, request);
-        return ResponseEntity.ok(ApiResponse.success("Questions reordonnees avec succes", reordered));
+        return ResponseEntity.ok(ApiResponse.success("Questions reordered successfully", reordered));
     }
 
     @DeleteMapping("/questions/{id}")
-    @Operation(summary = "Supprimer une question d'un quiz non utilise")
+    @Operation(summary = "Delete a question from an unused quiz")
     public ResponseEntity<ApiResponse<Void>> deleteQuestion(@PathVariable Long id) {
         learningAdminService.deleteQuestion(id);
-        return ResponseEntity.ok(ApiResponse.success("Question supprimee avec succes", null));
+        return ResponseEntity.ok(ApiResponse.success("Question deleted successfully", null));
     }
 
     // =========================================================================
@@ -308,17 +308,17 @@ public class LearningAdminController {
     // =========================================================================
 
     @GetMapping("/stats")
-    @Operation(summary = "Statistiques globales d'apprentissage calculees a la volee (ROLE_ADMIN requis, zero donnee personnelle)")
+    @Operation(summary = "Overall learning statistics computed on the fly (ROLE_ADMIN required, no personal data)")
     public ResponseEntity<ApiResponse<AdminLearningStatsResponse>> getAdminStats() {
         AdminLearningStatsResponse stats = learningAdminService.getAdminStats();
-        return ResponseEntity.ok(ApiResponse.success("Statistiques globales recuperees avec succes", stats));
+        return ResponseEntity.ok(ApiResponse.success("Overall statistics retrieved successfully", stats));
     }
 
     @GetMapping("/stats/paths/{id}")
-    @Operation(summary = "Statistiques detaillees d'un parcours specifique (ROLE_ADMIN requis, zero donnee personnelle)")
+    @Operation(summary = "Detailed statistics for a specific path (ROLE_ADMIN required, no personal data)")
     public ResponseEntity<ApiResponse<PathDetailStatsResponse>> getPathDetailStats(@PathVariable Long id) {
         PathDetailStatsResponse stats = learningAdminService.getPathDetailStats(id);
-        return ResponseEntity.ok(ApiResponse.success("Statistiques du parcours recuperees avec succes", stats));
+        return ResponseEntity.ok(ApiResponse.success("Path statistics retrieved successfully", stats));
     }
 
     // =========================================================================
@@ -326,16 +326,16 @@ public class LearningAdminController {
     // =========================================================================
 
     @GetMapping("/candidates")
-    @Operation(summary = "Lister et filtrer tous les candidats avec leur progression reelle (aucun effet de bord sur les XP)")
+    @Operation(summary = "List and filter all candidates with their actual progress (no side effects on XP)")
     public ResponseEntity<ApiResponse<List<AdminCandidateSummaryResponse>>> getAllCandidates(
             @RequestParam(required = false) String search,
             @RequestParam(required = false) Boolean enabled) {
         List<AdminCandidateSummaryResponse> list = learningAdminService.getAllCandidatesForAdmin(search, enabled);
-        return ResponseEntity.ok(ApiResponse.success("Liste des candidats recuperee", list));
+        return ResponseEntity.ok(ApiResponse.success("Candidate list retrieved", list));
     }
 
     @GetMapping("/candidates/{userId}")
-    @Operation(summary = "Consulter le dossier complet 360° d'un candidat (parcours, quiz, XP, defis, historique, certifications)")
+    @Operation(summary = "Get a candidate's complete 360° record (paths, quizzes, XP, challenges, history, certifications)")
     public ResponseEntity<ApiResponse<AdminCandidateDetailResponse>> getCandidateDetail(@PathVariable Long userId) {
         AdminCandidateDetailResponse detail = learningAdminService.getCandidateDetailForAdmin(userId);
         return ResponseEntity.ok(ApiResponse.success("Dossier candidat recupere", detail));
@@ -346,26 +346,26 @@ public class LearningAdminController {
     // =========================================================================
 
     @GetMapping("/challenges")
-    @Operation(summary = "Consulter tous les defis avec leurs statistiques reelles de participation et reussite")
+    @Operation(summary = "Get all challenges with their actual participation and success statistics")
     public ResponseEntity<ApiResponse<List<AdminChallengeOverviewResponse>>> getChallengesOverview() {
         List<AdminChallengeOverviewResponse> list = learningAdminService.getAdminChallengesOverview();
-        return ResponseEntity.ok(ApiResponse.success("Statistiques des defis recuperees", list));
+        return ResponseEntity.ok(ApiResponse.success("Challenge statistics retrieved", list));
     }
 
     @GetMapping("/challenges/{code}/participations")
-    @Operation(summary = "Consulter les participations reelles a un defi donne")
+    @Operation(summary = "Get the actual entries for a given challenge")
     public ResponseEntity<ApiResponse<List<AdminChallengeParticipationResponse>>> getChallengeParticipations(
             @PathVariable String code) {
         List<AdminChallengeParticipationResponse> list = learningAdminService.getChallengeParticipationsForAdmin(code);
-        return ResponseEntity.ok(ApiResponse.success("Participations au defi recuperees", list));
+        return ResponseEntity.ok(ApiResponse.success("Challenge entries retrieved", list));
     }
 
     @PutMapping("/challenges/{code}")
-    @Operation(summary = "Mettre a jour les parametres et l'activation d'un defi")
+    @Operation(summary = "Update a challenge's settings and activation")
     public ResponseEntity<ApiResponse<AdminChallengeOverviewResponse>> updateChallengeConfig(
             @PathVariable String code,
             @Valid @RequestBody AdminChallengeConfigRequest request) {
         AdminChallengeOverviewResponse updated = learningAdminService.updateChallengeConfigForAdmin(code, request);
-        return ResponseEntity.ok(ApiResponse.success("Configuration du defi mise a jour", updated));
+        return ResponseEntity.ok(ApiResponse.success("Challenge configuration updated", updated));
     }
 }

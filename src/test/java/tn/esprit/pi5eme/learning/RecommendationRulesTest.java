@@ -86,7 +86,7 @@ class RecommendationRulesTest {
         assertThat(rec.getTargetId()).isEqualTo(101L);
         assertThat(rec.getPriority()).isEqualTo(6);
         assertThat(rec.getFactors()).isNotEmpty();
-        assertThat(rec.getFactors().get(0).getName()).contains("Progression");
+        assertThat(rec.getFactors().get(0).getName()).contains("progress");
         assertThat(rec.getFactors().get(0).getValue()).isEqualByComparingTo(BigDecimal.ZERO);
     }
 
@@ -120,7 +120,7 @@ class RecommendationRulesTest {
         assertThat(rec.getTargetId()).isEqualTo(102L); // Cours 2 de RISK_MANAGEMENT
         assertThat(rec.getPriority()).isEqualTo(1);
         assertThat(rec.getFactors()).isNotEmpty();
-        assertThat(rec.getFactors().get(0).getName()).contains("Score");
+        assertThat(rec.getFactors().get(0).getName()).contains("score");
         assertThat(rec.getFactors().get(0).getValue()).isEqualByComparingTo(BigDecimal.valueOf(35.0));
         assertThat(rec.getFactors().get(0).getThreshold()).isEqualByComparingTo(BigDecimal.valueOf(50.0));
         assertThat(rec.getFactors().get(0).getImpact()).isEqualTo(FactorImpact.HIGH);
@@ -172,7 +172,7 @@ class RecommendationRulesTest {
         assertThat(rec.getType()).isEqualTo("RETAKE_QUIZ");
         assertThat(rec.getPriority()).isEqualTo(2);
         assertThat(rec.getFactors()).isNotEmpty();
-        assertThat(rec.getFactors().get(0).getName()).contains("Score");
+        assertThat(rec.getFactors().get(0).getName()).contains("score");
         assertThat(rec.getFactors().get(0).getValue()).isEqualByComparingTo(BigDecimal.valueOf(42.0));
     }
 
@@ -210,7 +210,7 @@ class RecommendationRulesTest {
         assertThat(rec.getTargetCode()).isEqualTo("EXERCISE_RISK_SIZING");
         assertThat(rec.getPriority()).isEqualTo(3);
         assertThat(rec.getFactors()).isNotEmpty();
-        assertThat(rec.getFactors().get(0).getName()).contains("risque");
+        assertThat(rec.getFactors().get(0).getName()).contains("risk");
         assertThat(rec.getFactors().get(0).getValue()).isEqualByComparingTo(BigDecimal.valueOf(85.50));
         assertThat(rec.getFactors().get(0).getThreshold()).isEqualByComparingTo(BigDecimal.valueOf(30.00));
         assertThat(rec.getFactors().get(0).getImpact()).isEqualTo(FactorImpact.HIGH);
@@ -251,7 +251,7 @@ class RecommendationRulesTest {
         assertThat(rec.getType()).isEqualTo("ADVANCED_SCENARIO");
         assertThat(rec.getPriority()).isEqualTo(5);
         assertThat(rec.getFactors()).isNotEmpty();
-        assertThat(rec.getFactors().get(0).getName()).contains("Score");
+        assertThat(rec.getFactors().get(0).getName()).contains("score");
         assertThat(rec.getFactors().get(0).getValue()).isEqualByComparingTo(BigDecimal.valueOf(87.50));
     }
 }

@@ -18,11 +18,11 @@ public class OpenApiConfig {
     public OpenAPI tradingAcademyOpenAPI() {
         return new OpenAPI()
                 .info(new Info()
-                        .title("Trading Academy API - Salle de Marché & Apprentissage")
-                        .description("API REST complète : Parcours ordonnés, déblocage séquentiel, quiz anti-triche, simulateur de marché temps réel, progression et recommandations adaptatives.")
+                        .title("Trading Academy API - Trading Floor & Learning")
+                        .description("Complete REST API: ordered paths, sequential unlocking, anti-cheat quizzes, real-time market simulator, progress tracking and adaptive recommendations.")
                         .version("1.0.0")
                         .contact(new Contact()
-                                .name("Équipe Trading Academy")
+                                .name("Trading Academy Team")
                                 .email("contact@esprit.tn")))
                 .addSecurityItem(new SecurityRequirement().addList(SECURITY_SCHEME_NAME))
                 .components(new Components()
@@ -31,7 +31,7 @@ public class OpenApiConfig {
                                 .type(SecurityScheme.Type.HTTP)
                                 .scheme("bearer")
                                 .bearerFormat("JWT")
-                                .description("Entrez le token JWT obtenu via POST /api/auth/login")));
+                                .description("Enter the JWT token obtained from POST /api/auth/login")));
     }
 }
 

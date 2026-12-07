@@ -137,16 +137,16 @@ class ChallengesAndExercisesTest {
     void testAssetClassesCourseAndScenariosSeeded() {
         List<Course> allCourses = courseRepository.findAll();
         Course assetCourse = allCourses.stream()
-                .filter(c -> "Les classes d'actifs".equalsIgnoreCase(c.getTitle()))
+                .filter(c -> "Asset Classes".equalsIgnoreCase(c.getTitle()))
                 .findFirst()
-                .orElseThrow(() -> new AssertionError("Le cours 'Les classes d'actifs' doit etre initialise par DataInitializer"));
+                .orElseThrow(() -> new AssertionError("The 'Asset Classes' course must be seeded par DataInitializer"));
 
         List<Lesson> lessons = lessonRepository.findByCourseIdOrderByPositionAsc(assetCourse.getId());
         assertThat(lessons).hasSize(5);
-        assertThat(lessons.get(0).getTitle()).containsIgnoringCase("Actions");
-        assertThat(lessons.get(1).getTitle()).containsIgnoringCase("Obligations");
-        assertThat(lessons.get(2).getTitle()).containsIgnoringCase("Matieres Premieres");
-        assertThat(lessons.get(3).getTitle()).containsIgnoringCase("Devises");
+        assertThat(lessons.get(0).getTitle()).containsIgnoringCase("Equities");
+        assertThat(lessons.get(1).getTitle()).containsIgnoringCase("Bonds");
+        assertThat(lessons.get(2).getTitle()).containsIgnoringCase("Commodities");
+        assertThat(lessons.get(3).getTitle()).containsIgnoringCase("Currencies");
         assertThat(lessons.get(4).getTitle()).containsIgnoringCase("Crypto");
 
         Quiz quiz = quizRepository.findByCourseId(assetCourse.getId())

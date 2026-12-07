@@ -53,13 +53,13 @@ public class CertificatePdfService {
 
             // 2. Main Title
             Font titleFont = new Font(Font.HELVETICA, 24, Font.BOLD, COLOR_PRIMARY);
-            Paragraph title = new Paragraph("CERTIFICAT D'ACCOMPLISSEMENT", titleFont);
+            Paragraph title = new Paragraph("CERTIFICATE OF ACHIEVEMENT", titleFont);
             title.setAlignment(Element.ALIGN_CENTER);
             title.setSpacingAfter(6);
             document.add(title);
 
             Font subTitleFont = new Font(Font.HELVETICA, 10, Font.NORMAL, COLOR_MUTED);
-            Paragraph subtitle = new Paragraph("DÉCERNÉ PAR LE DÉPARTEMENT DE FORMATION ET CERTIFICATION DE SALLE DE MARCHÉ", subTitleFont);
+            Paragraph subtitle = new Paragraph("AWARDED BY THE TRADING FLOOR TRAINING AND CERTIFICATION DEPARTMENT", subTitleFont);
             subtitle.setAlignment(Element.ALIGN_CENTER);
             subtitle.setSpacingAfter(18);
             document.add(subtitle);
@@ -78,7 +78,7 @@ public class CertificatePdfService {
 
             // 3. Recipient Preamble
             Font textFont = new Font(Font.HELVETICA, 11, Font.NORMAL, COLOR_PRIMARY);
-            Paragraph preamble = new Paragraph("Ce certificat d'excellence professionnelle est officiellement décerné à :", textFont);
+            Paragraph preamble = new Paragraph("This certificate of professional excellence is officially awarded to:", textFont);
             preamble.setAlignment(Element.ALIGN_CENTER);
             preamble.setSpacingAfter(8);
             document.add(preamble);
@@ -92,7 +92,7 @@ public class CertificatePdfService {
 
             // 5. Completion description
             Paragraph achievement = new Paragraph(
-                    "pour avoir complété avec succès et satisfait à toutes les exigences théoriques et pratiques du cursus :",
+                    "for successfully completing and meeting all the theoretical and practical requirements of the programme:",
                     textFont);
             achievement.setAlignment(Element.ALIGN_CENTER);
             achievement.setSpacingAfter(6);
@@ -100,7 +100,7 @@ public class CertificatePdfService {
 
             // 6. Path Title
             Font pathFont = new Font(Font.HELVETICA, 15, Font.BOLD, COLOR_GOLD);
-            Paragraph pathTitle = new Paragraph("« " + cert.getPathTitle() + " »", pathFont);
+            Paragraph pathTitle = new Paragraph("\u201C" + cert.getPathTitle() + "\u201D", pathFont);
             pathTitle.setAlignment(Element.ALIGN_CENTER);
             pathTitle.setSpacingAfter(20);
             document.add(pathTitle);
@@ -112,19 +112,19 @@ public class CertificatePdfService {
 
             // Column 1: Academic mention & Date
             String dateFormatted = cert.getCompletedAt() != null
-                    ? cert.getCompletedAt().format(DateTimeFormatter.ofPattern("dd MMMM yyyy", Locale.FRENCH))
-                    : "15 novembre 2026";
+                    ? cert.getCompletedAt().format(DateTimeFormatter.ofPattern("d MMMM yyyy", Locale.ENGLISH))
+                    : "15 November 2026";
 
             String mention = cert.getAverageScore() != null && cert.getAverageScore().doubleValue() >= 85.0
-                    ? "Mention Très Bien (Honneur)"
-                    : "Mention Bien";
+                    ? "With High Distinction (Honours)"
+                    : "With Distinction";
 
             PdfPCell leftCell = new PdfPCell();
             leftCell.setBorder(Rectangle.NO_BORDER);
-            leftCell.addElement(new Paragraph("Score moyen obtenu : " + (cert.getAverageScore() != null ? cert.getAverageScore() + "%" : "100.00%"), new Font(Font.HELVETICA, 10, Font.BOLD, COLOR_PRIMARY)));
-            leftCell.addElement(new Paragraph("Distinction : " + mention, new Font(Font.HELVETICA, 9, Font.NORMAL, COLOR_PRIMARY)));
-            leftCell.addElement(new Paragraph("Date de validation : " + dateFormatted, new Font(Font.HELVETICA, 9, Font.NORMAL, COLOR_MUTED)));
-            leftCell.addElement(new Paragraph("Code unique : " + cert.getCertificateCode(), new Font(Font.COURIER, 9, Font.BOLD, COLOR_PRIMARY)));
+            leftCell.addElement(new Paragraph("Average score achieved: " + (cert.getAverageScore() != null ? cert.getAverageScore() + "%" : "100.00%"), new Font(Font.HELVETICA, 10, Font.BOLD, COLOR_PRIMARY)));
+            leftCell.addElement(new Paragraph("Distinction: " + mention, new Font(Font.HELVETICA, 9, Font.NORMAL, COLOR_PRIMARY)));
+            leftCell.addElement(new Paragraph("Date of completion: " + dateFormatted, new Font(Font.HELVETICA, 9, Font.NORMAL, COLOR_MUTED)));
+            leftCell.addElement(new Paragraph("Unique code: " + cert.getCertificateCode(), new Font(Font.COURIER, 9, Font.BOLD, COLOR_PRIMARY)));
             footerTable.addCell(leftCell);
 
             // Column 2: QR Code for Verification (Auto-descriptif et vérifiable sur tout smartphone)
@@ -133,21 +133,21 @@ public class CertificatePdfService {
             qrCell.setHorizontalAlignment(Element.ALIGN_CENTER);
 
             String qrPayload = "TRADEX PRO • TRADING ACADEMY\n"
-                    + "CERTIFICAT OFFICIEL AUTHENTIFIÉ\n"
+                    + "AUTHENTICATED OFFICIAL CERTIFICATE\n"
                     + "--------------------------------\n"
-                    + "Titulaire : " + cert.getLearnerName() + "\n"
-                    + "Parcours  : " + cert.getPathTitle() + "\n"
+                    + "Holder    : " + cert.getLearnerName() + "\n"
+                    + "Path      : " + cert.getPathTitle() + "\n"
                     + "Score     : " + (cert.getAverageScore() != null ? cert.getAverageScore() + "%" : "100.00%") + " (" + mention + ")\n"
                     + "Date      : " + dateFormatted + "\n"
-                    + "ID Sceau  : " + cert.getCertificateCode() + "\n"
-                    + "Signature : HMAC-SHA256 (VALIDÉE)\n"
-                    + "Contrôle  : " + frontendUrl + "/learning?verify=" + cert.getCertificateCode();
+                    + "Seal ID   : " + cert.getCertificateCode() + "\n"
+                    + "Signature : HMAC-SHA256 (VERIFIED)\n"
+                    + "Verify    : " + frontendUrl + "/learning?verify=" + cert.getCertificateCode();
 
             Image qrImage = generateQrCodeImage(qrPayload, 100, 100);
             qrImage.setAlignment(Element.ALIGN_CENTER);
             qrCell.addElement(qrImage);
 
-            Paragraph qrCaption = new Paragraph("Vérification officielle", new Font(Font.HELVETICA, 7, Font.NORMAL, COLOR_MUTED));
+            Paragraph qrCaption = new Paragraph("Official verification", new Font(Font.HELVETICA, 7, Font.NORMAL, COLOR_MUTED));
             qrCaption.setAlignment(Element.ALIGN_CENTER);
             qrCell.addElement(qrCaption);
             footerTable.addCell(qrCell);
@@ -157,15 +157,15 @@ public class CertificatePdfService {
             rightCell.setBorder(Rectangle.NO_BORDER);
             rightCell.setHorizontalAlignment(Element.ALIGN_RIGHT);
 
-            Paragraph sigTitle = new Paragraph("Direction Académique", new Font(Font.HELVETICA, 9, Font.BOLD, COLOR_PRIMARY));
+            Paragraph sigTitle = new Paragraph("Academic Board", new Font(Font.HELVETICA, 9, Font.BOLD, COLOR_PRIMARY));
             sigTitle.setAlignment(Element.ALIGN_RIGHT);
             rightCell.addElement(sigTitle);
 
-            Paragraph sigName = new Paragraph("Dr. A. Ben Salem\nPrésident du Jury & Salle des Marchés", new Font(Font.HELVETICA, 8, Font.ITALIC, COLOR_MUTED));
+            Paragraph sigName = new Paragraph("Dr. A. Ben Salem\nChair of the Examination Board & Trading Floor", new Font(Font.HELVETICA, 8, Font.ITALIC, COLOR_MUTED));
             sigName.setAlignment(Element.ALIGN_RIGHT);
             rightCell.addElement(sigName);
 
-            Paragraph sigSecurity = new Paragraph("Signature numérique HMAC-SHA256 validée", new Font(Font.HELVETICA, 7, Font.BOLD, COLOR_GOLD));
+            Paragraph sigSecurity = new Paragraph("HMAC-SHA256 digital signature verified", new Font(Font.HELVETICA, 7, Font.BOLD, COLOR_GOLD));
             sigSecurity.setAlignment(Element.ALIGN_RIGHT);
             sigSecurity.setSpacingBefore(4);
             rightCell.addElement(sigSecurity);
@@ -175,12 +175,12 @@ public class CertificatePdfService {
             document.add(footerTable);
 
             document.close();
-            log.info("PDF officiel du certificat généré pour code={}", cert.getCertificateCode());
+            log.info("Official certificate PDF generated for code={}", cert.getCertificateCode());
             return out.toByteArray();
 
         } catch (Exception e) {
-            log.error("Erreur lors de la génération du PDF du certificat: {}", e.getMessage(), e);
-            throw new RuntimeException("Échec de génération du document PDF du certificat", e);
+            log.error("Error while generating the certificate PDF: {}", e.getMessage(), e);
+            throw new RuntimeException("Failed to generate the certificate PDF document", e);
         }
     }
 

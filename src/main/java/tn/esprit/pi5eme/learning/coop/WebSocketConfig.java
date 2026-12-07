@@ -96,24 +96,24 @@ public class WebSocketConfig implements WebSocketMessageBrokerConfigurer {
                 if (StompCommand.CONNECT.equals(accessor.getCommand())) {
                     List<String> authHeaders = accessor.getNativeHeader("Authorization");
                     if (authHeaders == null || authHeaders.isEmpty()) {
-                        log.warn("[WS] Tentative de connexion STOMP sans en-tete Authorization");
-                        throw new SecurityException("Token JWT requis pour la connexion WebSocket.");
+                        log.warn("[WS] STOMP connection attempt without an Authorization header");
+                        throw new SecurityException("A JWT token is required for the WebSocket connection.");
                     }
                     String authHeader = authHeaders.get(0);
                     if (!authHeader.startsWith("Bearer ")) {
-                        throw new SecurityException("Format de token invalide.");
+                        throw new SecurityException("Invalid token format.");
                     }
                     String token = authHeader.substring(7);
                     Claims claims = parseAndValidateAccessClaims(token);
                     String email = claims.getSubject();
                     if (email == null || email.isBlank()) {
-                        throw new SecurityException("Token JWT invalide (sujet manquant).");
+                        throw new SecurityException("Invalid JWT token (missing subject).");
                     }
 
                     User user = userRepository.findByEmail(email.trim().toLowerCase(Locale.ROOT))
-                            .orElseThrow(() -> new SecurityException("Compte utilisateur introuvable."));
+                            .orElseThrow(() -> new SecurityException("User account not found."));
                     if (!user.isEnabled() || !user.isAccountNonLocked()) {
-                        throw new SecurityException("Compte utilisateur desactive ou verrouille.");
+                        throw new SecurityException("User account disabled or locked.");
                     }
 
                     UsernamePasswordAuthenticationToken auth = new UsernamePasswordAuthenticationToken(
@@ -128,10 +128,10 @@ public class WebSocketConfig implements WebSocketMessageBrokerConfigurer {
                     }
 
                     tradingRoomService.markConnected(user.getId(), true);
-                    log.debug("[WS] Connexion STOMP authentifiee pour {}", user.getEmail());
+                    log.debug("[WS] STOMP connection authenticated for {}", user.getEmail());
                 } else if (StompCommand.SUBSCRIBE.equals(accessor.getCommand())) {
                     if (!(accessor.getUser() instanceof Authentication auth) || !auth.isAuthenticated()) {
-                        throw new SecurityException("Utilisateur non authentifie pour l'abonnement STOMP.");
+                        throw new SecurityException("User not authenticated for the STOMP subscription.");
                     }
                     String destination = accessor.getDestination();
                     if (destination != null) {
@@ -140,8 +140,8 @@ public class WebSocketConfig implements WebSocketMessageBrokerConfigurer {
                             Long userId = resolveUserId(accessor, auth);
                             String roomId = matcher.group(1);
                             if (userId == null || !tradingRoomService.isUserMemberOfRoom(userId, roomId)) {
-                                log.warn("[WS] Abonnement refuse pour userId={} sur {}", userId, destination);
-                                throw new SecurityException("Acces refuse a la salle : " + roomId);
+                                log.warn("[WS] Subscription denied for userId={} on {}", userId, destination);
+                                throw new SecurityException("Access to the room denied: " + roomId);
                             }
                         }
                         Matcher duelMatcher = DUEL_TOPIC_PATTERN.matcher(destination);
@@ -149,8 +149,8 @@ public class WebSocketConfig implements WebSocketMessageBrokerConfigurer {
                             Long userId = resolveUserId(accessor, auth);
                             String duelId = duelMatcher.group(1);
                             if (userId == null || !coopDuelService.isUserMemberOfDuel(userId, duelId)) {
-                                log.warn("[WS] Abonnement Duel refuse pour userId={} sur {}", userId, destination);
-                                throw new SecurityException("Acces refuse au duel : " + duelId);
+                                log.warn("[WS] Duel subscription denied for userId={} on {}", userId, destination);
+                                throw new SecurityException("Access to the duel denied: " + duelId);
                             }
                         }
                     }
@@ -169,14 +169,14 @@ public class WebSocketConfig implements WebSocketMessageBrokerConfigurer {
                     .getPayload();
             String tokenType = claims.get(CLAIM_TOKEN_TYPE, String.class);
             if (TYPE_REFRESH.equals(tokenType)) {
-                throw new SecurityException("Un refresh token ne peut pas ouvrir de session WebSocket.");
+                throw new SecurityException("A refresh token cannot open a WebSocket session.");
             }
             return claims;
         } catch (SecurityException se) {
             throw se;
         } catch (Exception e) {
-            log.warn("[WS] Token JWT WebSocket invalide ou expire: {}", e.getMessage());
-            throw new SecurityException("Token JWT invalide ou expire.");
+            log.warn("[WS] Invalid or expired WebSocket JWT token: {}", e.getMessage());
+            throw new SecurityException("Invalid or expired JWT token.");
         }
     }
 

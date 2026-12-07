@@ -49,7 +49,7 @@ public class R3_HighRiskScenarioRule implements RecommendationRule {
                     .filter(s -> s.getCode().equalsIgnoreCase("EXERCISE_RISK_SIZING"))
                     .findFirst();
 
-            String title = riskScenario.map(MarketScenarioCatalog.ScenarioDefinition::getTitle).orElse("Exercice Pratique : Dimensionnement de Position et Risque");
+            String title = riskScenario.map(MarketScenarioCatalog.ScenarioDefinition::getTitle).orElse("Practical Exercise: Position Sizing and Risk");
             String code = riskScenario.map(MarketScenarioCatalog.ScenarioDefinition::getCode).orElse("EXERCISE_RISK_SIZING");
 
             recs.add(RecommendationResponse.builder()
@@ -62,24 +62,24 @@ public class R3_HighRiskScenarioRule implements RecommendationRule {
                     .priority(3)
                     .targetedSkill(SkillCategory.RISK_MANAGEMENT)
                     .currentMasteryScore(BigDecimal.valueOf(avgRisk).setScale(2, RoundingMode.HALF_UP))
-                    .reason(String.format("Niveau de risque excessif détecté (moyenne : %.1f %%, seuil toléré : 30 %%) %s sur vos 2 dernières sessions. Travaillez la discipline de risque.",
-                            avgRisk, panicSellDetected ? "avec vente de panique" : ""))
+                    .reason(String.format("Excessive risk level detected (average: %.1f%%, tolerated threshold: 30%%) %s over your last 2 sessions. Work on your risk discipline.",
+                            avgRisk, panicSellDetected ? "with panic selling" : ""))
                     .factors(List.of(
                             RecommendationFactorResponse.builder()
-                                    .name("Score de risque moyen récent")
+                                    .name("Recent average risk score")
                                     .value(BigDecimal.valueOf(avgRisk).setScale(2, RoundingMode.HALF_UP))
                                     .threshold(BigDecimal.valueOf(30.00))
                                     .impact(FactorImpact.HIGH)
                                     .build(),
                             RecommendationFactorResponse.builder()
-                                    .name("Détection de panique émotionnelle")
+                                    .name("Emotional panic detection")
                                     .value(panicSellDetected ? BigDecimal.valueOf(100.00) : BigDecimal.ZERO)
                                     .threshold(BigDecimal.ZERO)
                                     .impact(FactorImpact.HIGH)
                                     .build()
                     ))
-                    .expectedBenefit("Réduction drastique des drawdowns et protection du capital par application de la règle des 1 %.")
-                    .whatIf("Sans discipline de risque stricte, un seul mouvement adverse peut anéantir plusieurs semaines de gains.")
+                    .expectedBenefit("A drastic reduction in drawdowns and capital protection by applying the 1% rule.")
+                    .whatIf("Without strict risk discipline, a single adverse move can wipe out several weeks of gains.")
                     .build());
         }
 

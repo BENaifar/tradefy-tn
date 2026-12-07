@@ -547,6 +547,6 @@ class AdminStatsAndFinalizationTest {
                         .with(user(UserDetailsImpl.build(regularUser))))
                 .andExpect(status().isConflict())
                 .andExpect(jsonPath("$.status").value(409))
-                .andExpect(jsonPath("$.message").value(org.hamcrest.Matchers.containsString("Limite maximale de 5 tentatives par 24h atteinte")));
+                .andExpect(jsonPath("$.message").value(org.hamcrest.Matchers.containsString("Maximum of 5 attempts per 24h reached")));
     }
 }

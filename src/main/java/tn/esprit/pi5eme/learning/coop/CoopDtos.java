@@ -39,8 +39,8 @@ public final class CoopDtos {
         private String marketSignal; // SUPPORT, RESISTANCE, VOLATILITY_SPIKE, LIQUIDITY_DROP
         @Size(max = 30)
         private String recommendedBias; // BULLISH, BEARISH, NEUTRAL, PROTECT
-        @NotBlank(message = "La note d'analyse est obligatoire.")
-        @Size(max = 250, message = "La note ne peut pas dépasser 250 caractères.")
+        @NotBlank(message = "The analysis note is required.")
+        @Size(max = 250, message = "The note cannot exceed 250 characters.")
         private String note;
     }
 
@@ -50,8 +50,8 @@ public final class CoopDtos {
     public static class FloorPlanRequest {
         private BigDecimal maxExposurePercent;
         private boolean stopLossRequired = true;
-        @NotBlank(message = "La recommandation stratégique est obligatoire.")
-        @Size(max = 250, message = "La note ne peut pas dépasser 250 caractères.")
+        @NotBlank(message = "The strategic recommendation is required.")
+        @Size(max = 250, message = "The note cannot exceed 250 characters.")
         private String strategyNote;
     }
 
@@ -68,7 +68,7 @@ public final class CoopDtos {
     @NoArgsConstructor
     @AllArgsConstructor
     public static class JoinRoomRequest {
-        @NotBlank(message = "Le code d'invitation est obligatoire.")
+        @NotBlank(message = "The invitation code is required.")
         private String inviteCode;
     }
 
@@ -76,14 +76,14 @@ public final class CoopDtos {
     @NoArgsConstructor
     @AllArgsConstructor
     public static class ProposeDecisionRequest {
-        @Size(max = 80, message = "Identifiant de choix trop long.")
+        @Size(max = 80, message = "Choice ID is too long.")
         private String choiceId;
         @Size(max = 24)
         private String action; // BUY_PERCENT | SHORT_PERCENT | HOLD | SELL_ALL (stratégie libre Lot 1)
         private BigDecimal capitalPercent;
         private BigDecimal stopLossPrice;
         private BigDecimal takeProfitPrice;
-        @Size(max = 250, message = "La justification ne peut pas dépasser 250 caractères.")
+        @Size(max = 250, message = "The justification cannot exceed 250 characters.")
         private String rationale;
 
         public ProposeDecisionRequest(String choiceId, String rationale) {
@@ -112,8 +112,8 @@ public final class CoopDtos {
     @NoArgsConstructor
     @AllArgsConstructor
     public static class SendChatRequest {
-        @NotBlank(message = "Le message ne peut pas être vide.")
-        @Size(max = 300, message = "Message trop long (max 300 caractères).")
+        @NotBlank(message = "The message cannot be empty.")
+        @Size(max = 300, message = "Message too long (max 300 characters).")
         private String content;
     }
 

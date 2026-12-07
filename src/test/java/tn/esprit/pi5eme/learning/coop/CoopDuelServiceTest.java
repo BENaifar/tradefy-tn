@@ -202,7 +202,7 @@ class CoopDuelServiceTest {
         assertNotNull(finalState.getWinnerTeam());
         assertEquals(BigDecimal.ZERO.setScale(2), finalState.getTeamA().getPassivityPenalty());
         assertEquals(new BigDecimal("15.00"), finalState.getTeamB().getPassivityPenalty());
-        assertTrue(finalState.getEphemeralRankingNotice().contains("en mémoire"));
+        assertTrue(finalState.getEphemeralRankingNotice().contains("in-memory"));
         assertNotNull(finalState.getTeamA().getFinalStepSummaries());
     }
 
@@ -219,7 +219,7 @@ class CoopDuelServiceTest {
         CoopDuelStateDto completedDraw = duelService.getMyDuel(aTrader.getId()).orElseThrow();
         assertEquals("COMPLETED", completedDraw.getStatus());
         assertEquals("DRAW", completedDraw.getWinnerTeam());
-        assertTrue(completedDraw.getFinishReason().contains("Égalité parfaite"));
+        assertTrue(completedDraw.getFinishReason().contains("Perfect tie"));
 
         // Nettoyer et tester forfait en cours de match
         duelService.leaveDuel(aTrader.getId());
@@ -235,7 +235,7 @@ class CoopDuelServiceTest {
         assertEquals("COMPLETED", afterForfeit.getStatus());
         assertEquals("TEAM_A", afterForfeit.getWinnerTeam());
         assertEquals("B", afterForfeit.getForfeitedByTeam());
-        assertTrue(afterForfeit.getFinishReason().contains("forfait"));
+        assertTrue(afterForfeit.getFinishReason().contains("forfeit"));
 
         ArgumentCaptor<CoopDuelStateDto> captor = ArgumentCaptor.forClass(CoopDuelStateDto.class);
         verify(messagingTemplate, atLeastOnce()).convertAndSend(eq("/topic/duel/" + duelForfeit.getDuelId()), captor.capture());

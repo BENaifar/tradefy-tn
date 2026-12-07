@@ -16,7 +16,7 @@ public final class CoopDuelDtos {
     private CoopDuelDtos() {}
 
     public static final String EPHEMERAL_RANKING_NOTICE =
-            "Classement Duel temporaire en mémoire — non persisté en base SQL.";
+            "Temporary in-memory Duel ranking — not persisted in the SQL database.";
 
     @Data
     @NoArgsConstructor
@@ -29,7 +29,7 @@ public final class CoopDuelDtos {
     @NoArgsConstructor
     @AllArgsConstructor
     public static class JoinDuelRequest {
-        @NotBlank(message = "Le code d'invitation du Duel est obligatoire.")
+        @NotBlank(message = "The Duel invitation code is required.")
         private String inviteCode;
         private String preferredTeam; // "A" | "B" | "AUTO"
     }

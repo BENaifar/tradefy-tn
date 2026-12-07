@@ -57,7 +57,7 @@ public class MarketSimulationServiceImpl {
     public ScenarioDefinitionResponse getScenarioByCode(String code) {
         User currentUser = authenticatedUserService.getCurrentUser();
         MarketScenarioCatalog.ScenarioDefinition def = MarketScenarioCatalog.findByCode(code)
-                .orElseThrow(() -> new ResourceNotFoundException("Scenario introuvable avec le code: " + code));
+                .orElseThrow(() -> new ResourceNotFoundException("Scenario not found with code: " + code));
 
         List<ScenarioSession> userSessions = scenarioSessionRepository.findByUserIdAndScenarioCode(currentUser.getId(), def.getCode());
         return mapCatalogToResponse(def, userSessions, currentUser.getId());
@@ -66,7 +66,7 @@ public class MarketSimulationServiceImpl {
     @Transactional
     public ScenarioSessionResponse startExerciseSession(String idOrCode) {
         if (idOrCode == null || idOrCode.isBlank()) {
-            throw new BadRequestException("Identifiant ou code d'exercice manquant.");
+            throw new BadRequestException("Missing exercise ID or code.");
         }
         String trimmed = idOrCode.trim();
         Optional<MarketScenarioCatalog.ScenarioDefinition> defOpt = MarketScenarioCatalog.findByCode(trimmed);
@@ -85,10 +85,10 @@ public class MarketSimulationServiceImpl {
         }
 
         MarketScenarioCatalog.ScenarioDefinition def = defOpt
-                .orElseThrow(() -> new ResourceNotFoundException("Exercice introuvable avec l'identifiant ou code: " + idOrCode));
+                .orElseThrow(() -> new ResourceNotFoundException("Exercise not found with ID or code: " + idOrCode));
 
         if (def.getType() != ScenarioType.EXERCISE) {
-            throw new BadRequestException("Le scenario '" + def.getCode() + "' n'est pas de type EXERCISE.");
+            throw new BadRequestException("The scenario '" + def.getCode() + "' is not of type EXERCISE.");
         }
 
         return startScenarioSession(new StartScenarioRequest(def.getCode()));
@@ -98,7 +98,7 @@ public class MarketSimulationServiceImpl {
     public ScenarioSessionResponse startScenarioSession(StartScenarioRequest request) {
         User currentUser = authenticatedUserService.getCurrentUser();
         MarketScenarioCatalog.ScenarioDefinition def = MarketScenarioCatalog.findByCode(request.getScenarioCode())
-                .orElseThrow(() -> new ResourceNotFoundException("Scenario introuvable: " + request.getScenarioCode()));
+                .orElseThrow(() -> new ResourceNotFoundException("Scenario not found: " + request.getScenarioCode()));
 
         // Verification du verrouillage du cours associe via CourseAccessPolicy unique
         courseAccessPolicy.assertCanAccessScenario(currentUser.getId(), def);
@@ -107,7 +107,7 @@ public class MarketSimulationServiceImpl {
         Optional<ScenarioSession> activeOpt = scenarioSessionRepository
                 .findFirstByUserIdAndScenarioCodeAndStatus(currentUser.getId(), def.getCode(), ScenarioSessionStatus.IN_PROGRESS);
         if (activeOpt.isPresent()) {
-            throw new ConflictException("Une session est deja active (ID #" + activeOpt.get().getId() + ") pour ce scenario. Terminez-la avant d'en demarrer une nouvelle.");
+            throw new ConflictException("A session is already active (ID #" + activeOpt.get().getId() + ") for this scenario. Finish it before starting a new one.");
         }
 
         long seed = System.currentTimeMillis() + new Random().nextLong(500000);
@@ -124,12 +124,12 @@ public class MarketSimulationServiceImpl {
                 .profitLoss(BigDecimal.ZERO)
                 .riskScore(BigDecimal.ZERO)
                 .finalScore(BigDecimal.ZERO)
-                .feedback("Session demarree. En attente de vos choix pedagogiques.")
+                .feedback("Session started. Waiting for your decisions.")
                 .decisions(new ArrayList<>())
                 .build();
 
         ScenarioSession saved = scenarioSessionRepository.save(session);
-        log.info("Session de scenario pedagogique #{} creee pour userId={} (scenario {})",
+        log.info("Training scenario session #{} created for userId={} (scenario {})",
                 saved.getId(), currentUser.getId(), def.getTitle());
 
         return mapSessionToResponse(saved, def, currentUser.getId());
@@ -139,24 +139,24 @@ public class MarketSimulationServiceImpl {
     public ScenarioStepResponse getCurrentStep(Long sessionId) {
         User currentUser = authenticatedUserService.getCurrentUser();
         ScenarioSession session = scenarioSessionRepository.findByIdAndUserId(sessionId, currentUser.getId())
-                .orElseThrow(() -> new ResourceNotFoundException("Session introuvable: " + sessionId));
+                .orElseThrow(() -> new ResourceNotFoundException("Session not found: " + sessionId));
 
         if (session.getStatus() != ScenarioSessionStatus.IN_PROGRESS) {
-            throw new BadRequestException("Cette session n'est plus en cours (statut: " + session.getStatus() + ").");
+            throw new BadRequestException("This session is no longer in progress (status: " + session.getStatus() + ").");
         }
 
         MarketScenarioCatalog.ScenarioDefinition def = MarketScenarioCatalog.findByCode(session.getScenarioCode())
-                .orElseThrow(() -> new ResourceNotFoundException("Scenario introuvable: " + session.getScenarioCode()));
+                .orElseThrow(() -> new ResourceNotFoundException("Scenario not found: " + session.getScenarioCode()));
 
         int currentStep = session.getCurrentStep();
         if (currentStep > def.getSteps().size()) {
-            throw new BadRequestException("Toutes les etapes de cet exercice ont ete franchies. Veuillez finaliser la session via POST /finish.");
+            throw new BadRequestException("All steps of this exercise have been completed. Please finalise the session via POST /finish.");
         }
 
         MarketScenarioCatalog.StepDefinition step = def.getSteps().stream()
                 .filter(s -> s.getIndex() == currentStep)
                 .findFirst()
-                .orElseThrow(() -> new ResourceNotFoundException("Etape " + currentStep + " introuvable pour ce scenario"));
+                .orElseThrow(() -> new ResourceNotFoundException("Step " + currentStep + " not found for this scenario"));
 
         BigDecimal currentPrice = PriceEngine.computeTickPrice(session.getSeed(), def.getBasePrice(), def.getTickVolatility(), currentStep);
         List<BigDecimal> recentPrices = PriceEngine.generateRecentTicks(session.getSeed(), def.getBasePrice(), def.getTickVolatility(), currentStep, 5);
@@ -199,26 +199,26 @@ public class MarketSimulationServiceImpl {
     public ScenarioDecisionFeedbackResponse submitDecision(Long sessionId, ScenarioDecisionRequest request, boolean reviewAtEnd) {
         User currentUser = authenticatedUserService.getCurrentUser();
         ScenarioSession session = scenarioSessionRepository.findByIdAndUserId(sessionId, currentUser.getId())
-                .orElseThrow(() -> new ResourceNotFoundException("Session introuvable: " + sessionId));
+                .orElseThrow(() -> new ResourceNotFoundException("Session not found: " + sessionId));
 
         if (session.getStatus() != ScenarioSessionStatus.IN_PROGRESS) {
-            throw new BadRequestException("Cette session n'est plus active (statut: " + session.getStatus() + ").");
+            throw new BadRequestException("This session is no longer active (status: " + session.getStatus() + ").");
         }
 
         MarketScenarioCatalog.ScenarioDefinition def = MarketScenarioCatalog.findByCode(session.getScenarioCode())
-                .orElseThrow(() -> new ResourceNotFoundException("Scenario introuvable: " + session.getScenarioCode()));
+                .orElseThrow(() -> new ResourceNotFoundException("Scenario not found: " + session.getScenarioCode()));
 
         int currentStep = session.getCurrentStep();
         MarketScenarioCatalog.StepDefinition step = def.getSteps().stream()
                 .filter(s -> s.getIndex() == currentStep)
                 .findFirst()
-                .orElseThrow(() -> new BadRequestException("Toutes les etapes ont deja ete validees. Finalisez via POST /finish."));
+                .orElseThrow(() -> new BadRequestException("All steps have already been completed. Finalise via POST /finish."));
 
         // Validation que le choiceId appartient STRICTEMENT a l'etape courante
         MarketScenarioCatalog.ChoiceDefinition chosen = step.getChoices().stream()
                 .filter(c -> c.getId().equalsIgnoreCase(request.getChoiceId()))
                 .findFirst()
-                .orElseThrow(() -> new BadRequestException("Choix invalide : '" + request.getChoiceId() + "' n'appartient pas a l'etape courante " + currentStep));
+                .orElseThrow(() -> new BadRequestException("Invalid choice: '" + request.getChoiceId() + "' does not belong to the current step " + currentStep));
 
         BigDecimal executedPrice = PriceEngine.computeTickPrice(session.getSeed(), def.getBasePrice(), def.getTickVolatility(), currentStep);
 
@@ -298,13 +298,13 @@ public class MarketSimulationServiceImpl {
             session.setProfitLoss(liqScoring.getProfitLoss());
             session.setRiskScore(liqScoring.getAvgRiskScore());
             session.setFinalScore(liqScoring.getFinalScore());
-            session.setFeedback("Compte liquide (>80% de perte) suite a une prise de risque excessive sans protection.");
+            session.setFeedback("Account liquidated (>80% loss) after excessive, unprotected risk-taking.");
         }
 
         BigDecimal currentDrawdown = computeCurrentDrawdownPercent(session);
 
         scenarioSessionRepository.save(session);
-        log.info("Decision #{} sur session #{} enregistree. PnL: {}, Balance: {}",
+        log.info("Decision #{} on session #{} recorded. PnL: {}, Balance: {}",
                 chosen.getId(), sessionId, stepPnl, updatedBalance);
 
         ScenarioDecisionFeedbackResponse feedback = ScenarioDecisionFeedbackResponse.builder()
@@ -332,7 +332,7 @@ public class MarketSimulationServiceImpl {
                 .sessionId(session.getId())
                 .stepIndex(currentStep)
                 .choiceId(chosen.getId())
-                .feedbackMessage("Décision scellée. Son résultat et son respect du plan seront révélés à la clôture.")
+                .feedbackMessage("Decision locked in. Its outcome and whether it followed the plan will be revealed at the end.")
                 .reviewDeferred(true)
                 .isLastStep(isLastStep)
                 .nextStepIndex(nextStep)
@@ -343,25 +343,25 @@ public class MarketSimulationServiceImpl {
     public ScenarioSessionResponse finishSession(Long sessionId) {
         User currentUser = authenticatedUserService.getCurrentUser();
         ScenarioSession session = scenarioSessionRepository.findByIdAndUserId(sessionId, currentUser.getId())
-                .orElseThrow(() -> new ResourceNotFoundException("Session introuvable: " + sessionId));
+                .orElseThrow(() -> new ResourceNotFoundException("Session not found: " + sessionId));
 
         MarketScenarioCatalog.ScenarioDefinition def = MarketScenarioCatalog.findByCode(session.getScenarioCode())
-                .orElseThrow(() -> new ResourceNotFoundException("Scenario introuvable: " + session.getScenarioCode()));
+                .orElseThrow(() -> new ResourceNotFoundException("Scenario not found: " + session.getScenarioCode()));
 
         // IDEMPOTENCE : si la session est deja cloturee ou liquidee, on retourne directement le resultat sans recalculer
         if (session.getStatus() == ScenarioSessionStatus.COMPLETED || session.getStatus() == ScenarioSessionStatus.LIQUIDATED) {
-            log.info("Session #{} deja finalisee ({}), renvoi idempotent", sessionId, session.getStatus());
+            log.info("Session #{} already finalised ({}), idempotent response", sessionId, session.getStatus());
             return mapSessionToResponse(session, def, currentUser.getId());
         }
 
         if (session.getStatus() == ScenarioSessionStatus.ABANDONED) {
-            throw new ConflictException("Impossible de finaliser la session #" + sessionId + " : elle a ete abandonnee (statut ABANDONED).");
+            throw new ConflictException("Cannot finalise session #" + sessionId + ": it was abandoned (status ABANDONED).");
         }
 
         int playedSteps = session.getDecisions() != null ? session.getDecisions().size() : 0;
         int totalSteps = def.getSteps() != null ? def.getSteps().size() : 0;
         if (playedSteps < totalSteps) {
-            throw new ConflictException("Cloture refusee : toutes les etapes du scenario doivent etre jouees avant de finaliser la session ("
+            throw new ConflictException("Closing refused: every step of the scenario must be played before finalising the session ("
                     + playedSteps + "/" + totalSteps + " etapes jouees).");
         }
 
@@ -379,11 +379,11 @@ public class MarketSimulationServiceImpl {
         session.setStatus(ScenarioSessionStatus.COMPLETED);
         session.setCompletedAt(LocalDateTime.now());
         session.setFeedback(scoring.isPassed() ?
-                "Scenario d'application valide avec succes ! Regles appliquees avec rigueur." :
-                "Scenario non valide (Score < 70%). Consultez les lecons recommandees et retentez l'exercice.");
+                "Practice scenario passed! Rules applied rigorously." :
+                "Scenario not passed (score < 70%). Review the recommended lessons and try the exercise again.");
 
         ScenarioSession saved = scenarioSessionRepository.save(session);
-        log.info("Session de scenario #{} finalisee par userId={}. Score: {}/100, Statut: {}",
+        log.info("Scenario session #{} finalised by userId={}. Score: {}/100, Status: {}",
                 saved.getId(), currentUser.getId(), scoring.getFinalScore(), saved.getStatus());
 
         return mapSessionToResponse(saved, def, currentUser.getId());
@@ -393,27 +393,27 @@ public class MarketSimulationServiceImpl {
     public ScenarioSessionResponse abandonSession(Long sessionId) {
         User currentUser = authenticatedUserService.getCurrentUser();
         ScenarioSession session = scenarioSessionRepository.findByIdAndUserId(sessionId, currentUser.getId())
-                .orElseThrow(() -> new ResourceNotFoundException("Session introuvable: " + sessionId));
+                .orElseThrow(() -> new ResourceNotFoundException("Session not found: " + sessionId));
 
         MarketScenarioCatalog.ScenarioDefinition def = MarketScenarioCatalog.findByCode(session.getScenarioCode())
-                .orElseThrow(() -> new ResourceNotFoundException("Scenario introuvable: " + session.getScenarioCode()));
+                .orElseThrow(() -> new ResourceNotFoundException("Scenario not found: " + session.getScenarioCode()));
 
         if (session.getStatus() == ScenarioSessionStatus.ABANDONED) {
             return mapSessionToResponse(session, def, currentUser.getId());
         }
 
         if (session.getStatus() == ScenarioSessionStatus.COMPLETED) {
-            throw new ConflictException("Impossible d'abandonner la session #" + sessionId + " : elle est deja terminee.");
+            throw new ConflictException("Cannot abandon session #" + sessionId + ": it is already finished.");
         }
 
         session.setStatus(ScenarioSessionStatus.ABANDONED);
         session.setCompletedAt(LocalDateTime.now());
         session.setFinalBalance(session.getCurrentBalance());
         session.setFinalScore(BigDecimal.ZERO);
-        session.setFeedback("Session abandonnee par l'apprenant. Aucun XP attribue.");
+        session.setFeedback("Session abandoned by the learner. No XP awarded.");
 
         ScenarioSession saved = scenarioSessionRepository.save(session);
-        log.info("Session de scenario #{} abandonnee par userId={}", saved.getId(), currentUser.getId());
+        log.info("Scenario session #{} abandoned by userId={}", saved.getId(), currentUser.getId());
 
         return mapSessionToResponse(saved, def, currentUser.getId());
     }
@@ -422,14 +422,14 @@ public class MarketSimulationServiceImpl {
     public ScenarioSessionResponse getSessionResult(Long sessionId) {
         User currentUser = authenticatedUserService.getCurrentUser();
         ScenarioSession session = scenarioSessionRepository.findByIdAndUserId(sessionId, currentUser.getId())
-                .orElseThrow(() -> new ResourceNotFoundException("Session introuvable: " + sessionId));
+                .orElseThrow(() -> new ResourceNotFoundException("Session not found: " + sessionId));
 
         if (session.getStatus() != ScenarioSessionStatus.COMPLETED && session.getStatus() != ScenarioSessionStatus.LIQUIDATED) {
-            throw new ConflictException("La session #" + sessionId + " n'est pas encore terminee. Veuillez la finaliser via POST /finish avant de consulter les resultats.");
+            throw new ConflictException("Session #" + sessionId + " is not finished yet. Please finalise it via POST /finish before viewing the results.");
         }
 
         MarketScenarioCatalog.ScenarioDefinition def = MarketScenarioCatalog.findByCode(session.getScenarioCode())
-                .orElseThrow(() -> new ResourceNotFoundException("Scenario introuvable: " + session.getScenarioCode()));
+                .orElseThrow(() -> new ResourceNotFoundException("Scenario not found: " + session.getScenarioCode()));
 
         return mapSessionToResponse(session, def, currentUser.getId());
     }
@@ -574,13 +574,13 @@ public class MarketSimulationServiceImpl {
 
     private String resolveDecisionVerdict(ScenarioSessionDecision decision) {
         return switch (resolveProcessOutcome(decision)) {
-            case "DISCIPLINED_WIN" -> "Plan respecté, résultat favorable : répétez le processus, sans conclure qu'un gain garantit le prochain.";
-            case "DISCIPLINED_LOSS" -> "Plan respecté, résultat défavorable : une perte isolée ne rend pas la décision mauvaise.";
-            case "DISCIPLINED_FLAT" -> "Plan respecté, résultat neutre : la patience peut être une décision active.";
-            case "UNDISCIPLINED_WIN" -> "Résultat favorable malgré une règle enfreinte : le gain ne valide pas la méthode.";
-            case "UNDISCIPLINED_LOSS" -> "Règle enfreinte et résultat défavorable : identifiez le garde-fou qui aurait limité le risque.";
-            case "UNDISCIPLINED_FLAT" -> "Résultat neutre malgré une règle enfreinte : le risque pris n'était pas justifié par le résultat.";
-            default -> "Le résultat de cette décision n'est pas encore disponible.";
+            case "DISCIPLINED_WIN" -> "Plan followed, favourable outcome: repeat the process, without assuming one gain guarantees the next.";
+            case "DISCIPLINED_LOSS" -> "Plan followed, unfavourable outcome: a single loss does not make the decision a bad one.";
+            case "DISCIPLINED_FLAT" -> "Plan followed, neutral outcome: patience can be an active decision.";
+            case "UNDISCIPLINED_WIN" -> "Favourable outcome despite a broken rule: the gain does not validate the method.";
+            case "UNDISCIPLINED_LOSS" -> "Broken rule and unfavourable outcome: identify the safeguard that would have limited the risk.";
+            case "UNDISCIPLINED_FLAT" -> "Neutral outcome despite a broken rule: the risk taken was not justified by the result.";
+            default -> "The outcome of this decision is not available yet.";
         };
     }
 

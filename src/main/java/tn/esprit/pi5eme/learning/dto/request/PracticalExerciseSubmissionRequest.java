@@ -9,7 +9,7 @@ import java.math.BigDecimal;
 
 @Getter @Setter
 public class PracticalExerciseSubmissionRequest {
-    @NotNull(message = "La réponse numérique est obligatoire")
-    @DecimalMin(value = "0.0", message = "La réponse doit être positive ou nulle")
+    @NotNull(message = "A numerical answer is required")
+    @DecimalMin(value = "0.0", message = "The answer must be zero or positive")
     private BigDecimal answer;
 }
