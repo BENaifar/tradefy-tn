@@ -151,15 +151,15 @@ export class AdminDashboardComponent implements OnInit {
 
   get pageTitle(): string {
     const titles: Record<AdminView, string> = {
-      'academy-stats': 'Tableau de bord Stratégique & Analytics',
-      'academy-courses': 'Gestion des Parcours, Cours, Leçons & Quiz',
-      'candidates': 'Supervision Candidats 360° (Lecture Seule)',
-      'challenges-admin': 'Configuration & Suivi des Défis',
-      'users': 'Gestion des Comptes Utilisateurs',
+      'academy-stats': 'Strategic Dashboard & Analytics',
+      'academy-courses': 'Paths, Courses, Lessons & Quizzes Management',
+      'candidates': 'Candidate Supervision 360° (Read Only)',
+      'challenges-admin': 'Challenge Configuration & Tracking',
+      'users': 'User Account Management',
       'home': 'Command Overview',
       // MARKET-PORTFOLIO: start
-      'market': 'Opérations Marchés & Cotations',
-      'portfolios': 'Supervision des Portefeuilles & Ordres'
+      'market': 'Market & Quote Operations',
+      'portfolios': 'Portfolio & Order Supervision'
       // MARKET-PORTFOLIO: end
     };
     return titles[this.activeView];
@@ -359,7 +359,7 @@ export class AdminDashboardComponent implements OnInit {
     switch (type) {
       case 'QUIZ_ATTEMPT': return 'Quiz';
       case 'SCENARIO_SESSION': return 'Simu';
-      case 'ENROLLMENT': return 'Inscrip.';
+      case 'ENROLLMENT': return 'Enrol.';
       default: return 'Action';
     }
   }
@@ -381,14 +381,14 @@ export class AdminDashboardComponent implements OnInit {
 
   formatSkillCategoryLabel(cat: string): string {
     const map: Record<string, string> = {
-      'MARKET_BASICS': 'Microstructure & Carnet',
-      'RISK_MANAGEMENT': 'Gestion du Risque',
-      'TECHNICAL_ANALYSIS': 'Analyse Technique',
-      'FUNDAMENTAL_ANALYSIS': 'Analyse Fondamentale',
-      'TRADING_PSYCHOLOGY': 'Psychologie du Trading',
-      'PORTFOLIO_MANAGEMENT': 'Gestion de Portefeuille'
+      'MARKET_BASICS': 'Microstructure & Order Book',
+      'RISK_MANAGEMENT': 'Risk Management',
+      'TECHNICAL_ANALYSIS': 'Technical Analysis',
+      'FUNDAMENTAL_ANALYSIS': 'Fundamental Analysis',
+      'TRADING_PSYCHOLOGY': 'Trading Psychology',
+      'PORTFOLIO_MANAGEMENT': 'Portfolio Management'
     };
-    return map[cat] || cat || 'Général';
+    return map[cat] || cat || 'General';
   }
 
   getLevelCount(lvl: number): number {
@@ -410,57 +410,57 @@ export class AdminDashboardComponent implements OnInit {
 
   getLevelRankTitle(lvl: number): string {
     switch (lvl) {
-      case 1: return 'Initié / Débutant';
+      case 1: return 'Novice / Beginner';
       case 2: return 'Junior Trader';
-      case 3: return 'Analyste Confirmé';
+      case 3: return 'Experienced Analyst';
       case 4: return 'Desk Pro Trader';
       case 5: return 'Master Portfolio';
-      default: return `Niveau ${lvl}`;
+      default: return `Level ${lvl}`;
     }
   }
 
   // --- CANDIDATE 360 FORMATTERS ---
   formatBadgeInfo(code: string): { label: string; icon: string } {
     const badges: Record<string, { label: string; icon: string }> = {
-      'FIRST_COURSE_COMPLETED': { label: 'Premier Cours Validé', icon: '🎯' },
-      'PERFECT_QUIZ': { label: 'Quiz Sans Faute (100%)', icon: '💯' },
-      'PORTFOLIO_MASTER': { label: 'Maître du Portefeuille', icon: '💼' },
-      'CONSISTENT_IMPROVER': { label: 'Assiduité Exemplaire', icon: '📈' },
-      'FAST_RUNNER': { label: 'Exécution Rapide', icon: '⚡' },
-      'RISK_GUARDIAN': { label: 'Gardien du Risque', icon: '🛡️' },
-      'ORDER_BOOK_SNIPER': { label: 'Sniper du Carnet', icon: '🎯' },
-      'COOP_HERO': { label: 'Coéquipier d\'Élite', icon: '🤝' },
-      'CERTIFIED_TRADER': { label: 'Trader Officiellement Certifié', icon: '🎓' }
+      'FIRST_COURSE_COMPLETED': { label: 'First Course Completed', icon: '🎯' },
+      'PERFECT_QUIZ': { label: 'Perfect Quiz (100%)', icon: '💯' },
+      'PORTFOLIO_MASTER': { label: 'Portfolio Master', icon: '💼' },
+      'CONSISTENT_IMPROVER': { label: 'Exemplary Attendance', icon: '📈' },
+      'FAST_RUNNER': { label: 'Fast Execution', icon: '⚡' },
+      'RISK_GUARDIAN': { label: 'Risk Guardian', icon: '🛡️' },
+      'ORDER_BOOK_SNIPER': { label: 'Order Book Sniper', icon: '🎯' },
+      'COOP_HERO': { label: 'Elite Teammate', icon: '🤝' },
+      'CERTIFIED_TRADER': { label: 'Officially Certified Trader', icon: '🎓' }
     };
     return badges[code] || { label: code.replace(/_/g, ' '), icon: '🏅' };
   }
 
   formatSkillName(skill: string): string {
     const skills: Record<string, string> = {
-      'MARKET_BASICS': 'Microstructure & Carnet d\'Ordres',
-      'RISK_MANAGEMENT': 'Gestion du Risque & Sizing',
-      'TECHNICAL_ANALYSIS': 'Analyse Technique & Chartisme',
-      'FUNDAMENTAL_ANALYSIS': 'Analyse Macro & Fondamentale',
-      'PORTFOLIO_MANAGEMENT': 'Gestion & Allocation Portefeuille',
-      'TRADING_PSYCHOLOGY': 'Discipline & Psychologie de Marché'
+      'MARKET_BASICS': 'Microstructure & Order Book',
+      'RISK_MANAGEMENT': 'Risk Management & Sizing',
+      'TECHNICAL_ANALYSIS': 'Technical Analysis & Charting',
+      'FUNDAMENTAL_ANALYSIS': 'Macro & Fundamental Analysis',
+      'PORTFOLIO_MANAGEMENT': 'Portfolio Management & Allocation',
+      'TRADING_PSYCHOLOGY': 'Discipline & Market Psychology'
     };
     return skills[skill] || skill.replace(/_/g, ' ');
   }
 
   formatEnrollmentStatus(status: string): string {
     switch (status) {
-      case 'IN_PROGRESS': return 'En cours';
-      case 'COMPLETED': return 'Validé';
-      case 'ABANDONED': return 'Abandonné';
+      case 'IN_PROGRESS': return 'In progress';
+      case 'COMPLETED': return 'Passed';
+      case 'ABANDONED': return 'Abandoned';
       default: return status;
     }
   }
 
   formatQuizStatus(status: string): { label: string; isOk: boolean } {
     switch (status) {
-      case 'PASSED': return { label: 'Validé', isOk: true };
-      case 'IN_PROGRESS': return { label: 'En cours', isOk: false };
-      case 'FAILED': return { label: 'Échoué', isOk: false };
+      case 'PASSED': return { label: 'Passed', isOk: true };
+      case 'IN_PROGRESS': return { label: 'In progress', isOk: false };
+      case 'FAILED': return { label: 'Failed', isOk: false };
       default: return { label: status, isOk: false };
     }
   }
@@ -509,7 +509,7 @@ export class AdminDashboardComponent implements OnInit {
       },
       error: err => {
         this.loadingAcademy = false;
-        this.academyError = err?.error?.message || 'Erreur lors du chargement des statistiques académiques.';
+        this.academyError = err?.error?.message || 'Error loading the academy statistics.';
       }
     });
   }
@@ -525,7 +525,7 @@ export class AdminDashboardComponent implements OnInit {
       },
       error: err => {
         this.loadingPathDetail = false;
-        this.showToast(err?.error?.message || 'Erreur lors du chargement du détail du parcours.', true);
+        this.showToast(err?.error?.message || 'Error loading the path details.', true);
       }
     });
   }
@@ -549,25 +549,25 @@ export class AdminDashboardComponent implements OnInit {
           }));
         }
       },
-      error: err => this.showToast(err?.error?.message || 'Erreur lors du chargement des parcours admin.', true)
+      error: err => this.showToast(err?.error?.message || 'Error loading the admin paths.', true)
     });
   }
 
   submitNewPath(): void {
     if (!this.newPath.title.trim()) {
-      this.showToast('Le titre du parcours est obligatoire.', true);
+      this.showToast('The path title is required.', true);
       return;
     }
     this.learningService.createAdminPath(this.newPath).subscribe({
       next: res => {
         if (res.success) {
-          this.showToast('Nouveau parcours créé en statut BROUILLON !');
+          this.showToast('New path created with DRAFT status!');
           this.showCreatePathForm = false;
           this.newPath = { title: '', description: '', level: 'BEGINNER' };
           this.loadAdminPaths();
         }
       },
-      error: err => this.showToast(err?.error?.message || 'Erreur lors de la création du parcours.', true)
+      error: err => this.showToast(err?.error?.message || 'Error creating the path.', true)
     });
   }
 
@@ -583,18 +583,18 @@ export class AdminDashboardComponent implements OnInit {
 
   submitEditPath(pathId: number): void {
     if (!this.editPathForm.title.trim()) {
-      this.showToast('Le titre du parcours est obligatoire.', true);
+      this.showToast('The path title is required.', true);
       return;
     }
     this.learningService.updateAdminPath(pathId, this.editPathForm).subscribe({
       next: res => {
         if (res.success) {
-          this.showToast('Parcours mis à jour avec succès !');
+          this.showToast('Path updated successfully!');
           this.editingPathId = null;
           this.loadAdminPaths();
         }
       },
-      error: err => this.showToast(err?.error?.message || 'Erreur lors de la mise à jour du parcours.', true)
+      error: err => this.showToast(err?.error?.message || 'Error updating the path.', true)
     });
   }
 
@@ -608,10 +608,10 @@ export class AdminDashboardComponent implements OnInit {
           const nextState = !isPub;
           path.isPublished = nextState;
           path.status = nextState ? 'PUBLISHED' : 'DRAFT';
-          this.showToast(nextState ? 'Parcours publié avec succès !' : 'Parcours repassé en brouillon.');
+          this.showToast(nextState ? 'Path published successfully!' : 'Path moved back to draft.');
         }
       },
-      error: err => this.showToast(err?.error?.message || 'Impossible de publier : vérifiez que le parcours contient au moins un cours publié.', true)
+      error: err => this.showToast(err?.error?.message || 'Cannot publish: check that the path contains at least one published course.', true)
     });
   }
 
@@ -619,10 +619,10 @@ export class AdminDashboardComponent implements OnInit {
     event.stopPropagation();
     this.learningService.archivePath(path.id).subscribe({
       next: () => {
-        this.showToast('Parcours archivé.');
+        this.showToast('Path archived.');
         this.loadAdminPaths();
       },
-      error: err => this.showToast(err?.error?.message || 'Erreur lors de l\'archivage du parcours.', true)
+      error: err => this.showToast(err?.error?.message || 'Error archiving the path.', true)
     });
   }
 
@@ -630,10 +630,10 @@ export class AdminDashboardComponent implements OnInit {
     event.stopPropagation();
     this.learningService.deleteAdminPath(pathId).subscribe({
       next: () => {
-        this.showToast('Parcours supprimé.');
+        this.showToast('Path deleted.');
         this.loadAdminPaths();
       },
-      error: err => this.showToast(err?.error?.message || 'Suppression refusée : ce parcours est déjà suivi par des apprenants.', true)
+      error: err => this.showToast(err?.error?.message || 'Deletion refused: learners are already following this path.', true)
     });
   }
 
@@ -653,18 +653,18 @@ export class AdminDashboardComponent implements OnInit {
 
   submitNewCourse(pathId: number): void {
     if (!this.newCourse.title.trim()) {
-      this.showToast('Le titre du cours est obligatoire.', true);
+      this.showToast('The course title is required.', true);
       return;
     }
     this.learningService.createAdminCourse({ ...this.newCourse, pathId }).subscribe({
       next: res => {
         if (res.success) {
-          this.showToast('Nouveau cours ajouté au parcours !');
+          this.showToast('New course added to the path!');
           this.showCreateCourseForPathId = null;
           this.loadAdminPaths();
         }
       },
-      error: err => this.showToast(err?.error?.message || 'Erreur lors de la création du cours.', true)
+      error: err => this.showToast(err?.error?.message || 'Error creating the course.', true)
     });
   }
 
@@ -685,18 +685,18 @@ export class AdminDashboardComponent implements OnInit {
 
   submitEditCourse(courseId: number): void {
     if (!this.editCourseForm.title?.trim()) {
-      this.showToast('Le titre du cours est obligatoire.', true);
+      this.showToast('The course title is required.', true);
       return;
     }
     this.learningService.updateAdminCourse(courseId, this.editCourseForm).subscribe({
       next: res => {
         if (res.success) {
-          this.showToast('Cours mis à jour !');
+          this.showToast('Course updated!');
           this.editingCourseId = null;
           this.loadAdminPaths();
         }
       },
-      error: err => this.showToast(err?.error?.message || 'Erreur lors de la modification du cours.', true)
+      error: err => this.showToast(err?.error?.message || 'Error editing the course.', true)
     });
   }
 
@@ -709,10 +709,10 @@ export class AdminDashboardComponent implements OnInit {
     const orderedIds = list.map((c: any) => c.id);
     this.learningService.reorderAdminCourses(path.id, orderedIds).subscribe({
       next: () => {
-        this.showToast('Ordre des cours mis à jour !');
+        this.showToast('Course order updated!');
         this.loadAdminPaths();
       },
-      error: err => this.showToast(err?.error?.message || 'Erreur lors de la réorganisation des cours.', true)
+      error: err => this.showToast(err?.error?.message || 'Error reordering the courses.', true)
     });
   }
 
@@ -726,10 +726,10 @@ export class AdminDashboardComponent implements OnInit {
           const nextState = !isPub;
           course.isPublished = nextState;
           course.status = nextState ? 'PUBLISHED' : 'DRAFT';
-          this.showToast(nextState ? 'Cours publié !' : 'Cours masqué (Brouillon).');
+          this.showToast(nextState ? 'Course published!' : 'Course hidden (Draft).');
         }
       },
-      error: err => this.showToast(err?.error?.message || 'Impossible de publier : vérifiez que le cours possède au moins une leçon et un quiz avec des questions.', true)
+      error: err => this.showToast(err?.error?.message || 'Cannot publish: check that the course has at least one lesson and a quiz with questions.', true)
     });
   }
 
@@ -737,10 +737,10 @@ export class AdminDashboardComponent implements OnInit {
     event.stopPropagation();
     this.learningService.archiveCourse(course.id).subscribe({
       next: () => {
-        this.showToast('Cours archivé.');
+        this.showToast('Course archived.');
         this.loadAdminPaths();
       },
-      error: err => this.showToast(err?.error?.message || 'Erreur lors de l\'archivage du cours.', true)
+      error: err => this.showToast(err?.error?.message || 'Error archiving the course.', true)
     });
   }
 
@@ -748,10 +748,10 @@ export class AdminDashboardComponent implements OnInit {
     event.stopPropagation();
     this.learningService.deleteAdminCourse(courseId).subscribe({
       next: () => {
-        this.showToast('Cours supprimé.');
+        this.showToast('Course deleted.');
         this.loadAdminPaths();
       },
-      error: err => this.showToast(err?.error?.message || 'Suppression refusée : ce cours contient déjà des progressions étudiantes.', true)
+      error: err => this.showToast(err?.error?.message || 'Deletion refused: this course already contains student progress.', true)
     });
   }
 
@@ -776,7 +776,7 @@ export class AdminDashboardComponent implements OnInit {
           this.newLesson.position = this.selectedCourseLessons.length + 1;
         }
       },
-      error: err => this.showToast(err?.error?.message || 'Erreur lors du chargement des leçons.', true)
+      error: err => this.showToast(err?.error?.message || 'Error loading the lessons.', true)
     });
 
     this.learningService.getAdminCourseQuiz(courseId).subscribe({
@@ -793,20 +793,20 @@ export class AdminDashboardComponent implements OnInit {
 
   submitNewLesson(): void {
     if (!this.selectedCourseId || !this.newLesson.title.trim() || !this.newLesson.content.trim()) {
-      this.showToast('Titre et contenu de la leçon obligatoires.', true);
+      this.showToast('Lesson title and content are required.', true);
       return;
     }
     this.learningService.createAdminLesson({ ...this.newLesson, courseId: this.selectedCourseId }).subscribe({
       next: res => {
         if (res.success) {
-          this.showToast('Leçon ajoutée avec succès !');
+          this.showToast('Lesson added successfully!');
           this.showAddLessonForm = false;
           this.newLesson = { title: '', content: '', videoUrl: '', resourceUrl: '', position: this.selectedCourseLessons.length + 2 };
           this.inspectCourse(this.selectedCourseId!, this.selectedCourseTitle);
           this.loadAdminPaths();
         }
       },
-      error: err => this.showToast(err?.error?.message || 'Erreur lors de l\'ajout de la leçon.', true)
+      error: err => this.showToast(err?.error?.message || 'Error adding the lesson.', true)
     });
   }
 
@@ -823,18 +823,18 @@ export class AdminDashboardComponent implements OnInit {
 
   submitEditLesson(lessonId: number): void {
     if (!this.selectedCourseId || !this.editLessonForm.title.trim() || !this.editLessonForm.content.trim()) {
-      this.showToast('Titre et contenu de la leçon obligatoires.', true);
+      this.showToast('Lesson title and content are required.', true);
       return;
     }
     this.learningService.updateAdminLesson(lessonId, { ...this.editLessonForm, courseId: this.selectedCourseId }).subscribe({
       next: res => {
         if (res.success) {
-          this.showToast('Leçon mise à jour !');
+          this.showToast('Lesson updated!');
           this.editingLessonId = null;
           this.inspectCourse(this.selectedCourseId!, this.selectedCourseTitle);
         }
       },
-      error: err => this.showToast(err?.error?.message || 'Erreur lors de la mise à jour de la leçon.', true)
+      error: err => this.showToast(err?.error?.message || 'Error updating the lesson.', true)
     });
   }
 
@@ -846,38 +846,38 @@ export class AdminDashboardComponent implements OnInit {
     [list[index], list[target]] = [list[target], list[index]];
     this.learningService.reorderAdminLessons(this.selectedCourseId, list.map(l => l.id)).subscribe({
       next: () => {
-        this.showToast('Ordre des leçons mis à jour !');
+        this.showToast('Lesson order updated!');
         this.inspectCourse(this.selectedCourseId!, this.selectedCourseTitle);
       },
-      error: err => this.showToast(err?.error?.message || 'Erreur lors de la réorganisation des leçons.', true)
+      error: err => this.showToast(err?.error?.message || 'Error reordering the lessons.', true)
     });
   }
 
   deleteLesson(lessonId: number): void {
     this.learningService.deleteAdminLesson(lessonId).subscribe({
       next: () => {
-        this.showToast('Leçon supprimée.');
+        this.showToast('Lesson deleted.');
         if (this.selectedCourseId) this.inspectCourse(this.selectedCourseId, this.selectedCourseTitle);
         this.loadAdminPaths();
       },
-      error: err => this.showToast(err?.error?.message || 'Impossible de supprimer une leçon déjà validée par un étudiant.', true)
+      error: err => this.showToast(err?.error?.message || 'Cannot delete a lesson already completed by a student.', true)
     });
   }
 
   submitNewQuiz(): void {
     if (!this.selectedCourseId || !this.newQuiz.title.trim()) {
-      this.showToast('Le titre du quiz est obligatoire.', true);
+      this.showToast('The quiz title is required.', true);
       return;
     }
     this.learningService.createAdminQuiz({ ...this.newQuiz, courseId: this.selectedCourseId }).subscribe({
       next: res => {
         if (res.success) {
-          this.showToast('Quiz créé pour ce cours !');
+          this.showToast('Quiz created for this course!');
           this.showCreateQuizForm = false;
           this.inspectCourse(this.selectedCourseId!, this.selectedCourseTitle);
         }
       },
-      error: err => this.showToast(err?.error?.message || 'Erreur lors de la création du quiz.', true)
+      error: err => this.showToast(err?.error?.message || 'Error creating the quiz.', true)
     });
   }
 
@@ -899,12 +899,12 @@ export class AdminDashboardComponent implements OnInit {
     }).subscribe({
       next: res => {
         if (res.success) {
-          this.showToast('Quiz mis à jour !');
+          this.showToast('Quiz updated!');
           this.editingQuizMode = false;
           this.inspectCourse(this.selectedCourseId!, this.selectedCourseTitle);
         }
       },
-      error: err => this.showToast(err?.error?.message || 'Erreur lors de la modification du quiz.', true)
+      error: err => this.showToast(err?.error?.message || 'Error editing the quiz.', true)
     });
   }
 
@@ -912,28 +912,28 @@ export class AdminDashboardComponent implements OnInit {
     if (!this.selectedCourseQuiz?.id) return;
     this.learningService.deleteAdminQuiz(this.selectedCourseQuiz.id).subscribe({
       next: () => {
-        this.showToast('Quiz supprimé.');
+        this.showToast('Quiz deleted.');
         this.selectedCourseQuiz = null;
       },
-      error: err => this.showToast(err?.error?.message || 'Suppression impossible : des tentatives de quiz existent déjà.', true)
+      error: err => this.showToast(err?.error?.message || 'Cannot delete: quiz attempts already exist.', true)
     });
   }
 
   submitNewQuestion(): void {
     if (!this.selectedCourseQuiz?.id || !this.newQuestion.content.trim()) {
-      this.showToast('L\'énoncé de la question est obligatoire.', true);
+      this.showToast('The question text is required.', true);
       return;
     }
     this.learningService.createAdminQuestion({ ...this.newQuestion, quizId: this.selectedCourseQuiz.id }).subscribe({
       next: res => {
         if (res.success) {
-          this.showToast('Question ajoutée au quiz !');
+          this.showToast('Question added to the quiz!');
           this.showAddQuestionForm = false;
           this.newQuestion = this.createEmptyQuestionForm();
           this.inspectCourse(this.selectedCourseId!, this.selectedCourseTitle);
         }
       },
-      error: err => this.showToast(err?.error?.message || 'Erreur lors de l\'ajout de la question.', true)
+      error: err => this.showToast(err?.error?.message || 'Error adding the question.', true)
     });
   }
 
@@ -961,12 +961,12 @@ export class AdminDashboardComponent implements OnInit {
     }).subscribe({
       next: res => {
         if (res.success) {
-          this.showToast('Question modifiée avec succès !');
+          this.showToast('Question updated successfully!');
           this.editingQuestionId = null;
           this.inspectCourse(this.selectedCourseId!, this.selectedCourseTitle);
         }
       },
-      error: err => this.showToast(err?.error?.message || 'Erreur lors de la modification de la question.', true)
+      error: err => this.showToast(err?.error?.message || 'Error editing the question.', true)
     });
   }
 
@@ -978,20 +978,20 @@ export class AdminDashboardComponent implements OnInit {
     [list[index], list[target]] = [list[target], list[index]];
     this.learningService.reorderAdminQuestions(this.selectedCourseQuiz.id, list.map((q: any) => q.id)).subscribe({
       next: () => {
-        this.showToast('Ordre des questions mis à jour !');
+        this.showToast('Question order updated!');
         this.inspectCourse(this.selectedCourseId!, this.selectedCourseTitle);
       },
-      error: err => this.showToast(err?.error?.message || 'Erreur lors de la réorganisation des questions.', true)
+      error: err => this.showToast(err?.error?.message || 'Error reordering the questions.', true)
     });
   }
 
   deleteQuestion(questionId: number): void {
     this.learningService.deleteAdminQuestion(questionId).subscribe({
       next: () => {
-        this.showToast('Question supprimée.');
+        this.showToast('Question deleted.');
         if (this.selectedCourseId) this.inspectCourse(this.selectedCourseId, this.selectedCourseTitle);
       },
-      error: err => this.showToast(err?.error?.message || 'Impossible de supprimer une question déjà utilisée dans des tentatives.', true)
+      error: err => this.showToast(err?.error?.message || 'Cannot delete a question already used in attempts.', true)
     });
   }
 
@@ -1012,7 +1012,7 @@ export class AdminDashboardComponent implements OnInit {
       },
       error: err => {
         this.loadingCandidates = false;
-        this.showToast(err?.error?.message || 'Erreur lors du chargement des candidats.', true);
+        this.showToast(err?.error?.message || 'Error loading the candidates.', true);
       }
     });
   }
@@ -1028,7 +1028,7 @@ export class AdminDashboardComponent implements OnInit {
       },
       error: err => {
         this.loadingCandidateDetail = false;
-        this.showToast(err?.error?.message || 'Erreur lors du chargement du dossier candidat.', true);
+        this.showToast(err?.error?.message || 'Error loading the candidate file.', true);
       }
     });
   }
@@ -1050,7 +1050,7 @@ export class AdminDashboardComponent implements OnInit {
       },
       error: err => {
         this.loadingChallenges = false;
-        this.showToast(err?.error?.message || 'Erreur lors du chargement des défis admin.', true);
+        this.showToast(err?.error?.message || 'Error loading the admin challenges.', true);
       }
     });
   }
@@ -1077,11 +1077,11 @@ export class AdminDashboardComponent implements OnInit {
     this.learningService.updateAdminChallengeConfig(c.code, { active: !c.active }).subscribe({
       next: res => {
         if (res.success) {
-          this.showToast(res.data?.active ? `Défi "${c.title}" activé.` : `Défi "${c.title}" mis en pause.`);
+          this.showToast(res.data?.active ? `Challenge "${c.title}" enabled.` : `Challenge "${c.title}" paused.`);
           this.loadAdminChallenges();
         }
       },
-      error: err => this.showToast(err?.error?.message || 'Erreur lors de la mise à jour du défi.', true)
+      error: err => this.showToast(err?.error?.message || 'Error updating the challenge.', true)
     });
   }
 
@@ -1089,12 +1089,12 @@ export class AdminDashboardComponent implements OnInit {
     this.learningService.updateAdminChallengeConfig(code, this.editChallengeForm).subscribe({
       next: res => {
         if (res.success) {
-          this.showToast('Configuration du défi sauvegardée !');
+          this.showToast('Challenge configuration saved!');
           this.editingChallengeCode = null;
           this.loadAdminChallenges();
         }
       },
-      error: err => this.showToast(err?.error?.message || 'Erreur lors de la sauvegarde du défi.', true)
+      error: err => this.showToast(err?.error?.message || 'Error saving the challenge.', true)
     });
   }
 
@@ -1111,7 +1111,7 @@ export class AdminDashboardComponent implements OnInit {
       },
       error: err => {
         this.loadingParticipations = false;
-        this.showToast(err?.error?.message || 'Erreur lors du chargement des participations.', true);
+        this.showToast(err?.error?.message || 'Error loading the participations.', true);
       }
     });
   }
@@ -1134,17 +1134,17 @@ export class AdminDashboardComponent implements OnInit {
 
   submitCreateUser(): void {
     if (!this.newUser.email.trim() || !this.newUser.firstName.trim() || !this.newUser.password.trim()) {
-      this.showToast('Nom, email et mot de passe requis pour créer un utilisateur.', true);
+      this.showToast('Name, email and password are required to create a user.', true);
       return;
     }
     this.userService.createUser(this.newUser).subscribe({
       next: () => {
-        this.showToast('Compte utilisateur créé avec succès !');
+        this.showToast('User account created successfully!');
         this.showCreateUserForm = false;
         this.newUser = { firstName: '', lastName: '', email: '', password: '', role: 'ROLE_USER', enabled: true };
         this.loadUsers();
       },
-      error: err => this.showToast(err?.error?.message || 'Erreur lors de la création de l\'utilisateur.', true)
+      error: err => this.showToast(err?.error?.message || 'Error creating the user.', true)
     });
   }
 
@@ -1152,10 +1152,10 @@ export class AdminDashboardComponent implements OnInit {
     if (user.id === this.admin?.id) return;
     this.userService.toggleUserStatus(user.id).subscribe({
       next: () => {
-        this.showToast(`Statut de ${user.email} mis à jour.`);
+        this.showToast(`Status of ${user.email} updated.`);
         this.loadUsers();
       },
-      error: err => this.showToast(err?.error?.message || 'Erreur lors du changement de statut.', true)
+      error: err => this.showToast(err?.error?.message || 'Error changing the status.', true)
     });
   }
 
@@ -1163,10 +1163,10 @@ export class AdminDashboardComponent implements OnInit {
     if (user.id === this.admin?.id) return;
     this.userService.deleteUser(user.id).subscribe({
       next: () => {
-        this.showToast(`Compte ${user.email} supprimé.`);
+        this.showToast(`Account ${user.email} deleted.`);
         this.loadUsers();
       },
-      error: err => this.showToast(err?.error?.message || 'Impossible de supprimer ce compte.', true)
+      error: err => this.showToast(err?.error?.message || 'Cannot delete this account.', true)
     });
   }
 
