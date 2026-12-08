@@ -1060,7 +1060,7 @@ a:focus-visible {
 }
 
 .kpi-card-v2 {
-  background: #0c0f16;
+  background: #0a0a0a;
   border: 1px solid rgba(255, 255, 255, 0.07);
   border-radius: 10px;
   padding: 16px 18px;
@@ -1076,7 +1076,7 @@ a:focus-visible {
   }
 
   &.border-accent-blue {
-    border-top: 2px solid #3b82f6;
+    border-top: 2px solid rgba(255, 255, 255, 0.14);
   }
 
   &.border-accent-green {
@@ -1230,7 +1230,7 @@ a:focus-visible {
 
 /* STRUCTURED INVENTORY OVERVIEW BAR */
 .inventory-overview-bar {
-  background: #0d111a;
+  background: #0a0a0a;
   border: 1px solid rgba(255, 255, 255, 0.06);
   border-radius: 9px;
   padding: 11px 18px;
@@ -1314,7 +1314,7 @@ a:focus-visible {
 }
 
 .cockpit-card {
-  background: #090c13;
+  background: #0a0a0a;
   border: 1px solid rgba(255, 255, 255, 0.07);
   border-radius: 12px;
   padding: 18px 20px;
@@ -1485,7 +1485,7 @@ a:focus-visible {
       position: absolute;
       top: 10px;
       right: 18px;
-      background: #0f1523;
+      background: #111111;
       border: 1px solid rgba(59, 130, 246, 0.35);
       border-radius: 6px;
       padding: 4px 10px;
@@ -1656,7 +1656,7 @@ a:focus-visible {
   }
 
   .failure-chart-row {
-    background: #0b0f18;
+    background: #0a0a0a;
     border: 1px solid rgba(255, 255, 255, 0.06);
     border-radius: 9px;
     padding: 12px 14px;
@@ -1664,7 +1664,7 @@ a:focus-visible {
 
     &:hover {
       border-color: rgba(255, 255, 255, 0.12);
-      background: #0e1320;
+      background: #141414;
     }
 
     .chart-row-meta {
@@ -2024,7 +2024,7 @@ a:focus-visible {
   }
 
   .activity-row {
-    background: #0b0f18;
+    background: #0a0a0a;
     border: 1px solid rgba(255, 255, 255, 0.05);
     border-radius: 8px;
     padding: 10px 14px;
@@ -2096,7 +2096,7 @@ a:focus-visible {
   }
 
   .path-visual-card {
-    background: #0b0f18;
+    background: #0a0a0a;
     border: 1px solid rgba(255, 255, 255, 0.06);
     border-radius: 10px;
     padding: 14px 16px;
@@ -2107,7 +2107,7 @@ a:focus-visible {
     transition: all 0.2s ease;
 
     &:hover {
-      background: #0f1422;
+      background: #141414;
       border-color: rgba(255, 255, 255, 0.12);
       transform: translateY(-1px);
     }
@@ -2262,7 +2262,7 @@ a:focus-visible {
   }
 
   .course-comparison-card {
-    background: #0b0f18;
+    background: #0a0a0a;
     border: 1px solid rgba(255, 255, 255, 0.06);
     border-radius: 9px;
     padding: 12px 14px;
@@ -2492,7 +2492,7 @@ a:focus-visible {
   }
 
   .path-card {
-    background: #090b0e;
+    background: #0a0a0a;
     border: 1px solid rgba(255, 255, 255, 0.08);
     border-radius: 12px;
     padding: 24px;
@@ -2565,7 +2565,7 @@ a:focus-visible {
       justify-content: space-between;
       align-items: center;
       padding: 12px 14px;
-      background: #0d0f12;
+      background: #0d0d0d;
       border: 1px solid rgba(255, 255, 255, 0.05);
       border-radius: 8px;
       margin-bottom: 8px;
@@ -2573,7 +2573,7 @@ a:focus-visible {
       transition: background 0.2s ease, border-color 0.2s ease;
 
       &:hover {
-        background: #12151a;
+        background: #141414;
         border-color: rgba(255, 255, 255, 0.15);
       }
 
@@ -2656,7 +2656,7 @@ a:focus-visible {
   .course-inspection-modal {
     width: min(720px, 100%);
     max-height: 88vh;
-    background: #0b0e14;
+    background: #0a0a0a;
     border: 1px solid rgba(245, 158, 11, 0.2);
     border-radius: 16px;
     display: flex;
@@ -2674,7 +2674,7 @@ a:focus-visible {
       justify-content: space-between;
       align-items: center;
       padding: 18px 24px;
-      background: rgba(17, 22, 33, 0.95);
+      background: rgba(17, 17, 17, 0.95);
       border-bottom: 1px solid rgba(255, 255, 255, 0.08);
 
       h3 {
@@ -2723,7 +2723,7 @@ a:focus-visible {
         display: flex;
         gap: 14px;
         padding: 12px;
-        background: #0d0f12;
+        background: #0d0d0d;
         border: 1px solid rgba(255, 255, 255, 0.05);
         border-radius: 8px;
         margin-bottom: 8px;
@@ -2755,8 +2755,8 @@ a:focus-visible {
 
       .quiz-info-card {
         padding: 16px;
-        background: #0d0f12;
-        border: 1px solid rgba(59, 130, 246, 0.25);
+        background: #0d0d0d;
+        border: 1px solid rgba(255, 255, 255, 0.08);
         border-radius: 8px;
 
         strong {
@@ -2773,7 +2773,7 @@ a:focus-visible {
   .candidate-360-modal {
     .candidate-header {
       padding: 18px 24px;
-      background: linear-gradient(180deg, #131824 0%, #0d111a 100%);
+      background: #111111;
       border-bottom: 1px solid rgba(245, 158, 11, 0.2);
 
       .candidate-header-left {
@@ -2850,7 +2850,7 @@ a:focus-visible {
     }
 
     .candidate-body {
-      background: #0b0e14;
+      background: #0a0a0a;
       display: flex;
       flex-direction: column;
       gap: 20px;
@@ -2937,7 +2937,7 @@ a:focus-visible {
         gap: 16px;
 
         .c360-card {
-          background: rgba(18, 23, 34, 0.6);
+          background: rgba(20, 20, 20, 0.6);
           border: 1px solid rgba(255, 255, 255, 0.07);
           border-radius: 12px;
           padding: 16px;
@@ -3070,7 +3070,7 @@ a:focus-visible {
           align-items: center;
           gap: 14px;
           padding: 14px 18px;
-          background: rgba(18, 23, 34, 0.6);
+          background: rgba(20, 20, 20, 0.6);
           border: 1px solid rgba(255, 255, 255, 0.07);
           border-radius: 10px;
 
@@ -3342,8 +3342,8 @@ a:focus-visible {
 }
 
 .admin-form-card {
-  background: #11151d;
-  border: 1px solid rgba(99, 102, 241, 0.35);
+  background: #111111;
+  border: 1px solid rgba(255, 255, 255, 0.08);
   border-radius: 12px;
   padding: 18px 20px;
   margin-bottom: 20px;
@@ -3356,7 +3356,7 @@ a:focus-visible {
   }
 
   &.inner-form {
-    background: #0b0e14;
+    background: #0a0a0a;
     margin-bottom: 14px;
   }
 }
@@ -3385,7 +3385,7 @@ a:focus-visible {
   }
 
   option {
-    background: #11151d;
+    background: #111111;
     color: #ffffff;
   }
 }
@@ -3493,8 +3493,8 @@ a:focus-visible {
   transition: border-color 0.2s ease, background 0.2s ease;
 
   &:hover {
-    border-color: rgba(99, 102, 241, 0.45);
-    background: rgba(99, 102, 241, 0.06);
+    border-color: rgba(255, 255, 255, 0.18);
+    background: rgba(255, 255, 255, 0.03);
   }
 }
 
@@ -3615,7 +3615,7 @@ a:focus-visible {
 }
 
 .challenge-admin-card {
-  background: #090b0e;
+  background: #0a0a0a;
   border: 1px solid rgba(255, 255, 255, 0.08);
   border-radius: 12px;
   padding: 22px 24px;
@@ -3763,7 +3763,7 @@ a:focus-visible {
    ======================================================== */
 .visual-charts-cockpit {
   margin-bottom: 24px;
-  background: rgba(14, 18, 27, 0.6);
+  background: rgba(10, 10, 10, 0.6);
   border: 1px solid rgba(255, 255, 255, 0.08);
   border-radius: 14px;
   padding: 22px;
@@ -3827,7 +3827,7 @@ a:focus-visible {
   }
 
   .chart-card {
-    background: rgba(20, 26, 38, 0.7);
+    background: rgba(17, 17, 17, 0.7);
     border: 1px solid rgba(255, 255, 255, 0.07);
     border-radius: 12px;
     padding: 18px;
