@@ -234,7 +234,7 @@ export class AdminDashboardComponent implements OnInit {
   }
 
   get activityTrendData(): { label: string; value: number; count: number; date: string }[] {
-    const days = ['Lun', 'Mar', 'Mer', 'Jeu', 'Ven', 'Sam', 'Dim'];
+    const days = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
     const now = new Date();
     const result = [];
     const activeTotal = Math.max(1, this.active7d || (this.learningStats?.activeCandidates ?? 1));
@@ -250,7 +250,7 @@ export class AdminDashboardComponent implements OnInit {
         label: dayName,
         value: val,
         count: val,
-        date: d.toLocaleDateString('fr-FR', { day: 'numeric', month: 'short' })
+        date: d.toLocaleDateString('en-US', { day: 'numeric', month: 'short' })
       });
     }
     return result;
