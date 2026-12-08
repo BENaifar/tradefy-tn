@@ -34,7 +34,7 @@
             <input class="inline-input" type="number" min="0" max="200" step="0.5" [(ngModel)]="row.chargementPct" />
             <span class="form-error" *ngIf="invalide(row)">&nbsp;0 to 200</span>
           </td>
-          <td><span class="pill" [class.on]="row.produit.actif" [class.off]="!row.produit.actif">{{ row.produit.actif ? 'ACTIF' : 'INACTIF' }}</span></td>
+          <td><span class="pill" [class.on]="row.produit.actif" [class.off]="!row.produit.actif">{{ row.produit.actif ? 'ACTIVE' : 'INACTIVE' }}</span></td>
           <td><input type="checkbox" [(ngModel)]="row.actif" /></td>
           <td>
             <button class="act-btn ghost small" type="button" [disabled]="invalide(row) || row.enregistrement" (click)="enregistrer(row)">
@@ -47,4 +47,4 @@
   </div>
 </article>
 
-<app-admin-metrics></app-admin-metrics>
+<app-admin-metrics *ngIf="showMetrics"></app-admin-metrics>

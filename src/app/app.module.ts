@@ -33,6 +33,9 @@ import { MiniLessonsInteractiveComponent } from './features/learning/coop/mini-l
 import { SharedUiModule } from './shared/ui/shared-ui.module';
 import { MarketDataModule } from './features/market-data/market-data.module';
 import { PortfolioModule } from './features/portfolio/portfolio.module';
+import { TradingAdminComponent } from './features/admin/trading-admin/trading-admin.component';
+import { AdminMetricsComponent } from './features/actuarial/admin/admin-metrics.component';
+import { ProductAdminComponent } from './features/actuarial/admin/product-admin.component';
 // MARKET-PORTFOLIO: end
 
 @NgModule({
@@ -65,8 +68,12 @@ import { PortfolioModule } from './features/portfolio/portfolio.module';
     // MARKET-PORTFOLIO: start
     SharedUiModule,
     MarketDataModule,
-    PortfolioModule
+    PortfolioModule,
     // MARKET-PORTFOLIO: end
+    // Unified back-office: Trading Desk and Actuarial admin sections
+    TradingAdminComponent,
+    AdminMetricsComponent,
+    ProductAdminComponent
   ],
   providers: [
     { provide: HTTP_INTERCEPTORS, useClass: JwtInterceptor, multi: true }

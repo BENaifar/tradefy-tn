@@ -1,5 +1,5 @@
 import { CommonModule } from '@angular/common';
-import { Component, OnInit, inject } from '@angular/core';
+import { Component, Input, OnInit, inject } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { Product } from '../models/actuarial.models';
 import { AdminMetricsComponent } from './admin-metrics.component';
@@ -20,6 +20,9 @@ interface ProductRow {
   styleUrls: ['./product-admin.component.scss'],
 })
 export class ProductAdminComponent implements OnInit {
+  /** The admin console shows the metrics in their own section; the actuarial workspace keeps them here. */
+  @Input() showMetrics = true;
+
   private service = inject(ActuarialService);
 
   rows: ProductRow[] = [];

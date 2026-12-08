@@ -1,0 +1,76 @@
+<div class="ops">
+  <div class="intro">
+    <span class="tx-eyebrow">TRADING OPERATIONS</span>
+    <h2>Trading Desk</h2>
+    <p>Virtual execution engine and every simulated order placed on the platform. Orders are simulated: no real money is involved.</p>
+  </div>
+
+  <tx-panel kicker="EXECUTION ENGINE" title="Simulation status">
+    <div actions>
+      <button type="button" class="tx-btn" (click)="refresh()">Refresh</button>
+      <button type="button" class="tx-btn" (click)="toggleExecution()" [disabled]="busy || !status.data">
+        <span *ngIf="busy" class="tx-spinner"></span>
+        {{ status.data?.paused ? 'Resume execution' : 'Pause execution' }}
+      </button>
+    </div>
+    <tx-skeleton *ngIf="status.loading && !status.data" [rows]="2" [height]="60"></tx-skeleton>
+    <tx-error-state *ngIf="status.error" [message]="status.error.message" (retry)="status.reload()"></tx-error-state>
+    <div class="cards" *ngIf="status.data as s">
+      <tx-metric-card kicker="EXECUTION" [value]="s.paused ? 'Paused' : 'Running'" [valueClass]="s.paused ? 'neg' : 'pos'"
+        [sub]="s.virtualOnly ? 'Virtual execution only' : 'Execution mode'"></tx-metric-card>
+      <tx-metric-card kicker="MARKET SESSION" [value]="s.marketOpen ? 'Open' : 'Closed'" [valueClass]="s.marketOpen ? 'pos' : ''"
+        [sub]="'Provider: ' + (s.provider | uppercase)"></tx-metric-card>
+      <tx-metric-card kicker="SYNTHETIC LIQUIDITY" [value]="(s.syntheticLiquidity | qty)" sub="Shares offered per price level"></tx-metric-card>
+      <tx-metric-card kicker="MAX QUOTE AGE" [value]="s.maxQuoteAgeSeconds + ' s'"
+        [sub]="s.lastPriceFallback ? 'Falls back to the last price' : 'No last-price fallback'"></tx-metric-card>
+      <tx-metric-card kicker="LAST CHANGE" [value]="s.changedAt ? (s.changedAt | tunisTime) : '—'"
+        [sub]="s.changedBy ? 'By ' + userLabel(s.changedBy) : 'Default setting'"></tx-metric-card>
+    </div>
+  </tx-panel>
+
+  <tx-panel kicker="ALL ORDERS" [title]="(orders.data?.totalElements ?? 0) + ' simulated orders'">
+    <tx-skeleton *ngIf="orders.loading && !orders.data" [rows]="5" [height]="26"></tx-skeleton>
+    <tx-error-state *ngIf="orders.error" [message]="orders.error.message" (retry)="orders.reload()"></tx-error-state>
+    <tx-empty-state *ngIf="orders.data && !orders.data.content.length" title="No orders yet"
+      message="Orders appear here as soon as users trade from the Trading Desk."></tx-empty-state>
+    <div class="tx-table-wrap" data-lenis-prevent *ngIf="orders.data?.content?.length">
+      <table class="tx-table">
+        <thead>
+          <tr>
+            <th>Created</th>
+            <th>User</th>
+            <th>Ticker</th>
+            <th>Side</th>
+            <th class="hide-sm">Type</th>
+            <th>Status</th>
+            <th class="num">Filled / Qty</th>
+            <th class="num hide-sm">Limit / Stop</th>
+            <th class="num">Avg price</th>
+            <th class="num hide-sm">Fees</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr *ngFor="let o of orders.data!.content; trackBy: trackOrder" [title]="o.reason || ''">
+            <td data-label="Created">{{ o.createdAt | tunisTime }}</td>
+            <td data-label="User"><strong>{{ userLabel(o.userId) }}</strong></td>
+            <td data-label="Ticker">{{ o.ticker }}</td>
+            <td data-label="Side"><span class="tx-pill" [class.pos]="o.side === 'BUY'" [class.neg]="o.side === 'SELL'">{{ o.side }}</span></td>
+            <td data-label="Type" class="hide-sm">{{ o.type }} · {{ o.timeInForce }}</td>
+            <td data-label="Status"><span class="tx-pill" [ngClass]="statusClass(o)">{{ label(o.status) }}</span></td>
+            <td data-label="Filled / Qty" class="num">{{ o.filledQuantity | qty }} / {{ o.quantity | qty }}</td>
+            <td data-label="Limit / Stop" class="num hide-sm">{{ o.limitPrice !== null ? (o.limitPrice | money: false) : '—' }} / {{ o.stopPrice !== null ? (o.stopPrice | money: false) : '—' }}</td>
+            <td data-label="Avg price" class="num">{{ o.filledQuantity > 0 && o.averagePrice !== null ? (o.averagePrice | money) : "—" }}</td>
+            <td data-label="Fees" class="num hide-sm">{{ o.totalFees !== null ? (o.totalFees | money) : '—' }}</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="pager" *ngIf="(orders.data?.totalPages ?? 0) > 1">
+      <button type="button" class="tx-btn sm" (click)="loadOrders(page - 1)" [disabled]="page === 0 || orders.loading">Previous</button>
+      <span>Page {{ page + 1 }} / {{ orders.data?.totalPages }}</span>
+      <button type="button" class="tx-btn sm" (click)="loadOrders(page + 1)" [disabled]="page + 1 >= (orders.data?.totalPages ?? 0) || orders.loading">Next</button>
+    </div>
+  </tx-panel>
+</div>
+
+<tx-confirm-dialog></tx-confirm-dialog>

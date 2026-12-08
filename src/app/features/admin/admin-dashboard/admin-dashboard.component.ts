@@ -1,5 +1,13 @@
 import { Component, HostListener, OnInit } from '@angular/core';
 import { Router } from '@angular/router';
+import { Observable, catchError, forkJoin, of } from 'rxjs';
+import { MarketDataService } from '../../market-data/services/market-data.service';
+import { MarketStatusResponse } from '../../market-data/models/market-data.model';
+import { PortfolioAdminService } from '../../portfolio/services/portfolio-admin.service';
+import { AdminPortfolioRow } from '../../portfolio/models/portfolio.model';
+import { ActuarialService } from '../../actuarial/services/actuarial.service';
+import { AdminStats as ActuarialAdminStats } from '../../actuarial/models/actuarial.models';
+import { AdminTradingService, TradingSimulationStatus } from '../services/admin-trading.service';
 import { AuthService } from '../../../core/services/auth.service';
 import { UserService } from '../../../core/services/user.service';
 import { LearningService } from '../../../core/services/learning.service';
@@ -16,16 +24,30 @@ import {
 } from '../../../core/models/learning.model';
 
 export type AdminView =
+  | 'global'
   | 'academy-stats'
   | 'academy-courses'
   | 'candidates'
   | 'challenges-admin'
   | 'users'
-  | 'home'
   // MARKET-PORTFOLIO: start
   | 'market'
-  | 'portfolios';
+  | 'portfolios'
   // MARKET-PORTFOLIO: end
+  | 'trading'
+  | 'actuarial-stats'
+  | 'actuarial-products';
+
+/** Platform-wide figures for the Global Dashboard, each read from its own module API (null = unavailable). */
+export interface GlobalOverview {
+  market: MarketStatusResponse | null;
+  portfolios: AdminPortfolioRow[] | null;
+  trading: TradingSimulationStatus | null;
+  ordersTotal: number | null;
+  actuarial: ActuarialAdminStats | null;
+  productsTotal: number | null;
+  productsActive: number | null;
+}
 
 @Component({
   selector: 'app-admin-dashboard',
@@ -33,7 +55,15 @@ export type AdminView =
   styleUrls: ['./admin-dashboard.component.scss']
 })
 export class AdminDashboardComponent implements OnInit {
-  activeView: AdminView = 'academy-stats';
+  activeView: AdminView = 'global';
+
+  // Global Dashboard state (real data from each module API)
+  overview: GlobalOverview = { market: null, portfolios: null, trading: null, ordersTotal: null, actuarial: null, productsTotal: null, productsActive: null };
+  overviewErrors: string[] = [];
+  loadingOverview = false;
+  /** Actuarial ML service reachability, read from the model comparison endpoint (null = still checking). */
+  mlServiceUp: boolean | null = null;
+  private userNameCache: { source: User[]; map: Record<number, string> } | null = null;
   sidebarOpen = false;
   sidebarCollapsed = false;
   users: User[] = [];
@@ -117,13 +147,18 @@ export class AdminDashboardComponent implements OnInit {
     public authService: AuthService,
     private userService: UserService,
     public learningService: LearningService,
-    private router: Router
+    private router: Router,
+    private marketData: MarketDataService,
+    private portfolioAdmin: PortfolioAdminService,
+    private tradingAdmin: AdminTradingService,
+    private actuarial: ActuarialService
   ) {}
 
   ngOnInit(): void {
     this.loadUsers();
     this.loadAcademyStats();
     this.loadAdminPaths();
+    this.loadGlobalOverview();
     this.updateSyncTime();
   }
 
@@ -151,19 +186,116 @@ export class AdminDashboardComponent implements OnInit {
 
   get pageTitle(): string {
     const titles: Record<AdminView, string> = {
+      'global': 'Global Platform Dashboard',
       'academy-stats': 'Strategic Dashboard & Analytics',
       'academy-courses': 'Paths, Courses, Lessons & Quizzes Management',
       'candidates': 'Candidate Supervision 360° (Read Only)',
       'challenges-admin': 'Challenge Configuration & Tracking',
       'users': 'User Account Management',
-      'home': 'Command Overview',
       // MARKET-PORTFOLIO: start
       'market': 'Market & Quote Operations',
-      'portfolios': 'Portfolio & Order Supervision'
+      'portfolios': 'Portfolio & Order Supervision',
       // MARKET-PORTFOLIO: end
+      'trading': 'Trading Desk Supervision',
+      'actuarial-stats': 'Actuarial Usage & Model Statistics',
+      'actuarial-products': 'Insurance Product Management'
     };
     return titles[this.activeView];
   }
+
+  /** Section shown in the top bar ("BACK-OFFICE • ..."). */
+  get sectionLabel(): string {
+    switch (this.activeView) {
+      case 'global': return 'OVERVIEW';
+      case 'market': case 'portfolios': case 'trading': return 'MARKETS & PORTFOLIOS';
+      case 'actuarial-stats': case 'actuarial-products': return 'ACTUARIAL MANAGEMENT';
+      case 'users': return 'SYSTEM & USERS';
+      default: return 'TRADING ACADEMY';
+    }
+  }
+
+  /** userId -> "First Last" for the Trading Desk order list. */
+  get userNames(): Record<number, string> {
+    if (this.userNameCache?.source !== this.users) {
+      const map: Record<number, string> = {};
+      for (const u of this.users) map[u.id] = `${u.firstName ?? ''} ${u.lastName ?? ''}`.trim() || u.email;
+      this.userNameCache = { source: this.users, map };
+    }
+    return this.userNameCache.map;
+  }
+
+  // --- GLOBAL DASHBOARD (aggregates the existing module APIs, nothing computed server-side) ---
+  loadGlobalOverview(): void {
+    this.loadingOverview = true;
+    const errors: string[] = [];
+    const safe = <T>(source: Observable<T>, label: string): Observable<T | null> =>
+      source.pipe(catchError(() => { errors.push(label); return of(null); }));
+    forkJoin({
+      market: safe(this.marketData.status(), 'Market data'),
+      portfolios: safe(this.portfolioAdmin.portfolios(), 'Portfolios'),
+      trading: safe(this.tradingAdmin.status(), 'Trading status'),
+      orders: safe(this.tradingAdmin.orders(0, 1), 'Trading orders'),
+      actuarial: safe(this.actuarial.adminStats(), 'Actuarial statistics'),
+      products: safe(this.actuarial.adminProducts(), 'Insurance products')
+    }).subscribe(r => {
+      this.overview = {
+        market: r.market,
+        portfolios: r.portfolios,
+        trading: r.trading,
+        ordersTotal: r.orders ? r.orders.totalElements : null,
+        actuarial: r.actuarial,
+        productsTotal: r.products ? r.products.length : null,
+        productsActive: r.products ? r.products.filter(p => p.actif).length : null
+      };
+      this.overviewErrors = errors;
+      this.loadingOverview = false;
+      this.updateSyncTime();
+    });
+    this.mlServiceUp = null;
+    this.actuarial.compareModels().subscribe({ next: () => (this.mlServiceUp = true), error: () => (this.mlServiceUp = false) });
+  }
+
+  refreshGlobal(): void {
+    this.loadUsers();
+    this.loadAcademyStats();
+    this.loadGlobalOverview();
+  }
+
+  /** Top-bar "Refresh Data": reloads the section on screen. */
+  refreshCurrentView(): void {
+    if (this.activeView === 'global') this.refreshGlobal();
+    else this.setView(this.activeView);
+  }
+
+  get portfolioCount(): number | null { return this.overview.portfolios ? this.overview.portfolios.length : null; }
+  get portfolioAssets(): number | null {
+    return this.overview.portfolios ? this.overview.portfolios.reduce((sum, p) => sum + Number(p.totalValue || 0), 0) : null;
+  }
+  get portfolioAverageReturn(): number | null {
+    const p = this.overview.portfolios;
+    return p && p.length ? p.reduce((sum, r) => sum + Number(r.totalReturnPct || 0), 0) / p.length : null;
+  }
+  get portfolioOpenPositions(): number | null {
+    return this.overview.portfolios ? this.overview.portfolios.reduce((sum, p) => sum + Number(p.openPositions || 0), 0) : null;
+  }
+  get actuarialRuns(): number | null {
+    const a = this.overview.actuarial;
+    return a ? a.simulationsPrime.total + a.provisionnements.total + a.portefeuilles.total + a.reservesInvesties.total : null;
+  }
+
+  /** Activity volume per module, all counts read from the module APIs. */
+  get moduleActivity(): { label: string; module: string; value: number; tone: string }[] {
+    const rows = [
+      { label: 'Quiz attempts', module: 'Trading Academy', value: this.totalQuizAttempts, tone: 'fill-emerald' },
+      { label: 'Market simulations completed', module: 'Trading Academy', value: this.learningStats?.scenarios?.totalCompleted ?? 0, tone: 'fill-emerald' },
+      { label: 'Challenge participations', module: 'Trading Academy', value: this.learningStats?.totalChallengeParticipations ?? 0, tone: 'fill-emerald' },
+      { label: 'Simulated trading orders', module: 'Trading Desk', value: this.overview.ordersTotal ?? 0, tone: 'fill-blue' },
+      { label: 'Open portfolio positions', module: 'Portfolios', value: this.portfolioOpenPositions ?? 0, tone: 'fill-blue' },
+      { label: 'Actuarial runs', module: 'Actuarial', value: this.actuarialRuns ?? 0, tone: 'fill-purple' }
+    ];
+    return rows;
+  }
+  get moduleActivityMax(): number { return Math.max(1, ...this.moduleActivity.map(r => r.value)); }
 
   // --- Real Computed Analytics Getters (Zero Hardcoded Fallbacks) ---
   get enrolledCount(): number {
@@ -475,6 +607,7 @@ export class AdminDashboardComponent implements OnInit {
     this.activeView = view;
     this.sidebarOpen = false;
     window.scrollTo({ top: 0, behavior: 'smooth' });
+    if (view === 'global') this.refreshGlobal();
     if (view === 'academy-stats') this.loadAcademyStats();
     if (view === 'academy-courses') this.loadAdminPaths();
     if (view === 'candidates') this.loadCandidates();
