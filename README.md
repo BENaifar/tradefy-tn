@@ -1,97 +1,75 @@
-# TradeX — Professional Trading Platform Frontend
+# Tradefy TN - integrated platform (frontend)
 
-A high-performance, modular Angular 18 frontend designed for institutional trading desks and algorithmic traders. Built with a pure black-and-white minimalist aesthetic, GSAP micro-animations, and Lenis smooth momentum scrolling.
+Angular 18 frontend of Tradefy, the common base for the whole team. It talks to the Spring Boot
+backend on branch `feature/integration-trading-back` (separate clone): **start the backend first**,
+its README is the full installation guide (database, configuration, ports, migrations, accounts).
 
----
+Team rules and branch procedure: **[docs/TEAM_GIT_WORKFLOW.md](docs/TEAM_GIT_WORKFLOW.md)**.
 
-## 1. Tech Stack & Design System
+## 1. Prerequisites
 
-- **Framework**: Angular 18 (Modular Architecture with SCSS)
-- **Smooth Momentum Scrolling**: `lenis` + `LenisService` integrated directly with the GSAP ticker
-- **High-Performance Animations**: `gsap` + `ScrollTrigger` (hero reveals, animated candlestick charts, scrolling ticker, metrics counter)
-- **Design Tokens**:
-  - Background: `#000000` (Pure Black)
-  - Surface: `#080808` / `#0f0f0f` (Glassmorphism borders & dark panels)
-  - Text & Accents: `#FFFFFF` (Monochromatic hierarchy)
-  - Subtle Accents: `#4ade80` (Active state / Bull candles), `#f87171` (Bear candles)
-  - Typography: `Syne` (Headings) + `Inter` (Trading data & body)
+| Tool | Version |
+|---|---|
+| Node.js | **20 LTS** (18.19 minimum for Angular 18) |
+| npm | 10+ (bundled with Node.js) |
+| Angular CLI | 18 - optional, `npx ng ...` uses the project's version |
+| Backend | Tradefy backend running on `http://localhost:8082` |
+| Browser | Chrome / Edge / Firefox (the Coach IA voice uses the browser speech engine; English voices recommended) |
 
----
+Tested with Node.js 20.20, npm 11, Angular 18.2.
 
-## 2. Project Architecture
+## 2. Install and run
 
-```
-src/app/
- ├── core/
- │    ├── guards/
- │    │    └── auth.guard.ts             # Protects /dashboard from unauthorized visitors
- │    ├── interceptors/
- │    │    └── jwt.interceptor.ts        # Appends Bearer token & handles 401 session expiry
- │    ├── models/
- │    │    └── user.model.ts             # Strongly-typed User, Auth, DTO & Role interfaces
- │    └── services/
- │         ├── auth.service.ts           # Login, Register, Forgot-Password, Reset-Password
- │         ├── user.service.ts           # Profile self-service & Admin User Directory CRUD
- │         └── lenis.service.ts          # Lenis smooth scroll linked to GSAP RAF loop
- ├── features/
- │    ├── landing/                       # Full Trading Landing Page
- │    │    ├── landing.component.html    # Hero, SVG Candlesticks, Live Marquee, Features, Stats, CTA
- │    │    ├── landing.component.scss
- │    │    └── landing.component.ts      # GSAP entrance timelines & live price fluctuations
- │    └── user/
- │         ├── login/                    # Fast sign-in with quick-fill demo buttons
- │         ├── register/                 # Account registration with live regex checklist
- │         ├── forgot-password/          # Generates secure reset token
- │         ├── reset-password/           # Password update with token verification
- │         └── profile/                  # User Dashboard & Admin CRUD Management Table
- ├── shared/
- │    └── components/
- │         ├── navbar/                   # Floating glassmorphism navbar with status pill
- │         └── footer/                   # Institutional footer with live latency counter
- ├── app-routing.module.ts               # Route definitions
- ├── app.component.html                  # Global layout + noise overlay
- └── styles.scss                         # Dark trading theme design tokens
+```bash
+npm ci          # exact versions from package-lock.json
+npm start       # ng serve on http://localhost:4200 (live reload)
 ```
 
----
+Open <http://localhost:4200> and sign in (seeded accounts: `admin@esprit.tn` / `Admin@123456`,
+`user@esprit.tn` / `User@123456`, `expert.learner@esprit.tn` / `Expert@123456` - development only).
 
-## 3. Pages & Routing
+## 3. Configuration
 
-| Route | Component | Access | Description |
-| :--- | :--- | :--- | :--- |
-| `/` | `LandingComponent` | Public | Hero with animated candlestick chart, ticker, features, stats, CTA |
-| `/login` | `LoginComponent` | Public | Monochromatic login with quick-fill buttons for demo Admin & User |
-| `/register` | `RegisterComponent` | Public | Registration with real-time regex criteria indicator |
-| `/forgot-password` | `ForgotPasswordComponent` | Public | Password reset request generating 15-minute token |
-| `/reset-password` | `ResetPasswordComponent` | Public | Token verification & new password setup |
-| `/dashboard` | `ProfileComponent` | Authenticated | Profile settings, password change, and full Admin CRUD directory |
+No `.env` file is needed: the API address is in `src/environments/`.
 
----
+| File | Used by | `apiUrl` |
+|---|---|---|
+| `environment.ts` | `npm start` (development) | `http://localhost:8082/api` |
+| `environment.prod.ts` | `npm run build` (production) | `/api` - the web server must forward `/api` (and the `/ws`, `/ws-coop` WebSockets) to the backend |
 
-## 4. How to Run
+If your backend runs on another port, change `environment.ts` locally (do not commit a personal
+value) and add the frontend origin to the backend `CORS_ALLOWED_ORIGINS`.
 
-### Step 1: Start the Spring Boot Backend (Port 8082)
-From `C:\Users\PC\Desktop\PI5eme`:
-```powershell
-.\mvnw spring-boot:run
+## 4. Main screens
+
+| Route | Feature |
+|---|---|
+| `/` , `/login`, `/register`, `/forgot-password`, `/reset-password` | Landing page and authentication |
+| `/dashboard` | User workspace (profile, security, shortcuts) |
+| `/learning`, `/academy` | Trading Academy: courses, quizzes, simulator, challenges, skills, mistakes notebook, certificate, Coach IA, Mentor, CO-OP / Trading Arena |
+| `/markets`, `/chart/:ticker`, `/watchlist` | Markets: quotes, charts and indicators, watchlist |
+| `/portfolio`, `/trading`, `/leaderboard` | Portfolio, orders and trade ticket, leaderboard |
+| `/dashboard/actuarial/...` | Actuarial: premium simulator, reserving, portfolio, risk desk, invested reserves, stress test, insurer overview, model comparison, history (`/actuarial` redirects here) |
+| `/admin` | Admin back-office (role `ROLE_ADMIN`): Global Dashboard, Academy, Market Data, Portfolios, Trading Desk, Actuarial Statistics and Products, Users |
+
+## 5. Tests and build
+
+```bash
+npx ng test --watch=false --browsers=ChromeHeadless   # 59 unit tests
+npm run build                                         # production build in dist/pi5eme-front
 ```
-*(The backend runs on `http://localhost:8082` with PostgreSQL Neon database connected and default accounts seeded)*
 
-### Step 2: Start the Angular Frontend (Port 4200)
-From `C:\Users\PC\Desktop\pi5emeFront`:
-```powershell
-npm start
-```
-Open your browser at `http://localhost:4200`.
+## 6. Known limitations
 
----
+* Actuarial premium simulator, reserving, portfolio simulation and model comparison show
+  "ML service unavailable" until the Python ML service files are provided (see the backend
+  `docs/ACTUARIAL_ML_SERVICE.md`).
+* The shared site footer is still in French.
+* Coach IA answers come from Gemini only when the backend has `GEMINI_API_KEY`; otherwise its local
+  English fallback answers.
 
-## 5. Demo Credentials
+## 7. More documentation
 
-Quickly test using the pre-seeded accounts:
-
-- **Admin Account**: `admin@esprit.tn` / `Admin@123456`
-  - Has access to the **User Directory & CRUD** tab on the Dashboard.
-  - Can view all users, provision new users, edit details, toggle active/disabled states, and delete accounts.
-- **Regular User Account**: `user@esprit.tn` / `User@123456`
-  - Can trade, view profile, update personal information, and change security credentials.
+* [docs/TEAM_GIT_WORKFLOW.md](docs/TEAM_GIT_WORKFLOW.md) - branches and team procedure
+* [docs/FRONTEND_DESIGN_SYSTEM.md](docs/FRONTEND_DESIGN_SYSTEM.md) - design system and original frontend architecture
+* [docs/INTEGRATION_TRADING.md](docs/INTEGRATION_TRADING.md) - Markets / Portfolio / Trading integration notes
