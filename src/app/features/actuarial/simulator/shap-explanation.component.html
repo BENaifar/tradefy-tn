@@ -1,40 +1,39 @@
 <article class="panel">
   <div class="panel-heading">
     <div>
-      <span class="kicker">EXPLICATION · SHAP</span>
-      <h3>Pourquoi cette prime pure ?</h3>
+      <span class="kicker">EXPLANATION · SHAP</span>
+      <h3>Why this pure premium?</h3>
     </div>
-    <span class="tag" *ngIf="data">modèle {{ data.model_version }}</span>
+    <span class="tag" *ngIf="data">model {{ data.model_version }}</span>
   </div>
 
   <p class="muted">
-    Chaque barre montre de combien une caractéristique du profil fait monter (rouge) ou baisser (vert) la prime pure
-    par rapport à une prime de référence (le point de départ du modèle, avant de tenir compte du profil). Les montants sont en euros par an.
+    Each bar shows how much a profile feature raises (red) or lowers (green) the pure premium compared with a baseline premium (the model’s starting point, before the profile is taken into account). Amounts are in euros per year.
   </p>
 
-  <p class="muted" *ngIf="loading">Calcul des contributions…</p>
+  <p class="muted" *ngIf="loading">Calculating contributions…</p>
 
   <div class="alert-box error" *ngIf="error">
     {{ error }}
-    <button type="button" class="act-btn retry" (click)="load()">Réessayer</button>
+    <button type="button" class="act-btn retry" (click)="load()">Try again</button>
   </div>
 
   <ng-container *ngIf="data as d">
     <div class="kpis">
       <div class="kpi">
-        <span class="kicker">PRIME DE RÉFÉRENCE</span>
+        <span class="kicker">BASELINE PREMIUM</span>
         <strong>{{ d.base_value | fr: 2 }} €</strong>
-        <p>point de départ du modèle</p>
+        <p>the model’s starting point</p>
       </div>
       <div class="kpi hero">
-        <span class="kicker">PRIME PURE DE CE PROFIL</span>
+        <span class="kicker">PURE PREMIUM FOR THIS PROFILE</span>
         <strong>{{ d.prediction | fr: 2 }} €</strong>
-        <p>= référence + somme des contributions</p>
+        <p>= baseline + sum of contributions</p>
       </div>
       <div class="kpi">
-        <span class="kicker">ÉCART À LA RÉFÉRENCE</span>
+        <span class="kicker">GAP TO BASELINE</span>
         <strong [style.color]="gap > 0 ? '#f87171' : '#4ade80'">{{ gap > 0 ? '+' : '−' }}{{ (gap < 0 ? -gap : gap) | fr: 2 }} €</strong>
-        <p>{{ gap > 0 ? 'profil plus risqué que la référence' : 'profil moins risqué que la référence' }}</p>
+        <p>{{ gap > 0 ? 'riskier profile than the baseline' : 'less risky profile than the baseline' }}</p>
       </div>
     </div>
 
@@ -60,18 +59,16 @@
     </div>
 
     <div class="shap-note" *ngIf="top as t">
-      <span class="kicker">LECTURE</span>
+      <span class="kicker">READING</span>
       <p>
-        Le facteur le plus influent est <b>{{ t.label }}</b> ({{ t.valueLabel }}) : il
-        {{ t.up ? 'augmente' : 'diminue' }} la prime pure de {{ t.abs | fr: 0 }} € par rapport à la référence.
+        The most influential factor is <b>{{ t.label }}</b> ({{ t.valueLabel }}): it {{ t.up ? 'raises' : 'lowers' }} the pure premium by €{{ t.abs | fr: 0 }} compared with the baseline.
       </p>
     </div>
 
     <div class="shap-note">
-      <span class="kicker">ÉQUITÉ</span>
+      <span class="kicker">FAIRNESS</span>
       <p>
-        Le genre n'existe pas dans le modèle et reste interdit comme critère tarifaire dans l'UE. L'âge du conducteur
-        pèse pour <b>{{ ageShare | fr: 0 }} %</b> de l'influence totale sur cette prime.
+        Gender is not in the model and remains prohibited as a pricing criterion in the EU. Driver age accounts for <b>{{ ageShare | fr: 0 }} %</b> of the total influence on this premium.
       </p>
     </div>
   </ng-container>

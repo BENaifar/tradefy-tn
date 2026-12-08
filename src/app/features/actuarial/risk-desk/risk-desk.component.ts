@@ -3,10 +3,10 @@ import { NiveauAlerte, RiskDesk, RiskReserveYear } from '../models/actuarial.mod
 import { ActuarialService, messageErreur } from '../services/actuarial.service';
 
 const STATUTS: Record<RiskDesk['statut'], string> = {
-  CRITIQUE: 'Situation critique',
-  ATTENTION: 'À surveiller',
-  OK: 'Situation saine',
-  VIDE: 'Aucune donnée',
+  CRITIQUE: 'Critical situation',
+  ATTENTION: 'Needs monitoring',
+  OK: 'Healthy situation',
+  VIDE: 'No data',
 };
 
 @Component({
@@ -15,7 +15,7 @@ const STATUTS: Record<RiskDesk['statut'], string> = {
   styles: [
     `
       .statut { display: inline-flex; align-items: center; gap: 8px; }
-      .statut i { width: 10px; height: 10px; border-radius: 50%; background: #9ca3af; display: inline-block; }
+      .statut i { width: 10px; height: 10px; border-radius: 50%; background: #9aa0a8; display: inline-block; }
       .statut.CRITIQUE i { background: #f87171; }
       .statut.ATTENTION i { background: #fbbf24; }
       .statut.OK i { background: #4ade80; }
@@ -71,7 +71,7 @@ export class RiskDeskComponent implements OnInit {
   }
 
   niveauLabel(n: NiveauAlerte): string {
-    return { CRITIQUE: 'CRITIQUE', ATTENTION: 'ATTENTION', INFO: 'INFO', OK: 'OK' }[n];
+    return { CRITIQUE: 'CRITICAL', ATTENTION: 'WARNING', INFO: 'INFO', OK: 'OK' }[n];
   }
 
   /** Largeur de la barre de réserve : 100 % = la plus grosse réserve par année. */

@@ -1,23 +1,22 @@
 <article class="panel">
   <div class="panel-heading">
     <div>
-      <span class="kicker">03 / COMPARAISON</span>
-      <h3>Qualité des modèles</h3>
+      <span class="kicker">03 / COMPARISON</span>
+      <h3>Model quality</h3>
     </div>
-    <span class="tag">ÉCHANTILLON DE TEST 20 %</span>
+    <span class="tag">20% TEST SAMPLE</span>
   </div>
   <p class="muted">
-    Résultats mesurés sur un échantillon mis de côté, jamais vu pendant l'entraînement. Les critères sont adaptés à
-    l'assurance : quand la majorité des contrats n'a aucun sinistre, l'exactitude simple est trompeuse.
+    Results measured on a held-out sample never seen during training. The criteria are suited to insurance: when most policies have no claim at all, simple accuracy is misleading.
   </p>
   <div class="alert-box error" *ngIf="error">{{ error }}</div>
-  <p class="muted" *ngIf="loading">Chargement…</p>
+  <p class="muted" *ngIf="loading">Loading…</p>
 </article>
 
 <article class="panel" *ngFor="let s of sections">
   <div class="panel-heading">
     <div>
-      <span class="kicker">MODÈLES</span>
+      <span class="kicker">MODELS</span>
       <h3>{{ s.titre }}</h3>
     </div>
   </div>
@@ -44,5 +43,5 @@
 </article>
 
 <p class="muted" *ngIf="!loading && !error && sections.length === 0">
-  Aucun tableau disponible. Vérifiez que le dossier reports/ du service Python contient les fichiers de métriques.
+  No table available. Check that the reports/ folder of the Python service contains the metrics files.
 </p>

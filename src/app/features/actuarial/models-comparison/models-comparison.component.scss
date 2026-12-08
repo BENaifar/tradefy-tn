@@ -4,7 +4,7 @@
 }
 
 .mini-track {
-  background: var(--act-bg, #eef1f6);
+  background: rgba(255, 255, 255, 0.06);
   border-radius: 6px;
   height: 10px;
   overflow: hidden;
@@ -12,6 +12,6 @@
 
 .mini-fill {
   height: 100%;
-  background: var(--act-accent, #0f766e);
+  background: linear-gradient(90deg, #9aa0a8, var(--silver-bright, #f4f6f8));
   border-radius: 6px;
 }

@@ -29,13 +29,13 @@ export class InsurancePortfolioComponent {
   private service = inject(ActuarialService);
 
   readonly strategies: { code: Strategie; label: string }[] = [
-    { code: 'CONSERVATRICE', label: 'Conservatrice' },
-    { code: 'NEUTRE', label: 'Neutre' },
-    { code: 'AGRESSIVE', label: 'Agressive' },
+    { code: 'CONSERVATRICE', label: 'Conservative' },
+    { code: 'NEUTRE', label: 'Neutral' },
+    { code: 'AGRESSIVE', label: 'Aggressive' },
   ];
   readonly vues: { code: VueSegment; label: string }[] = [
-    { code: 'age', label: "Tranche d'âge" },
-    { code: 'zone', label: 'Zone (densité)' },
+    { code: 'age', label: "Age band" },
+    { code: 'zone', label: 'Area (density)' },
     { code: 'bonus_malus', label: 'Bonus-malus' },
   ];
   readonly zoneLabel = zoneLabel;

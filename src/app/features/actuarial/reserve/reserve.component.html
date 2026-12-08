@@ -1,34 +1,31 @@
 <article class="panel">
   <div class="panel-heading">
     <div>
-      <span class="kicker">02 / PROVISIONNEMENT</span>
-      <h3>Triangle de développement</h3>
+      <span class="kicker">02 / RESERVING</span>
+      <h3>Development triangle</h3>
     </div>
     <span class="tag">Chain Ladder · Mack · BF</span>
   </div>
 
   <p class="muted">
-    Un triangle donne, pour chaque année où des sinistres sont survenus (lignes), le cumul payé année après année
-    (colonnes). Les cases manquantes sont l'avenir : la méthode estime ce qu'il reste à payer, c'est la réserve à
-    constituer. Sur un triangle de paiements, « coût ultime − payé » représente l'ensemble des sommes restant à
-    régler.
+    For each year in which claims occurred (rows), a triangle gives the cumulative amount paid year after year (columns). The missing cells are the future: the method estimates what is still to be paid, which is the reserve to set aside. On a paid-claims triangle, “ultimate cost − paid” is the total amount still to be settled.
   </p>
 
   <div class="actions" style="margin-top: 18px">
     <button class="act-btn ghost" type="button" (click)="loadDemo()">
-      Charger le triangle de démonstration <span aria-hidden="true">↗</span>
+      Load the demo triangle <span aria-hidden="true">↗</span>
     </button>
   </div>
 
   <details class="json-box" style="margin-top: 18px">
-    <summary>Utiliser mon propre triangle (JSON)</summary>
+    <summary>Use my own triangle (JSON)</summary>
     <form [formGroup]="form" (ngSubmit)="useJson()">
       <div class="form-group">
-        <label for="json">Collez {{ '{' }}"annees": [...], "triangle_cumule": [[...], ...]{{ '}' }}</label>
+        <label for="json">Paste {{ '{' }}"annees": [...], "triangle_cumule": [[...], ...]{{ '}' }}</label>
         <textarea id="json" rows="5" formControlName="json" class="form-control"></textarea>
       </div>
       <div class="actions" style="margin-top: 12px">
-        <button class="act-btn ghost small" type="submit">Charger ce triangle</button>
+        <button class="act-btn ghost small" type="submit">Load this triangle</button>
       </div>
     </form>
   </details>
@@ -39,16 +36,16 @@
 <article class="panel" *ngIf="triangle as t">
   <div class="panel-heading">
     <div>
-      <span class="kicker">DONNÉES</span>
-      <h3>Triangle cumulé ({{ t.annees.length }} années)</h3>
+      <span class="kicker">DATA</span>
+      <h3>Cumulative triangle ({{ t.annees.length }} years)</h3>
     </div>
   </div>
   <div class="table-wrap">
     <table class="data">
       <thead>
         <tr>
-          <th>Survenance</th>
-          <th *ngFor="let c of colonnes">Dév. {{ c }}</th>
+          <th>Accident year</th>
+          <th *ngFor="let c of colonnes">Dev. {{ c }}</th>
         </tr>
       </thead>
       <tbody>
@@ -63,16 +60,16 @@
   <form [formGroup]="form" (ngSubmit)="run()">
     <div class="form-grid">
       <div class="form-group">
-        <label for="methode">Méthode</label>
+        <label for="methode">Method</label>
         <select id="methode" formControlName="methode" class="form-control">
           <option value="chain_ladder">Chain Ladder</option>
-          <option value="mack">Mack (Chain Ladder + incertitude)</option>
+          <option value="mack">Mack (Chain Ladder + uncertainty)</option>
           <option value="bornhuetter_ferguson">Bornhuetter-Ferguson</option>
         </select>
       </div>
 
       <div class="form-group" *ngIf="methode === 'mack'">
-        <label for="niveau">Niveau de confiance</label>
+        <label for="niveau">Confidence level</label>
         <select id="niveau" formControlName="niveauConfiance" class="form-control">
           <option [ngValue]="0.9">90 %</option>
           <option [ngValue]="0.95">95 %</option>
@@ -81,20 +78,18 @@
       </div>
 
       <div class="form-group" *ngIf="methode === 'bornhuetter_ferguson'">
-        <label for="aPriori">Coût ultime a priori (par année)</label>
-        <input id="aPriori" type="number" formControlName="aPriori" class="form-control" placeholder="ex. 4974023" />
+        <label for="aPriori">A priori ultimate cost (per year)</label>
+        <input id="aPriori" type="number" formControlName="aPriori" class="form-control" placeholder="e.g. 4974023" />
       </div>
     </div>
 
     <p class="muted" *ngIf="methode === 'bornhuetter_ferguson'">
-      Bornhuetter-Ferguson combine ce que l'on attendait a priori (prime × ratio sinistres/primes attendu) avec ce qui a
-      déjà été payé. Pour le triangle de démonstration, 4 974 023 correspond à la moyenne des cinq années les plus
-      anciennes.
+      Bornhuetter-Ferguson combines what was expected a priori (premium × expected loss ratio) with what has already been paid. For the demo triangle, 4,974,023 is the average of the five oldest years.
     </p>
 
     <div class="actions" style="margin-top: 14px">
       <button class="act-btn" type="submit" [disabled]="loading">
-        {{ loading ? 'Calcul en cours…' : 'Calculer la réserve' }} <span aria-hidden="true">↗</span>
+        {{ loading ? 'Calculating…' : 'Calculate the reserve' }} <span aria-hidden="true">↗</span>
       </button>
     </div>
   </form>
@@ -103,47 +98,47 @@
 <article class="panel" *ngIf="result as r">
   <div class="panel-heading">
     <div>
-      <span class="kicker">RÉSULTAT<span *ngIf="savedId"> · SIMULATION N° {{ savedId }}</span></span>
+      <span class="kicker">RESULT<span *ngIf="savedId"> · SIMULATION NO. {{ savedId }}</span></span>
       <h3>{{ r.methode }}</h3>
     </div>
   </div>
 
   <div class="kpis">
     <div class="kpi hero">
-      <span class="kicker">RÉSERVE TOTALE À CONSTITUER</span>
+      <span class="kicker">TOTAL RESERVE TO SET ASIDE</span>
       <strong>{{ r.reserve_totale | fr: 0 }}</strong>
     </div>
     <div class="kpi" *ngIf="r.erreur_type_totale !== null">
-      <span class="kicker">ERREUR TYPE (MACK)</span>
+      <span class="kicker">STANDARD ERROR (MACK)</span>
       <strong>{{ r.erreur_type_totale | fr: 0 }}</strong>
-      <p>≈ {{ (r.erreur_type_totale / r.reserve_totale) * 100 | fr: 1 }} % de la réserve</p>
+      <p>≈ {{ (r.erreur_type_totale / r.reserve_totale) * 100 | fr: 1 }}% of the reserve</p>
     </div>
     <div class="kpi" *ngIf="r.intervalle">
-      <span class="kicker">INTERVALLE DE CONFIANCE</span>
+      <span class="kicker">CONFIDENCE INTERVAL</span>
       <strong style="font-size: 1.05rem">{{ r.intervalle[0] | fr: 0 }} – {{ r.intervalle[1] | fr: 0 }}</strong>
     </div>
     <div class="kpi" *ngIf="r.quantile_995 !== null">
-      <span class="kicker">QUANTILE À 99,5 %</span>
+      <span class="kicker">99.5% QUANTILE</span>
       <strong>{{ r.quantile_995 | fr: 0 }}</strong>
-      <p>scénario défavorable : capital à prévoir au-dessus de la réserve</p>
+      <p>adverse scenario: capital to hold above the reserve</p>
     </div>
   </div>
 
   <div class="panel-heading">
     <div>
-      <span class="kicker">DÉTAIL</span>
-      <h3>Réserve par année de survenance</h3>
+      <span class="kicker">DETAIL</span>
+      <h3>Reserve by accident year</h3>
     </div>
   </div>
   <div class="table-wrap">
     <table class="data">
       <thead>
         <tr>
-          <th>Survenance</th>
-          <th>Payé à ce jour</th>
-          <th>Coût ultime</th>
-          <th>Réserve</th>
-          <th *ngIf="r.erreur_type_totale !== null">Erreur type</th>
+          <th>Accident year</th>
+          <th>Paid to date</th>
+          <th>Ultimate cost</th>
+          <th>Reserve</th>
+          <th *ngIf="r.erreur_type_totale !== null">Standard error</th>
         </tr>
       </thead>
       <tbody>
@@ -168,11 +163,11 @@
   <ng-container *ngIf="chart as c">
     <div class="panel-heading" style="margin-top: 26px">
       <div>
-        <span class="kicker">GRAPHIQUE</span>
-        <h3>Réserves par année<span *ngIf="r.erreur_type_totale !== null"> (± 1,96 × erreur type)</span></h3>
+        <span class="kicker">CHART</span>
+        <h3>Reserves by year<span *ngIf="r.erreur_type_totale !== null"> (± 1.96 × standard error)</span></h3>
       </div>
     </div>
-    <svg class="chart" [attr.viewBox]="'0 0 ' + c.w + ' ' + c.h" role="img" aria-label="Réserve par année de survenance">
+    <svg class="chart" [attr.viewBox]="'0 0 ' + c.w + ' ' + c.h" role="img" aria-label="Reserve by accident year">
       <g *ngFor="let t of c.ticks">
         <line class="grid-line" [attr.x1]="c.left" [attr.x2]="c.w - 14" [attr.y1]="t.y" [attr.y2]="t.y"></line>
         <text class="tick" text-anchor="end" [attr.x]="c.left - 8" [attr.y]="t.y + 4">{{ t.label }}</text>
@@ -191,21 +186,21 @@
 
   <div class="panel-heading" style="margin-top: 26px">
     <div>
-      <span class="kicker">PARAMÈTRES</span>
-      <h3>Facteurs de développement</h3>
+      <span class="kicker">PARAMETERS</span>
+      <h3>Development factors</h3>
     </div>
   </div>
   <div class="table-wrap">
     <table class="data">
       <thead>
         <tr>
-          <th>Passage</th>
+          <th>Step</th>
           <th *ngFor="let f of r.facteurs_developpement; let i = index">{{ i + 1 }}→{{ i + 2 }}</th>
         </tr>
       </thead>
       <tbody>
         <tr>
-          <td>Facteur</td>
+          <td>Factor</td>
           <td *ngFor="let f of r.facteurs_developpement">{{ f | fr: 3 }}</td>
         </tr>
       </tbody>

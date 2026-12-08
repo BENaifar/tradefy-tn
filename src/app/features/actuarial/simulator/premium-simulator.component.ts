@@ -23,9 +23,9 @@ interface StrategyRow {
 
 /** Doit rester identique à StrategieTarifaire.java (ajustement en points de chargement). */
 const STRATEGIES: { code: Strategie; label: string; ajustement: number; description: string }[] = [
-  { code: 'CONSERVATRICE', label: 'Conservatrice', ajustement: 0.1, description: 'Prime plus élevée (+10 points de chargement) : marge de sécurité, moins de clients attendus.' },
-  { code: 'NEUTRE', label: 'Neutre', ajustement: 0, description: 'Chargement du produit tel quel : tarif technique.' },
-  { code: 'AGRESSIVE', label: 'Agressive', ajustement: -0.1, description: 'Prime plus basse (−10 points de chargement) : gagner des parts de marché, marge réduite.' },
+  { code: 'CONSERVATRICE', label: 'Conservative', ajustement: 0.1, description: 'Higher premium (+10 loading points): safety margin, fewer customers expected.' },
+  { code: 'NEUTRE', label: 'Neutral', ajustement: 0, description: 'Product loading as is: technical rate.' },
+  { code: 'AGRESSIVE', label: 'Aggressive', ajustement: -0.1, description: 'Lower premium (−10 loading points): win market share, reduced margin.' },
 ];
 
 @Component({
@@ -119,12 +119,12 @@ export class PremiumSimulatorComponent implements OnInit {
       return '';
     }
     if (v < 100) {
-      return `Bonus de ${100 - v} % : bon historique, sans accident responsable récent.`;
+      return `${100 - v}% bonus: good record, no recent at-fault accident.`;
     }
     if (v === 100) {
-      return 'Coefficient neutre : première assurance, ou historique sans bonus ni malus.';
+      return 'Neutral coefficient: first policy, or a record with neither bonus nor malus.';
     }
-    return `Malus de ${v - 100} % : accident(s) responsable(s) récent(s).`;
+    return `${v - 100}% malus: recent at-fault accident(s).`;
   }
 
   /** Décrit en mots la densité de population saisie. */
@@ -134,18 +134,18 @@ export class PremiumSimulatorComponent implements OnInit {
       return '';
     }
     if (d < 50) {
-      return 'Très peu dense : campagne ou village isolé.';
+      return 'Very sparsely populated: countryside or isolated village.';
     }
     if (d < 500) {
-      return 'Peu dense : village ou petite commune.';
+      return 'Sparsely populated: village or small municipality.';
     }
     if (d < 2000) {
-      return 'Densité moyenne : petite ville.';
+      return 'Medium density: small town.';
     }
     if (d < 6000) {
-      return 'Dense : grande ville.';
+      return 'Dense: large city.';
     }
-    return "Très dense : centre d'une grande agglomération.";
+    return "Very dense: centre of a large metropolitan area.";
   }
 
   isInvalid(name: string): boolean {
@@ -209,9 +209,9 @@ export class PremiumSimulatorComponent implements OnInit {
 
   private buildBars(r: PremiumSimulation): BarItem[] {
     const items = [
-      { label: 'Prime pure (sinistres attendus)', value: r.primePure, css: 'soft' },
-      { label: 'Prime commerciale technique', value: r.primeCommerciale, css: '' },
-      { label: 'Tarif de référence (grille simple)', value: r.tarifReference, css: 'alt' },
+      { label: 'Pure premium (expected claims)', value: r.primePure, css: 'soft' },
+      { label: 'Technical gross premium', value: r.primeCommerciale, css: '' },
+      { label: 'Reference rate (simple grid)', value: r.tarifReference, css: 'alt' },
     ];
     const max = Math.max(...items.map((i) => i.value), 1);
     return items.map((i) => ({ ...i, pct: (i.value / max) * 100 }));

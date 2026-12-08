@@ -6,16 +6,16 @@ import { brandLabel, regionLabel, zoneLabel } from '../shared/labels';
 
 /** Libellés lisibles des variables du modèle (noms freMTPL2). */
 const FEATURE_LABELS: Record<string, string> = {
-  DrivAge: 'Âge du conducteur',
+  DrivAge: 'Driver age',
   BonusMalus: 'Bonus-malus',
-  VehPower: 'Puissance du véhicule',
-  VehAge: 'Âge du véhicule',
-  Density: 'Densité de la commune',
-  LogDensity: 'Densité de la commune',
+  VehPower: 'Vehicle power',
+  VehAge: 'Vehicle age',
+  Density: 'Municipality density',
+  LogDensity: 'Municipality density',
   Area: 'Zone',
-  VehGas: 'Carburant',
-  Region: 'Région',
-  VehBrand: 'Groupe de marque',
+  VehGas: 'Fuel',
+  Region: 'Region',
+  VehBrand: 'Brand group',
 };
 
 interface ShapRow {
@@ -131,12 +131,12 @@ export class ShapExplanationComponent implements OnChanges, OnDestroy {
       case 'Region': return regionLabel(p.region);
       case 'VehBrand': return brandLabel(p.vehBrand);
       case 'Area': return zoneLabel(p.area);
-      case 'DrivAge': return `${p.drivAge} ans`;
-      case 'VehAge': return `${p.vehAge} an(s)`;
+      case 'DrivAge': return `${p.drivAge} years`;
+      case 'VehAge': return `${p.vehAge} year(s)`;
       case 'VehPower': return `${p.vehPower}`;
       case 'BonusMalus': return `${p.bonusMalus}`;
       case 'Density':
-      case 'LogDensity': return `${p.density} hab./km²`;
+      case 'LogDensity': return `${p.density} inh./km²`;
       case 'VehGas': return p.vehGas;
       default: return '';
     }

@@ -4,19 +4,18 @@
   <div class="panel-heading">
     <div>
       <span class="kicker">04 / RISK DESK</span>
-      <h3>Tableau de bord technique</h3>
+      <h3>Underwriting dashboard</h3>
     </div>
     <div class="head-actions">
       <span class="tag statut" *ngIf="data" [ngClass]="data.statut"><i></i>{{ statutLabel }}</span>
       <button type="button" class="act-btn ghost small" (click)="charger()" [disabled]="loading">
-        {{ loading ? 'Actualisation…' : 'Actualiser' }}
+        {{ loading ? 'Refreshing…' : 'Refresh' }}
       </button>
     </div>
   </div>
 
   <p class="muted">
-    Tableau de bord qui combine votre <b>dernier portefeuille simulé</b> et votre <b>dernier provisionnement</b> : loss
-    ratio, combined ratio, marge technique, IBNR, et alertes déclenchées par des seuils fixes (listés plus bas).
+    Dashboard combining your <b>latest simulated portfolio</b> and your <b>latest reserving run</b> : loss ratio, combined ratio, underwriting margin, IBNR, and alerts triggered by fixed thresholds (listed below).
   </p>
 
   <div class="alertes" *ngIf="data && data.alertes.length > 0">
@@ -30,8 +29,8 @@
   </div>
 
   <div class="liens" *ngIf="data && (!data.portefeuille || !data.provisionnement)">
-    <a routerLink="../portefeuille" *ngIf="!data.portefeuille">Simuler un portefeuille →</a>
-    <a routerLink="../provisionnement" *ngIf="!data.provisionnement">Calculer un provisionnement →</a>
+    <a routerLink="../portefeuille" *ngIf="!data.portefeuille">Simulate a portfolio →</a>
+    <a routerLink="../provisionnement" *ngIf="!data.provisionnement">Run a reserving calculation →</a>
   </div>
 </article>
 
@@ -39,62 +38,62 @@
   <article class="panel">
     <div class="panel-heading">
       <div>
-        <span class="kicker">RÉSULTAT TECHNIQUE · PORTEFEUILLE N° {{ p.id }}</span>
+        <span class="kicker">UNDERWRITING RESULT · PORTFOLIO NO. {{ p.id }}</span>
         <h3>{{ p.nom }}</h3>
       </div>
-      <span class="tag">{{ p.createdAt | date: 'dd/MM/yyyy HH:mm' }} · {{ p.tarification === 'MODELE' ? 'prix du modèle' : 'grille' }} · chargement {{ p.chargement * 100 | fr: 0 }} %</span>
+      <span class="tag">{{ p.createdAt | date: 'dd/MM/yyyy HH:mm' }} · {{ p.tarification === 'MODELE' ? 'model price' : 'grid' }} · loading {{ p.chargement * 100 | fr: 0 }}%</span>
     </div>
 
     <div class="kpis">
       <div class="kpi hero">
         <span class="kicker">COMBINED RATIO</span>
         <strong [class.neg]="p.combinedRatio > 1" [class.pos]="p.combinedRatio <= 1">{{ p.combinedRatio * 100 | fr: 1 }} %</strong>
-        <p>attendu : {{ p.combinedRatioAttendu * 100 | fr: 1 }} % · sous 100 % = rentable</p>
+        <p>expected: {{ p.combinedRatioAttendu * 100 | fr: 1 }}% · below 100% = profitable</p>
       </div>
       <div class="kpi">
         <span class="kicker">LOSS RATIO</span>
         <strong>{{ p.lossRatio * 100 | fr: 1 }} %</strong>
-        <p>attendu : {{ p.lossRatioAttendu * 100 | fr: 1 }} % · frais : {{ p.ratioFrais * 100 | fr: 0 }} %</p>
+        <p>expected: {{ p.lossRatioAttendu * 100 | fr: 1 }}% · expenses: {{ p.ratioFrais * 100 | fr: 0 }}%</p>
       </div>
       <div class="kpi" [class.pos]="p.margeTechnique >= 0" [class.neg]="p.margeTechnique < 0">
-        <span class="kicker">MARGE TECHNIQUE</span>
+        <span class="kicker">UNDERWRITING MARGIN</span>
         <strong>{{ p.margeTechnique | fr: 0 }} {{ devise() }}</strong>
-        <p>primes − sinistres − frais</p>
+        <p>premiums − claims − expenses</p>
       </div>
       <div class="kpi">
-        <span class="kicker">PRIMES FACTURÉES</span>
+        <span class="kicker">PREMIUMS CHARGED</span>
         <strong>{{ p.primesFacturees | fr: 0 }} {{ devise() }}</strong>
-        <p>{{ p.nbContrats | fr: 0 }} contrats</p>
+        <p>{{ p.nbContrats | fr: 0 }} policies</p>
       </div>
       <div class="kpi">
-        <span class="kicker">SINISTRES SIMULÉS</span>
+        <span class="kicker">SIMULATED CLAIMS</span>
         <strong>{{ p.sinistresSimules | fr: 0 }} {{ devise() }}</strong>
-        <p>prime pure attendue : {{ p.primePureAttendue | fr: 0 }} {{ devise() }}</p>
+        <p>expected pure premium: {{ p.primePureAttendue | fr: 0 }} {{ devise() }}</p>
       </div>
       <div class="kpi" [class.neg]="p.partSousTarifes >= 0.1">
-        <span class="kicker">CONTRATS SOUS-TARIFÉS</span>
+        <span class="kicker">UNDER-PRICED POLICIES</span>
         <strong>{{ p.nbSousTarifes | fr: 0 }}</strong>
-        <p>{{ p.partSousTarifes * 100 | fr: 1 }} % du portefeuille</p>
+        <p>{{ p.partSousTarifes * 100 | fr: 1 }}% of the portfolio</p>
       </div>
     </div>
 
     <ng-container *ngIf="p.comparaison as c">
       <div class="panel-heading">
         <div>
-          <span class="kicker">GRILLE OU PRIX DU MODÈLE</span>
-          <h3>Même portefeuille, deux façons de le facturer</h3>
+          <span class="kicker">GRID OR MODEL PRICE</span>
+          <h3>Same portfolio, two ways to price it</h3>
         </div>
       </div>
       <div class="kpis">
         <div class="kpi">
-          <span class="kicker">GRILLE ACTUELLE</span>
+          <span class="kicker">CURRENT GRID</span>
           <strong [class.neg]="c.grille.combined_ratio > 1" [class.pos]="c.grille.combined_ratio <= 1">{{ c.grille.combined_ratio * 100 | fr: 1 }} %</strong>
-          <p>combined ratio · marge {{ c.grille.marge_technique | fr: 0 }} {{ devise() }}</p>
+          <p>combined ratio · margin {{ c.grille.marge_technique | fr: 0 }} {{ devise() }}</p>
         </div>
         <div class="kpi">
-          <span class="kicker">PRIX DU MODÈLE</span>
+          <span class="kicker">MODEL PRICE</span>
           <strong [class.neg]="c.modele.combined_ratio > 1" [class.pos]="c.modele.combined_ratio <= 1">{{ c.modele.combined_ratio * 100 | fr: 1 }} %</strong>
-          <p>combined ratio · marge {{ c.modele.marge_technique | fr: 0 }} {{ devise() }}</p>
+          <p>combined ratio · margin {{ c.modele.marge_technique | fr: 0 }} {{ devise() }}</p>
         </div>
       </div>
     </ng-container>
@@ -103,14 +102,14 @@
   <article class="panel" *ngIf="p.segmentsDeficitaires.length > 0">
     <div class="panel-heading">
       <div>
-        <span class="kicker">SEGMENTS À SURVEILLER</span>
-        <h3>Là où le portefeuille perd de l'argent</h3>
+        <span class="kicker">SEGMENTS TO WATCH</span>
+        <h3>Where the portfolio loses money</h3>
       </div>
     </div>
     <div class="table-wrap">
       <table class="data">
         <thead>
-          <tr><th>Dimension</th><th>Segment</th><th>Contrats</th><th>Combined ratio</th><th>Marge technique</th></tr>
+          <tr><th>Dimension</th><th>Segment</th><th>Policies</th><th>Combined ratio</th><th>Underwriting margin</th></tr>
         </thead>
         <tbody>
           <tr *ngFor="let s of p.segmentsDeficitaires">
@@ -123,7 +122,7 @@
         </tbody>
       </table>
     </div>
-    <p class="muted note">Seuls les segments d'au moins 100 contrats sont retenus : en dessous, l'écart peut venir du hasard.</p>
+    <p class="muted note">Only segments with at least 100 policies are kept: below that, the gap may be due to chance.</p>
   </article>
 </ng-container>
 
@@ -131,40 +130,40 @@
   <article class="panel">
     <div class="panel-heading">
       <div>
-        <span class="kicker">PROVISIONNEMENT · CALCUL N° {{ r.id }}</span>
-        <h3>IBNR : réserve à constituer</h3>
+        <span class="kicker">RESERVING · CALCULATION NO. {{ r.id }}</span>
+        <h3>IBNR: reserve to set aside</h3>
       </div>
       <span class="tag">{{ r.createdAt | date: 'dd/MM/yyyy HH:mm' }} · {{ r.methode }}</span>
     </div>
 
     <div class="kpis">
       <div class="kpi hero">
-        <span class="kicker">RÉSERVE TOTALE (IBNR)</span>
+        <span class="kicker">TOTAL RESERVE (IBNR)</span>
         <strong>{{ r.reserveTotale | fr: 0 }}</strong>
-        <p>coût ultime − payé à ce jour</p>
+        <p>ultimate cost − paid to date</p>
       </div>
       <div class="kpi" *ngIf="r.erreurType !== null && r.coefficientVariation !== null">
-        <span class="kicker">ERREUR TYPE (MACK)</span>
+        <span class="kicker">STANDARD ERROR (MACK)</span>
         <strong>{{ r.erreurType | fr: 0 }}</strong>
-        <p>≈ {{ r.coefficientVariation * 100 | fr: 1 }} % de la réserve</p>
+        <p>≈ {{ r.coefficientVariation * 100 | fr: 1 }}% of the reserve</p>
       </div>
       <div class="kpi" *ngIf="r.intervalle">
-        <span class="kicker">INTERVALLE DE CONFIANCE</span>
+        <span class="kicker">CONFIDENCE INTERVAL</span>
         <strong>{{ r.intervalle[0] | fr: 0 }} – {{ r.intervalle[1] | fr: 0 }}</strong>
-        <p>autour de la réserve totale</p>
+        <p>around the total reserve</p>
       </div>
       <div class="kpi" *ngIf="r.quantile995 !== null && r.capitalSupplementaire !== null">
-        <span class="kicker">QUANTILE À 99,5 %</span>
+        <span class="kicker">99.5% QUANTILE</span>
         <strong>{{ r.quantile995 | fr: 0 }}</strong>
-        <p>scénario défavorable : +{{ r.capitalSupplementaire | fr: 0 }} au-dessus de la réserve</p>
+        <p>adverse scenario: +{{ r.capitalSupplementaire | fr: 0 }} above the reserve</p>
       </div>
     </div>
 
     <ng-container *ngIf="r.parAnnee.length > 0">
       <div class="panel-heading">
         <div>
-          <span class="kicker">DÉTAIL</span>
-          <h3>Réserve par année de survenance</h3>
+          <span class="kicker">DETAIL</span>
+          <h3>Reserve by accident year</h3>
         </div>
       </div>
       <div class="bars">
@@ -177,8 +176,7 @@
     </ng-container>
 
     <p class="muted note" *ngIf="data?.portefeuille">
-      Le provisionnement (triangle de démonstration) et le portefeuille (contrats simulés) viennent de deux jeux de
-      données indépendants : leurs montants ne sont pas additionnés.
+      The reserving run (demo triangle) and the portfolio (simulated policies) come from two independent datasets: their amounts are not added together.
     </p>
   </article>
 </ng-container>
@@ -186,15 +184,15 @@
 <article class="panel">
   <div class="panel-heading">
     <div>
-      <span class="kicker">RÈGLES D'ALERTE</span>
-      <h3>Seuils utilisés</h3>
+      <span class="kicker">ALERT RULES</span>
+      <h3>Thresholds used</h3>
     </div>
   </div>
   <ul class="muted">
-    <li>Combined ratio : critique au-dessus de 100 %, attention à partir de 95 %.</li>
-    <li>Loss ratio réalisé supérieur de plus de 10 points à celui attendu par le modèle : attention.</li>
-    <li>Contrats sous-tarifés (prime facturée &lt; prime pure) : attention à partir de 10 % du portefeuille, critique à partir de 30 %.</li>
-    <li>Segments de 100 contrats et plus avec une marge technique négative : attention.</li>
-    <li>Réserve : attention si l'erreur type dépasse 20 % de la réserve ; capital supplémentaire donné au quantile 99,5 %.</li>
+    <li>Combined ratio: critical above 100%, warning from 95%.</li>
+    <li>Actual loss ratio more than 10 points above the model’s expected one: warning.</li>
+    <li>Under-priced policies (premium charged &lt; pure premium): warning from 10% of the portfolio, critical from 30%.</li>
+    <li>Segments of 100 policies or more with a negative underwriting margin: warning.</li>
+    <li>Reserve: warning if the standard error exceeds 20% of the reserve; additional capital given at the 99.5% quantile.</li>
   </ul>
 </article>

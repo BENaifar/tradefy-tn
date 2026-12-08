@@ -113,20 +113,20 @@ export class ActuarialService {
 export function messageErreur(err: unknown): string {
   if (err instanceof HttpErrorResponse) {
     if (err.status === 0) {
-      return 'Serveur injoignable. Vérifiez que Spring Boot (port 8083) est lancé.';
+      return 'Server unreachable. Check that the Tradefy backend (Spring Boot) is running.';
     }
     const message = err.error && typeof err.error === 'object' ? err.error.message : null;
     if (typeof message === 'string' && message.length > 0) {
       return message;
     }
     if (err.status === 403) {
-      return 'Accès refusé pour votre rôle.';
+      return 'Access denied for your role.';
     }
     if (err.status === 401) {
-      return 'Session expirée, reconnectez-vous.';
+      return 'Session expired, please sign in again.';
     }
-    return `Erreur ${err.status}.`;
+    return `Error ${err.status}.`;
   }
-  return 'Erreur inattendue.';
+  return 'Unexpected error.';
   
 }

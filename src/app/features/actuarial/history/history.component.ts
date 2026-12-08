@@ -20,9 +20,9 @@ export class HistoryComponent implements OnInit {
   error: string | null = null;
 
   private readonly strategies: Record<Strategie, string> = {
-    CONSERVATRICE: 'Conservatrice',
-    NEUTRE: 'Neutre',
-    AGRESSIVE: 'Agressive',
+    CONSERVATRICE: 'Conservative',
+    NEUTRE: 'Neutral',
+    AGRESSIVE: 'Aggressive',
   };
 
   strategyLabel(code: Strategie | null | undefined): string {

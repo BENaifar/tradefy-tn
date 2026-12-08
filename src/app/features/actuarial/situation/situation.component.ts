@@ -2,11 +2,19 @@ import { Component, OnInit, inject } from '@angular/core';
 import { NiveauAlerte, Situation } from '../models/actuarial.models';
 import { ActuarialService, messageErreur } from '../services/actuarial.service';
 
+/** Display labels of the alert levels (the codes stay those of the API). */
+const NIVEAUX: Record<NiveauAlerte, string> = {
+  CRITIQUE: 'CRITICAL',
+  ATTENTION: 'WARNING',
+  INFO: 'INFO',
+  OK: 'OK',
+};
+
 const STATUTS: Record<Situation['statut'], string> = {
-  CRITIQUE: 'Situation critique',
-  ATTENTION: 'À surveiller',
-  OK: 'Situation saine',
-  VIDE: 'Aucune donnée',
+  CRITIQUE: 'Critical situation',
+  ATTENTION: 'Needs monitoring',
+  OK: 'Healthy situation',
+  VIDE: 'No data',
 };
 
 @Component({
@@ -15,7 +23,7 @@ const STATUTS: Record<Situation['statut'], string> = {
   styles: [
     `
       .statut { display: inline-flex; align-items: center; gap: 8px; }
-      .statut i { width: 10px; height: 10px; border-radius: 50%; background: #9ca3af; display: inline-block; }
+      .statut i { width: 10px; height: 10px; border-radius: 50%; background: #9aa0a8; display: inline-block; }
       .statut.CRITIQUE i { background: #f87171; }
       .statut.ATTENTION i { background: #fbbf24; }
       .statut.OK i { background: #4ade80; }
@@ -85,8 +93,13 @@ export class SituationComponent implements OnInit {
     return this.data ? STATUTS[this.data.statut] : '';
   }
 
+  strategyLabel(code: string | null | undefined): string {
+    const labels: Record<string, string> = { CONSERVATRICE: 'Conservative', NEUTRE: 'Neutral', AGRESSIVE: 'Aggressive' };
+    return code ? labels[code] ?? code : '';
+  }
+
   niveauLabel(n: NiveauAlerte): string {
-    return n;
+    return NIVEAUX[n] ?? n;
   }
 
   signe(n: number): string {

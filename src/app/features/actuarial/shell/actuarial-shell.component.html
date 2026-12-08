@@ -1,24 +1,23 @@
 <section class="actuarial">
   <div class="view-heading">
-    <span class="eyebrow"><i></i> 04 / ACTUARIAT</span>
-    <h2>Prime, marge et provisionnement</h2>
+    <span class="eyebrow"><i></i> 04 / ACTUARIAL</span>
+    <h2>Premium, margin and reserving</h2>
     <p>
-      Probabilité de sinistre, prime pure, marge de prime et réserve à constituer. Outil pédagogique fondé sur le jeu
-      de données public freMTPL2 (assurance auto, montants en euros).
+      Claim probability, pure premium, premium margin and the reserve to set aside. A learning tool built on the public freMTPL2 dataset (motor insurance, amounts in euros).
     </p>
   </div>
 
-  <nav class="subnav" aria-label="Navigation du module actuariat">
-    <a routerLink="simulateur" routerLinkActive="active">Simulateur de prime <small>01</small></a>
-    <a routerLink="provisionnement" routerLinkActive="active">Provisionnement <small>02</small></a>
-    <a routerLink="portefeuille" routerLinkActive="active">Portefeuille <small>03</small></a>
+  <nav class="subnav" aria-label="Actuarial module navigation">
+    <a routerLink="simulateur" routerLinkActive="active">Premium simulator <small>01</small></a>
+    <a routerLink="provisionnement" routerLinkActive="active">Reserving <small>02</small></a>
+    <a routerLink="portefeuille" routerLinkActive="active">Portfolio <small>03</small></a>
     <a routerLink="risk-desk" routerLinkActive="active">Risk Desk <small>04</small></a>
-    <a routerLink="reserves" routerLinkActive="active">Réserves investies <small>05</small></a>
+    <a routerLink="reserves" routerLinkActive="active">Invested reserves <small>05</small></a>
     <a routerLink="stress" routerLinkActive="active">Stress test <small>06</small></a>
-    <a routerLink="synthese" routerLinkActive="active">Situation de l'assureur <small>07</small></a>
-    <a routerLink="modeles" routerLinkActive="active">Comparaison des modèles <small>08</small></a>
-    <a routerLink="historique" routerLinkActive="active">Historique <small>09</small></a>
-    <a *ngIf="isAdmin" routerLink="admin" routerLinkActive="active">Produits <small>ADM</small></a>
+    <a routerLink="synthese" routerLinkActive="active">Insurer overview <small>07</small></a>
+    <a routerLink="modeles" routerLinkActive="active">Model comparison <small>08</small></a>
+    <a routerLink="historique" routerLinkActive="active">History <small>09</small></a>
+    <a *ngIf="isAdmin" routerLink="admin" routerLinkActive="active">Products <small>ADM</small></a>
   </nav>
 
   <router-outlet></router-outlet>

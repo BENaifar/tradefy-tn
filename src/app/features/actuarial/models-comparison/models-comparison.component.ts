@@ -38,27 +38,27 @@ export class ModelsComparisonComponent implements OnInit {
   private buildSections(m: ModelMetrics): Section[] {
     const defs: { titre: string; explication: string; rows: MetricRow[] }[] = [
       {
-        titre: 'Fréquence de sinistre',
+        titre: 'Claim frequency',
         explication:
-          'Le Gini mesure la capacité à classer les contrats du moins au plus risqué (plus haut = mieux). La déviance de Poisson mesure l\'écart avec la réalité (plus bas = mieux). Le modèle retenu est XGBoost Poisson.',
+          'The Gini measures the ability to rank policies from least to most risky (higher = better). The Poisson deviance measures the gap with reality (lower = better). The selected model is XGBoost Poisson.',
         rows: m.frequence,
       },
       {
-        titre: 'Coût d\'un sinistre',
+        titre: 'Claim cost',
         explication:
-          'Aucun modèle ne fait mieux qu\'un coût moyen constant : le coût d\'un sinistre se prédit très mal à partir du profil. La segmentation de la prime vient donc de la fréquence.',
+          'No model does better than a constant average cost: the cost of a claim is very hard to predict from the profile. Premium segmentation therefore comes from frequency.',
         rows: m.cout,
       },
       {
-        titre: 'Prime pure (fréquence × coût)',
+        titre: 'Pure premium (frequency × cost)',
         explication:
-          'Total prédit / observé proche de 1 signifie que le niveau global de la prime est juste. Le modèle Tweedie direct sert de point de comparaison.',
+          'A predicted / observed total close to 1 means the overall premium level is right. The direct Tweedie model serves as a benchmark.',
         rows: m.prime,
       },
       {
-        titre: 'Provisionnement',
+        titre: 'Reserving',
         explication:
-          'Comparaison des réserves par année entre Chain Ladder et Bornhuetter-Ferguson, avec l\'erreur type de Mack.',
+          'Comparison of reserves by year between Chain Ladder and Bornhuetter-Ferguson, with the Mack standard error.',
         rows: m.provisionnement,
       },
     ];

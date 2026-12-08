@@ -63,7 +63,7 @@ export class ProductAdminComponent implements OnInit {
         next: (p) => {
           const i = this.rows.indexOf(row);
           this.rows[i] = this.versLigne(p);
-          this.info = `Produit « ${p.nom} » mis à jour (chargement ${row.chargementPct} %).`;
+          this.info = `Product “${p.nom}” updated (loading ${row.chargementPct}%).`;
         },
         error: (e) => {
           row.enregistrement = false;

@@ -16,10 +16,10 @@ export class AdminMetricsComponent implements OnInit {
   private service = inject(ActuarialService);
 
   readonly familles: { cle: Famille; label: string }[] = [
-    { cle: 'frequence', label: 'Fréquence' },
-    { cle: 'cout', label: 'Coût' },
-    { cle: 'prime', label: 'Prime' },
-    { cle: 'provisionnement', label: 'Provisionnement' },
+    { cle: 'frequence', label: 'Frequency' },
+    { cle: 'cout', label: 'Cost' },
+    { cle: 'prime', label: 'Premium' },
+    { cle: 'provisionnement', label: 'Reserving' },
   ];
 
   onglet: Famille = 'frequence';

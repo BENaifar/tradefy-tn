@@ -7,7 +7,7 @@ export class FrNumberPipe implements PipeTransform {
     if (value === null || value === undefined || Number.isNaN(value)) {
       return '—';
     }
-    return new Intl.NumberFormat('fr-FR', {
+    return new Intl.NumberFormat('en-US', {
       minimumFractionDigits: digits,
       maximumFractionDigits: digits,
     }).format(value);

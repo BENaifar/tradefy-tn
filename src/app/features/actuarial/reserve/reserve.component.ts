@@ -76,7 +76,7 @@ export class ReserveComponent {
       this.setTriangle({ annees: data.annees, triangle_cumule: cumule });
     } catch {
       this.error =
-        'JSON invalide. Format attendu : {"annees": [2020, 2021], "triangle_cumule": [[100, 150], [110, null]]}';
+        'Invalid JSON. Expected format: {"annees": [2020, 2021], "triangle_cumule": [[100, 150], [110, null]]}';
     }
   }
 
@@ -93,7 +93,7 @@ export class ReserveComponent {
     }
     const v = this.form.getRawValue();
     if (v.methode === 'bornhuetter_ferguson' && (v.aPriori === null || v.aPriori <= 0)) {
-      this.error = 'La méthode Bornhuetter-Ferguson demande un coût ultime a priori (nombre positif).';
+      this.error = 'The Bornhuetter-Ferguson method requires an a priori ultimate cost (a positive number).';
       return;
     }
     this.loading = true;

@@ -4,10 +4,10 @@ import { ActuarialService, messageErreur } from '../services/actuarial.service';
 
 /** Scénarios prêts à démontrer. */
 const PRESETS: StressScenarioInput[] = [
-  { nom: 'Sinistralité seule', chocFrequencePct: 30, chocCoutPct: 20, chocActionsPct: 0 },
-  { nom: 'Marché seul (krach actions)', chocFrequencePct: 0, chocCoutPct: 0, chocActionsPct: -30 },
-  { nom: 'Combiné', chocFrequencePct: 30, chocCoutPct: 20, chocActionsPct: -30 },
-  { nom: 'Extrême', chocFrequencePct: 50, chocCoutPct: 30, chocActionsPct: -40 },
+  { nom: 'Claims only', chocFrequencePct: 30, chocCoutPct: 20, chocActionsPct: 0 },
+  { nom: 'Market only (equity crash)', chocFrequencePct: 0, chocCoutPct: 0, chocActionsPct: -30 },
+  { nom: 'Combined', chocFrequencePct: 30, chocCoutPct: 20, chocActionsPct: -30 },
+  { nom: 'Extreme', chocFrequencePct: 50, chocCoutPct: 30, chocActionsPct: -40 },
 ];
 
 @Component({
@@ -30,7 +30,7 @@ const PRESETS: StressScenarioInput[] = [
 export class StressTestComponent implements OnInit, OnDestroy {
   private service = inject(ActuarialService);
 
-  perso: StressScenarioInput = { nom: 'Personnalisé', chocFrequencePct: 20, chocCoutPct: 10, chocActionsPct: -20 };
+  perso: StressScenarioInput = { nom: 'Custom', chocFrequencePct: 20, chocCoutPct: 10, chocActionsPct: -20 };
 
   data: StressResponse | null = null;
   loading = false;

@@ -8,17 +8,17 @@
 export const REGION_LABELS: Record<string, string> = {
   R11: 'Île-de-France',
   R21: 'Champagne-Ardenne',
-  R22: 'Picardie',
-  R23: 'Haute-Normandie',
+  R22: 'Picardy',
+  R23: 'Upper Normandy',
   R24: 'Centre',
-  R25: 'Basse-Normandie',
-  R26: 'Bourgogne',
+  R25: 'Lower Normandy',
+  R26: 'Burgundy',
   R31: 'Nord-Pas-de-Calais',
   R41: 'Lorraine',
   R42: 'Alsace',
   R43: 'Franche-Comté',
   R52: 'Pays de la Loire',
-  R53: 'Bretagne',
+  R53: 'Brittany',
   R54: 'Poitou-Charentes',
   R72: 'Aquitaine',
   R73: 'Midi-Pyrénées',
@@ -27,7 +27,7 @@ export const REGION_LABELS: Record<string, string> = {
   R83: 'Auvergne',
   R91: 'Languedoc-Roussillon',
   R93: "Provence-Alpes-Côte d'Azur",
-  R94: 'Corse',
+  R94: 'Corsica',
 };
 
 export function regionLabel(code: string): string {
@@ -56,12 +56,12 @@ export function zoneFromDensity(densite: number): string {
 }
 
 const ZONE_PLAGES: Record<string, string> = {
-  A: 'moins de 50',
+  A: 'under 50',
   B: '50 – 100',
   C: '100 – 500',
-  D: '500 – 2 000',
-  E: '2 000 – 10 000',
-  F: 'plus de 10 000',
+  D: '500 – 2,000',
+  E: '2,000 – 10,000',
+  F: 'over 10,000',
 };
 
 /** Libellé court d'une zone avec sa plage de densité en hab./km². */
@@ -71,5 +71,5 @@ export function zoneLabel(code: string): string {
 }
 
 export function brandLabel(code: string): string {
-  return `Groupe ${code}`;
+  return `Group ${code}`;
 }

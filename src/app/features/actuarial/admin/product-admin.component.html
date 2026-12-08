@@ -1,15 +1,14 @@
 <article class="panel">
   <div class="panel-heading">
     <div>
-      <span class="kicker">ADMIN / PRODUITS</span>
-      <h3>Produits d'assurance</h3>
+      <span class="kicker">ADMIN / PRODUCTS</span>
+      <h3>Insurance products</h3>
     </div>
-    <span class="tag">{{ rows.length }} produit(s)</span>
+    <span class="tag">{{ rows.length }} product(s)</span>
   </div>
 
   <p class="muted" style="margin-bottom: 16px">
-    Le chargement correspond aux frais et à la marge ajoutés à la prime pure : 25 % donne une prime commerciale égale
-    à 1,25 fois la prime pure. La modification s'applique aux prochaines simulations.
+    The loading covers the expenses and margin added to the pure premium: 25% gives a gross premium equal to 1.25 times the pure premium. The change applies to future simulations.
   </p>
 
   <div class="alert-box error" *ngIf="error">{{ error }}</div>
@@ -19,11 +18,11 @@
     <table class="data">
       <thead>
         <tr>
-          <th>Produit</th>
+          <th>Product</th>
           <th>Type</th>
-          <th>Chargement (%)</th>
-          <th>Statut</th>
-          <th>Actif</th>
+          <th>Loading (%)</th>
+          <th>Status</th>
+          <th>Active</th>
           <th></th>
         </tr>
       </thead>
@@ -33,13 +32,13 @@
           <td>{{ row.produit.type }}</td>
           <td>
             <input class="inline-input" type="number" min="0" max="200" step="0.5" [(ngModel)]="row.chargementPct" />
-            <span class="form-error" *ngIf="invalide(row)">&nbsp;0 à 200</span>
+            <span class="form-error" *ngIf="invalide(row)">&nbsp;0 to 200</span>
           </td>
           <td><span class="pill" [class.on]="row.produit.actif" [class.off]="!row.produit.actif">{{ row.produit.actif ? 'ACTIF' : 'INACTIF' }}</span></td>
           <td><input type="checkbox" [(ngModel)]="row.actif" /></td>
           <td>
             <button class="act-btn ghost small" type="button" [disabled]="invalide(row) || row.enregistrement" (click)="enregistrer(row)">
-              Enregistrer
+              Save
             </button>
           </td>
         </tr>
