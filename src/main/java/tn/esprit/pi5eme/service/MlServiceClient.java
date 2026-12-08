@@ -55,15 +55,15 @@ public class MlServiceClient {
             return appel.get();
         } catch (RestClientResponseException e) {
             String detail = extraireDetail(e.getResponseBodyAsString());
-            log.warn("Service ML {} -> HTTP {} : {}", path, e.getStatusCode().value(), detail);
+            log.warn("ML service {} -> HTTP {}: {}", path, e.getStatusCode().value(), detail);
             if (e.getStatusCode().is4xxClientError()) {
                 throw new MlValidationException(detail);
             }
-            throw new MlServiceException("Le service ML a renvoyé une erreur ("
+            throw new MlServiceException("The ML service returned an error ("
                     + e.getStatusCode().value() + ") : " + detail);
         } catch (ResourceAccessException e) {
-            log.error("Service ML injoignable ({}) : {}", path, e.getMessage());
-            throw new MlServiceException("Service ML indisponible. Vérifiez qu'il est lancé (uvicorn).");
+            log.error("ML service unreachable ({}): {}", path, e.getMessage());
+            throw new MlServiceException("ML service unavailable. Check that it is running (uvicorn).");
         }
     }
 
@@ -84,13 +84,13 @@ public class MlServiceClient {
                     if (e.has("loc")) {
                         sb.append(e.get("loc").toString()).append(" : ");
                     }
-                    sb.append(e.path("msg").asText("entrée invalide"));
+                    sb.append(e.path("msg").asText("invalid input"));
                 }
                 return sb.toString();
             }
         } catch (Exception ignored) {
             // corps non JSON : message générique ci-dessous
         }
-        return "Entrée invalide";
+        return "Invalid input";
     }
 }

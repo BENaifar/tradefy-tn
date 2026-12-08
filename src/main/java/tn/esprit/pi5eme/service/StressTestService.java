@@ -48,7 +48,7 @@ public class StressTestService {
         if (inv != null && inv.isNull()) inv = null;
         if (p == null && inv == null) {
             throw new IllegalArgumentException(
-                    "Rien à stresser : simulez un portefeuille d'assurance et/ou investissez des réserves.");
+                    "Nothing to stress: simulate an insurance portfolio and/or invest reserves.");
         }
 
         ObjectNode out = mapper.createObjectNode();
@@ -56,7 +56,7 @@ public class StressTestService {
         if (p != null) sources.put("portefeuilleId", p.getId()); else sources.putNull("portefeuilleId");
         if (inv != null) sources.put("investissementId", inv.get("id").asLong()); else sources.putNull("investissementId");
 
-        StressRequest.Scenario base = new StressRequest.Scenario("Situation actuelle", 0, 0, 0);
+        StressRequest.Scenario base = new StressRequest.Scenario("Current situation", 0, 0, 0);
         out.set("base", calculer(base, p, inv, null));
         JsonNode baseNode = out.get("base");
         ArrayNode res = out.putArray("resultats");

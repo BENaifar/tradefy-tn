@@ -57,7 +57,7 @@ public class ReserveInvestmentService {
     @Transactional
     public JsonNode investir(String email, ReserveInvestmentRequest req) {
         User user = userRepository.findByEmail(email)
-                .orElseThrow(() -> new NoSuchElementException("Utilisateur introuvable : " + email));
+                .orElseThrow(() -> new NoSuchElementException("User not found: " + email));
 
         ReserveSimulation reserve = derniereReserve(email);
         double montantEur;
@@ -70,10 +70,10 @@ public class ReserveInvestmentService {
             reserveId = reserve.getId();
         } else {
             throw new IllegalArgumentException(
-                    "Aucun provisionnement trouvé : calculez d'abord une réserve, ou indiquez un montant.");
+                    "No reserving run found: calculate a reserve first, or enter an amount.");
         }
         if (montantEur <= 0) {
-            throw new IllegalArgumentException("Le montant à investir doit être positif.");
+            throw new IllegalArgumentException("The amount to invest must be positive.");
         }
         double taux = req.getTauxChange() != null ? req.getTauxChange() : TAUX_DEFAUT;
         double montantTnd = montantEur * taux;
@@ -85,13 +85,13 @@ public class ReserveInvestmentService {
         for (ReserveInvestmentRequest.Ligne l : req.getLignes()) {
             String t = l.getTicker().trim().toUpperCase(Locale.ROOT);
             if (poids.put(t, l.getPoids()) != null) {
-                throw new IllegalArgumentException("Titre en double : " + t);
+                throw new IllegalArgumentException("Duplicate security: " + t);
             }
             somme += l.getPoids();
         }
         if (Math.abs(somme - 100.0) > 0.01) {
             throw new IllegalArgumentException(String.format(Locale.ROOT,
-                    "La somme des poids doit faire 100 %% (actuellement %.2f %%).", somme));
+                    "The weights must add up to 100%% (currently %.2f%%).", somme));
         }
 
         Map<String, QuoteResponse> quotes = marketData.getQuotes(poids.keySet());
@@ -101,7 +101,7 @@ public class ReserveInvestmentService {
             if (q == null || q.getLast() == null) sansCours.add(t);
         }
         if (!sansCours.isEmpty()) {
-            throw new IllegalArgumentException("Titre inconnu ou sans cours disponible : " + String.join(", ", sansCours));
+            throw new IllegalArgumentException("Unknown security or no price available: " + String.join(", ", sansCours));
         }
 
         // --- achats : titres entiers, frais compris dans le budget de chaque ligne
@@ -115,7 +115,7 @@ public class ReserveInvestmentService {
             long quantite = (long) Math.floor(budget / (prix * (1 + fraisRate)));
             if (quantite <= 0) {
                 throw new IllegalArgumentException(String.format(Locale.ROOT,
-                        "Montant trop faible pour acheter un seul titre %s (cours %.3f TND, budget %.0f TND).",
+                        "Amount too small to buy a single %s share (price %.3f TND, budget %.0f TND).",
                         t, prix, budget));
             }
             double cout = quantite * prix;
@@ -232,7 +232,7 @@ public class ReserveInvestmentService {
         try {
             return mapper.writeValueAsString(n);
         } catch (JsonProcessingException e) {
-            throw new IllegalStateException("Sérialisation impossible", e);
+            throw new IllegalStateException("Serialisation failed", e);
         }
     }
 
@@ -240,7 +240,7 @@ public class ReserveInvestmentService {
         try {
             return mapper.readTree(json);
         } catch (JsonProcessingException e) {
-            throw new IllegalStateException("Lignes d'investissement illisibles", e);
+            throw new IllegalStateException("Unreadable investment lines", e);
         }
     }
 }

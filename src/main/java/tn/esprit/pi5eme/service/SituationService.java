@@ -24,7 +24,7 @@ import java.util.Map;
 public class SituationService {
 
     /** Choc combiné de référence, affiché dans la synthèse (même valeurs que le scénario « Combiné » du stress test). */
-    static final StressRequest.Scenario CHOC = new StressRequest.Scenario("Choc combiné", 30, 20, -30);
+    static final StressRequest.Scenario CHOC = new StressRequest.Scenario("Combined shock", 30, 20, -30);
 
     private static final Map<String, Integer> GRAVITE = Map.of("CRITIQUE", 0, "ATTENTION", 1, "INFO", 2, "OK", 3);
 
@@ -86,12 +86,12 @@ public class SituationService {
             ObjectNode o = out.putObject("global");
             o.put("resultatEur", round(g));
             if (g < 0) {
-                alertes.add(alerte("CRITIQUE", "RESULTAT_GLOBAL_NEGATIF", "Résultat global négatif",
-                        String.format(Locale.FRANCE, "Marge technique %,.0f € + résultat financier %,.0f € = %,.0f € : l'assureur perd de l'argent.",
+                alertes.add(alerte("CRITIQUE", "RESULTAT_GLOBAL_NEGATIF", "Negative overall result",
+                        String.format(Locale.US, "Underwriting margin €%,.0f + investment result €%,.0f = €%,.0f: the insurer is losing money.",
                                 marge, financier, g)));
             } else if (marge < 0) {
-                alertes.add(alerte("ATTENTION", "FINANCIER_MASQUE_DEFICIT", "Le résultat financier masque un déficit technique",
-                        String.format(Locale.FRANCE, "L'activité d'assurance perd %,.0f € ; seul le résultat financier (%,.0f €) rend le total positif.",
+                alertes.add(alerte("ATTENTION", "FINANCIER_MASQUE_DEFICIT", "The investment result hides an underwriting deficit",
+                        String.format(Locale.US, "The insurance business loses €%,.0f; only the investment result (€%,.0f) makes the total positive.",
                                 -marge, financier)));
             }
         } else {
@@ -109,8 +109,8 @@ public class SituationService {
             out.putNull("provisionnement");
         }
         if (aRes && !aInv) {
-            alertes.add(alerte("INFO", "RESERVES_NON_INVESTIES", "Réserves non investies",
-                    "Aucune part de la réserve n'est placée sur le marché : pas de résultat financier ni de taux de couverture."));
+            alertes.add(alerte("INFO", "RESERVES_NON_INVESTIES", "Reserves not invested",
+                    "No part of the reserve is invested in the market: no investment result and no coverage ratio."));
         }
 
         // ---- couverture et choc combiné (réutilise le stress test)
@@ -126,8 +126,8 @@ public class SituationService {
             c.put("taux", cb.get("taux").asDouble());
             c.put("niveau", cb.get("niveau").asText());
             if (!"OK".equals(cb.get("niveau").asText())) {
-                alertes.add(alerte(cb.get("niveau").asText(), "COUVERTURE_FAIBLE", "Réserves investies insuffisamment couvertes",
-                        String.format(Locale.FRANCE, "Les actifs couvrent %.1f %% des engagements correspondants.", cb.get("taux").asDouble() * 100)));
+                alertes.add(alerte(cb.get("niveau").asText(), "COUVERTURE_FAIBLE", "Invested reserves insufficiently covered",
+                        String.format(Locale.US, "Assets cover %.1f%% of the corresponding liabilities.", cb.get("taux").asDouble() * 100)));
             }
         } else {
             out.putNull("couverture");
@@ -144,8 +144,8 @@ public class SituationService {
             ch.set("couverture", s.get("couverture").isObject() ? s.get("couverture").get("taux") : null);
             ch.set("niveauCouverture", s.get("couverture").isObject() ? s.get("couverture").get("niveau") : null);
             if (s.get("couverture").isObject() && "CRITIQUE".equals(s.get("couverture").get("niveau").asText())) {
-                alertes.add(alerte("ATTENTION", "COUVERTURE_SOUS_CHOC", "Couverture insuffisante en cas de choc combiné",
-                        String.format(Locale.FRANCE, "Avec sinistres +30 %% / +20 %% et actions -30 %%, la couverture tombe à %.1f %%.",
+                alertes.add(alerte("ATTENTION", "COUVERTURE_SOUS_CHOC", "Insufficient coverage under a combined shock",
+                        String.format(Locale.US, "With claims +30%% / +20%% and equities -30%%, coverage falls to %.1f%%.",
                                 s.get("couverture").get("taux").asDouble() * 100)));
             }
         } else {
@@ -154,18 +154,18 @@ public class SituationService {
 
         // ---- boucle de décision (étapes du scénario du PDF)
         ArrayNode boucle = out.putArray("boucle");
-        etape(boucle, 1, "Portefeuille de contrats", aPf, "portefeuille",
-                aPf ? pf.get("nbContrats").asInt() + " contrats" : "à simuler");
-        etape(boucle, 2, "Primes et stratégie tarifaire", aPf, "portefeuille",
-                aPf ? pf.get("strategie").asText().toLowerCase(Locale.ROOT) + " · " + pf.get("tarification").asText().toLowerCase(Locale.ROOT) : "à choisir");
-        etape(boucle, 3, "Provisions techniques (IBNR)", aRes, "provisionnement",
-                aRes ? res.get("methode").asText() : "à calculer");
-        etape(boucle, 4, "Investissement des réserves", aInv, "reserves",
-                aInv ? "investi" : "à investir");
-        etape(boucle, 5, "Scénarios de stress", aPf || aInv, "stress",
-                (aPf || aInv) ? "prêt à lancer" : "indisponible");
-        etape(boucle, 6, "Impact : technique, financier, solvabilité", aPf && aInv, "synthese",
-                (aPf && aInv) ? "résultat global calculé" : "il manque une étape");
+        etape(boucle, 1, "Policy portfolio", aPf, "portefeuille",
+                aPf ? pf.get("nbContrats").asInt() + " policies" : "to simulate");
+        etape(boucle, 2, "Premiums and pricing strategy", aPf, "portefeuille",
+                aPf ? libelleStrategie(pf.get("strategie").asText()) + " · " + ("MODELE".equals(pf.get("tarification").asText()) ? "model price" : "grid") : "to choose");
+        etape(boucle, 3, "Technical provisions (IBNR)", aRes, "provisionnement",
+                aRes ? res.get("methode").asText() : "to calculate");
+        etape(boucle, 4, "Reserve investment", aInv, "reserves",
+                aInv ? "invested" : "to invest");
+        etape(boucle, 5, "Stress scenarios", aPf || aInv, "stress",
+                (aPf || aInv) ? "ready to run" : "unavailable");
+        etape(boucle, 6, "Impact: underwriting, investment, solvency", aPf && aInv, "synthese",
+                (aPf && aInv) ? "overall result calculated" : "a step is missing");
 
         // ---- statut global = le pire entre le Risk Desk, la couverture et le résultat global
         alertes.sort(Comparator.comparingInt(a -> GRAVITE.getOrDefault(a.get("niveau").asText(), 9)));
@@ -176,6 +176,16 @@ public class SituationService {
         else if ("OK".equals(statut) && alertes.stream().anyMatch(a -> "ATTENTION".equals(a.get("niveau").asText()))) statut = "ATTENTION";
         out.put("statut", statut);
         return out;
+    }
+
+    /** English display label of a pricing strategy code (the codes stay those of the API). */
+    private static String libelleStrategie(String code) {
+        return switch (code) {
+            case "CONSERVATRICE" -> "conservative";
+            case "AGRESSIVE" -> "aggressive";
+            case "NEUTRE" -> "neutral";
+            default -> code.toLowerCase(Locale.ROOT);
+        };
     }
 
     private void etape(ArrayNode a, int n, String libelle, boolean fait, String route, String detail) {

@@ -38,7 +38,7 @@ public class RiskDeskService {
     static final int MIN_CONTRATS_SEGMENT = 100;         // en dessous, un segment est trop petit pour conclure
 
     private static final Map<String, String> DIMENSIONS = Map.of(
-            "age", "Tranche d'âge", "zone", "Zone", "bonus_malus", "Bonus-malus");
+            "age", "Age band", "zone", "Area", "bonus_malus", "Bonus-malus");
 
     private final InsurancePortfolioRepository portfolioRepository;
     private final ReserveSimulationRepository reserveRepository;
@@ -63,16 +63,16 @@ public class RiskDeskService {
 
         if (p == null) {
             out.putNull("portefeuille");
-            alertes.ajouter("INFO", "PORTEFEUILLE_ABSENT", "Aucun portefeuille simulé",
-                    "Simulez un portefeuille dans l'onglet « Portefeuille » pour obtenir le loss ratio, le combined ratio et la marge technique.");
+            alertes.ajouter("INFO", "PORTEFEUILLE_ABSENT", "No simulated portfolio",
+                    "Simulate a portfolio in the “Portfolio” tab to get the loss ratio, the combined ratio and the underwriting margin.");
         } else {
             out.set("portefeuille", portefeuille(p, alertes));
         }
 
         if (r == null) {
             out.putNull("provisionnement");
-            alertes.ajouter("INFO", "RESERVE_ABSENTE", "Aucun provisionnement calculé",
-                    "Calculez une réserve dans l'onglet « Provisionnement » pour obtenir l'IBNR et son incertitude.");
+            alertes.ajouter("INFO", "RESERVE_ABSENTE", "No reserving run calculated",
+                    "Calculate a reserve in the “Reserving” tab to get the IBNR and its uncertainty.");
         } else {
             out.set("provisionnement", provisionnement(r, alertes));
         }
@@ -129,39 +129,39 @@ public class RiskDeskService {
         double cor = p.getCombinedRatio();
         if (cor > COMBINED_CRITIQUE) {
             String structurel = combinedAttendu > COMBINED_CRITIQUE
-                    ? " Même sans aléa (sinistres attendus par le modèle), il serait de " + pct(combinedAttendu)
-                      + " : le déficit est structurel, pas dû au hasard."
-                    : " Le déficit vient surtout des sinistres tirés au hasard ; le combined ratio attendu est de "
+                    ? " Even without randomness (claims expected by the model), it would be " + pct(combinedAttendu)
+                      + ": the deficit is structural, not due to chance."
+                    : " The deficit comes mainly from randomly drawn claims; the expected combined ratio is "
                       + pct(combinedAttendu) + ".";
-            alertes.ajouter("CRITIQUE", "COMBINED_RATIO", "Combined ratio au-dessus de 100 %",
-                    "Le portefeuille perd de l'argent sur son activité technique : combined ratio de " + pct(cor)
-                    + " (loss ratio " + pct(p.getLossRatio()) + " + frais " + pct(p.getRatioFrais())
-                    + "), marge technique de " + montant(p.getMargeTechnique()) + " " + dev + "." + structurel);
+            alertes.ajouter("CRITIQUE", "COMBINED_RATIO", "Combined ratio above 100%",
+                    "The portfolio is losing money on its underwriting business: combined ratio of " + pct(cor)
+                    + " (loss ratio " + pct(p.getLossRatio()) + " + expenses " + pct(p.getRatioFrais())
+                    + "), underwriting margin of " + montant(p.getMargeTechnique()) + " " + dev + "." + structurel);
         } else if (cor >= COMBINED_ATTENTION) {
-            alertes.ajouter("ATTENTION", "COMBINED_RATIO", "Combined ratio proche de 100 %",
-                    "Combined ratio de " + pct(cor) + " : la marge de sécurité est inférieure à 5 points ("
-                    + montant(p.getMargeTechnique()) + " " + dev + " de marge technique).");
+            alertes.ajouter("ATTENTION", "COMBINED_RATIO", "Combined ratio close to 100%",
+                    "Combined ratio of " + pct(cor) + ": the safety margin is below 5 points ("
+                    + montant(p.getMargeTechnique()) + " " + dev + " of underwriting margin).");
         } else {
-            alertes.ajouter("OK", "COMBINED_RATIO", "Portefeuille rentable",
-                    "Combined ratio de " + pct(cor) + " : l'activité technique dégage "
-                    + montant(p.getMargeTechnique()) + " " + dev + " de marge.");
+            alertes.ajouter("OK", "COMBINED_RATIO", "Profitable portfolio",
+                    "Combined ratio of " + pct(cor) + ": the underwriting business generates "
+                    + montant(p.getMargeTechnique()) + " " + dev + " of margin.");
         }
 
         // --- Sinistralité réalisée vs attendue
         double ecart = p.getLossRatio() - lossAttendu;
         if (ecart > ECART_LOSS_RATIO) {
-            alertes.ajouter("ATTENTION", "LOSS_RATIO_ECART", "Sinistralité supérieure aux attentes",
-                    "Le loss ratio réalisé (" + pct(p.getLossRatio()) + ") dépasse de " + points(ecart)
-                    + " celui attendu par le modèle (" + pct(lossAttendu)
-                    + "). Sur un petit portefeuille, cet écart peut venir du hasard.");
+            alertes.ajouter("ATTENTION", "LOSS_RATIO_ECART", "Claims experience above expectations",
+                    "The actual loss ratio (" + pct(p.getLossRatio()) + ") exceeds by " + points(ecart)
+                    + " the one expected by the model (" + pct(lossAttendu)
+                    + "). On a small portfolio, this gap may be due to chance.");
         }
 
         // --- Contrats sous-tarifés
         if (partSousTarifes >= SOUS_TARIFES_ATTENTION) {
             alertes.ajouter(partSousTarifes >= SOUS_TARIFES_CRITIQUE ? "CRITIQUE" : "ATTENTION", "SOUS_TARIFES",
-                    "Beaucoup de contrats sous-tarifés",
-                    p.getNbSousTarifes() + " contrats sur " + p.getNbContrats() + " (" + pct(partSousTarifes)
-                    + ") sont facturés moins que leur prime pure : ils génèrent une perte attendue.");
+                    "Many under-priced policies",
+                    p.getNbSousTarifes() + " policies out of " + p.getNbContrats() + " (" + pct(partSousTarifes)
+                    + ") are charged less than their pure premium: they generate an expected loss.");
         }
 
         // --- Segments déficitaires
@@ -169,13 +169,13 @@ public class RiskDeskService {
             StringBuilder sb = new StringBuilder();
             deficitaires.stream().limit(3).forEach(s -> {
                 if (sb.length() > 0) {
-                    sb.append(" ; ");
+                    sb.append("; ");
                 }
-                sb.append(s.get("dimension").asText()).append(" « ").append(s.get("segment").asText())
-                  .append(" » (combined ").append(pct(s.get("combinedRatio").asDouble()))
-                  .append(", ").append(s.get("n").asInt()).append(" contrats)");
+                sb.append(s.get("dimension").asText()).append(" “").append(s.get("segment").asText())
+                  .append("” (combined ").append(pct(s.get("combinedRatio").asDouble()))
+                  .append(", ").append(s.get("n").asInt()).append(" policies)");
             });
-            alertes.ajouter("ATTENTION", "SEGMENTS", "Segments déficitaires", sb + ".");
+            alertes.ajouter("ATTENTION", "SEGMENTS", "Loss-making segments", sb + ".");
         }
 
         // --- Grille ou prix du modèle
@@ -185,11 +185,11 @@ public class RiskDeskService {
             double gain = grille.path("combined_ratio").asDouble() - modele.path("combined_ratio").asDouble();
             if (gain > GAIN_PRIX_MODELE) {
                 double gainMarge = modele.path("marge_technique").asDouble() - grille.path("marge_technique").asDouble();
-                alertes.ajouter("INFO", "PRIX_MODELE", "Le prix du modèle améliorerait le résultat",
-                        "Facturer le prix du modèle plutôt que la grille ramènerait le combined ratio de "
-                        + pct(grille.path("combined_ratio").asDouble()) + " à "
+                alertes.ajouter("INFO", "PRIX_MODELE", "The model price would improve the result",
+                        "Charging the model price instead of the grid would bring the combined ratio from "
+                        + pct(grille.path("combined_ratio").asDouble()) + " to "
                         + pct(modele.path("combined_ratio").asDouble()) + " (" + points(gain)
-                        + ") et changerait la marge technique de " + montant(gainMarge) + " " + dev + ".");
+                        + ") and would change the underwriting margin by " + montant(gainMarge) + " " + dev + ".");
             }
         }
         return n;
@@ -259,21 +259,21 @@ public class RiskDeskService {
         n.set("parAnnee", annees);
 
         if (cv == null) {
-            alertes.ajouter("INFO", "RESERVE_SANS_INCERTITUDE", "Réserve sans mesure d'incertitude",
-                    "La méthode « " + r.getMethode() + " » ne fournit pas d'erreur type : utilisez Mack pour obtenir un intervalle de confiance.");
+            alertes.ajouter("INFO", "RESERVE_SANS_INCERTITUDE", "Reserve without an uncertainty measure",
+                    "The “" + r.getMethode() + "” method does not provide a standard error: use Mack to get a confidence interval.");
         } else {
             String intervalle = res.path("intervalle").isArray() && res.path("intervalle").size() == 2
-                    ? " Intervalle de confiance : " + montant(res.path("intervalle").get(0).asDouble()) + " à "
+                    ? " Confidence interval: " + montant(res.path("intervalle").get(0).asDouble()) + " to "
                       + montant(res.path("intervalle").get(1).asDouble()) + "."
                     : "";
             alertes.ajouter(cv > CV_RESERVE ? "ATTENTION" : "INFO", "RESERVE_INCERTITUDE",
-                    cv > CV_RESERVE ? "Incertitude élevée sur la réserve" : "Incertitude de la réserve",
-                    "L'erreur type représente " + pct(cv) + " de la réserve totale (" + montant(reserve) + ")." + intervalle);
+                    cv > CV_RESERVE ? "High uncertainty on the reserve" : "Reserve uncertainty",
+                    "The standard error represents " + pct(cv) + " of the total reserve (" + montant(reserve) + ")." + intervalle);
         }
         if (q995 > reserve) {
-            alertes.ajouter("INFO", "CAPITAL_SUPPLEMENTAIRE", "Capital à prévoir au-delà de la réserve",
-                    "Dans un scénario défavorable (quantile à 99,5 %), il faudrait environ " + montant(q995 - reserve)
-                    + " de plus que la réserve de " + montant(reserve) + " (+" + pct((q995 - reserve) / reserve) + ").");
+            alertes.ajouter("INFO", "CAPITAL_SUPPLEMENTAIRE", "Capital to hold beyond the reserve",
+                    "In an adverse scenario (99.5% quantile), about " + montant(q995 - reserve)
+                    + " more than the reserve of " + montant(reserve) + " would be needed (+" + pct((q995 - reserve) / reserve) + ").");
         }
         return n;
     }
@@ -295,15 +295,15 @@ public class RiskDeskService {
     // ------------------------------------------------------------------- formats
 
     private static String pct(double x) {
-        return String.format(Locale.FRANCE, "%.1f %%", x * 100);
+        return String.format(Locale.US, "%.1f%%", x * 100);
     }
 
     private static String points(double x) {
-        return String.format(Locale.FRANCE, "%.1f points", Math.abs(x) * 100);
+        return String.format(Locale.US, "%.1f points", Math.abs(x) * 100);
     }
 
     private static String montant(double x) {
-        return String.format(Locale.FRANCE, "%,.0f", x).replace(' ', ' ').replace(' ', ' ');
+        return String.format(Locale.US, "%,.0f", x).replace(' ', ' ').replace(' ', ' ');
     }
 
     /** Alertes classées par gravité : CRITIQUE, ATTENTION, INFO, OK. */

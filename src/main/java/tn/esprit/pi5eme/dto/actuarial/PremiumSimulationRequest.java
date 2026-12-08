@@ -7,9 +7,9 @@ import tn.esprit.pi5eme.entity.StrategieTarifaire;
 
 public record PremiumSimulationRequest(
         @Valid @NotNull ProfileRequest profile,
-        @Schema(description = "Produit d'assurance ; par défaut le premier produit AUTO actif", nullable = true)
+        @Schema(description = "Insurance product; defaults to the first active AUTO product", nullable = true)
         Long productId,
-        @Schema(description = "CONSERVATRICE, NEUTRE ou AGRESSIVE ; NEUTRE par défaut", nullable = true)
+        @Schema(description = "CONSERVATRICE, NEUTRE or AGRESSIVE; NEUTRE by default", nullable = true)
         StrategieTarifaire strategie
 ) {
     /** Compatibilité : appel sans stratégie (= NEUTRE). */

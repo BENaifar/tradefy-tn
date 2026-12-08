@@ -15,7 +15,7 @@ import java.util.List;
  */
 public record ReserveRequestDto(
         @NotBlank @Pattern(regexp = "chain_ladder|mack|bornhuetter_ferguson",
-                message = "methode doit valoir chain_ladder, mack ou bornhuetter_ferguson")
+                message = "methode must be chain_ladder, mack or bornhuetter_ferguson")
         String methode,
         @NotEmpty List<Integer> annees,
         @JsonAlias("triangle_cumule") @NotEmpty List<List<Double>> triangleCumule,

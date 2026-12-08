@@ -20,12 +20,12 @@ public class ActuarialDataInitializer implements CommandLineRunner {
     public void run(String... args) {
         if (productRepository.count() == 0) {
             productRepository.save(InsuranceProduct.builder()
-                    .nom("Assurance Auto")
+                    .nom("Motor Insurance")
                     .type(ProductType.AUTO)
                     .chargement(0.25)
                     .actif(true)
                     .build());
-            log.info("Produit par défaut créé : Assurance Auto (chargement 25 %)");
+            log.info("Default product created: Motor Insurance (25% loading)");
         }
     }
 }

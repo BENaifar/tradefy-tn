@@ -33,8 +33,8 @@ import java.util.NoSuchElementException;
 @RestController
 @RequestMapping("/api/actuarial")
 @RequiredArgsConstructor
-@Tag(name = "Actuariat", description = "Prime, marge, probabilité de sinistre et provisionnement")
-@Tag(name = "Actuariat", description = "Prime, marge, probabilité de sinistre et provisionnement")
+@Tag(name = "Actuariat", description = "Premium, margin, claim probability and reserving")
+@Tag(name = "Actuariat", description = "Premium, margin, claim probability and reserving")
 @SecurityRequirement(name = "BearerAuth")
 public class ActuarialController {
 
@@ -48,65 +48,65 @@ public class ActuarialController {
     // ------------------------------------------------------------------ simulations
 
     @PostMapping("/premium/simulate")
-    @Operation(summary = "Simuler la prime et la marge d'un assuré (enregistré dans l'historique)")
+    @Operation(summary = "Simulate a policyholder's premium and margin (saved in the history)")
     public PremiumSimulationResponse simulerPrime(@Valid @RequestBody PremiumSimulationRequest request,
                                                   Authentication authentication) {
         return service.simulerPrime(authentication.getName(), request);
     }
 
     @PostMapping("/claim-probability")
-    @Operation(summary = "Probabilité de sinistre sur 1 an")
+    @Operation(summary = "Claim probability over 1 year")
     public ClaimProbabilityResponse probabiliteSinistre(@Valid @RequestBody ProfileRequest profile) {
         return service.probabiliteSinistre(profile);
     }
 
     @PostMapping("/explain")
-    @Operation(summary = "Explication SHAP d'une prime pure : contribution de chaque variable en euros")
+    @Operation(summary = "SHAP explanation of a pure premium: contribution of each variable in euros")
     public JsonNode expliquerPrime(@Valid @RequestBody ProfileRequest profile) {
         return service.expliquerPrime(profile);
     }
 
     @PostMapping("/portfolio/simulate")
-    @Operation(summary = "Simuler un portefeuille de 1 000 à 5 000 contrats : primes, sinistres, loss/combined ratio, segments")
+    @Operation(summary = "Simulate a portfolio of 1,000 to 5,000 policies: premiums, claims, loss/combined ratio, segments")
     public PortfolioSimulationResponse simulerPortefeuille(@Valid @RequestBody PortfolioSimulationRequest request,
                                                            Authentication authentication) {
         return service.simulerPortefeuille(authentication.getName(), request);
     }
 
     @PostMapping("/reserve/simulate")
-    @Operation(summary = "Provisionnement : Chain Ladder, Mack ou Bornhuetter-Ferguson")
+    @Operation(summary = "Reserving: Chain Ladder, Mack or Bornhuetter-Ferguson")
     public ReserveSimulationResponse simulerReserve(@Valid @RequestBody ReserveRequestDto request,
                                                     Authentication authentication) {
         return service.simulerReserve(authentication.getName(), request);
     }
 
     @GetMapping("/risk-desk")
-    @Operation(summary = "Risk Desk : loss/combined ratio, marge technique, IBNR et alertes (dernier portefeuille + dernier provisionnement)")
+    @Operation(summary = "Risk Desk: loss/combined ratio, underwriting margin, IBNR and alerts (latest portfolio + latest reserving run)")
     public JsonNode riskDesk(Authentication authentication) {
         return riskDeskService.construire(authentication.getName());
     }
 
     @PostMapping("/reserves/invest")
-    @Operation(summary = "Pont salle de marché : investir une part des réserves (IBNR) dans des titres de la salle")
+    @Operation(summary = "Trading floor bridge: invest part of the reserves (IBNR) in trading floor securities")
     public JsonNode investirReserves(@Valid @RequestBody ReserveInvestmentRequest request,
                                      Authentication authentication) {
         return reserveInvestmentService.investir(authentication.getName(), request);
     }
 
     @GetMapping("/reserves/investment")
-    @Operation(summary = "Dernier investissement des réserves, valorisé aux derniers cours de la salle")
+    @Operation(summary = "Latest reserve investment, valued at the latest trading floor prices")
     public JsonNode investissementReserves(Authentication authentication) {
         return reserveInvestmentService.dernier(authentication.getName());
     }
 
     @PostMapping("/stress")
-    @Operation(summary = "Stress test croisé : chocs de sinistralité et de marché sur le portefeuille et les réserves investies")
+    @Operation(summary = "Combined stress test: claims and market shocks on the portfolio and the invested reserves")
     public JsonNode stress(@Valid @RequestBody StressRequest request, Authentication authentication) {
         return stressTestService.executer(authentication.getName(), request);
     }
 
     @GetMapping("/situation")
-    @Operation(summary = "Situation de l'assureur : résultat technique + résultat financier, IBNR, couverture, choc combiné et alertes")
+    @Operation(summary = "Insurer overview: underwriting result + investment result, IBNR, coverage, combined shock and alerts")
     public JsonNode situation(Authentication authentication) {
         return situationService.construire(authentication.getName());
     }
@@ -114,7 +114,7 @@ public class ActuarialController {
     // ------------------------------------------------------------------ historiques
 
     @GetMapping("/simulations")
-    @Operation(summary = "Historique des simulations de prime de l'utilisateur connecté")
+    @Operation(summary = "Premium simulation history of the signed-in user")
     public PageResponse<PremiumSimulationResponse> historiquePrimes(
             Authentication authentication,
             @ParameterObject @PageableDefault(size = 20, sort = "createdAt", direction = Sort.Direction.DESC)
@@ -123,7 +123,7 @@ public class ActuarialController {
     }
 
     @GetMapping("/reserve/simulations")
-    @Operation(summary = "Historique des provisionnements de l'utilisateur connecté")
+    @Operation(summary = "Reserving history of the signed-in user")
     public PageResponse<ReserveHistoryItem> historiqueReserves(
             Authentication authentication,
             @ParameterObject @PageableDefault(size = 20, sort = "createdAt", direction = Sort.Direction.DESC)
@@ -134,19 +134,19 @@ public class ActuarialController {
     // ------------------------------------------------------- modèles et métadonnées
 
     @GetMapping("/models/compare")
-    @Operation(summary = "Tableaux comparatifs des modèles (fréquence, coût, prime, provisionnement)")
+    @Operation(summary = "Model comparison tables (frequency, cost, premium, reserving)")
     public JsonNode comparerModeles() {
         return service.comparerModeles();
     }
 
     @GetMapping("/metadata")
-    @Operation(summary = "Valeurs acceptées (zones, marques, régions...) pour construire les formulaires")
+    @Operation(summary = "Accepted values (areas, brands, regions...) used to build the forms")
     public JsonNode metadata() {
         return service.metadata();
     }
 
     @GetMapping("/reserve/demo")
-    @Operation(summary = "Triangle de démonstration (Taylor et Ashe)")
+    @Operation(summary = "Demo triangle (Taylor and Ashe)")
     public JsonNode triangleDemo() {
         return service.triangleDemo();
     }
@@ -154,28 +154,28 @@ public class ActuarialController {
     // ---------------------------------------------------------------------- produits
 
     @GetMapping("/products")
-    @Operation(summary = "Produits d'assurance actifs")
+    @Operation(summary = "Active insurance products")
     public List<ProductResponse> produitsActifs() {
         return service.produitsActifs();
     }
 
     @GetMapping("/admin/products")
     @PreAuthorize("hasAuthority('ROLE_ADMIN')")
-    @Operation(summary = "[ADMIN] Tous les produits d'assurance")
+    @Operation(summary = "[ADMIN] All insurance products")
     public List<ProductResponse> tousLesProduits() {
         return service.tousLesProduits();
     }
 
     @GetMapping("/admin/stats")
     @PreAuthorize("hasAuthority('ROLE_ADMIN')")
-    @Operation(summary = "[ADMIN] Usage du module actuariat : simulations, provisionnements, portefeuilles, réserves investies")
+    @Operation(summary = "[ADMIN] Actuarial module usage: simulations, reserving runs, portfolios, invested reserves")
     public JsonNode statistiquesAdmin() {
         return adminStatsService.construire();
     }
 
     @PutMapping("/admin/products/{id}")
     @PreAuthorize("hasAuthority('ROLE_ADMIN')")
-    @Operation(summary = "[ADMIN] Modifier le chargement ou l'activation d'un produit")
+    @Operation(summary = "[ADMIN] Change a product's loading or activation")
     public ProductResponse modifierProduit(@PathVariable Long id, @Valid @RequestBody ProductUpdateRequest request) {
         return service.modifierProduit(id, request);
     }

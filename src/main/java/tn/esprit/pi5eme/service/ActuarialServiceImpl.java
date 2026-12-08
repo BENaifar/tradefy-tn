@@ -98,8 +98,8 @@ public class ActuarialServiceImpl implements IActuarialService {
         JsonNode resultat = ml.post("/predict/portfolio", body, JsonNode.class);
         JsonNode t = resultat.path("totaux");
 
-        String nom = "Portefeuille de " + request.nbContrats() + " contrats · " + strategie.name().toLowerCase()
-                + ("MODELE".equals(tarification) ? " · prix du modèle" : " · grille");
+        String nom = "Portfolio of " + request.nbContrats() + " policies · " + strategie.name().toLowerCase()
+                + ("MODELE".equals(tarification) ? " · model price" : " · grid");
         InsurancePortfolio portefeuille = InsurancePortfolio.builder()
                 .user(user)
                 .product(produit)
@@ -213,7 +213,7 @@ public class ActuarialServiceImpl implements IActuarialService {
     @Transactional
     public ProductResponse modifierProduit(Long id, ProductUpdateRequest request) {
         InsuranceProduct produit = productRepository.findById(id)
-                .orElseThrow(() -> new NoSuchElementException("Produit introuvable : " + id));
+                .orElseThrow(() -> new NoSuchElementException("Product not found: " + id));
         if (request.chargement() != null) {
             produit.setChargement(request.chargement());
         }
@@ -227,23 +227,23 @@ public class ActuarialServiceImpl implements IActuarialService {
 
     private User utilisateur(String email) {
         return userRepository.findByEmail(email)
-                .orElseThrow(() -> new NoSuchElementException("Utilisateur introuvable : " + email));
+                .orElseThrow(() -> new NoSuchElementException("User not found: " + email));
     }
 
     private InsuranceProduct choisirProduit(Long productId) {
         InsuranceProduct produit;
         if (productId == null) {
             produit = productRepository.findFirstByTypeAndActifTrueOrderByIdAsc(ProductType.AUTO)
-                    .orElseThrow(() -> new NoSuchElementException("Aucun produit AUTO actif."));
+                    .orElseThrow(() -> new NoSuchElementException("No active AUTO product."));
         } else {
             produit = productRepository.findById(productId)
-                    .orElseThrow(() -> new NoSuchElementException("Produit introuvable : " + productId));
+                    .orElseThrow(() -> new NoSuchElementException("Product not found: " + productId));
         }
         if (!produit.isActif()) {
-            throw new IllegalArgumentException("Ce produit n'est pas actif.");
+            throw new IllegalArgumentException("This product is not active.");
         }
         if (produit.getType() != ProductType.AUTO) {
-            throw new IllegalArgumentException("Seul le produit AUTO est pris en charge par le modèle actuel.");
+            throw new IllegalArgumentException("Only the AUTO product is supported by the current model.");
         }
         return produit;
     }
@@ -267,7 +267,7 @@ public class ActuarialServiceImpl implements IActuarialService {
         try {
             return objectMapper.writeValueAsString(objet);
         } catch (JsonProcessingException e) {
-            throw new IllegalStateException("Sérialisation JSON impossible", e);
+            throw new IllegalStateException("JSON serialisation failed", e);
         }
     }
 
