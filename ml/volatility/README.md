@@ -15,7 +15,8 @@ The importer checks ISO dates, weekdays, strictly positive finite prices, date b
 Run from PowerShell with Python 3.12, Node.js and Java 17 available.
 
 ```powershell
-Set-Location 'C:\xampp\htdocs\patisserie\tradefy-source\tradefy-tn-market-portfolio'
+# Backend repository root (contains ml/ and pom.xml). Run "npm ci" and "npm run build" in the frontend repository.
+Set-Location '<path-to>\Tradefy_Git_Back'
 python -m pip install -r ml/volatility/requirements.txt
 python ml/volatility/import_prices.py
 python ml/volatility/train.py
@@ -28,8 +29,8 @@ To check the pinned input against the live Plotly URL when internet access is av
 Start Spring Boot in a second PowerShell window. The in-memory database isolates this demonstration from existing local accounts and portfolios and is cleared at restart.
 
 ```powershell
-Set-Location 'C:\xampp\htdocs\patisserie\tradefy-source\tradefy-tn-market-portfolio\backend'
-$env:JAVA_HOME = 'C:\Program Files\Java\jdk-17'
+Set-Location '<path-to>\Tradefy_Git_Back'
+$env:JAVA_HOME = '<path-to-your-JDK-17-or-21>'
 .\mvnw.cmd test
 .\mvnw.cmd spring-boot:run "-Dspring-boot.run.profiles=local" "-Dspring-boot.run.arguments=--spring.datasource.url=jdbc:h2:mem:tradefy_volatility_demo"
 ```
