@@ -1,0 +1,48 @@
+<article class="panel">
+  <div class="panel-heading">
+    <div>
+      <span class="kicker">03 / COMPARAISON</span>
+      <h3>Qualité des modèles</h3>
+    </div>
+    <span class="tag">ÉCHANTILLON DE TEST 20 %</span>
+  </div>
+  <p class="muted">
+    Résultats mesurés sur un échantillon mis de côté, jamais vu pendant l'entraînement. Les critères sont adaptés à
+    l'assurance : quand la majorité des contrats n'a aucun sinistre, l'exactitude simple est trompeuse.
+  </p>
+  <div class="alert-box error" *ngIf="error">{{ error }}</div>
+  <p class="muted" *ngIf="loading">Chargement…</p>
+</article>
+
+<article class="panel" *ngFor="let s of sections">
+  <div class="panel-heading">
+    <div>
+      <span class="kicker">MODÈLES</span>
+      <h3>{{ s.titre }}</h3>
+    </div>
+  </div>
+  <p class="muted" style="margin-bottom: 16px">{{ s.explication }}</p>
+
+  <div class="table-wrap">
+    <table class="data">
+      <thead>
+        <tr>
+          <th *ngFor="let c of s.colonnes">{{ c }}</th>
+          <th *ngIf="s.giniKey">Gini</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr *ngFor="let row of s.rows">
+          <td *ngFor="let c of s.colonnes">{{ cell(row[c]) }}</td>
+          <td *ngIf="s.giniKey" style="min-width: 120px">
+            <div class="mini-track"><div class="mini-fill" [style.width.%]="ginipct(s, row)"></div></div>
+          </td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+</article>
+
+<p class="muted" *ngIf="!loading && !error && sections.length === 0">
+  Aucun tableau disponible. Vérifiez que le dossier reports/ du service Python contient les fichiers de métriques.
+</p>

@@ -1,0 +1,195 @@
+<div class="alert-box error" *ngIf="error">{{ error }}</div>
+
+<article class="panel">
+  <div class="panel-heading">
+    <div>
+      <span class="kicker">06 / STRESS TEST</span>
+      <h3>Que se passe-t-il si tout va mal en même temps ?</h3>
+    </div>
+    <button type="button" class="act-btn ghost small" (click)="lancer()" [disabled]="loading || !persoValide">
+      {{ loading ? 'Calcul…' : 'Relancer' }}
+    </button>
+  </div>
+
+  <p class="muted">
+    Des chocs sont appliqués à votre <b>dernier portefeuille d'assurance</b> (sinistres : fréquence et coût) et à vos
+    <b>réserves investies</b> (krach des actions). On mesure l'effet sur le combined ratio, sur le résultat technique, sur
+    le résultat financier, sur le résultat global (technique + financier) et sur le taux de couverture des réserves
+    investies.
+  </p>
+
+  <span class="kicker">SCÉNARIO PERSONNALISÉ</span>
+  <div class="grid-form">
+    <label>
+      Fréquence des sinistres (%)
+      <input type="number" min="-50" max="300" step="5" [ngModel]="perso.chocFrequencePct" (ngModelChange)="maj('chocFrequencePct', $event)" />
+    </label>
+    <label>
+      Coût moyen des sinistres (%)
+      <input type="number" min="-50" max="300" step="5" [ngModel]="perso.chocCoutPct" (ngModelChange)="maj('chocCoutPct', $event)" />
+    </label>
+    <label>
+      Cours des actions (%)
+      <input type="number" min="-90" max="50" step="5" [ngModel]="perso.chocActionsPct" (ngModelChange)="maj('chocActionsPct', $event)" />
+    </label>
+  </div>
+  <div class="actions">
+    <button type="button" class="act-btn" (click)="lancer()" [disabled]="loading || !persoValide">Lancer les scénarios</button>
+  </div>
+  <div class="liens" *ngIf="error">
+    <a routerLink="../portefeuille">Simuler un portefeuille →</a>
+    <a routerLink="../reserves">Investir des réserves →</a>
+  </div>
+</article>
+
+<ng-container *ngIf="data">
+  <article class="panel" *ngIf="resultatPerso as c">
+    <div class="panel-heading">
+      <div>
+        <span class="kicker">VOTRE SCÉNARIO</span>
+        <h3>
+          Fréquence {{ signe(c.chocFrequencePct) }}{{ c.chocFrequencePct | fr: 0 }} % · coût
+          {{ signe(c.chocCoutPct) }}{{ c.chocCoutPct | fr: 0 }} % · actions
+          {{ signe(c.chocActionsPct) }}{{ c.chocActionsPct | fr: 0 }} %
+        </h3>
+      </div>
+      <span class="tag">sinistres × {{ c.facteurSinistres | fr: 2 }}</span>
+    </div>
+    <div class="kpis">
+      <div class="kpi hero" *ngIf="c.global">
+        <span class="kicker">RÉSULTAT GLOBAL</span>
+        <strong [class.neg]="c.global.resultatEur < 0">{{ c.global.resultatEur | fr: 0 }} €</strong>
+        <p *ngIf="c.global.deltaEur !== undefined">{{ signe(c.global.deltaEur) }}{{ c.global.deltaEur | fr: 0 }} € par rapport à aujourd'hui</p>
+      </div>
+      <div class="kpi" *ngIf="c.technique">
+        <span class="kicker">COMBINED RATIO</span>
+        <strong [class.neg]="c.technique.combinedRatio > 1">{{ c.technique.combinedRatio * 100 | fr: 1 }} %</strong>
+        <p>aujourd'hui {{ data.base.technique?.combinedRatio! * 100 | fr: 1 }} %</p>
+      </div>
+      <div class="kpi" *ngIf="c.technique">
+        <span class="kicker">MARGE TECHNIQUE</span>
+        <strong [class.neg]="c.technique.margeTechnique < 0">{{ c.technique.margeTechnique | fr: 0 }} €</strong>
+        <p *ngIf="c.technique.deltaMarge !== undefined">{{ signe(c.technique.deltaMarge) }}{{ c.technique.deltaMarge | fr: 0 }} € par rapport à aujourd'hui</p>
+      </div>
+      <div class="kpi" *ngIf="c.financier">
+        <span class="kicker">RÉSULTAT FINANCIER</span>
+        <strong [class.neg]="c.financier.resultatEur < 0">{{ c.financier.resultatEur | fr: 0 }} €</strong>
+        <p *ngIf="c.financier.deltaEur !== undefined">{{ signe(c.financier.deltaEur) }}{{ c.financier.deltaEur | fr: 0 }} € par rapport à aujourd'hui</p>
+      </div>
+      <div class="kpi" *ngIf="c.couverture as cv">
+        <span class="kicker">COUVERTURE DES RÉSERVES</span>
+        <strong [ngClass]="'niveau-' + cv.niveau">{{ cv.taux * 100 | fr: 1 }} %</strong>
+        <p>aujourd'hui {{ data.base.couverture?.taux! * 100 | fr: 1 }} %</p>
+      </div>
+    </div>
+  </article>
+
+  <article class="panel" *ngIf="pire as p">
+    <div class="kpis">
+      <div class="kpi hero neg">
+        <span class="kicker">PIRE DES SCÉNARIOS · {{ p.nom | uppercase }}</span>
+        <strong>{{ p.global!.resultatEur | fr: 0 }} €</strong>
+        <p>résultat global, contre {{ data.base.global?.resultatEur | fr: 0 }} € aujourd'hui</p>
+      </div>
+      <div class="kpi" *ngIf="p.couverture as c">
+        <span class="kicker">COUVERTURE DES RÉSERVES INVESTIES</span>
+        <strong [ngClass]="'niveau-' + c.niveau">{{ c.taux * 100 | fr: 1 }} %</strong>
+        <p>actifs / engagements · aujourd'hui {{ data.base.couverture?.taux! * 100 | fr: 1 }} %</p>
+      </div>
+      <div class="kpi" *ngIf="p.technique as t">
+        <span class="kicker">COMBINED RATIO</span>
+        <strong class="neg">{{ t.combinedRatio * 100 | fr: 1 }} %</strong>
+        <p>aujourd'hui {{ data.base.technique?.combinedRatio! * 100 | fr: 1 }} %</p>
+      </div>
+    </div>
+  </article>
+
+  <article class="panel">
+    <div class="panel-heading">
+      <div>
+        <span class="kicker">RÉSULTATS</span>
+        <h3>Impact par scénario</h3>
+      </div>
+      <span class="tag">
+        portefeuille n° {{ data.sources.portefeuilleId ?? '—' }} · investissement n° {{ data.sources.investissementId ?? '—' }}
+      </span>
+    </div>
+
+    <div class="table-wrap">
+      <table class="data">
+        <thead>
+          <tr>
+            <th>Scénario</th>
+            <th>Chocs (fréq. / coût / actions)</th>
+            <th>Combined ratio</th>
+            <th>Marge technique (€)</th>
+            <th>Résultat financier (€)</th>
+            <th>Résultat global (€)</th>
+            <th>Couverture</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr *ngFor="let r of lignes; let i = index" [class.base]="i === 0">
+            <td><b>{{ r.nom }}</b></td>
+            <td>
+              {{ signe(r.chocFrequencePct) }}{{ r.chocFrequencePct | fr: 0 }} % /
+              {{ signe(r.chocCoutPct) }}{{ r.chocCoutPct | fr: 0 }} % /
+              {{ signe(r.chocActionsPct) }}{{ r.chocActionsPct | fr: 0 }} %
+            </td>
+            <td>
+              <ng-container *ngIf="r.technique; else vide">
+                <span [class.neg]="r.technique.combinedRatio > 1">{{ r.technique.combinedRatio * 100 | fr: 1 }} %</span>
+              </ng-container>
+            </td>
+            <td>
+              <ng-container *ngIf="r.technique; else vide">
+                <span [class.neg]="r.technique.margeTechnique < 0">{{ r.technique.margeTechnique | fr: 0 }}</span>
+              </ng-container>
+            </td>
+            <td>
+              <ng-container *ngIf="r.financier; else vide">
+                <span [class.neg]="r.financier.resultatEur < 0" [class.pos]="r.financier.resultatEur >= 0">{{ r.financier.resultatEur | fr: 0 }}</span>
+              </ng-container>
+            </td>
+            <td>
+              <ng-container *ngIf="r.global; else vide">
+                <b [class.neg]="r.global.resultatEur < 0" [class.pos]="r.global.resultatEur >= 0">{{ r.global.resultatEur | fr: 0 }}</b>
+              </ng-container>
+            </td>
+            <td>
+              <ng-container *ngIf="r.couverture as c; else vide">
+                <span [ngClass]="'niveau-' + c.niveau">{{ c.taux * 100 | fr: 1 }} %</span>
+              </ng-container>
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+    <ng-template #vide><span class="muted">—</span></ng-template>
+
+    <p class="muted note" *ngIf="!data.sources.portefeuilleId">
+      Aucun portefeuille d'assurance : les colonnes techniques et le résultat global sont vides.
+      <a routerLink="../portefeuille">Simuler un portefeuille →</a>
+    </p>
+    <p class="muted note" *ngIf="!data.sources.investissementId">
+      Aucune réserve investie : les colonnes financières, le résultat global et la couverture sont vides.
+      <a routerLink="../reserves">Investir des réserves →</a>
+    </p>
+  </article>
+
+  <article class="panel">
+    <div class="panel-heading">
+      <div>
+        <span class="kicker">HYPOTHÈSES</span>
+        <h3>Comment lire ces chiffres</h3>
+      </div>
+    </div>
+    <ul class="muted">
+      <li>Les sinistres du portefeuille sont multipliés par (1 + choc fréquence) × (1 + choc coût). Les primes et le ratio de frais ne changent pas.</li>
+      <li>Le krach s'applique à tous les titres investis ; le cash résiduel n'est pas touché.</li>
+      <li>Le taux de couverture = valeur des actifs / engagements. Les engagements (la part de réserve investie) augmentent du même facteur que les sinistres. Seuils : attention sous 97 %, critique sous 90 %.</li>
+      <li>Résultat global = marge technique + résultat financier converti en euros. Le portefeuille et la réserve viennent de deux jeux de données de démonstration indépendants : ce total montre le mécanisme, pas un bilan réel.</li>
+      <li>La hausse des taux n'est pas modélisée (pas de poche obligataire). Ce n'est pas Solvabilité II : le taux de couverture est un indicateur simplifié.</li>
+    </ul>
+  </article>
+</ng-container>

@@ -30,7 +30,19 @@ const routes: Routes = [
   { path: 'register', component: RegisterComponent },
   { path: 'forgot-password', component: ForgotPasswordComponent },
   { path: 'reset-password', component: ResetPasswordComponent },
-  { path: 'dashboard', component: ProfileComponent, canActivate: [AuthGuard] },
+  {
+    path: 'dashboard',
+    component: ProfileComponent,
+    canActivate: [AuthGuard],
+    // ACTUARIAL: lazy-loaded Actuarial module rendered inside the dashboard workspace
+    children: [
+      {
+        path: 'actuarial',
+        loadChildren: () => import('./features/actuarial/actuarial.module').then((m) => m.ActuarialModule)
+      }
+    ]
+  },
+  { path: 'actuarial', redirectTo: 'dashboard/actuarial', pathMatch: 'prefix' },
   { path: 'learning', component: LearningComponent, canActivate: [AuthGuard] },
   { path: 'academy', redirectTo: 'learning', pathMatch: 'full' },
   { path: 'admin', component: AdminDashboardComponent, canActivate: [AuthGuard, AdminGuard] },

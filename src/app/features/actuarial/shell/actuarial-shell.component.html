@@ -1,0 +1,25 @@
+<section class="actuarial">
+  <div class="view-heading">
+    <span class="eyebrow"><i></i> 04 / ACTUARIAT</span>
+    <h2>Prime, marge et provisionnement</h2>
+    <p>
+      Probabilité de sinistre, prime pure, marge de prime et réserve à constituer. Outil pédagogique fondé sur le jeu
+      de données public freMTPL2 (assurance auto, montants en euros).
+    </p>
+  </div>
+
+  <nav class="subnav" aria-label="Navigation du module actuariat">
+    <a routerLink="simulateur" routerLinkActive="active">Simulateur de prime <small>01</small></a>
+    <a routerLink="provisionnement" routerLinkActive="active">Provisionnement <small>02</small></a>
+    <a routerLink="portefeuille" routerLinkActive="active">Portefeuille <small>03</small></a>
+    <a routerLink="risk-desk" routerLinkActive="active">Risk Desk <small>04</small></a>
+    <a routerLink="reserves" routerLinkActive="active">Réserves investies <small>05</small></a>
+    <a routerLink="stress" routerLinkActive="active">Stress test <small>06</small></a>
+    <a routerLink="synthese" routerLinkActive="active">Situation de l'assureur <small>07</small></a>
+    <a routerLink="modeles" routerLinkActive="active">Comparaison des modèles <small>08</small></a>
+    <a routerLink="historique" routerLinkActive="active">Historique <small>09</small></a>
+    <a *ngIf="isAdmin" routerLink="admin" routerLinkActive="active">Produits <small>ADM</small></a>
+  </nav>
+
+  <router-outlet></router-outlet>
+</section>

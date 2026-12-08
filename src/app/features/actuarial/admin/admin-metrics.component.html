@@ -1,0 +1,79 @@
+<article class="panel">
+  <div class="panel-heading">
+    <div>
+      <span class="kicker">ADMIN / USAGE</span>
+      <h3>Usage du module actuariat</h3>
+    </div>
+    <span class="tag" *ngIf="stats">{{ stats.utilisateursActifs }} utilisateur(s) actif(s)</span>
+  </div>
+
+  <div class="alert-box error" *ngIf="errStats">{{ errStats }}</div>
+
+  <div class="stats" *ngIf="stats">
+    <div class="stat">
+      <span class="kicker">SIMULATIONS DE PRIME</span>
+      <strong>{{ nombre(stats.simulationsPrime.total) }}</strong>
+      <small>{{ stats.simulationsPrime.utilisateurs }} utilisateur(s) · dernière : {{ stats.simulationsPrime.derniere ? (stats.simulationsPrime.derniere | date: 'dd/MM/yyyy HH:mm') : '—' }}</small>
+      <div class="chips">
+        <span class="chip" *ngFor="let e of entrees(stats.simulationsPrime.parStrategie)">{{ e.cle | lowercase }} · {{ e.n }}</span>
+      </div>
+      <div class="chips">
+        <span class="chip" *ngFor="let e of entrees(stats.simulationsPrime.versionsModele)">modèle {{ e.cle }} · {{ e.n }}</span>
+      </div>
+    </div>
+    <div class="stat">
+      <span class="kicker">PROVISIONNEMENTS</span>
+      <strong>{{ nombre(stats.provisionnements.total) }}</strong>
+      <small>{{ stats.provisionnements.utilisateurs }} utilisateur(s) · dernier : {{ stats.provisionnements.derniere ? (stats.provisionnements.derniere | date: 'dd/MM/yyyy HH:mm') : '—' }}</small>
+      <div class="chips">
+        <span class="chip" *ngFor="let e of entrees(stats.provisionnements.parMethode)">{{ e.cle }} · {{ e.n }}</span>
+      </div>
+    </div>
+    <div class="stat">
+      <span class="kicker">PORTEFEUILLES SIMULÉS</span>
+      <strong>{{ nombre(stats.portefeuilles.total) }}</strong>
+      <small>{{ stats.portefeuilles.utilisateurs }} utilisateur(s) · {{ nombre(stats.portefeuilles.contratsSimules) }} contrats simulés</small>
+    </div>
+    <div class="stat">
+      <span class="kicker">RÉSERVES INVESTIES</span>
+      <strong>{{ nombre(stats.reservesInvesties.total) }}</strong>
+      <small>{{ stats.reservesInvesties.utilisateurs }} utilisateur(s) · {{ nombre(stats.reservesInvesties.montantInvestiEur) }} € investis au total</small>
+    </div>
+  </div>
+</article>
+
+<article class="panel" style="margin-top: 18px">
+  <div class="panel-heading">
+    <div>
+      <span class="kicker">ADMIN / MODÈLES</span>
+      <h3>Métriques des modèles</h3>
+    </div>
+    <span class="tag">lecture seule</span>
+  </div>
+
+  <div class="alert-box error" *ngIf="errMetriques">{{ errMetriques }}</div>
+
+  <div class="tabs" *ngIf="metriques">
+    <button type="button" *ngFor="let f of familles" [class.active]="onglet === f.cle" (click)="onglet = f.cle">
+      {{ f.label }} <small>{{ metriques[f.cle].length }}</small>
+    </button>
+  </div>
+
+  <div class="table-wrap" *ngIf="metriques && lignes.length > 0">
+    <table class="data">
+      <thead>
+        <tr><th *ngFor="let c of colonnes">{{ libelle(c) }}</th></tr>
+      </thead>
+      <tbody>
+        <tr *ngFor="let l of lignes">
+          <td *ngFor="let c of colonnes">{{ valeur(l[c]) }}</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+  <p class="muted" *ngIf="metriques && lignes.length === 0">Aucune métrique disponible pour cette famille.</p>
+  <p class="muted note" *ngIf="metriques">
+    Mêmes chiffres que l'onglet « Comparaison des modèles » : ils viennent du service ML. Les modèles sont ré-entraînés
+    dans les notebooks, pas depuis cet écran.
+  </p>
+</article>

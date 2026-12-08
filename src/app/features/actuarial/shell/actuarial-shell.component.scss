@@ -1,0 +1,47 @@
+// Le shell s'affiche dans la zone de contenu du tableau de bord : pas de fond ni de marges propres.
+.actuarial {
+  display: block;
+
+  router-outlet + * {
+    display: block;
+  }
+
+  .subnav {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-bottom: 24px;
+    padding-bottom: 18px;
+    border-bottom: 1px solid var(--workspace-border, rgba(255, 255, 255, 0.1));
+
+    a {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      min-height: 40px;
+      padding: 8px 14px;
+      border: 1px solid transparent;
+      border-radius: 8px;
+      color: rgba(255, 255, 255, 0.58);
+      font-size: 0.74rem;
+      font-weight: 500;
+      transition: 180ms ease;
+
+      small {
+        color: rgba(255, 255, 255, 0.28);
+        font: 0.55rem 'Courier New', monospace;
+      }
+
+      &:hover {
+        background: rgba(255, 255, 255, 0.045);
+        color: #fff;
+      }
+
+      &.active {
+        border-color: var(--silver-line, rgba(220, 224, 230, 0.28));
+        background: linear-gradient(105deg, rgba(244, 246, 248, 0.13), rgba(154, 160, 168, 0.035));
+        color: var(--silver-bright, #f4f6f8);
+      }
+    }
+  }
+}

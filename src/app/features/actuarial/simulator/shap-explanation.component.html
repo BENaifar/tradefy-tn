@@ -1,0 +1,78 @@
+<article class="panel">
+  <div class="panel-heading">
+    <div>
+      <span class="kicker">EXPLICATION · SHAP</span>
+      <h3>Pourquoi cette prime pure ?</h3>
+    </div>
+    <span class="tag" *ngIf="data">modèle {{ data.model_version }}</span>
+  </div>
+
+  <p class="muted">
+    Chaque barre montre de combien une caractéristique du profil fait monter (rouge) ou baisser (vert) la prime pure
+    par rapport à une prime de référence (le point de départ du modèle, avant de tenir compte du profil). Les montants sont en euros par an.
+  </p>
+
+  <p class="muted" *ngIf="loading">Calcul des contributions…</p>
+
+  <div class="alert-box error" *ngIf="error">
+    {{ error }}
+    <button type="button" class="act-btn retry" (click)="load()">Réessayer</button>
+  </div>
+
+  <ng-container *ngIf="data as d">
+    <div class="kpis">
+      <div class="kpi">
+        <span class="kicker">PRIME DE RÉFÉRENCE</span>
+        <strong>{{ d.base_value | fr: 2 }} €</strong>
+        <p>point de départ du modèle</p>
+      </div>
+      <div class="kpi hero">
+        <span class="kicker">PRIME PURE DE CE PROFIL</span>
+        <strong>{{ d.prediction | fr: 2 }} €</strong>
+        <p>= référence + somme des contributions</p>
+      </div>
+      <div class="kpi">
+        <span class="kicker">ÉCART À LA RÉFÉRENCE</span>
+        <strong [style.color]="gap > 0 ? '#f87171' : '#4ade80'">{{ gap > 0 ? '+' : '−' }}{{ (gap < 0 ? -gap : gap) | fr: 2 }} €</strong>
+        <p>{{ gap > 0 ? 'profil plus risqué que la référence' : 'profil moins risqué que la référence' }}</p>
+      </div>
+    </div>
+
+    <div class="shap-rows">
+      <div class="shap-row" *ngFor="let r of rows">
+        <div class="shap-label">
+          <span>{{ r.label }}</span>
+          <small>{{ r.valueLabel }}</small>
+        </div>
+        <div class="shap-track">
+          <div
+            class="shap-bar"
+            [class.up]="r.up"
+            [class.down]="!r.up"
+            [style.width.%]="r.width"
+            [style.left.%]="r.up ? 50 : 50 - r.width"
+          ></div>
+        </div>
+        <div class="shap-amount" [class.up]="r.up" [class.down]="!r.up">
+          {{ r.up ? '+' : '−' }}{{ r.abs | fr: 2 }} €
+        </div>
+      </div>
+    </div>
+
+    <div class="shap-note" *ngIf="top as t">
+      <span class="kicker">LECTURE</span>
+      <p>
+        Le facteur le plus influent est <b>{{ t.label }}</b> ({{ t.valueLabel }}) : il
+        {{ t.up ? 'augmente' : 'diminue' }} la prime pure de {{ t.abs | fr: 0 }} € par rapport à la référence.
+      </p>
+    </div>
+
+    <div class="shap-note">
+      <span class="kicker">ÉQUITÉ</span>
+      <p>
+        Le genre n'existe pas dans le modèle et reste interdit comme critère tarifaire dans l'UE. L'âge du conducteur
+        pèse pour <b>{{ ageShare | fr: 0 }} %</b> de l'influence totale sur cette prime.
+      </p>
+    </div>
+  </ng-container>
+</article>

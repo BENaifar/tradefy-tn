@@ -75,8 +75,17 @@ export class ProfileComponent implements OnInit {
     return window.innerWidth <= 1100 ? this.sidebarOpen : !this.sidebarCollapsed;
   }
 
+  // ACTUARIAL: true when the user is on /dashboard/actuarial (or one of its sub-pages)
+  get isActuarial(): boolean {
+    return this.router.url.startsWith('/dashboard/actuarial');
+  }
+
   setActiveTab(tab: 'home' | 'profile' | 'security' | 'admin'): void {
     if (tab === 'admin' && !this.isAdmin) return;
+    // ACTUARIAL: leave the actuarial pages to return to the workspace tabs
+    if (this.isActuarial) {
+      this.router.navigate(['/dashboard']);
+    }
     this.activeTab = tab;
     this.sidebarOpen = false;
     window.scrollTo({ top: 0, behavior: 'smooth' });

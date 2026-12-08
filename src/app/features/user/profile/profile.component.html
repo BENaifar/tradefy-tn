@@ -14,15 +14,15 @@
 
     <nav class="sidebar-nav">
       <span class="nav-section-label">WORKSPACE</span>
-      <button type="button" [class.active]="activeTab === 'home'" (click)="setActiveTab('home')">
+      <button type="button" [class.active]="!isActuarial && activeTab === 'home'" (click)="setActiveTab('home')">
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11L12 3L21 11V21H15V15H9V21H3Z"/></svg>
         <span>Home</span><small>01</small>
       </button>
-      <button type="button" [class.active]="activeTab === 'profile'" (click)="setActiveTab('profile')">
+      <button type="button" [class.active]="!isActuarial && activeTab === 'profile'" (click)="setActiveTab('profile')">
         <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21C4.8 16.8 7.5 15 12 15C16.5 15 19.2 16.8 20 21"/></svg>
         <span>Profile</span><small>02</small>
       </button>
-      <button type="button" [class.active]="activeTab === 'security'" (click)="setActiveTab('security')">
+      <button type="button" [class.active]="!isActuarial && activeTab === 'security'" (click)="setActiveTab('security')">
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 11V8A7 7 0 0 1 19 8V11M4 11H20V21H4Z"/><circle cx="12" cy="16" r="1"/></svg>
         <span>Security</span><small>03</small>
       </button>
@@ -57,9 +57,17 @@
       </button>
       <!-- MARKET-PORTFOLIO: end -->
 
+      <!-- ACTUARIAL: start -->
+      <span class="nav-section-label">ACTUARIAL</span>
+      <button type="button" routerLink="/dashboard/actuarial" [class.active]="isActuarial">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 19V5M4 19H20M8 15L12 10L15 13L20 7"/></svg>
+        <span>Actuarial</span><small>↗</small>
+      </button>
+      <!-- ACTUARIAL: end -->
+
       <ng-container *ngIf="isAdmin">
         <span class="nav-section-label admin-label">ADMINISTRATION</span>
-        <button type="button" [class.active]="activeTab === 'admin'" (click)="setActiveTab('admin')">
+        <button type="button" [class.active]="!isActuarial && activeTab === 'admin'" (click)="setActiveTab('admin')">
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5H20V19H4Z"/><path d="M4 10H20M9 10V19"/><circle cx="7" cy="7.5" r=".5" fill="currentColor"/></svg>
           <span>User directory</span><small>{{ usersList.length || '—' }}</small>
         </button>
@@ -86,8 +94,8 @@
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7H20M4 12H20M4 17H20"/></svg>
         </button>
         <div class="page-heading">
-          <span>TRADEX / {{ activeTab | uppercase }}</span>
-          <h1>{{ pageTitle }}</h1>
+          <span>TRADEX / {{ isActuarial ? 'ACTUARIAL' : (activeTab | uppercase) }}</span>
+          <h1>{{ isActuarial ? 'Actuarial' : pageTitle }}</h1>
         </div>
       </div>
       <div class="topbar-actions">
@@ -101,7 +109,7 @@
     </header>
 
     <main id="workspace-content" class="workspace-content">
-      <section *ngIf="activeTab === 'home'" class="home-view" aria-labelledby="home-title">
+      <section *ngIf="!isActuarial && activeTab === 'home'" class="home-view" aria-labelledby="home-title">
         <div class="welcome-row">
           <div>
             <span class="eyebrow"><i></i> LIVE WORKSPACE</span>
@@ -177,7 +185,7 @@
         <!-- MARKET-PORTFOLIO: end -->
       </section>
 
-      <section *ngIf="activeTab === 'profile'" class="settings-view" aria-labelledby="profile-title">
+      <section *ngIf="!isActuarial && activeTab === 'profile'" class="settings-view" aria-labelledby="profile-title">
         <div class="view-heading"><span class="eyebrow">02 / IDENTITY</span><h2 id="profile-title">Personal credentials</h2><p>Manage the verified identity and email connected to your workspace.</p></div>
         <div class="settings-layout">
           <aside class="identity-card">
@@ -197,7 +205,7 @@
         </div>
       </section>
 
-      <section *ngIf="activeTab === 'security'" class="settings-view" aria-labelledby="security-title">
+      <section *ngIf="!isActuarial && activeTab === 'security'" class="settings-view" aria-labelledby="security-title">
         <div class="view-heading"><span class="eyebrow">03 / SECURITY</span><h2 id="security-title">Access credentials</h2><p>Use a strong, unique password for your TradeX workspace.</p></div>
         <div class="security-layout">
           <div class="security-note"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3L19 6V11C19 16 16 19 12 21C8 19 5 16 5 11V6Z"/><path d="M9 12L11 14L15 10"/></svg><div><strong>Password standard</strong><p>8–64 characters with uppercase, lowercase, number, and special character.</p></div></div>
@@ -214,7 +222,7 @@
         </div>
       </section>
 
-      <section *ngIf="isAdmin && activeTab === 'admin'" class="admin-view" aria-labelledby="admin-title">
+      <section *ngIf="!isActuarial && isAdmin && activeTab === 'admin'" class="admin-view" aria-labelledby="admin-title">
         <div class="admin-view-heading"><div><span class="eyebrow">ADMIN / DIRECTORY</span><h2 id="admin-title">User administration</h2><p>Manage workspace access, roles, and account status.</p></div><button type="button" (click)="openCreateModal()" class="primary-action">Provision user <span aria-hidden="true">+</span></button></div>
         <div *ngIf="adminError" class="alert-box alert-error">{{ adminError }}</div><div *ngIf="adminMessage" class="alert-box alert-success">{{ adminMessage }}</div>
         <div class="directory-card">
@@ -226,6 +234,10 @@
           </div>
         </div>
       </section>
+
+      <!-- ACTUARIAL: start -->
+      <router-outlet></router-outlet>
+      <!-- ACTUARIAL: end -->
     </main>
   </div>
 

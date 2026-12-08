@@ -1,0 +1,51 @@
+<article class="panel">
+  <div class="panel-heading">
+    <div>
+      <span class="kicker">ADMIN / PRODUITS</span>
+      <h3>Produits d'assurance</h3>
+    </div>
+    <span class="tag">{{ rows.length }} produit(s)</span>
+  </div>
+
+  <p class="muted" style="margin-bottom: 16px">
+    Le chargement correspond aux frais et à la marge ajoutés à la prime pure : 25 % donne une prime commerciale égale
+    à 1,25 fois la prime pure. La modification s'applique aux prochaines simulations.
+  </p>
+
+  <div class="alert-box error" *ngIf="error">{{ error }}</div>
+  <div class="alert-box ok" *ngIf="info">{{ info }}</div>
+
+  <div class="table-wrap" style="margin-top: 16px">
+    <table class="data">
+      <thead>
+        <tr>
+          <th>Produit</th>
+          <th>Type</th>
+          <th>Chargement (%)</th>
+          <th>Statut</th>
+          <th>Actif</th>
+          <th></th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr *ngFor="let row of rows">
+          <td>{{ row.produit.nom }}</td>
+          <td>{{ row.produit.type }}</td>
+          <td>
+            <input class="inline-input" type="number" min="0" max="200" step="0.5" [(ngModel)]="row.chargementPct" />
+            <span class="form-error" *ngIf="invalide(row)">&nbsp;0 à 200</span>
+          </td>
+          <td><span class="pill" [class.on]="row.produit.actif" [class.off]="!row.produit.actif">{{ row.produit.actif ? 'ACTIF' : 'INACTIF' }}</span></td>
+          <td><input type="checkbox" [(ngModel)]="row.actif" /></td>
+          <td>
+            <button class="act-btn ghost small" type="button" [disabled]="invalide(row) || row.enregistrement" (click)="enregistrer(row)">
+              Enregistrer
+            </button>
+          </td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+</article>
+
+<app-admin-metrics></app-admin-metrics>
