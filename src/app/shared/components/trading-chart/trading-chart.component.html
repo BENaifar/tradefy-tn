@@ -1,0 +1,345 @@
+<div class="tradex-chart-wrapper" [class.workspace-compact]="workspaceCompact">
+  <!-- Barre d'outils institutionnelle compacte -->
+  <div class="chart-top-bar" *ngIf="!workspaceCompact">
+    <div class="bar-left">
+      <div class="asset-pill">
+        <span class="asset-symbol">{{ asset }}</span>
+        <span class="sim-tag" title="Continuous deterministic market series">SIMULATED</span>
+      </div>
+
+      <!-- Unité de temps -->
+      <div class="timeframe-group" role="group" aria-label="Timeframe">
+        <button
+          *ngFor="let tf of timeframes"
+          type="button"
+          class="tf-btn"
+          [class.active]="selectedTimeframe === tf"
+          (click)="setTimeframe(tf)"
+        >
+          {{ tf | uppercase }}
+        </button>
+      </div>
+
+      <div class="divider-v"></div>
+
+      <!-- Toggles compacts : Indicateurs, Volumes, S/R, OHLC, Guidage -->
+      <div class="indicators-group" role="toolbar" aria-label="Chart analysis layers">
+        <div class="ind-dropdown-wrap">
+          <button
+            type="button"
+            class="ind-btn"
+            [class.active]="hasActiveIndicators"
+            (click)="toggleIndicatorsMenu()"
+            title="Enable or adjust the technical indicators (EMA 20 / EMA 50)"
+          >
+            <svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+              <polyline points="22 12 18 12 15 21 9 3 6 12 2 12"></polyline>
+            </svg>
+            <span>Indicators</span>
+          </button>
+
+          <div *ngIf="indicatorsMenuOpen" class="ind-popover" role="menu">
+            <button type="button" class="pop-row" (click)="toggleEma20()">
+              <span class="ind-dot dot-silver"></span>
+              <span>EMA 20 (Short term)</span>
+              <strong [class.on]="showEma20">{{ showEma20 ? 'ON' : 'OFF' }}</strong>
+            </button>
+            <button type="button" class="pop-row" (click)="toggleEma50()">
+              <span class="ind-dot dot-gold"></span>
+              <span>EMA 50 (Trend)</span>
+              <strong [class.on]="showEma50">{{ showEma50 ? 'ON' : 'OFF' }}</strong>
+            </button>
+            <button type="button" class="pop-row muted" (click)="toggleAllIndicators(); indicatorsMenuOpen = false">
+              <span>{{ hasActiveIndicators ? 'Hide all' : 'Enable all' }}</span>
+            </button>
+          </div>
+        </div>
+
+        <button
+          type="button"
+          class="ind-btn"
+          [class.active]="showVolume"
+          (click)="toggleVolume()"
+          title="Show or hide the volume histogram"
+        >
+          <svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+            <line x1="6" y1="20" x2="6" y2="12"></line>
+            <line x1="12" y1="20" x2="12" y2="7"></line>
+            <line x1="18" y1="20" x2="18" y2="10"></line>
+          </svg>
+          <span>Volumes</span>
+        </button>
+
+        <button
+          type="button"
+          class="ind-btn"
+          [class.active]="showLevels"
+          (click)="toggleLevels()"
+          title="Show or hide supports and resistances"
+        >
+          <svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+            <line x1="3" y1="7" x2="21" y2="7" stroke-dasharray="3 2"></line>
+            <line x1="3" y1="17" x2="21" y2="17" stroke-dasharray="3 2"></line>
+          </svg>
+          <span>Supports / Res.</span>
+        </button>
+
+        <button
+          type="button"
+          class="ind-btn"
+          [class.active]="showOhlc"
+          (click)="toggleOhlc()"
+          title="Show or hide detailed OHLC values"
+        >
+          <span>OHLC</span>
+        </button>
+
+        <button
+          type="button"
+          class="ind-btn"
+          [class.active]="showGuidance"
+          (click)="toggleGuidance()"
+          title="Enable or hide learning guidance"
+        >
+          <svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+            <circle cx="12" cy="12" r="9"></circle>
+            <line x1="12" y1="16" x2="12" y2="12"></line>
+            <line x1="12" y1="8" x2="12.01" y2="8"></line>
+          </svg>
+          <span>Guidance</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- Actions droite : Niveau progressif + Coach discret + Auto scale -->
+    <div class="bar-right">
+      <div class="level-switcher" role="group" aria-label="Progressive detail">
+        <button type="button" [class.active]="activeLevel === 'essential'" (click)="setPedagogicalLevel('essential')" title="Clean view: price and raw structure">Essential</button>
+        <button type="button" [class.active]="activeLevel === 'analysis'" (click)="setPedagogicalLevel('analysis')" title="Technical view: price, volumes, S/R and EMA 20">Analysis</button>
+        <button type="button" [class.active]="activeLevel === 'pro'" (click)="setPedagogicalLevel('pro')" title="Full Desk view: all indicators enabled">Pro</button>
+      </div>
+
+      <button *ngIf="coachEnabled || askCoach.observed" type="button" class="tool-btn-icon coach-trigger" (click)="triggerCoach()" title="Ask the Coach IA for a guided reading">
+        <svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+          <path d="M12 2a3 3 0 0 1 3 3v7a3 3 0 0 1-6 0V5a3 3 0 0 1 3-3z"></path>
+          <path d="M19 10v2a7 7 0 0 1-14 0v-2"></path>
+        </svg>
+        <span>Coach IA</span>
+      </button>
+
+      <button type="button" class="tool-btn-icon" (click)="resetZoom()" title="Reset the scale and centre the price">
+        <svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+          <path d="M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8"></path>
+          <path d="M21 3v5h-5"></path>
+          <path d="M21 12a9 9 0 0 1-9 9 9.75 9.75 0 0 1-6.74-2.74L3 16"></path>
+        </svg>
+        <span>Auto</span>
+      </button>
+    </div>
+  </div>
+
+  <!-- Barre unifiée CO-OP : Actif + Période + Analysis tools + Essentiel/Analyse/Pro -->
+  <div class="chart-top-bar compact-bar" *ngIf="workspaceCompact">
+    <div class="bar-left">
+      <div class="asset-pill">
+        <span class="asset-symbol">{{ asset }}</span>
+      </div>
+
+      <div class="timeframe-group" role="group" aria-label="Chart period">
+        <button
+          *ngFor="let tf of timeframes"
+          type="button"
+          class="tf-btn"
+          [class.active]="selectedTimeframe === tf"
+          (click)="setTimeframe(tf)"
+        >
+          {{ tf | uppercase }}
+        </button>
+      </div>
+
+      <div class="ind-dropdown-wrap">
+        <button
+          type="button"
+          class="ind-btn"
+          [class.active]="analysisToolsMenuOpen"
+          [attr.aria-expanded]="analysisToolsMenuOpen"
+          (click)="toggleAnalysisToolsMenu()"
+          (keydown.escape)="closeAnalysisToolsMenu()"
+          title="Indicators, levels and reading tools">
+          <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+            <line x1="4" y1="21" x2="4" y2="14"></line>
+            <line x1="4" y1="10" x2="4" y2="3"></line>
+            <line x1="12" y1="21" x2="12" y2="12"></line>
+            <line x1="12" y1="8" x2="12" y2="3"></line>
+            <line x1="20" y1="21" x2="20" y2="16"></line>
+            <line x1="20" y1="12" x2="20" y2="3"></line>
+            <line x1="1" y1="14" x2="7" y2="14"></line>
+            <line x1="9" y1="8" x2="15" y2="8"></line>
+            <line x1="17" y1="16" x2="23" y2="16"></line>
+          </svg>
+          <span>Analysis tools</span>
+          <span class="tools-count-badge">{{ activeToolsCount }}</span>
+        </button>
+
+        <div *ngIf="analysisToolsMenuOpen" class="ind-popover analysis-tools-popover" role="menu" (keydown.escape)="closeAnalysisToolsMenu()">
+          <div class="pop-section-title">Layers &amp; Indicators</div>
+          <button type="button" class="pop-row" (click)="toggleEma20()">
+            <span class="ind-dot dot-silver"></span>
+            <span>EMA 20 (Short term)</span>
+            <strong [class.on]="showEma20">{{ showEma20 ? 'ON' : 'OFF' }}</strong>
+          </button>
+          <button type="button" class="pop-row" (click)="toggleEma50()">
+            <span class="ind-dot dot-gold"></span>
+            <span>EMA 50 (Trend)</span>
+            <strong [class.on]="showEma50">{{ showEma50 ? 'ON' : 'OFF' }}</strong>
+          </button>
+          <button type="button" class="pop-row" (click)="toggleVolume()">
+            <span>Trading volumes</span>
+            <strong [class.on]="showVolume">{{ showVolume ? 'ON' : 'OFF' }}</strong>
+          </button>
+          <button type="button" class="pop-row" (click)="toggleLevels()">
+            <span>Supports &amp; Resistances</span>
+            <strong [class.on]="showLevels">{{ showLevels ? 'ON' : 'OFF' }}</strong>
+          </button>
+          <button type="button" class="pop-row" (click)="toggleOhlc()">
+            <span>OHLC Values</span>
+            <strong [class.on]="showOhlc">{{ showOhlc ? 'ON' : 'OFF' }}</strong>
+          </button>
+          <button type="button" class="pop-row" (click)="toggleGuidance()">
+            <span>Chart guidance</span>
+            <strong [class.on]="showGuidance">{{ showGuidance ? 'ON' : 'OFF' }}</strong>
+          </button>
+
+          <div class="pop-section-title">Quick actions</div>
+          <button type="button" class="pop-row" (click)="resetZoom(); closeAnalysisToolsMenu()">
+            <span>Re-centre the scale (Auto)</span>
+          </button>
+          <button *ngIf="coachEnabled || askCoach.observed" type="button" class="pop-row" (click)="triggerCoach(); closeAnalysisToolsMenu()">
+            <span>Ask the Coach IA for an analysis</span>
+          </button>
+
+          <div class="pop-section-title">Quick glossary</div>
+          <div class="pop-glossary-grid">
+            <button
+              type="button"
+              *ngFor="let g of glossaryKeys"
+              class="glossary-chip"
+              [class.active]="activeGlossaryTerm?.key === g.key"
+              (click)="openGlossary(g.key); closeAnalysisToolsMenu()">
+              {{ g.shortLabel }}
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="bar-right">
+      <div class="level-switcher" role="group" aria-label="Chart display level">
+        <button type="button" [class.active]="activeLevel === 'essential'" (click)="setPedagogicalLevel('essential')" title="Clean view: price and essential risk levels">Essential</button>
+        <button type="button" [class.active]="activeLevel === 'analysis'" (click)="setPedagogicalLevel('analysis')" title="Balanced technical view: price, volumes, S/R and EMA 20">Analysis</button>
+        <button type="button" [class.active]="activeLevel === 'pro'" (click)="setPedagogicalLevel('pro')" title="Full Desk view: all indicators and aids enabled">Pro</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Fenêtre OHLC + Glossaire interactif compact -->
+  <div class="chart-telemetry-strip" *ngIf="showOhlc || showLevels">
+    <div class="hud-values" *ngIf="showOhlc && hoveredCandle">
+      <button type="button" class="term-trigger" (click)="openGlossary('OHLC')" title="Click to understand the OHLC values">
+        <span class="k">OHLC</span>
+      </button>
+      <span class="hud-item"><span class="k">O</span> <span class="v">{{ hoveredCandle.open.toFixed(precision) }}</span></span>
+      <span class="hud-item"><span class="k">H</span> <span class="v text-green">{{ hoveredCandle.high.toFixed(precision) }}</span></span>
+      <span class="hud-item"><span class="k">L</span> <span class="v text-red">{{ hoveredCandle.low.toFixed(precision) }}</span></span>
+      <span class="hud-item"><span class="k">C</span> <span class="v" [class.text-green]="hoveredCandle.isBullish" [class.text-red]="!hoveredCandle.isBullish">{{ hoveredCandle.close.toFixed(precision) }}</span></span>
+      <span class="delta-badge" [class.delta-up]="hoveredCandle.isBullish" [class.delta-down]="!hoveredCandle.isBullish">
+        {{ getCandleDelta(hoveredCandle) }}
+      </span>
+      <span class="hud-item hud-vol" *ngIf="showVolume && hoveredCandle.volume">
+        <span class="k">VOL</span> <span class="v">{{ hoveredCandle.volume | number }}</span>
+      </span>
+    </div>
+
+    <div class="glossary-quick-chips">
+      <span class="levels-readout" *ngIf="showLevels">
+        <span class="lvl-pill r1">R1 {{ resistanceDisplayPrice }}</span>
+        <span class="lvl-pill s1">S1 {{ supportDisplayPrice }}</span>
+      </span>
+      <div class="glossary-pills" *ngIf="!workspaceCompact" aria-label="Quick financial definitions">
+        <button
+          type="button"
+          *ngFor="let g of glossaryKeys"
+          class="glossary-chip"
+          [class.active]="activeGlossaryTerm?.key === g.key"
+          (click)="openGlossary(g.key)"
+          title="Click to read the financial definition"
+        >
+          {{ g.shortLabel }} ?
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Popover de définition financière (au clic / inspection) -->
+  <div class="glossary-card" *ngIf="activeGlossaryTerm" role="note">
+    <div class="gc-body">
+      <strong>{{ activeGlossaryTerm.label }}</strong>
+      <p>{{ activeGlossaryTerm.summary }} <span class="gc-interp">{{ activeGlossaryTerm.interpretation }}</span></p>
+    </div>
+    <button type="button" class="gc-close" (click)="closeGlossary()" aria-label="Close the definition">&times;</button>
+  </div>
+
+  <!-- Conteneur Canvas Lightweight Charts -->
+  <div class="chart-canvas-container" [style.height.px]="chartHeight" [class.picker-active]="!!pricePickerActive">
+    <div *ngIf="pricePickerActive" class="chart-picker-cue" role="status">
+      <span>Click on the chart to place the {{ pricePickerActive === 'SL' ? 'Stop-Loss' : 'Take-Profit' }}</span>
+      <button type="button" (click)="pricePickerActive = null">&times;</button>
+    </div>
+    <div class="tradingview-watermark">
+      <div class="wm-symbol">{{ asset }}</div>
+      <div class="wm-tf">{{ selectedTimeframe | uppercase }} &bull; TRADEX TERMINAL</div>
+    </div>
+    <div class="chart-canvas-wrapper" #chartCanvasContainer></div>
+  </div>
+
+  <!-- Bandeau discret de guidage pédagogique (orienté questionnement, sans spoiler) -->
+  <div class="chart-guidance-strip" *ngIf="showGuidance">
+    <span class="guidance-badge">GUIDED READING</span>
+    <span class="guidance-text">{{ contextualGuidanceText }}</span>
+  </div>
+
+  <!-- Pied du graphique : Légende institutionnelle sobre -->
+  <div class="chart-footer-bar">
+    <div class="footer-left">
+      <span class="live-status-pill">
+        <span class="status-dot-static"></span>
+        <span>SIMULATED MARKET</span>
+      </span>
+
+      <span class="legend-chip" *ngIf="showEma20" (click)="openGlossary('EMA')" title="Exponential Moving Average 20">
+        <span class="line-swatch swatch-silver"></span>
+        <span>EMA 20</span>
+      </span>
+
+      <span class="legend-chip" *ngIf="showEma50" (click)="openGlossary('EMA')" title="Exponential Moving Average 50">
+        <span class="line-swatch swatch-gold"></span>
+        <span>EMA 50</span>
+      </span>
+
+      <span class="legend-chip" *ngIf="showLevels" (click)="openGlossary('LEVELS')" title="Historical selling level">
+        <span class="line-swatch swatch-dashed-gold"></span>
+        <span>R1 {{ resistanceDisplayPrice }}</span>
+      </span>
+
+      <span class="legend-chip" *ngIf="showLevels" (click)="openGlossary('LEVELS')" title="Historical buying level">
+        <span class="line-swatch swatch-dashed-silver"></span>
+        <span>S1 {{ supportDisplayPrice }}</span>
+      </span>
+    </div>
+
+    <div class="footer-right">
+      <span class="tip-shortcut" *ngIf="!workspaceCompact">Wheel: Zoom &bull; Drag: Navigate &bull; Y axis: Scale</span>
+      <span class="tz-badge">UTC+1</span>
+    </div>
+  </div>
+</div>

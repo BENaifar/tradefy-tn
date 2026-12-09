@@ -1,0 +1,45 @@
+// Markets & portfolio modules: design tokens.
+// Every colour is derived from the Tradefy global palette (src/styles.scss :root) or
+// from hues the Learning / CO-OP modules already use (amber #f59e0b, blue #60a5fa,
+// violet #a78bfa), so these modules introduce no new palette. Fallbacks equal the
+// global values for components rendered outside the app shell (unit tests).
+$mono: 'Courier New', monospace;
+
+@mixin tx-tokens {
+  --tx-bg: var(--bg, #000000);
+  --tx-panel: var(--surface, #0a0a0a);
+  --tx-panel-2: var(--surface-2, #111111);
+  --tx-border: rgba(255, 255, 255, 0.1);
+  --tx-border-soft: var(--border, rgba(255, 255, 255, 0.08));
+  --tx-muted: rgba(255, 255, 255, 0.5);
+  --tx-soft: rgba(255, 255, 255, 0.68);
+  --silver-bright: var(--accent-silver-bright, #f4f6f8);
+  --silver: var(--accent-silver, #c7cbd1);
+  --silver-muted: #9aa0a8;
+  --silver-dark: #666c75;
+  --silver-line: rgba(220, 224, 230, 0.28);
+  --silver-glow: rgba(226, 230, 236, 0.2);
+  --pos: var(--accent-green, #4ade80);
+  --neg: var(--accent-red, #f87171);
+  --pos-soft: rgba(74, 222, 128, 0.12);
+  --neg-soft: rgba(248, 113, 113, 0.12);
+  --warn: #f59e0b;
+  --warn-soft: rgba(245, 158, 11, 0.12);
+  --chart-up: var(--accent-green, #4ade80);
+  --chart-down: var(--accent-red, #f87171);
+  --chart-grid: rgba(255, 255, 255, 0.05);
+  --series-1: var(--accent-silver-bright, #f4f6f8);
+  --series-2: #9aa0a8;
+  --series-3: var(--accent-silver, #c7cbd1);
+  --series-4: #666c75;
+  --series-5: #60a5fa;
+  --series-6: #a78bfa;
+}
+
+.tx-page {
+  @include tx-tokens;
+  display: block;
+  min-height: 100vh;
+  padding: 120px 0 80px;
+  color: #fff;
+}

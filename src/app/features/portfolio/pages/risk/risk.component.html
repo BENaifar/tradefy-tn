@@ -1,0 +1,117 @@
+<div class="tx-page">
+  <div class="tx-container">
+    <tx-module-header kicker="PORTFOLIO / RISK" title="Risk analysis"></tx-module-header>
+    <tx-module-tabs [tabs]="tabs"></tx-module-tabs>
+
+    <tx-skeleton *ngIf="risk.loading && !risk.data" [rows]="6" [height]="40"></tx-skeleton>
+    <tx-error-state *ngIf="risk.error && !risk.data" [message]="risk.error.message" (retry)="load()"></tx-error-state>
+
+    <ng-container *ngIf="risk.data as r">
+      <div class="tx-alert ok disclaimer" role="note">{{ r.disclaimer }}</div>
+
+      <!-- 1. Profile -->
+      <tx-panel kicker="YOUR RISK PROFILE" title="How much risk are you comfortable with?" class="block">
+        <div class="profile">
+          <tx-segmented [options]="profileOptions" [value]="r.profile" (valueChange)="setProfile($event)" label="Risk profile"></tx-segmented>
+          <span *ngIf="saving" class="tx-spinner" aria-label="Saving"></span>
+        </div>
+        <p class="muted profile-text">{{ profileText[r.profile] }}</p>
+        <p class="tx-alert warn" *ngIf="!r.profileSelected">You have not chosen a profile yet, so Balanced is assumed. Pick the one that matches you.</p>
+      </tx-panel>
+
+      <!-- 2. Score -->
+      <div class="tx-grid-4 block">
+        <article class="tx-metric-card ring">
+          <div class="tx-metric-header"><span>RISK SCORE</span></div>
+          <tx-gauge [value]="r.score" [max]="100" label="Risk score" [display]="(r.score | number: '1.0-1') + ''"></tx-gauge>
+          <span class="tx-pill" [class.warn]="r.level !== 'LOW'">{{ levelText(r.level) }}</span>
+        </article>
+        <tx-metric-card kicker="PROFILE FIT" [value]="r.fitsProfile ? 'Within profile' : 'Above profile'"
+                        [valueClass]="r.fitsProfile ? 'pos' : 'neg'"
+                        [sub]="'A ' + (r.profile | titlecase) + ' profile aims for ' + r.profileMaxScore + ' or less'"></tx-metric-card>
+        <tx-metric-card kicker="INVESTED / CASH" [value]="(r.investedPct | number: '1.0-1') + ' % / ' + (r.cashPct | number: '1.0-1') + ' %'"
+                        [sub]="'Total value ' + (r.totalValue | money)"></tx-metric-card>
+        <tx-metric-card kicker="HOLDINGS" [value]="r.holdingsCount + ''" [sub]="r.sectors.length + ' sector(s)'"></tx-metric-card>
+      </div>
+
+      <!-- 3. Suggestions -->
+      <tx-panel kicker="SUGGESTIONS" title="What the rules of your profile suggest" class="block">
+        <p class="muted note">Proposals only: nothing is ever traded automatically. You decide, and any trade goes through the normal trade ticket.</p>
+        <tx-empty-state *ngIf="!r.recommendations.length" title="No suggestions"
+                        message="Your portfolio currently respects every rule of your profile."></tx-empty-state>
+        <ul class="recs" *ngIf="r.recommendations.length">
+          <li *ngFor="let rec of r.recommendations" [class.warn]="rec.severity === 'WARNING'">
+            <div class="rec-head">
+              <span class="tx-pill" [class.warn]="rec.severity === 'WARNING'">{{ rec.severity === 'WARNING' ? 'WARNING' : 'TIP' }}</span>
+              <strong>{{ rec.title }}</strong>
+            </div>
+            <p>{{ rec.message }}</p>
+            <p class="suggestion" *ngIf="rec.suggestion">{{ rec.suggestion }}</p>
+            <button *ngIf="rec.ticker" type="button" class="tx-btn sm" (click)="act(rec)">Open trade ticket for {{ rec.ticker }}</button>
+          </li>
+        </ul>
+      </tx-panel>
+
+      <!-- 4. Components -->
+      <tx-panel kicker="HOW THE SCORE IS BUILT" title="Five risk indicators" class="block">
+        <ul class="components">
+          <li *ngFor="let c of r.components" [class.off]="!c.available">
+            <div class="comp-head">
+              <strong>{{ c.label }}</strong>
+              <span class="muted" *ngIf="c.available">{{ c.value | number: '1.0-2' }} {{ c.unit }} · weight {{ c.weightPct | number: '1.0-1' }} %</span>
+              <span class="muted" *ngIf="!c.available">Not available</span>
+              <span class="comp-score num" [ngClass]="scoreClass(c.score)" *ngIf="c.available">{{ c.score | number: '1.0-1' }}</span>
+            </div>
+            <div class="bar" *ngIf="c.available" role="img" [attr.aria-label]="c.label + ' score ' + c.score + ' out of 100'">
+              <span [style.width.%]="c.score" [ngClass]="scoreClass(c.score)"></span>
+            </div>
+            <p class="detail">{{ c.detail }}</p>
+            <details><summary>What does this measure?</summary><p>{{ c.explanation }}</p></details>
+          </li>
+        </ul>
+      </tx-panel>
+
+      <div class="tx-grid-2 block">
+        <!-- 5. Sector exposure -->
+        <tx-panel kicker="ALLOCATION" title="Exposure by sector">
+          <tx-empty-state *ngIf="!r.holdings.length" title="Only cash" message="Sector exposure appears once you hold shares."></tx-empty-state>
+          <tx-donut *ngIf="r.holdings.length" [slices]="sectorSlices" centerLabel="Sectors" [centerValue]="r.sectors.length + ''"></tx-donut>
+        </tx-panel>
+
+        <!-- 6. Profile thresholds -->
+        <tx-panel kicker="RULES" [title]="(r.profile | titlecase) + ' profile thresholds'">
+          <dl class="limits">
+            <div><dt>Risk score at most</dt><dd class="num">{{ r.limits.maxScore }}</dd></div>
+            <div><dt>Any single position at most</dt><dd class="num">{{ r.limits.maxPositionPct }} %</dd></div>
+            <div><dt>Any single sector at most</dt><dd class="num">{{ r.limits.maxSectorPct }} %</dd></div>
+            <div><dt>Holdings at least</dt><dd class="num">{{ r.limits.minHoldings }}</dd></div>
+            <div><dt>Cash at least</dt><dd class="num">{{ r.limits.minCashPct }} %</dd></div>
+            <div><dt>Holding volatility at most</dt><dd class="num">{{ r.limits.maxHoldingVolatilityPct }} %</dd></div>
+          </dl>
+        </tx-panel>
+      </div>
+
+      <!-- 7. Holdings -->
+      <tx-panel *ngIf="r.holdings.length" kicker="HOLDINGS" title="Weight and volatility" class="block">
+        <div class="tx-table-wrap" data-lenis-prevent>
+          <table class="tx-table">
+            <thead><tr><th>Ticker</th><th class="hide-sm">Sector</th><th class="num">Value</th><th class="num">Weight</th><th class="num">Volatility (annual)</th></tr></thead>
+            <tbody>
+              <tr *ngFor="let h of r.holdings">
+                <td data-label="Ticker"><strong>{{ h.ticker }}</strong></td>
+                <td data-label="Sector" class="hide-sm">{{ h.sector }}</td>
+                <td data-label="Value" class="num">{{ h.marketValue | money: false }}</td>
+                <td data-label="Weight" class="num" [class.neg]="h.weightPct > r.limits.maxPositionPct">{{ h.weightPct | number: '1.0-1' }} %</td>
+                <td data-label="Volatility" class="num">
+                  <ng-container *ngIf="h.volatilityPct !== null; else noVol">{{ h.volatilityPct | number: '1.0-1' }} %</ng-container>
+                  <ng-template #noVol><span class="muted">not enough history</span></ng-template>
+                  <span *ngIf="h.simulatedHistory" class="tx-pill warn sim" title="Estimated from synthetic demo price history">SIMULATED</span>
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </tx-panel>
+    </ng-container>
+  </div>
+</div>

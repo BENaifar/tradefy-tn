@@ -1,0 +1,28 @@
+.json-box {
+  margin-top: 1rem;
+
+  summary {
+    cursor: pointer;
+    font-weight: 600;
+    color: var(--silver-bright, #f4f6f8);
+    margin-bottom: 0.7rem;
+  }
+
+  textarea {
+    font-family: monospace;
+    font-size: 0.85rem;
+    margin-bottom: 0.6rem;
+  }
+}
+
+.params {
+  margin-top: 1.2rem;
+}
+
+.small-value {
+  font-size: 1.1rem !important;
+}
+
+h3.spaced {
+  margin-top: 1.6rem;
+}

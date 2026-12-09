@@ -1,0 +1,198 @@
+<div class="alert-box error" *ngIf="error">{{ error }}</div>
+
+<article class="panel">
+  <div class="panel-heading">
+    <div>
+      <span class="kicker">04 / RISK DESK</span>
+      <h3>Underwriting dashboard</h3>
+    </div>
+    <div class="head-actions">
+      <span class="tag statut" *ngIf="data" [ngClass]="data.statut"><i></i>{{ statutLabel }}</span>
+      <button type="button" class="act-btn ghost small" (click)="charger()" [disabled]="loading">
+        {{ loading ? 'Refreshing…' : 'Refresh' }}
+      </button>
+    </div>
+  </div>
+
+  <p class="muted">
+    Dashboard combining your <b>latest simulated portfolio</b> and your <b>latest reserving run</b> : loss ratio, combined ratio, underwriting margin, IBNR, and alerts triggered by fixed thresholds (listed below).
+  </p>
+
+  <div class="alertes" *ngIf="data && data.alertes.length > 0">
+    <div class="alerte" *ngFor="let a of data.alertes" [ngClass]="a.niveau">
+      <span class="niveau" [ngClass]="a.niveau">{{ niveauLabel(a.niveau) }}</span>
+      <div>
+        <b>{{ a.titre }}</b>
+        <p>{{ a.detail }}</p>
+      </div>
+    </div>
+  </div>
+
+  <div class="liens" *ngIf="data && (!data.portefeuille || !data.provisionnement)">
+    <a routerLink="../portefeuille" *ngIf="!data.portefeuille">Simulate a portfolio →</a>
+    <a routerLink="../provisionnement" *ngIf="!data.provisionnement">Run a reserving calculation →</a>
+  </div>
+</article>
+
+<ng-container *ngIf="data?.portefeuille as p">
+  <article class="panel">
+    <div class="panel-heading">
+      <div>
+        <span class="kicker">UNDERWRITING RESULT · PORTFOLIO NO. {{ p.id }}</span>
+        <h3>{{ p.nom }}</h3>
+      </div>
+      <span class="tag">{{ p.createdAt | date: 'dd/MM/yyyy HH:mm' }} · {{ p.tarification === 'MODELE' ? 'model price' : 'grid' }} · loading {{ p.chargement * 100 | fr: 0 }}%</span>
+    </div>
+
+    <div class="kpis">
+      <div class="kpi hero">
+        <span class="kicker">COMBINED RATIO</span>
+        <strong [class.neg]="p.combinedRatio > 1" [class.pos]="p.combinedRatio <= 1">{{ p.combinedRatio * 100 | fr: 1 }} %</strong>
+        <p>expected: {{ p.combinedRatioAttendu * 100 | fr: 1 }}% · below 100% = profitable</p>
+      </div>
+      <div class="kpi">
+        <span class="kicker">LOSS RATIO</span>
+        <strong>{{ p.lossRatio * 100 | fr: 1 }} %</strong>
+        <p>expected: {{ p.lossRatioAttendu * 100 | fr: 1 }}% · expenses: {{ p.ratioFrais * 100 | fr: 0 }}%</p>
+      </div>
+      <div class="kpi" [class.pos]="p.margeTechnique >= 0" [class.neg]="p.margeTechnique < 0">
+        <span class="kicker">UNDERWRITING MARGIN</span>
+        <strong>{{ p.margeTechnique | fr: 0 }} {{ devise() }}</strong>
+        <p>premiums − claims − expenses</p>
+      </div>
+      <div class="kpi">
+        <span class="kicker">PREMIUMS CHARGED</span>
+        <strong>{{ p.primesFacturees | fr: 0 }} {{ devise() }}</strong>
+        <p>{{ p.nbContrats | fr: 0 }} policies</p>
+      </div>
+      <div class="kpi">
+        <span class="kicker">SIMULATED CLAIMS</span>
+        <strong>{{ p.sinistresSimules | fr: 0 }} {{ devise() }}</strong>
+        <p>expected pure premium: {{ p.primePureAttendue | fr: 0 }} {{ devise() }}</p>
+      </div>
+      <div class="kpi" [class.neg]="p.partSousTarifes >= 0.1">
+        <span class="kicker">UNDER-PRICED POLICIES</span>
+        <strong>{{ p.nbSousTarifes | fr: 0 }}</strong>
+        <p>{{ p.partSousTarifes * 100 | fr: 1 }}% of the portfolio</p>
+      </div>
+    </div>
+
+    <ng-container *ngIf="p.comparaison as c">
+      <div class="panel-heading">
+        <div>
+          <span class="kicker">GRID OR MODEL PRICE</span>
+          <h3>Same portfolio, two ways to price it</h3>
+        </div>
+      </div>
+      <div class="kpis">
+        <div class="kpi">
+          <span class="kicker">CURRENT GRID</span>
+          <strong [class.neg]="c.grille.combined_ratio > 1" [class.pos]="c.grille.combined_ratio <= 1">{{ c.grille.combined_ratio * 100 | fr: 1 }} %</strong>
+          <p>combined ratio · margin {{ c.grille.marge_technique | fr: 0 }} {{ devise() }}</p>
+        </div>
+        <div class="kpi">
+          <span class="kicker">MODEL PRICE</span>
+          <strong [class.neg]="c.modele.combined_ratio > 1" [class.pos]="c.modele.combined_ratio <= 1">{{ c.modele.combined_ratio * 100 | fr: 1 }} %</strong>
+          <p>combined ratio · margin {{ c.modele.marge_technique | fr: 0 }} {{ devise() }}</p>
+        </div>
+      </div>
+    </ng-container>
+  </article>
+
+  <article class="panel" *ngIf="p.segmentsDeficitaires.length > 0">
+    <div class="panel-heading">
+      <div>
+        <span class="kicker">SEGMENTS TO WATCH</span>
+        <h3>Where the portfolio loses money</h3>
+      </div>
+    </div>
+    <div class="table-wrap">
+      <table class="data">
+        <thead>
+          <tr><th>Dimension</th><th>Segment</th><th>Policies</th><th>Combined ratio</th><th>Underwriting margin</th></tr>
+        </thead>
+        <tbody>
+          <tr *ngFor="let s of p.segmentsDeficitaires">
+            <td>{{ s.dimension }}</td>
+            <td>{{ s.segment }}</td>
+            <td>{{ s.n | fr: 0 }}</td>
+            <td class="neg">{{ s.combinedRatio * 100 | fr: 1 }} %</td>
+            <td class="neg">{{ s.margeTechnique | fr: 0 }}</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="muted note">Only segments with at least 100 policies are kept: below that, the gap may be due to chance.</p>
+  </article>
+</ng-container>
+
+<ng-container *ngIf="data?.provisionnement as r">
+  <article class="panel">
+    <div class="panel-heading">
+      <div>
+        <span class="kicker">RESERVING · CALCULATION NO. {{ r.id }}</span>
+        <h3>IBNR: reserve to set aside</h3>
+      </div>
+      <span class="tag">{{ r.createdAt | date: 'dd/MM/yyyy HH:mm' }} · {{ r.methode }}</span>
+    </div>
+
+    <div class="kpis">
+      <div class="kpi hero">
+        <span class="kicker">TOTAL RESERVE (IBNR)</span>
+        <strong>{{ r.reserveTotale | fr: 0 }}</strong>
+        <p>ultimate cost − paid to date</p>
+      </div>
+      <div class="kpi" *ngIf="r.erreurType !== null && r.coefficientVariation !== null">
+        <span class="kicker">STANDARD ERROR (MACK)</span>
+        <strong>{{ r.erreurType | fr: 0 }}</strong>
+        <p>≈ {{ r.coefficientVariation * 100 | fr: 1 }}% of the reserve</p>
+      </div>
+      <div class="kpi" *ngIf="r.intervalle">
+        <span class="kicker">CONFIDENCE INTERVAL</span>
+        <strong>{{ r.intervalle[0] | fr: 0 }} – {{ r.intervalle[1] | fr: 0 }}</strong>
+        <p>around the total reserve</p>
+      </div>
+      <div class="kpi" *ngIf="r.quantile995 !== null && r.capitalSupplementaire !== null">
+        <span class="kicker">99.5% QUANTILE</span>
+        <strong>{{ r.quantile995 | fr: 0 }}</strong>
+        <p>adverse scenario: +{{ r.capitalSupplementaire | fr: 0 }} above the reserve</p>
+      </div>
+    </div>
+
+    <ng-container *ngIf="r.parAnnee.length > 0">
+      <div class="panel-heading">
+        <div>
+          <span class="kicker">DETAIL</span>
+          <h3>Reserve by accident year</h3>
+        </div>
+      </div>
+      <div class="bars">
+        <div class="bar-row" *ngFor="let a of r.parAnnee">
+          <span>{{ a.annee }}</span>
+          <div class="track"><div class="fill" [style.width.%]="barPct(a)"></div></div>
+          <span class="amount">{{ a.reserve | fr: 0 }}</span>
+        </div>
+      </div>
+    </ng-container>
+
+    <p class="muted note" *ngIf="data?.portefeuille">
+      The reserving run (demo triangle) and the portfolio (simulated policies) come from two independent datasets: their amounts are not added together.
+    </p>
+  </article>
+</ng-container>
+
+<article class="panel">
+  <div class="panel-heading">
+    <div>
+      <span class="kicker">ALERT RULES</span>
+      <h3>Thresholds used</h3>
+    </div>
+  </div>
+  <ul class="muted">
+    <li>Combined ratio: critical above 100%, warning from 95%.</li>
+    <li>Actual loss ratio more than 10 points above the model’s expected one: warning.</li>
+    <li>Under-priced policies (premium charged &lt; pure premium): warning from 10% of the portfolio, critical from 30%.</li>
+    <li>Segments of 100 policies or more with a negative underwriting margin: warning.</li>
+    <li>Reserve: warning if the standard error exceeds 20% of the reserve; additional capital given at the 99.5% quantile.</li>
+  </ul>
+</article>

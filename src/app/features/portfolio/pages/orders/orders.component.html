@@ -1,0 +1,69 @@
+<div class="tx-page desk"><main class="tx-container">
+  <nav class="crumb" aria-label="Breadcrumb"><a routerLink="/dashboard">Dashboard</a><span>/</span><a routerLink="/portfolio">Portfolio</a><span>/</span> Trading desk</nav>
+  <header class="mast"><div><div class="session"><i></i> Simulation <span *ngIf="status">· {{status.paused ? 'Execution paused' : status.marketOpen ? 'Market open' : 'Market closed'}}</span></div><h1>Trading desk</h1></div>
+    <div class="actions"><button class="secondary" (click)="edit()">Protect position</button><button class="primary" (click)="ticket.open()">＋ New order</button></div>
+  </header>
+  <section class="overview" aria-label="Portfolio performance">
+    <article class="panel chart"><div class="heading"><h2>Portfolio performance</h2><a routerLink="/portfolio/performance">Full report ↗</a></div><app-equity-curve [height]="220"></app-equity-curve></article>
+    <article class="capital panel" *ngIf="portfolio.vm$ | async as vm"><h2>Capital overview</h2>
+      <ng-container *ngIf="vm.summary as s; else loading">
+        <div class="capital-value"><small>Available to trade</small><strong>{{s.availableCash | number:'1.3-3'}} <em>{{s.currency}}</em></strong></div>
+        <dl><div><dt>Reserved cash</dt><dd>{{s.reservedCash | money}}</dd></div><div><dt>Invested value</dt><dd>{{s.marketValue | money}}</dd></div><div><dt>Total P&amp;L</dt><dd [class.positive]="s.totalPnl>0" [class.negative]="s.totalPnl<0">{{s.totalPnl | money}}</dd></div></dl>
+      </ng-container>
+      <ng-template #loading><p>{{vm.error?.message || 'Loading balances…'}}</p></ng-template>
+      <button *ngIf="vm.error" (click)="portfolio.refresh()">Retry balances</button>
+    </article>
+  </section>
+  <section class="panel blotter">
+    <div class="heading"><div><h2>Order activity</h2><small>{{updated ? ('Orders updated ' + (updated | date:'mediumTime')) : 'Waiting for first update'}}</small></div>
+      <div class="actions"><label class="toggle"><input type="checkbox" [(ngModel)]="autoRefresh"> Auto-refresh · 15s</label><button (click)="refresh()" [disabled]="busy">Refresh</button><button (click)="exportPage()" [disabled]="busy || !orders.length">Export page ↓</button></div>
+    </div>
+    <p class="notice err" role="alert" *ngIf="error">{{error}}</p><p class="notice" role="status" *ngIf="message">{{message}}</p>
+    <fieldset [disabled]="busy">
+      <form class="filters" (ngSubmit)="applyFilters()">
+        <label>Symbol<input name="symbolFilter" placeholder="e.g. TJARI" [(ngModel)]="tickerFilter"></label>
+        <label>Side<select name="side" [(ngModel)]="sideFilter"><option value="">Both sides</option><option>BUY</option><option>SELL</option></select></label>
+        <label>Status<select name="status" [(ngModel)]="filter"><option value="">All statuses</option><option *ngFor="let s of statuses" [value]="s">{{s.replace('_',' ') | titlecase}}</option></select></label>
+        <label>From<input type="date" name="from" [(ngModel)]="since"></label><label>Through<input type="date" name="through" [(ngModel)]="until"></label>
+        <button type="submit">Apply</button><button class="quiet" type="button" (click)="resetFilters()">Reset</button>
+      </form>
+      <div class="scroll"><table><thead><tr><th>Instrument</th><th>Side</th><th>Execution</th><th>Avg. fill</th><th>Status</th><th>Placed</th><th></th></tr></thead>
+      <tbody><tr *ngFor="let o of orders">
+        <td><strong>{{o.ticker}}</strong><small>{{o.type | titlecase}} · {{o.timeInForce}}</small></td>
+        <td><span [class]="o.side === 'BUY' ? 'positive' : 'negative'">{{o.side | titlecase}}</span></td>
+        <td>{{o.filledQuantity}} / {{o.quantity}}<progress [value]="o.filledQuantity" [max]="o.quantity" aria-label="Filled shares"></progress></td>
+        <td>{{o.averagePrice == null ? '—' : (o.averagePrice | money)}}</td><td><span class="state" [attr.data-state]="o.status">{{o.status.replace('_',' ') | titlecase}}</span></td>
+        <td>{{o.createdAt | date:'MMM d, HH:mm'}}</td><td><button (click)="details(o)" [attr.aria-label]="'Inspect '+o.ticker+' order'">Inspect ↗</button></td>
+      </tr></tbody></table></div>
+      <div class="empty" *ngIf="!orders.length"><h3>{{busy ? 'Loading orders…' : error ? 'Orders unavailable' : 'No orders in this view'}}</h3>
+        <button *ngIf="!busy && !error" (click)="ticket.open()">Open order ticket</button></div>
+      <footer><small>{{total}} matching orders · Page {{pages ? page+1 : 0}} of {{pages}}</small><div class="actions"><button [disabled]="page===0" (click)="refresh(page-1)">Previous</button><button [disabled]="page+1>=pages" (click)="refresh(page+1)">Next</button></div></footer>
+    </fieldset>
+  </section>
+  <button class="admin" *ngIf="auth.isAdmin() && status" [disabled]="busy" (click)="toggleExecution()">{{status.paused ? 'Resume' : 'Pause'}} simulated execution</button>
+</main></div>
+<tx-drawer [open]="!!selected && !formOpen" kicker="ORDER INSPECTOR" [title]="selected?.ticker || 'Order details'" (closed)="selected=undefined">
+  <section class="inspector" *ngIf="selected as o">
+    <strong>{{o.side}} · {{o.status.replace('_',' ')}}</strong><small>{{o.id}}</small>
+    <dl><div><dt>Remaining shares</dt><dd>{{o.remainingQuantity}}</dd></div><div><dt>Total fees</dt><dd>{{o.totalFees | money}}</dd></div></dl>
+    <h3>Fills ({{fills.length}} of {{fillTotal}})</h3><p *ngIf="!fills.length">No fills yet.</p><p *ngFor="let f of fills">{{f.quantity}} shares at {{f.price | money}} <small>{{f.executedAt | date:'medium'}} · Fee {{f.fee | money}}</small></p>
+    <button *ngIf="fills.length < fillTotal" [disabled]="busy" (click)="moreHistory('fills')">Load more fills</button>
+    <h3>Order timeline ({{events.length}} of {{eventTotal}})</h3><ol><li *ngFor="let e of events"><strong>{{e.status | titlecase}}</strong><small>{{e.at | date:'medium'}} · {{e.reason}}</small></li></ol>
+    <button *ngIf="events.length < eventTotal" [disabled]="busy" (click)="moreHistory('events')">Load more timeline events</button>
+    <button [disabled]="busy" (click)="refresh()">Refresh order</button>
+    <p role="alert" *ngIf="error">{{error}}</p>
+    <div class="actions" *ngIf="inspectorCurrent && active(o)"><button [disabled]="busy" (click)="edit(o)">Edit order</button><button [disabled]="busy" (click)="cancel(o)">Cancel remaining {{o.remainingQuantity}}</button></div>
+  </section>
+</tx-drawer>
+<tx-drawer [open]="formOpen" kicker="ORDER MANAGEMENT" [title]="editing ? 'Edit order' : 'Protect position'" (closed)="formOpen=false">
+  <form class="editor" #editor="ngForm" (ngSubmit)="editor.valid && save()"><fieldset [disabled]="busy">
+    <label>Symbol<input required name="symbol" [(ngModel)]="ticker" [readOnly]="!!editing"></label>
+    <label>Quantity<input required name="quantity" type="number" min="1" step="1" [(ngModel)]="quantity"></label>
+    <ng-container *ngIf="!editing || editing.type === 'PROTECTION'"><label>Stop price (TND)<input name="stop" type="number" min=".001" step=".001" [(ngModel)]="stop"></label>
+    <label>Take-profit price (TND)<input name="take" type="number" min=".001" step=".001" [(ngModel)]="take"></label></ng-container>
+    <label *ngIf="editing?.type === 'LIMIT'">Limit price (TND)<input required name="limit" type="number" min=".001" step=".001" [(ngModel)]="limit"></label>
+    <p class="err" role="alert" *ngIf="error">{{error}}</p>
+    <button class="primary" [disabled]="editor.invalid || ((!editing || editing.type==='PROTECTION') && !stop && !take)">Confirm {{editing && editing.type !== 'PROTECTION' ? 'replacement' : 'protection'}}</button>
+  </fieldset></form>
+</tx-drawer>
+<app-trade-ticket></app-trade-ticket><tx-toast></tx-toast>

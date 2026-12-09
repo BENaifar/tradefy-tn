@@ -1,0 +1,87 @@
+<div class="alert-box error" *ngIf="error">{{ error }}</div>
+
+<article class="panel">
+  <div class="panel-heading">
+    <div>
+      <span class="kicker">04 / HISTORY</span>
+      <h3>My premium simulations</h3>
+    </div>
+    <span class="tag" *ngIf="primes">{{ primes.totalElements }} simulation(s)</span>
+  </div>
+
+  <p class="muted" *ngIf="primes && primes.totalElements === 0">
+    No simulation yet. Run one from “Premium simulator”.
+  </p>
+
+  <div class="table-wrap" *ngIf="primes && primes.totalElements > 0">
+    <table class="data">
+      <thead>
+        <tr>
+          <th>Date</th>
+          <th>Product</th>
+          <th>Strategy</th>
+          <th>Claim prob.</th>
+          <th>Pure premium</th>
+          <th>Gross premium</th>
+          <th>Margin</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr *ngFor="let s of primes.content">
+          <td>{{ s.createdAt | date: 'dd/MM/yyyy HH:mm' }}</td>
+          <td>{{ s.productName }}</td>
+          <td>{{ strategyLabel(s.strategie) }}</td>
+          <td>{{ s.probabiliteSinistre1An * 100 | fr: 1 }} %</td>
+          <td>{{ s.primePure | fr: 2 }}</td>
+          <td>{{ s.primeCommerciale | fr: 2 }}</td>
+          <td [class.neg]="s.marge < 0" [class.pos]="s.marge >= 0">{{ s.marge | fr: 2 }}</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="pager" *ngIf="primes && primes.totalPages > 1">
+    <button class="act-btn ghost small" [disabled]="primes.page === 0" (click)="chargerPrimes(primes.page - 1)">Previous</button>
+    <span>Page {{ primes.page + 1 }} / {{ primes.totalPages }}</span>
+    <button class="act-btn ghost small" [disabled]="primes.page + 1 >= primes.totalPages" (click)="chargerPrimes(primes.page + 1)">Next</button>
+  </div>
+</article>
+
+<article class="panel">
+  <div class="panel-heading">
+    <div>
+      <span class="kicker">RESERVING</span>
+      <h3>My reserving runs</h3>
+    </div>
+    <span class="tag" *ngIf="reserves">{{ reserves.totalElements }} calculation(s)</span>
+  </div>
+
+  <p class="muted" *ngIf="reserves && reserves.totalElements === 0">No reserving run saved.</p>
+
+  <div class="table-wrap" *ngIf="reserves && reserves.totalElements > 0">
+    <table class="data">
+      <thead>
+        <tr>
+          <th>Date</th>
+          <th>Method</th>
+          <th>Total reserve</th>
+          <th>Standard error</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr *ngFor="let r of reserves.content">
+          <td>{{ r.createdAt | date: 'dd/MM/yyyy HH:mm' }}</td>
+          <td>{{ r.methode }}</td>
+          <td>{{ r.reserveTotale | fr: 0 }}</td>
+          <td>{{ r.erreurTypeTotale | fr: 0 }}</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="pager" *ngIf="reserves && reserves.totalPages > 1">
+    <button class="act-btn ghost small" [disabled]="reserves.page === 0" (click)="chargerReserves(reserves.page - 1)">Previous</button>
+    <span>Page {{ reserves.page + 1 }} / {{ reserves.totalPages }}</span>
+    <button class="act-btn ghost small" [disabled]="reserves.page + 1 >= reserves.totalPages" (click)="chargerReserves(reserves.page + 1)">Next</button>
+  </div>
+</article>

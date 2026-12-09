@@ -1,0 +1,109 @@
+<div class="auth-page">
+  <div class="auth-card">
+    <div class="auth-header">
+      <a routerLink="/" class="auth-brand">
+        <div class="brand-glyph">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <polyline points="22 7 13.5 15.5 8.5 10.5 2 17"></polyline>
+            <polyline points="16 7 22 7 22 13"></polyline>
+          </svg>
+        </div>
+        <span>TRADE<span class="dim">X</span></span>
+      </a>
+      <h2 class="auth-title">Terminal Sign In</h2>
+      <p class="auth-subtitle">Access your institutional trading workspace</p>
+    </div>
+
+    <!-- Session Expired Notice -->
+    <div *ngIf="sessionExpired" class="alert-box alert-warn">
+      Votre session a expiré. Reconnectez-vous pour continuer{{ returnUrl && returnUrl !== '/dashboard' ? ' et retrouver votre page.' : '.' }}
+    </div>
+
+    <!-- Error Alert -->
+    <div *ngIf="errorMessage" class="alert-box alert-error">
+      {{ errorMessage }}
+    </div>
+
+    <!-- Form -->
+    <form [formGroup]="loginForm" (ngSubmit)="onSubmit()" class="auth-form" novalidate>
+      <div class="form-group">
+        <label for="email">Work Email</label>
+        <input id="email"
+               name="email"
+               type="email"
+               autocomplete="email"
+               formControlName="email"
+               class="form-control"
+               placeholder="trader@firm.com"
+               [class.is-invalid]="loginForm.get('email')?.invalid && loginForm.get('email')?.touched" />
+        <span class="form-error" *ngIf="loginForm.get('email')?.touched && loginForm.get('email')?.hasError('required')">
+          Email is required
+        </span>
+        <span class="form-error" *ngIf="loginForm.get('email')?.touched && loginForm.get('email')?.hasError('email')">
+          Please enter a valid email address
+        </span>
+      </div>
+
+      <div class="form-group">
+        <div class="label-row">
+          <label for="password">Password</label>
+          <a routerLink="/forgot-password" class="forgot-link">Forgot password?</a>
+        </div>
+        <div class="password-input-wrap">
+          <input id="password"
+                 name="password"
+                 [type]="showPassword ? 'text' : 'password'"
+                 formControlName="password"
+                 autocomplete="current-password"
+                 class="form-control"
+                 placeholder="••••••••••••"
+                 [class.is-invalid]="loginForm.get('password')?.invalid && loginForm.get('password')?.touched" />
+          <button type="button"
+                  class="toggle-pw-btn"
+                  (click)="togglePasswordVisibility()"
+                  [attr.aria-label]="showPassword ? 'Masquer le mot de passe' : 'Afficher le mot de passe'"
+                  [title]="showPassword ? 'Masquer' : 'Afficher'">
+            <svg *ngIf="!showPassword" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path>
+              <circle cx="12" cy="12" r="3"></circle>
+            </svg>
+            <svg *ngIf="showPassword" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94"></path>
+              <path d="M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19"></path>
+              <line x1="1" y1="1" x2="23" y2="23"></line>
+            </svg>
+          </button>
+        </div>
+        <span class="form-error" *ngIf="loginForm.get('password')?.touched && loginForm.get('password')?.hasError('required')">
+          Password is required
+        </span>
+      </div>
+
+      <button type="submit" [disabled]="loading" class="btn btn-primary btn-block">
+        <span *ngIf="!loading">Authenticate Terminal</span>
+        <span *ngIf="loading" class="loading-state">
+          <span class="spinner"></span> Verifying Keys...
+        </span>
+      </button>
+    </form>
+
+    <!-- Workspace Access Hint -->
+    <div class="demo-helpers">
+      <span class="demo-title">PRE-FILL WORKSPACE EMAIL:</span>
+      <div class="demo-buttons">
+        <button type="button" (click)="fillCredentials('admin@esprit.tn', '')" class="btn-demo">
+          Admin Workspace
+        </button>
+        <button type="button" (click)="fillCredentials('user@esprit.tn', '')" class="btn-demo">
+          Trader Workspace
+        </button>
+      </div>
+    </div>
+
+    <div class="auth-footer">
+      <span>Don't have an institutional account?</span>
+      <a routerLink="/register">Create an account</a>
+    </div>
+  </div>
+</div>
+

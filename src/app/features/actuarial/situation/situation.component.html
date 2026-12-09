@@ -1,0 +1,132 @@
+<div class="alert-box error" *ngIf="error">{{ error }}</div>
+
+<article class="panel">
+  <div class="panel-heading">
+    <div>
+      <span class="kicker">07 / OVERVIEW</span>
+      <h3>Insurer overview</h3>
+    </div>
+    <div class="head-actions">
+      <span class="tag statut" *ngIf="data" [ngClass]="data.statut"><i></i>{{ statutLabel }}</span>
+      <button type="button" class="act-btn ghost small" (click)="charger()" [disabled]="loading">
+        {{ loading ? 'Refreshing…' : 'Refresh' }}
+      </button>
+    </div>
+  </div>
+
+  <p class="muted">
+    Underwriting result (insurance business) + investment result (reserves invested in the market) = overall result. This page brings together the latest portfolio, the latest reserving run and the latest reserve investment.
+  </p>
+
+  <ng-container *ngIf="data">
+    <div class="equation">
+      <div class="bloc">
+        <span class="kicker">UNDERWRITING RESULT</span>
+        <ng-container *ngIf="data.technique as t; else sansTech">
+          <strong [class.neg]="t.margeTechnique < 0" [class.pos]="t.margeTechnique >= 0">{{ t.margeTechnique | fr: 0 }} €</strong>
+          <p>combined ratio {{ t.combinedRatio * 100 | fr: 1 }}% · {{ strategyLabel(t.strategie) | lowercase }} strategy</p>
+        </ng-container>
+        <ng-template #sansTech>
+          <strong class="muted">—</strong>
+          <p><a routerLink="../portefeuille">Simulate a portfolio →</a></p>
+        </ng-template>
+      </div>
+      <span class="op">+</span>
+      <div class="bloc">
+        <span class="kicker">INVESTMENT RESULT</span>
+        <ng-container *ngIf="data.financier as f; else sansFin">
+          <strong [class.neg]="f.resultatEur < 0" [class.pos]="f.resultatEur >= 0">{{ f.resultatEur | fr: 0 }} €</strong>
+          <p>€{{ f.montantInvestiEur | fr: 0 }} invested · return {{ f.rendement * 100 | fr: 2 }}%</p>
+        </ng-container>
+        <ng-template #sansFin>
+          <strong class="muted">—</strong>
+          <p><a routerLink="../reserves">Invest reserves →</a></p>
+        </ng-template>
+      </div>
+      <span class="op">=</span>
+      <div class="bloc total">
+        <span class="kicker">OVERALL RESULT</span>
+        <ng-container *ngIf="data.global as g; else sansGlobal">
+          <strong [class.neg]="g.resultatEur < 0" [class.pos]="g.resultatEur >= 0">{{ g.resultatEur | fr: 0 }} €</strong>
+          <p>insurer {{ g.resultatEur >= 0 ? 'profit' : 'loss' }}</p>
+        </ng-container>
+        <ng-template #sansGlobal>
+          <strong class="muted">—</strong>
+          <p>the portfolio or the investment is missing</p>
+        </ng-template>
+      </div>
+    </div>
+  </ng-container>
+</article>
+
+<ng-container *ngIf="data">
+  <article class="panel">
+    <div class="kpis">
+      <div class="kpi" *ngIf="data.provisionnement as r">
+        <span class="kicker">IBNR RESERVE · {{ r.methode | uppercase }}</span>
+        <strong>{{ r.reserveTotale | fr: 0 }}</strong>
+        <p *ngIf="r.capitalSupplementaire !== null">+{{ r.capitalSupplementaire | fr: 0 }} at the 99.5% quantile</p>
+        <p *ngIf="r.capitalSupplementaire === null">no uncertainty measure</p>
+      </div>
+      <div class="kpi" *ngIf="data.technique as t">
+        <span class="kicker">LOSS RATIO</span>
+        <strong>{{ t.lossRatio * 100 | fr: 1 }} %</strong>
+        <p>premiums charged: €{{ t.primesFacturees | fr: 0 }}</p>
+      </div>
+      <div class="kpi" *ngIf="data.couverture as c">
+        <span class="kicker">INVESTED RESERVE COVERAGE</span>
+        <strong [ngClass]="'niveau-' + c.niveau">{{ c.taux * 100 | fr: 1 }} %</strong>
+        <p>assets / liabilities</p>
+      </div>
+      <div class="kpi" *ngIf="data.choc as ch">
+        <span class="kicker">UNDER COMBINED SHOCK</span>
+        <strong *ngIf="ch.resultatGlobalEur !== null" [class.neg]="ch.resultatGlobalEur < 0">{{ ch.resultatGlobalEur | fr: 0 }} €</strong>
+        <strong *ngIf="ch.resultatGlobalEur === null && ch.combinedRatio !== null">{{ ch.combinedRatio * 100 | fr: 1 }} %</strong>
+        <p>
+          claims {{ signe(ch.chocFrequencePct) }}{{ ch.chocFrequencePct | fr: 0 }}% / {{ signe(ch.chocCoutPct) }}{{ ch.chocCoutPct | fr: 0 }}%, equities {{ ch.chocActionsPct | fr: 0 }}%
+          <span *ngIf="ch.couverture !== null"> · coverage {{ ch.couverture * 100 | fr: 1 }}%</span>
+          · <a routerLink="../stress">details</a>
+        </p>
+      </div>
+    </div>
+  </article>
+
+  <article class="panel">
+    <div class="panel-heading">
+      <div>
+        <span class="kicker">DECISION LOOP</span>
+        <h3>Where do you stand?</h3>
+      </div>
+    </div>
+    <ol class="etapes">
+      <li *ngFor="let e of data.boucle" [class.fait]="e.fait">
+        <span class="num">STEP {{ e.numero }} · {{ e.fait ? 'DONE' : 'TO DO' }}</span>
+        <b>{{ e.libelle }}</b>
+        <small>{{ e.detail }}</small>
+        <br />
+        <a [routerLink]="'../' + e.route">Open →</a>
+      </li>
+    </ol>
+  </article>
+
+  <article class="panel" *ngIf="data.alertes.length > 0">
+    <div class="panel-heading">
+      <div>
+        <span class="kicker">ALERTS</span>
+        <h3>What needs your attention</h3>
+      </div>
+    </div>
+    <div class="alertes">
+      <div class="alerte" *ngFor="let a of data.alertes" [ngClass]="a.niveau">
+        <span class="niveau" [ngClass]="a.niveau">{{ niveauLabel(a.niveau) }}</span>
+        <div>
+          <b>{{ a.titre }}</b>
+          <p>{{ a.detail }}</p>
+        </div>
+      </div>
+    </div>
+    <p class="muted note">
+      The portfolio and the reserving run come from two independent demo datasets: the overall result shows the mechanism, not a real balance sheet. The underwriting details are in the Risk Desk.
+    </p>
+  </article>
+</ng-container>

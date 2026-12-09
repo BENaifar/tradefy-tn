@@ -1,0 +1,37 @@
+@use '../../../../shared/ui/styles/index' as *;
+
+:host { display: block; }
+// Only the custom panel element needs display:block; on .tx-grid-* it would override display:grid.
+.block { margin-bottom: 18px; }
+tx-panel.block { display: block; }
+.disclaimer { font-size: 0.68rem; line-height: 1.5; }
+.profile { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+.profile-text { margin: 12px 0 0; font-size: 0.74rem; line-height: 1.5; }
+.profile + .profile-text + .tx-alert { margin: 12px 0 0; }
+.ring { display: flex; flex-direction: column; align-items: flex-start; gap: 8px; }
+.note { margin: 0 0 12px; font-size: 0.66rem; }
+
+.recs { margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 10px;
+  li { padding: 12px 14px; border: 1px solid var(--tx-border); border-radius: 8px; background: var(--tx-panel-2);
+    &.warn { border-color: rgba(229, 192, 123, 0.35); }
+    p { margin: 6px 0 0; font-size: 0.72rem; line-height: 1.5; color: var(--tx-soft); }
+    .suggestion { color: #fff; }
+    .tx-btn { margin-top: 10px; } }
+  .rec-head { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; strong { font-size: 0.8rem; } } }
+
+.components { margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 14px;
+  li { padding-bottom: 12px; border-bottom: 1px solid var(--tx-border-soft); &.off { opacity: 0.6; } }
+  .comp-head { display: flex; align-items: baseline; gap: 10px; flex-wrap: wrap; strong { font-size: 0.78rem; } .muted { font-size: 0.64rem; } }
+  .comp-score { margin-left: auto; font-size: 0.9rem; font-weight: 600; }
+  .bar { height: 6px; margin-top: 8px; border-radius: 3px; background: rgba(255, 255, 255, 0.08); overflow: hidden;
+    span { display: block; height: 100%; border-radius: 3px; background: var(--pos);
+      &.mid { background: var(--warn); } &.high { background: var(--neg); } } }
+  .detail { margin: 8px 0 4px; font-size: 0.68rem; color: var(--tx-soft); line-height: 1.5; }
+  details { font-size: 0.66rem; color: var(--tx-muted); summary { cursor: pointer; } p { margin: 6px 0 0; line-height: 1.55; } } }
+.low { color: var(--pos); } .mid { color: var(--warn); } .high { color: var(--neg); }
+
+.limits { margin: 0; display: flex; flex-direction: column; gap: 8px;
+  div { display: flex; justify-content: space-between; font-size: 0.72rem; border-bottom: 1px solid var(--tx-border-soft); padding-bottom: 6px; }
+  dt { color: var(--tx-muted); } dd { margin: 0; } }
+.sim { margin-left: 6px; }
+td.neg { color: var(--neg); }

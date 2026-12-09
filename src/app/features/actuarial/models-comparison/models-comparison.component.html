@@ -1,0 +1,47 @@
+<article class="panel">
+  <div class="panel-heading">
+    <div>
+      <span class="kicker">03 / COMPARISON</span>
+      <h3>Model quality</h3>
+    </div>
+    <span class="tag">20% TEST SAMPLE</span>
+  </div>
+  <p class="muted">
+    Results measured on a held-out sample never seen during training. The criteria are suited to insurance: when most policies have no claim at all, simple accuracy is misleading.
+  </p>
+  <div class="alert-box error" *ngIf="error">{{ error }}</div>
+  <p class="muted" *ngIf="loading">Loading…</p>
+</article>
+
+<article class="panel" *ngFor="let s of sections">
+  <div class="panel-heading">
+    <div>
+      <span class="kicker">MODELS</span>
+      <h3>{{ s.titre }}</h3>
+    </div>
+  </div>
+  <p class="muted" style="margin-bottom: 16px">{{ s.explication }}</p>
+
+  <div class="table-wrap">
+    <table class="data">
+      <thead>
+        <tr>
+          <th *ngFor="let c of s.colonnes">{{ c }}</th>
+          <th *ngIf="s.giniKey">Gini</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr *ngFor="let row of s.rows">
+          <td *ngFor="let c of s.colonnes">{{ cell(row[c]) }}</td>
+          <td *ngIf="s.giniKey" style="min-width: 120px">
+            <div class="mini-track"><div class="mini-fill" [style.width.%]="ginipct(s, row)"></div></div>
+          </td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+</article>
+
+<p class="muted" *ngIf="!loading && !error && sections.length === 0">
+  No table available. Check that the reports/ folder of the Python service contains the metrics files.
+</p>

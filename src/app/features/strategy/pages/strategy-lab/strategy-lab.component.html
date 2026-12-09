@@ -1,0 +1,285 @@
+<div class="tx-page">
+  <div class="tx-container">
+    <tx-module-header kicker="RESEARCH / STRATEGIES" title="Strategy lab"></tx-module-header>
+
+    <p class="tx-alert ok disclaimer" role="note">
+      Backtests run on the candles stored by this server, with the same 0.4 % fee as the trade ticket.
+      Slippage and taxes are not modelled. Educational analysis only: no order is ever placed from this page.
+    </p>
+
+    <!-- Controls -->
+    <section class="tx-panel controls" aria-label="Backtest settings">
+      <div class="row">
+        <div class="tx-field grow">
+          <label for="sl-ticker">Ticker</label>
+          <input id="sl-ticker" class="tx-input" type="text" maxlength="20" autocomplete="off"
+                 [value]="ticker" (change)="setTicker($any($event.target).value)" placeholder="e.g. TJARI" />
+        </div>
+        <div class="tx-field">
+          <label>Interval</label>
+          <tx-segmented [options]="intervalOptions" [value]="interval" (valueChange)="setInterval($event)" label="Interval"></tx-segmented>
+        </div>
+        <div class="tx-field">
+          <label>Period</label>
+          <tx-segmented [options]="rangeOptions" [value]="range" (valueChange)="setRange($event)" label="Period"></tx-segmented>
+        </div>
+        <div class="tx-field">
+          <label for="sl-capital">Initial capital (TND)</label>
+          <input id="sl-capital" class="tx-input" type="number" min="1000" step="1000"
+                 [value]="capital" (change)="setCapital($any($event.target).value)" />
+        </div>
+      </div>
+
+      <div class="chips" role="group" aria-label="Strategy">
+        <button *ngFor="let d of definitions" type="button" class="tx-chip"
+                [class.active]="d.code === code" [attr.aria-pressed]="d.code === code"
+                (click)="select(d.code)">{{ d.name }}</button>
+      </div>
+
+      <ng-container *ngIf="definition as d">
+        <p class="rule">{{ d.rule }}</p>
+        <div class="params">
+          <div class="tx-field" *ngFor="let p of d.params">
+            <label [for]="'sl-p-' + p.name">{{ p.label }}</label>
+            <input [id]="'sl-p-' + p.name" class="tx-input" type="number"
+                   [min]="p.min" [max]="p.max" [step]="p.integer ? 1 : 0.1"
+                   [value]="params[p.name]" (change)="setParam(p.name, $any($event.target).value)" />
+            <small class="hint">{{ p.description }} ({{ p.min }}–{{ p.max }})</small>
+          </div>
+          <div class="tx-field run">
+            <button type="button" class="tx-btn primary" [disabled]="running" (click)="run()">
+              <span *ngIf="running" class="tx-spinner" aria-hidden="true"></span>
+              {{ running ? 'Running…' : 'Run backtest' }}
+            </button>
+          </div>
+        </div>
+      </ng-container>
+      <p class="muted note" *ngIf="!definitions.length && !catalog.error">Loading the strategy catalog…</p>
+      <tx-error-state *ngIf="catalog.error" [message]="catalog.error.message" (retry)="catalog.reload()"></tx-error-state>
+    </section>
+
+    <div class="row tabs-row">
+      <tx-segmented [options]="tabOptions" [value]="tab" (valueChange)="setTab($event)" label="View"></tx-segmented>
+      <span class="tx-spacer"></span>
+      <span class="tx-pill warn" *ngIf="backtest?.syntheticData || signals?.syntheticData" title="The candles behind this result include synthetic demo history">
+        SIMULATED DATA
+      </span>
+      <span class="muted small" *ngIf="backtest">
+        {{ backtest.ticker }} · {{ backtest.interval }} · {{ backtest.from }} → {{ backtest.to }} ·
+        {{ backtest.candlesUsed }} candles
+      </span>
+    </div>
+
+    <div class="tx-alert warn" *ngIf="error" role="alert">{{ error }}</div>
+
+    <!-- Backtest -->
+    <ng-container *ngIf="tab === 'backtest'">
+      <tx-skeleton *ngIf="running && !backtest" [rows]="6" [height]="40"></tx-skeleton>
+
+      <ng-container *ngIf="backtest as bt">
+        <div class="tx-alert warn" *ngIf="bt.insufficientData" role="status">{{ bt.message }}</div>
+
+        <ng-container *ngIf="!bt.insufficientData">
+          <div class="tx-grid-4 metrics">
+            <tx-metric-card kicker="STRATEGY RETURN"
+                            [value]="(bt.totalReturnPct | number: '1.0-2') + ' %'"
+                            [valueClass]="valueClass(bt.totalReturnPct)"
+                            [sub]="'Final equity ' + (bt.finalEquity | money)"></tx-metric-card>
+            <tx-metric-card kicker="BUY &amp; HOLD"
+                            [value]="(bt.benchmarkReturnPct | number: '1.0-2') + ' %'"
+                            [valueClass]="valueClass(bt.benchmarkReturnPct)"
+                            [sub]="'Annualised ' + (bt.annualizedReturnPct | number: '1.0-2') + ' %'"></tx-metric-card>
+            <tx-metric-card kicker="MAX DRAWDOWN"
+                            [value]="(bt.maxDrawdownPct | number: '1.0-2') + ' %'"
+                            valueClass="neg"
+                            [sub]="'Volatility ' + (bt.volatilityPct | number: '1.0-2') + ' %'"></tx-metric-card>
+            <tx-metric-card kicker="RISK-ADJUSTED"
+                            [value]="'Sharpe ' + (bt.sharpe | number: '1.0-2')"
+                            [sub]="'Sortino ' + (bt.sortino | number: '1.0-2') + ' · ' + bt.riskLevel + ' risk'"
+                            [valueClass]="riskClass(bt.riskLevel)"></tx-metric-card>
+          </div>
+
+          <div class="tx-grid-4 metrics second">
+            <tx-metric-card kicker="WIN RATE" [value]="(bt.winRatePct | number: '1.0-1') + ' %'"
+                            [sub]="bt.winTrades + ' wins / ' + bt.lossTrades + ' losses'"></tx-metric-card>
+            <tx-metric-card kicker="AVERAGE TRADE"
+                            [value]="(bt.expectancyPct | number: '1.0-2') + ' %'"
+                            [valueClass]="valueClass(bt.expectancyPct)"
+                            [sub]="'Avg win ' + pctOrDash(bt.avgWinPct) + ' / avg loss ' + pctOrDash(bt.avgLossPct)"></tx-metric-card>
+            <tx-metric-card kicker="PROFIT FACTOR"
+                            [value]="bt.profitFactor === null ? 'no losing trade' : (bt.profitFactor | number: '1.0-2')"
+                            [sub]="bt.closedTrades + ' closed trades'"></tx-metric-card>
+            <tx-metric-card kicker="TIME IN MARKET"
+                            [value]="(bt.exposurePct | number: '1.0-0') + ' %'"
+                            [sub]="'95 % one-period VaR ' + (bt.var95Pct | number: '1.0-2') + ' %'"></tx-metric-card>
+          </div>
+
+          <tx-panel kicker="EQUITY CURVE" [title]="bt.strategyName + ' vs buy &amp; hold'" class="block">
+            <svg class="chart" viewBox="0 0 1000 250" preserveAspectRatio="none" role="img"
+                 [attr.aria-label]="'Equity curve of ' + bt.strategyName + ' against buy and hold over ' + bt.candlesUsed + ' candles'">
+              <line x1="0" y1="125" x2="1000" y2="125" class="grid"></line>
+              <polyline class="bench" [attr.points]="benchmarkPolyline"></polyline>
+              <polyline class="equity" [attr.points]="equityPolyline"></polyline>
+            </svg>
+            <div class="legend">
+              <span class="key equity">Strategy</span>
+              <span class="key bench">Buy &amp; hold</span>
+              <span class="muted small" *ngIf="bt.openPosition">Position still open at the end: marked to the last close.</span>
+            </div>
+          </tx-panel>
+
+          <div class="tx-grid-2 block">
+            <tx-panel kicker="SIGNALS" [title]="'Latest stance: ' + (signals?.latestSignal || '—')">
+              <div class="row signal-head">
+                <span class="tx-pill signal"
+                      [class.pos]="signals?.latestSignal === 'BUY'"
+                      [class.neg]="signals?.latestSignal === 'SELL'">{{ signals?.latestSignal || '—' }}</span>
+                <span class="muted small" *ngIf="signals?.latestPrice !== null">
+                  Last close {{ signals?.latestPrice | number: '1.0-3' }}
+                </span>
+                <span class="tx-spacer"></span>
+                <span class="muted small" *ngIf="signals?.insufficientData">{{ signals?.message }}</span>
+              </div>
+              <svg *ngIf="signalPoints.length > 1" class="chart small" viewBox="0 0 1000 250" preserveAspectRatio="none"
+                   role="img" aria-label="Price with the strategy's buy and sell signals">
+                <polyline class="price" [attr.points]="pricePolyline"></polyline>
+                <circle *ngFor="let m of signalMarkers" [attr.cx]="m.x" [attr.cy]="m.y" r="5"
+                        [class.buy]="m.kind === 'BUY'" [class.sell]="m.kind === 'SELL'"></circle>
+              </svg>
+              <p class="muted small" *ngIf="!signals?.insufficientData">
+                Green dots are BUY signals, red dots SELL. Fills in the backtest happen at the next candle's open.
+              </p>
+            </tx-panel>
+
+            <tx-panel kicker="RISK NOTES" title="What could go wrong">
+              <ul class="notes">
+                <li *ngFor="let n of bt.riskNotes">{{ n }}</li>
+              </ul>
+              <p class="muted small" *ngFor="let r of (definition?.riskNotes ?? [])">· {{ r }}</p>
+            </tx-panel>
+          </div>
+
+          <tx-panel kicker="TRADE LOG" title="Simulated round trips" class="block">
+            <tx-empty-state *ngIf="!bt.tradeLog.length" title="No trade"
+                            message="The rules never completed a round trip in this window."></tx-empty-state>
+            <div class="tx-table-wrap" *ngIf="bt.tradeLog.length" data-lenis-prevent>
+              <table class="tx-table">
+                <thead>
+                  <tr>
+                    <th>Entry</th><th>Exit</th><th class="num">Entry price</th><th class="num">Exit price</th>
+                    <th class="num">Qty</th><th class="num">P&amp;L</th><th class="num">P&amp;L %</th><th class="num">Bars</th><th>Exit</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr *ngFor="let t of recentTrades">
+                    <td data-label="Entry">{{ t.entryTime | tunisTime: 'date' }}</td>
+                    <td data-label="Exit">{{ t.exitTime | tunisTime: 'date' }}</td>
+                    <td data-label="Entry price" class="num">{{ t.entryPrice | number: '1.0-3' }}</td>
+                    <td data-label="Exit price" class="num">{{ t.exitPrice | number: '1.0-3' }}</td>
+                    <td data-label="Qty" class="num">{{ t.quantity | qty }}</td>
+                    <td data-label="P&L" class="num"><tx-delta [value]="t.pnl" kind="money"></tx-delta></td>
+                    <td data-label="P&L %" class="num"><tx-delta [value]="t.pnlPct" kind="pct"></tx-delta></td>
+                    <td data-label="Bars" class="num">{{ t.barsHeld }}</td>
+                    <td data-label="Exit">
+                      <span class="tx-pill" [class.warn]="t.exitReason === 'OPEN_AT_END'">
+                        {{ t.exitReason === 'OPEN_AT_END' ? 'Open' : 'Signal' }}
+                      </span>
+                    </td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+            <p class="muted small disclaimer">{{ bt.disclaimer }}</p>
+          </tx-panel>
+        </ng-container>
+      </ng-container>
+    </ng-container>
+
+    <!-- Comparison -->
+    <ng-container *ngIf="tab === 'compare'">
+      <section class="tx-panel compare-head">
+        <div class="row">
+          <button type="button" class="tx-btn primary" [disabled]="comparing || !definitions.length" (click)="compareAll()">
+            <span *ngIf="comparing" class="tx-spinner" aria-hidden="true"></span>
+            {{ comparing ? 'Comparing…' : 'Compare the five strategies' }}
+          </button>
+          <span class="muted small">
+            Same window and capital on: {{ comparisonTickers().join(', ') }}
+          </span>
+        </div>
+        <p class="muted note">
+          Every strategy is re-run on every instrument with its own default parameters (the selected strategy keeps
+          the parameters above). Averages are simple means over the instruments that had enough history.
+        </p>
+      </section>
+
+      <div class="tx-alert warn" *ngIf="compareError" role="alert">{{ compareError }}</div>
+      <tx-skeleton *ngIf="comparing && !comparison" [rows]="5" [height]="34"></tx-skeleton>
+
+      <tx-panel *ngIf="comparison as c" kicker="COMPARISON" title="Five strategies, same conditions" class="block">
+        <div class="tx-table-wrap" data-lenis-prevent>
+          <table class="tx-table">
+            <thead>
+              <tr>
+                <th>Strategy</th><th class="num">Instruments</th><th class="num">Avg return</th>
+                <th class="num">vs buy &amp; hold</th><th class="num">Median</th><th class="num">Sharpe</th>
+                <th class="num">Max drawdown</th><th class="num">Win rate</th><th class="num">Trades</th><th>Best / worst</th><th></th>
+              </tr>
+            </thead>
+            <tbody>
+              <ng-container *ngFor="let e of c.strategies">
+                <tr class="clickable" (click)="toggleRow(e.strategy)">
+                  <td data-label="Strategy"><strong>{{ e.strategyName }}</strong></td>
+                  <td data-label="Instruments" class="num">{{ e.tickersTested }}</td>
+                  <td data-label="Avg return" class="num">
+                    <tx-delta *ngIf="e.avgReturnPct !== null" [value]="e.avgReturnPct" kind="pct"></tx-delta>
+                    <span *ngIf="e.avgReturnPct === null" class="muted">—</span>
+                  </td>
+                  <td data-label="vs buy &amp; hold" class="num">
+                    <tx-delta *ngIf="e.avgExcessReturnPct !== null" [value]="e.avgExcessReturnPct" kind="pct"></tx-delta>
+                    <span *ngIf="e.avgExcessReturnPct === null" class="muted">—</span>
+                  </td>
+                  <td data-label="Median" class="num">{{ e.medianReturnPct === null ? '—' : (e.medianReturnPct | number: '1.0-2') + ' %' }}</td>
+                  <td data-label="Sharpe" class="num">{{ e.avgSharpe === null ? '—' : (e.avgSharpe | number: '1.0-2') }}</td>
+                  <td data-label="Max drawdown" class="num">{{ e.avgMaxDrawdownPct === null ? '—' : (e.avgMaxDrawdownPct | number: '1.0-2') + ' %' }}</td>
+                  <td data-label="Win rate" class="num">{{ e.avgWinRatePct === null ? '—' : (e.avgWinRatePct | number: '1.0-1') + ' %' }}</td>
+                  <td data-label="Trades" class="num">{{ e.totalTrades }}</td>
+                  <td data-label="Best / worst">{{ e.bestTicker || '—' }} / {{ e.worstTicker || '—' }}</td>
+                  <td class="num"><button type="button" class="tx-btn sm">{{ openRows.has(e.strategy) ? 'Hide' : 'Detail' }}</button></td>
+                </tr>
+                <tr *ngIf="openRows.has(e.strategy)" class="detail">
+                  <td colspan="11">
+                    <table class="tx-table inner">
+                      <thead>
+                        <tr><th>Ticker</th><th class="num">Return</th><th class="num">Buy &amp; hold</th><th class="num">Sharpe</th>
+                          <th class="num">Max DD</th><th class="num">Win rate</th><th class="num">Trades</th><th class="num">Exposure</th><th>Data</th></tr>
+                      </thead>
+                      <tbody>
+                        <tr *ngFor="let r of e.rows">
+                          <td data-label="Ticker">{{ r.ticker }}</td>
+                          <td data-label="Return" class="num">{{ r.totalReturnPct === null ? '—' : (r.totalReturnPct | number: '1.0-2') + ' %' }}</td>
+                          <td data-label="Buy &amp; hold" class="num">{{ r.benchmarkReturnPct === null ? '—' : (r.benchmarkReturnPct | number: '1.0-2') + ' %' }}</td>
+                          <td data-label="Sharpe" class="num">{{ r.sharpe === null ? '—' : (r.sharpe | number: '1.0-2') }}</td>
+                          <td data-label="Max DD" class="num">{{ r.maxDrawdownPct === null ? '—' : (r.maxDrawdownPct | number: '1.0-2') + ' %' }}</td>
+                          <td data-label="Win rate" class="num">{{ r.winRatePct === null ? '—' : (r.winRatePct | number: '1.0-1') + ' %' }}</td>
+                          <td data-label="Trades" class="num">{{ r.trades }}</td>
+                          <td data-label="Exposure" class="num">{{ r.exposurePct === null ? '—' : (r.exposurePct | number: '1.0-0') + ' %' }}</td>
+                          <td data-label="Data">
+                            <span class="tx-pill warn" *ngIf="r.syntheticData">SIMULATED</span>
+                            <span class="muted small" *ngIf="r.message">{{ r.message }}</span>
+                            <span class="muted small" *ngIf="!r.syntheticData && !r.message">Stored candles</span>
+                          </td>
+                        </tr>
+                      </tbody>
+                    </table>
+                  </td>
+                </tr>
+              </ng-container>
+            </tbody>
+          </table>
+        </div>
+        <p class="muted small disclaimer">{{ c.disclaimer }}</p>
+      </tx-panel>
+    </ng-container>
+  </div>
+</div>

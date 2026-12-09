@@ -1,0 +1,631 @@
+// ================================================================
+// TRADEX INSTITUTIONAL — CHARTE GRAPHIQUE FINTECH COMMUNE
+// Palette stricte : Carbone (#080a0e), Argent (#c7cbd1), Émeraude (#089981),
+// Carmin (#f23645), Ambre (#f59e0b). Zéro bleu ajouté.
+// ================================================================
+
+$bg-chart: #080a0e;
+$bg-bar: #0d1117;
+$bg-elevated: #12161f;
+$border-color: rgba(255, 255, 255, 0.08);
+$border-strong: rgba(255, 255, 255, 0.16);
+$green: #089981;
+$green-soft: #34d399;
+$red: #f23645;
+$red-soft: #f87171;
+$silver: #c7cbd1;
+$gold: #f59e0b;
+$text-main: #f1f5f9;
+$text-muted: #94a3b8;
+
+.tradex-chart-wrapper {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  background: $bg-chart;
+  border: 1px solid $border-color;
+  border-radius: 10px;
+  overflow: visible;
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.45);
+  margin-bottom: 20px;
+  user-select: none;
+}
+
+.chart-top-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 8px 14px;
+  background: $bg-bar;
+  border-bottom: 1px solid $border-color;
+  border-radius: 10px 10px 0 0;
+  flex-wrap: wrap;
+  gap: 10px;
+  min-height: 44px;
+}
+
+.bar-left,
+.bar-right {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.asset-pill {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 9px;
+  border-radius: 6px;
+  background: rgba(255, 255, 255, 0.04);
+  border: 1px solid $border-color;
+
+  .asset-symbol {
+    font-size: 13px;
+    font-weight: 700;
+    color: #ffffff;
+    letter-spacing: 0.02em;
+  }
+
+  .sim-tag {
+    font-size: 9px;
+    font-weight: 700;
+    padding: 1px 5px;
+    border-radius: 3px;
+    background: rgba($silver, 0.12);
+    border: 1px solid rgba($silver, 0.28);
+    color: $silver;
+    letter-spacing: 0.06em;
+  }
+}
+
+.timeframe-group,
+.level-switcher {
+  display: inline-flex;
+  background: rgba(0, 0, 0, 0.45);
+  padding: 2px;
+  border-radius: 6px;
+  border: 1px solid $border-color;
+
+  button {
+    background: transparent;
+    border: none;
+    color: $text-muted;
+    font-size: 11px;
+    font-weight: 600;
+    padding: 4px 8px;
+    border-radius: 4px;
+    cursor: pointer;
+    transition: background-color 0.15s ease, color 0.15s ease;
+
+    &:hover {
+      color: #ffffff;
+    }
+
+    &.active {
+      background: rgba(255, 255, 255, 0.12);
+      color: #ffffff;
+    }
+  }
+}
+
+.divider-v {
+  width: 1px;
+  height: 18px;
+  background: rgba(255, 255, 255, 0.1);
+}
+
+.indicators-group {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  flex-wrap: wrap;
+}
+
+.ind-dropdown-wrap {
+  position: relative;
+}
+
+.ind-popover {
+  position: absolute;
+  top: calc(100% + 6px);
+  left: 0;
+  z-index: 30;
+  min-width: 215px;
+  background: $bg-elevated;
+  border: 1px solid $border-strong;
+  border-radius: 8px;
+  padding: 6px;
+  box-shadow: 0 12px 28px rgba(0, 0, 0, 0.6);
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+
+  .pop-row {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    width: 100%;
+    padding: 6px 8px;
+    background: transparent;
+    border: none;
+    border-radius: 5px;
+    color: $text-main;
+    font-size: 11.5px;
+    cursor: pointer;
+    text-align: left;
+
+    &:hover {
+      background: rgba(255, 255, 255, 0.06);
+    }
+
+    strong {
+      margin-left: auto;
+      font-size: 10px;
+      color: $text-muted;
+      &.on {
+        color: $green-soft;
+      }
+    }
+
+    &.muted {
+      color: $text-muted;
+      justify-content: center;
+      border-top: 1px solid $border-color;
+      margin-top: 2px;
+      padding-top: 7px;
+    }
+  }
+}
+
+.tools-count-badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 16px;
+  height: 16px;
+  padding: 0 4px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.1);
+  color: $silver;
+  font-size: 10px;
+  font-weight: 700;
+}
+
+.analysis-tools-popover {
+  min-width: 248px;
+  padding: 8px;
+
+  .pop-section-title {
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: $text-muted;
+    padding: 6px 8px 4px;
+    border-top: 1px solid $border-color;
+    margin-top: 4px;
+
+    &:first-child {
+      border-top: none;
+      margin-top: 0;
+      padding-top: 2px;
+    }
+  }
+
+  .pop-glossary-grid {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 5px;
+    padding: 4px 6px 2px;
+  }
+}
+
+.tradex-chart-wrapper.workspace-compact {
+  margin-bottom: 0;
+
+  .chart-top-bar.compact-bar {
+    padding: 7px 12px;
+    min-height: 42px;
+  }
+
+  .chart-telemetry-strip {
+    padding: 4px 12px;
+  }
+
+  .chart-footer-bar {
+    padding: 5px 12px;
+  }
+}
+
+.chart-canvas-container.picker-active {
+  cursor: crosshair;
+}
+
+.chart-picker-cue {
+  position: absolute;
+  top: 10px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 25;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 5px 12px;
+  border-radius: 6px;
+  background: rgba(13, 17, 23, 0.94);
+  border: 1px solid #f59e0b;
+  color: #f59e0b;
+  font-size: 11.5px;
+  font-weight: 600;
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.55);
+
+  button {
+    background: transparent;
+    border: none;
+    color: #f59e0b;
+    font-size: 15px;
+    line-height: 1;
+    cursor: pointer;
+    padding: 0 2px;
+  }
+}
+
+.ind-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  flex-shrink: 0;
+
+  &.dot-silver { background: $silver; }
+  &.dot-gold { background: $gold; }
+}
+
+.ind-btn,
+.tool-btn-icon {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 4px 8px;
+  border-radius: 6px;
+  background: rgba(255, 255, 255, 0.03);
+  border: 1px solid $border-color;
+  color: $text-muted;
+  font-size: 11px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background-color 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+
+  &:hover {
+    color: #ffffff;
+    border-color: $border-strong;
+  }
+
+  &.active {
+    background: rgba(255, 255, 255, 0.1);
+    color: #ffffff;
+    border-color: rgba(255, 255, 255, 0.24);
+  }
+
+  &.coach-trigger {
+    border-color: rgba($silver, 0.25);
+    color: $silver;
+
+    &:hover {
+      color: #ffffff;
+      background: rgba($silver, 0.1);
+    }
+  }
+}
+
+.chart-telemetry-strip {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 10px;
+  padding: 6px 14px;
+  background: rgba(13, 17, 23, 0.85);
+  border-bottom: 1px solid $border-color;
+}
+
+.hud-values {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-family: 'JetBrains Mono', 'Fira Code', monospace;
+  font-variant-numeric: tabular-nums;
+  font-size: 11.5px;
+  flex-wrap: wrap;
+}
+
+.term-trigger {
+  background: transparent;
+  border: none;
+  padding: 0;
+  cursor: help;
+  .k {
+    color: $silver;
+    font-weight: 700;
+    border-bottom: 1px dotted rgba($silver, 0.4);
+  }
+}
+
+.hud-item {
+  display: inline-flex;
+  gap: 4px;
+
+  .k {
+    color: #64748b;
+    font-weight: 600;
+  }
+
+  .v {
+    color: $text-main;
+    font-weight: 700;
+  }
+}
+
+.text-green { color: $green-soft !important; }
+.text-red { color: $red-soft !important; }
+
+.delta-badge {
+  padding: 1px 6px;
+  border-radius: 4px;
+  font-size: 11px;
+  font-weight: 700;
+
+  &.delta-up {
+    background: rgba(8, 153, 129, 0.18);
+    color: $green-soft;
+  }
+
+  &.delta-down {
+    background: rgba(242, 54, 69, 0.18);
+    color: $red-soft;
+  }
+}
+
+.glossary-quick-chips {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.levels-readout {
+  display: inline-flex;
+  gap: 6px;
+  font-family: 'JetBrains Mono', monospace;
+  font-variant-numeric: tabular-nums;
+  font-size: 11px;
+
+  .lvl-pill {
+    padding: 2px 6px;
+    border-radius: 4px;
+    background: rgba(255, 255, 255, 0.04);
+    border: 1px solid $border-color;
+
+    &.r1 { color: $gold; border-color: rgba($gold, 0.25); }
+    &.s1 { color: $silver; border-color: rgba($silver, 0.25); }
+  }
+}
+
+.glossary-pills {
+  display: inline-flex;
+  gap: 4px;
+  flex-wrap: wrap;
+}
+
+.glossary-chip {
+  background: transparent;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  color: $text-muted;
+  border-radius: 4px;
+  font-size: 10.5px;
+  padding: 2px 6px;
+  cursor: pointer;
+
+  &:hover,
+  &.active {
+    color: #ffffff;
+    border-color: rgba($silver, 0.45);
+    background: rgba(255, 255, 255, 0.06);
+  }
+}
+
+.glossary-card {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 8px 14px;
+  background: $bg-elevated;
+  border-bottom: 1px solid $border-color;
+  font-size: 12px;
+  line-height: 1.45;
+
+  strong {
+    display: block;
+    color: #ffffff;
+    margin-bottom: 2px;
+  }
+
+  p {
+    margin: 0;
+    color: $text-muted;
+  }
+
+  .gc-interp {
+    color: $silver;
+  }
+
+  .gc-close {
+    background: transparent;
+    border: none;
+    color: $text-muted;
+    font-size: 18px;
+    line-height: 1;
+    cursor: pointer;
+    padding: 0 4px;
+
+    &:hover {
+      color: #ffffff;
+    }
+  }
+}
+
+.chart-canvas-container {
+  width: 100%;
+  min-height: 280px;
+  position: relative;
+  background: $bg-chart;
+  overflow: hidden;
+}
+
+.tradingview-watermark {
+  position: absolute;
+  top: 46%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  text-align: center;
+  pointer-events: none;
+  user-select: none;
+  z-index: 0;
+
+  .wm-symbol {
+    font-size: 56px;
+    font-weight: 800;
+    color: rgba(255, 255, 255, 0.025);
+    letter-spacing: 0.04em;
+    font-family: var(--font-heading);
+    line-height: 1;
+  }
+
+  .wm-tf {
+    font-size: 12px;
+    font-weight: 700;
+    color: rgba(255, 255, 255, 0.02);
+    letter-spacing: 0.14em;
+    margin-top: 6px;
+    font-family: monospace;
+  }
+}
+
+.chart-canvas-wrapper {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  z-index: 1;
+}
+
+.chart-guidance-strip {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 7px 14px;
+  background: rgba(255, 255, 255, 0.025);
+  border-top: 1px solid $border-color;
+  font-size: 11.5px;
+  color: $silver;
+  flex-wrap: wrap;
+
+  .guidance-badge {
+    font-size: 9.5px;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    padding: 2px 6px;
+    border-radius: 4px;
+    border: 1px solid rgba($silver, 0.25);
+    color: #ffffff;
+    background: rgba(255, 255, 255, 0.04);
+  }
+}
+
+.chart-footer-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 6px 14px;
+  background: $bg-bar;
+  border-top: 1px solid $border-color;
+  border-radius: 0 0 10px 10px;
+  font-size: 11px;
+  color: $text-muted;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.footer-left {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  flex-wrap: wrap;
+}
+
+.live-status-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 10px;
+  font-weight: 700;
+  color: $green-soft;
+  letter-spacing: 0.06em;
+
+  .status-dot-static {
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: $green;
+  }
+}
+
+.legend-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 10.5px;
+  color: rgba(255, 255, 255, 0.72);
+  cursor: pointer;
+
+  &:hover {
+    color: #ffffff;
+  }
+
+  .line-swatch {
+    width: 14px;
+    height: 2px;
+    border-radius: 1px;
+
+    &.swatch-silver { background: $silver; }
+    &.swatch-gold { background: $gold; }
+    &.swatch-dashed-gold {
+      background: repeating-linear-gradient(90deg, $gold 0, $gold 3px, transparent 3px, transparent 6px);
+    }
+    &.swatch-dashed-silver {
+      background: repeating-linear-gradient(90deg, $silver 0, $silver 3px, transparent 3px, transparent 6px);
+    }
+  }
+}
+
+.footer-right {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+
+  .tip-shortcut {
+    font-size: 10px;
+    color: rgba(255, 255, 255, 0.38);
+
+    @media (max-width: 900px) {
+      display: none;
+    }
+  }
+
+  .tz-badge {
+    font-size: 10.5px;
+    font-weight: 600;
+    color: $text-muted;
+  }
+}

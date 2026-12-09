@@ -1,0 +1,335 @@
+<div class="tx-page">
+  <div class="tx-container">
+    <tx-module-header kicker="COPY TRADING / MASTER TRADERS" title="Copy trading"></tx-module-header>
+
+    <p class="tx-alert ok disclaimer" role="note">
+      Semi-automatic copy trading on virtual money only. A master's fill creates an offer; nothing is executed
+      until you press Copy, and the server re-checks the price, your budget, your cash and your holdings at that
+      moment. Commissions are charged only on realised profit above your high-water mark — never on deposits and
+      never twice on the same profit.
+    </p>
+
+    <div class="row tabs-row">
+      <tx-segmented [options]="tabOptions" [value]="tab" (valueChange)="tab = $any($event)" label="View"></tx-segmented>
+      <span class="tx-spacer"></span>
+      <span class="tx-pill warn" *ngIf="pending.length">{{ pending.length }} pending</span>
+    </div>
+
+    <div class="tx-alert warn" *ngIf="error" role="alert">{{ error }}</div>
+    <tx-skeleton *ngIf="loading && !history.length" [rows]="5" [height]="34"></tx-skeleton>
+
+    <!-- ------------------------------------------------------------ offers -->
+    <ng-container *ngIf="tab === 'offers'">
+      <tx-empty-state *ngIf="!pending.length" title="No pending offer"
+                      message="When a master trader you follow fills an order, the offer appears here and in the notification badge.">
+      </tx-empty-state>
+
+      <div class="offers" *ngIf="pending.length">
+        <article class="tx-panel offer" *ngFor="let o of pending; trackBy: trackId">
+          <header class="row">
+            <span class="tx-pill" [class.pos]="o.side === 'BUY'" [class.neg]="o.side === 'SELL'">{{ o.side }}</span>
+            <strong class="mono">{{ o.ticker }}</strong>
+            <span class="tx-spacer"></span>
+            <span class="muted small" title="Master trader">{{ o.masterName }}</span>
+          </header>
+
+          <p class="qty">
+            <strong>{{ o.suggestedQuantity | qty }}</strong> shares
+            <span class="muted">near {{ o.masterPrice | number: '1.0-3' }} TND</span>
+          </p>
+          <p class="muted small">
+            Master traded {{ o.masterQuantity | qty }} ·
+            {{ secondsLeft(o) <= 0 ? 'expired' : 'expires in ' + countdown(secondsLeft(o)) }}
+          </p>
+          <div class="countdown" aria-hidden="true">
+            <span [style.width.%]="progress(o)" [class.urgent]="secondsLeft(o) <= 60"></span>
+          </div>
+
+          <div class="row actions">
+            <button type="button" class="tx-btn primary" [disabled]="busyId !== null" (click)="copy(o)">Copy</button>
+            <button type="button" class="tx-btn" [disabled]="busyId !== null" (click)="rejectOffer(o)">Reject</button>
+            <span class="tx-spacer"></span>
+            <span class="muted tiny" *ngIf="busyId === o.id">Working…</span>
+          </div>
+          <p class="muted tiny">The price shown is the master's fill; the copy fills at the current server price.</p>
+        </article>
+      </div>
+
+      <tx-panel kicker="HISTORY" title="Every offer and its outcome" class="block" *ngIf="history.length">
+        <div class="tx-table-wrap" data-lenis-prevent>
+          <table class="tx-table">
+            <thead>
+              <tr>
+                <th>Created</th><th>Master</th><th>Ticker</th><th>Side</th><th class="num">Qty</th>
+                <th class="num">Price</th><th>Status</th><th class="num">Realised P&amp;L</th>
+                <th class="num">Commission</th><th>Note</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr *ngFor="let o of history; trackBy: trackId">
+                <td data-label="Created">{{ o.createdAt | tunisTime }}</td>
+                <td data-label="Master">{{ o.masterName }}</td>
+                <td data-label="Ticker" class="mono">{{ o.ticker }}</td>
+                <td data-label="Side"><span class="tx-pill" [class.pos]="o.side === 'BUY'" [class.neg]="o.side === 'SELL'">{{ o.side }}</span></td>
+                <td data-label="Qty" class="num">{{ (o.executedQuantity ?? o.suggestedQuantity) | qty }}</td>
+                <td data-label="Price" class="num">{{ (o.executedPrice ?? o.masterPrice) | number: '1.0-3' }}</td>
+                <td data-label="Status"><span class="tx-pill" [class]="statusClass(o.status)">{{ o.status }}</span></td>
+                <td data-label="Realised P&L" class="num">
+                  <tx-delta *ngIf="o.realizedPnl !== null" [value]="o.realizedPnl" kind="money"></tx-delta>
+                  <span *ngIf="o.realizedPnl === null" class="muted">—</span>
+                </td>
+                <td data-label="Commission" class="num">
+                  <span *ngIf="o.commission !== null">{{ o.commission | money }}</span>
+                  <span *ngIf="o.commission === null" class="muted">—</span>
+                </td>
+                <td data-label="Note" class="muted small">{{ o.note || '—' }}</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </tx-panel>
+    </ng-container>
+
+    <!-- ------------------------------------------------------------ discover -->
+    <ng-container *ngIf="tab === 'discover'">
+      <section class="tx-panel">
+        <div class="row">
+          <div class="tx-field">
+            <label for="ct-master">Master trader</label>
+            <select id="ct-master" class="tx-input" [value]="form.masterUserId ?? ''"
+                    (change)="form.masterUserId = $any($event.target).value ? +$any($event.target).value : null">
+              <option value="">Choose a master…</option>
+              <option *ngFor="let m of masters" [value]="m.userId" [disabled]="m.me">
+                {{ m.displayName }} · {{ pct(m.performanceFeeRate) }} fee · {{ m.followers }} follower(s)
+              </option>
+            </select>
+          </div>
+          <div class="tx-field">
+            <label for="ct-budget">Copy budget (TND)</label>
+            <input id="ct-budget" class="tx-input" type="number" min="1000" step="1000"
+                   [value]="form.budget" (change)="form.budget = +$any($event.target).value" />
+            <small class="hint">Total cash you allow to be committed to copied positions.</small>
+          </div>
+          <div class="tx-field">
+            <label for="ct-per-trade">Max per copy (TND)</label>
+            <input id="ct-per-trade" class="tx-input" type="number" min="100" step="100"
+                   [value]="form.perTrade" (change)="form.perTrade = +$any($event.target).value" />
+            <small class="hint">Cap of one copied trade, fee included.</small>
+          </div>
+          <div class="tx-field action">
+            <label>&nbsp;</label>
+            <button type="button" class="tx-btn primary" (click)="follow()">Follow</button>
+          </div>
+        </div>
+        <p class="muted small">Following only allows offers to reach you. It never trades by itself.</p>
+      </section>
+
+      <div class="masters">
+        <article class="tx-panel master" *ngFor="let m of masters">
+          <header class="row">
+            <strong>{{ m.displayName }}</strong>
+            <span class="tx-pill silver" *ngIf="m.me">YOU</span>
+            <span class="tx-spacer"></span>
+            <span class="fee mono">{{ pct(m.performanceFeeRate) }}</span>
+          </header>
+          <p class="muted small">{{ m.followers }} active follower(s)</p>
+          <div class="row">
+            <span class="tx-pill" [class.pos]="m.following">{{ m.following ? 'Following' : 'Not following' }}</span>
+            <span class="tx-spacer"></span>
+            <button type="button" class="tx-btn sm" *ngIf="!m.me" (click)="chooseMaster(m)">Configure</button>
+          </div>
+        </article>
+      </div>
+      <tx-empty-state *ngIf="!masters.length" title="No master trader yet"
+                      message="A user enables master mode from the Master tab; they then appear here."></tx-empty-state>
+
+      <tx-panel kicker="MY SUBSCRIPTIONS" title="Budget, limits and status" class="block" *ngIf="subscriptions.length">
+        <div class="tx-table-wrap" data-lenis-prevent>
+          <table class="tx-table">
+            <thead>
+              <tr>
+                <th>Master</th><th class="num">Fee</th><th class="num">Budget</th><th class="num">Committed</th>
+                <th class="num">Max per copy</th><th>Status</th><th></th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr *ngFor="let s of subscriptions; trackBy: trackId">
+                <td data-label="Master"><strong>{{ s.masterName }}</strong></td>
+                <td data-label="Fee" class="num">{{ pct(s.performanceFeeRate) }}</td>
+                <td data-label="Budget" class="num">
+                  <ng-container *ngIf="editing?.id !== s.id">{{ s.copyBudget | money }}</ng-container>
+                  <input *ngIf="editing?.id === s.id" class="tx-input narrow" type="number" min="0" step="100"
+                         [value]="editing?.budget" (change)="editing && (editing.budget = +$any($event.target).value)" />
+                </td>
+                <td data-label="Committed" class="num">{{ s.committedAmount | money }}</td>
+                <td data-label="Max per copy" class="num">
+                  <ng-container *ngIf="editing?.id !== s.id">{{ s.maxPerTradeAmount | money }}</ng-container>
+                  <input *ngIf="editing?.id === s.id" class="tx-input narrow" type="number" min="0" step="100"
+                         [value]="editing?.perTrade" (change)="editing && (editing.perTrade = +$any($event.target).value)" />
+                </td>
+                <td data-label="Status"><span class="tx-pill" [class.pos]="s.active">{{ s.active ? 'Active' : 'Ended' }}</span></td>
+                <td class="num">
+                  <ng-container *ngIf="s.active">
+                    <ng-container *ngIf="editing?.id !== s.id">
+                      <button type="button" class="tx-btn sm" (click)="startEdit(s)">Edit</button>
+                      <button type="button" class="tx-btn sm danger" (click)="unsubscribe(s)">Unfollow</button>
+                    </ng-container>
+                    <ng-container *ngIf="editing?.id === s.id">
+                      <button type="button" class="tx-btn sm primary" [disabled]="savingLimits" (click)="saveEdit()">Save</button>
+                      <button type="button" class="tx-btn sm" (click)="cancelEdit()">Cancel</button>
+                    </ng-container>
+                  </ng-container>
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </tx-panel>
+    </ng-container>
+
+    <!-- ------------------------------------------------------------ fees -->
+    <ng-container *ngIf="tab === 'fees'">
+      <tx-empty-state *ngIf="!fees.length" title="No subscription"
+                      message="Follow a master trader to see the fee breakdown here."></tx-empty-state>
+
+      <ng-container *ngFor="let f of fees">
+        <tx-panel [kicker]="'FEES / ' + f.masterName.toUpperCase()"
+                  [title]="'Performance fee ' + pct(f.performanceFeeRate) + ' on realised profit above the mark'"
+                  class="block">
+          <div class="tx-grid-4">
+            <tx-metric-card kicker="COPIED PROFIT" [value]="f.cumulativeRealizedProfit | money"
+                            [valueClass]="valueClass(f.cumulativeRealizedProfit)"
+                            sub="Net of fees, after commissions"></tx-metric-card>
+            <tx-metric-card kicker="HIGH-WATER MARK" [value]="f.highWaterMark | money"
+                            sub="Profit already billed"></tx-metric-card>
+            <tx-metric-card kicker="BILLABLE NOW" [value]="f.billableNow | money"
+                            [valueClass]="valueClass(f.billableNow)"
+                            sub="Profit above the mark"></tx-metric-card>
+            <tx-metric-card kicker="CHARGED" [value]="f.totalCharged | money"
+                            [sub]="f.pendingAmount > 0 ? (f.pendingAmount | money) + ' owed' : 'Nothing owed'"></tx-metric-card>
+          </div>
+
+          <div class="tx-table-wrap" data-lenis-prevent *ngIf="f.commissions.length">
+            <table class="tx-table">
+              <thead>
+                <tr>
+                  <th>Date</th><th>Ticker</th><th class="num">Qty</th><th class="num">Realised</th>
+                  <th class="num">Above mark</th><th class="num">Rate</th><th class="num">Fee</th>
+                  <th class="num">Mark before</th><th class="num">Mark after</th><th>Status</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr *ngFor="let c of f.commissions; trackBy: trackId">
+                  <td data-label="Date">{{ c.createdAt | tunisTime }}</td>
+                  <td data-label="Ticker" class="mono">{{ c.ticker }}</td>
+                  <td data-label="Qty" class="num">{{ c.quantity | qty }}</td>
+                  <td data-label="Realised" class="num"><tx-delta [value]="c.realizedProfit" kind="money"></tx-delta></td>
+                  <td data-label="Above mark" class="num">{{ c.billableProfit | money }}</td>
+                  <td data-label="Rate" class="num">{{ pct(c.rate) }}</td>
+                  <td data-label="Fee" class="num">{{ c.amount | money }}</td>
+                  <td data-label="Mark before" class="num">{{ c.highWaterMarkBefore | money }}</td>
+                  <td data-label="Mark after" class="num">{{ c.highWaterMarkAfter | money }}</td>
+                  <td data-label="Status"><span class="tx-pill" [class]="statusClass(c.status)">{{ c.status }}</span></td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+          <p class="muted small" *ngIf="!f.commissions.length">No profit has been billed yet on this subscription.</p>
+        </tx-panel>
+      </ng-container>
+    </ng-container>
+
+    <!-- ------------------------------------------------------------ master -->
+    <ng-container *ngIf="tab === 'master'">
+      <section class="tx-panel">
+        <div class="row">
+          <div class="tx-field">
+            <label for="ct-enabled">Master mode</label>
+            <label class="toggle">
+              <input id="ct-enabled" type="checkbox" [(ngModel)]="masterEnabled" />
+              <span>{{ masterEnabled ? 'Enabled: followers can receive your trades' : 'Disabled' }}</span>
+            </label>
+          </div>
+          <div class="tx-field">
+            <label for="ct-fee">Performance fee (%)</label>
+            <input id="ct-fee" class="tx-input narrow" type="number" min="0" step="0.5"
+                   [attr.max]="(profile?.maxPerformanceFeeRate ?? 0.25) * 100"
+                   [(ngModel)]="feePct" />
+            <small class="hint">Between 0 and {{ ((profile?.maxPerformanceFeeRate ?? 0.25) * 100).toFixed(0) }} %.</small>
+          </div>
+          <div class="tx-field action">
+            <label>&nbsp;</label>
+            <button type="button" class="tx-btn primary" [disabled]="savingProfile" (click)="saveProfile()">
+              <span *ngIf="savingProfile" class="tx-spinner" aria-hidden="true"></span>
+              {{ savingProfile ? 'Saving…' : 'Save' }}
+            </button>
+          </div>
+        </div>
+        <p class="muted small">
+          Your fee applies only to a follower's realised profit above their own high-water mark. It is credited to a
+          separate virtual earnings balance, never to your trading portfolio, and never in real money.
+        </p>
+      </section>
+
+      <ng-container *ngIf="earnings as e">
+        <div class="tx-grid-4 block">
+          <tx-metric-card kicker="EARNINGS BALANCE" [value]="e.earningsBalance | money"
+                          valueClass="pos" sub="Virtual TND from commissions"></tx-metric-card>
+          <tx-metric-card kicker="TOTAL CHARGED" [value]="e.totalCharged | money"
+                          [sub]="e.settledCount + ' settled commission(s)'"></tx-metric-card>
+          <tx-metric-card kicker="ACTIVE FOLLOWERS" [value]="'' + e.activeFollowers" sub="Subscriptions in force"></tx-metric-card>
+          <tx-metric-card kicker="YOUR RATE" [value]="pct(e.performanceFeeRate)"
+                          [sub]="e.enabled ? 'Master mode on' : 'Master mode off'"></tx-metric-card>
+        </div>
+
+        <tx-panel kicker="FOLLOWERS" title="Profit, mark and what each one paid" class="block">
+          <tx-empty-state *ngIf="!e.followers.length" title="No follower"
+                          message="Share your profile: a follower must subscribe before your trades reach them."></tx-empty-state>
+          <div class="tx-table-wrap" data-lenis-prevent *ngIf="e.followers.length">
+            <table class="tx-table">
+              <thead>
+                <tr><th>Follower</th><th class="num">Copied profit</th><th class="num">High-water mark</th>
+                  <th class="num">Charged</th><th class="num">Owed</th><th>Last commission</th></tr>
+              </thead>
+              <tbody>
+                <tr *ngFor="let f of e.followers">
+                  <td data-label="Follower">{{ f.followerName }}</td>
+                  <td data-label="Copied profit" class="num"><tx-delta [value]="f.cumulativeRealizedProfit" kind="money"></tx-delta></td>
+                  <td data-label="High-water mark" class="num">{{ f.highWaterMark | money }}</td>
+                  <td data-label="Charged" class="num">{{ f.totalCharged | money }}</td>
+                  <td data-label="Owed" class="num">{{ f.pendingAmount | money }}</td>
+                  <td data-label="Last commission">{{ f.lastCommissionAt ? (f.lastCommissionAt | tunisTime) : '—' }}</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </tx-panel>
+
+        <tx-panel kicker="COMMISSIONS" title="Recent transactions" class="block">
+          <tx-empty-state *ngIf="!e.recent.length" title="Nothing billed yet"
+                          message="A commission appears the first time a follower's copied position closes above their mark."></tx-empty-state>
+          <div class="tx-table-wrap" data-lenis-prevent *ngIf="e.recent.length">
+            <table class="tx-table">
+              <thead>
+                <tr><th>Date</th><th>Ticker</th><th class="num">Realised</th><th class="num">Above mark</th>
+                  <th class="num">Rate</th><th class="num">Fee</th><th>Status</th><th>Settled</th></tr>
+              </thead>
+              <tbody>
+                <tr *ngFor="let c of e.recent; trackBy: trackId">
+                  <td data-label="Date">{{ c.createdAt | tunisTime }}</td>
+                  <td data-label="Ticker" class="mono">{{ c.ticker }}</td>
+                  <td data-label="Realised" class="num"><tx-delta [value]="c.realizedProfit" kind="money"></tx-delta></td>
+                  <td data-label="Above mark" class="num">{{ c.billableProfit | money }}</td>
+                  <td data-label="Rate" class="num">{{ pct(c.rate) }}</td>
+                  <td data-label="Fee" class="num">{{ c.amount | money }}</td>
+                  <td data-label="Status"><span class="tx-pill" [class]="statusClass(c.status)">{{ c.status }}</span></td>
+                  <td data-label="Settled">{{ c.settledAt ? (c.settledAt | tunisTime) : '—' }}</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </tx-panel>
+      </ng-container>
+    </ng-container>
+  </div>
+</div>

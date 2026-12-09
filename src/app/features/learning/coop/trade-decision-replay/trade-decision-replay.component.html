@@ -1,0 +1,78 @@
+<div class="replay-shell" *ngIf="snapshot" role="region" aria-label="Learning replay of the decision">
+  <div class="replay-topbar">
+    <div>
+      <span class="replay-eyebrow">LEARNING REPLAY • STEP {{ snapshot.stepIndex }}</span>
+      <h4>{{ sceneTitles[currentScene] }}</h4>
+    </div>
+    <div class="replay-top-actions">
+      <button type="button" class="ctrl-btn" [class.active]="voiceEnabled" (click)="toggleVoice()">
+        {{ voiceEnabled ? 'Coach Voice: ON' : 'Coach Voice: OFF' }}
+      </button>
+      <button type="button" class="ctrl-btn" (click)="closeReplay.emit()" aria-label="Close the replay">Close</button>
+    </div>
+  </div>
+
+  <!-- Barre de progression des 5 scènes -->
+  <div class="scene-stepper" role="tablist" aria-label="Replay scenes">
+    <button
+      type="button"
+      *ngFor="let sc of [1, 2, 3, 4, 5]"
+      class="scene-dot"
+      [class.active]="currentScene === sc"
+      [class.done]="currentScene > sc"
+      (click)="sc < currentScene ? prevScene() : nextScene()">
+      <span>{{ sc }}</span>
+    </button>
+  </div>
+
+  <!-- Graphique TradingView réel (données déterministes du scénario) -->
+  <div class="replay-chart-container">
+    <div #replayChartBox class="replay-chart-canvas"></div>
+    <div class="replay-scene-overlay" *ngIf="currentScene === 2">
+      <div class="overlay-pill">
+        <strong>{{ snapshot.traderPseudo }} (Trader):</strong> {{ snapshot.action }} • {{ snapshot.capitalPercent }}% capital
+        <span>{{ snapshot.stopLoss ? '• Stop-Loss active' : '• No Stop-Loss' }}</span>
+      </div>
+      <div class="overlay-pill rm">
+        <strong>{{ snapshot.riskManagerPseudo }} (Risk Manager):</strong> {{ snapshot.riskManagerComment }}
+      </div>
+    </div>
+  </div>
+
+  <!-- Commentaire synchronisé du Coach IA -->
+  <div class="replay-coach-box">
+    <span class="coach-tag">Coach TradeX</span>
+    <p>{{ coachNarration }}</p>
+  </div>
+
+  <!-- Carte Conséquence / Apprentissage (Scènes 4 & 5) -->
+  <div *ngIf="currentScene >= 4" class="replay-outcome-card" [class.ok]="snapshot.ruleMet" [class.ko]="!snapshot.ruleMet">
+    <div class="outcome-metrics">
+      <div><span>Capital before</span><strong>{{ snapshot.capitalBefore | number:'1.2-2' }} €</strong></div>
+      <div><span>Result</span><strong [class.pos]="snapshot.stepPnl >= 0" [class.neg]="snapshot.stepPnl < 0">{{ snapshot.stepPnl >= 0 ? '+' : '' }}{{ snapshot.stepPnl | number:'1.2-2' }} €</strong></div>
+      <div><span>Capital after</span><strong>{{ snapshot.currentBalance | number:'1.2-2' }} €</strong></div>
+    </div>
+    <div *ngIf="currentScene === 5" class="learning-takeaway">
+      <strong>Key takeaway — {{ snapshot.learnedConcept }}:</strong>
+      <p>{{ snapshot.learnedConceptDetail }}</p>
+      <div class="takeaway-actions">
+        <button type="button" class="action-pill" (click)="openMiniLesson.emit(getSuggestedMiniLesson())">
+          Open the related mini-lesson
+        </button>
+        <button type="button" class="action-pill warn" *ngIf="!snapshot.ruleMet" (click)="openRemediation.emit(snapshot.evaluatedRule)">
+          Take the remediation mini-challenge
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Contrôles Lecture / Pause / Navigation -->
+  <div class="replay-controls">
+    <button type="button" class="ctrl-btn" (click)="prevScene()" [disabled]="currentScene <= 1">◀ Previous</button>
+    <button type="button" class="ctrl-btn primary" *ngIf="!isPlaying" (click)="play()">▶ Play</button>
+    <button type="button" class="ctrl-btn primary" *ngIf="isPlaying" (click)="pause()">⏸ Pause</button>
+    <button type="button" class="ctrl-btn" (click)="replayFromStart()">↺ Replay</button>
+    <button type="button" class="ctrl-btn" (click)="nextScene()" [disabled]="currentScene >= totalScenes">Next ▶</button>
+    <button type="button" class="ctrl-btn" (click)="skipToEnd()" [disabled]="currentScene === totalScenes">Skip ⏭</button>
+  </div>
+</div>

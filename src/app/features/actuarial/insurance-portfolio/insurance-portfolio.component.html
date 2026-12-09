@@ -1,0 +1,244 @@
+<article class="panel">
+  <div class="panel-heading">
+    <div>
+      <span class="kicker">03 / PORTFOLIO</span>
+      <h3>Simulate a portfolio of policies</h3>
+    </div>
+    <span class="tag">freMTPL2 · EUR</span>
+  </div>
+
+  <p class="muted">
+    Generates a portfolio of realistic motor policies, calculates each one’s pure premium with the model, then compares what the insurer actually charges (simple age × bonus-malus grid) with the expected and simulated claims. Policies are drawn at random with a fixed seed: the same simulation always gives the same portfolio.
+  </p>
+
+  <details class="help-box">
+    <summary>How to read the ratios?</summary>
+    <dl>
+      <dt>Loss ratio (claims experience)</dt>
+      <dd>Claims ÷ premiums charged. Expected: using the model’s pure premium. Actual: using randomly drawn claims (Poisson for the number, Gamma for the cost).</dd>
+      <dt>Combined ratio</dt>
+      <dd>Loss ratio + expense ratio. Below 100%, the insurer makes money on its underwriting business; above it, it loses money.</dd>
+      <dt>Under-priced / over-priced policy</dt>
+      <dd>Under-priced: the premium charged is below the model’s pure premium (expected loss). Over-priced: it exceeds the gross premium the model would recommend by more than 20%.</dd>
+    </dl>
+  </details>
+
+  <form [formGroup]="form" (ngSubmit)="simulate()">
+    <div class="form-grid">
+      <div class="form-group">
+        <label for="nbContrats">Number of policies (1,000 to 5,000)</label>
+        <input id="nbContrats" type="number" step="500" formControlName="nbContrats" class="form-control" [class.is-invalid]="isInvalid('nbContrats')" />
+        <span class="form-error" *ngIf="isInvalid('nbContrats')">Between 1,000 and 5,000</span>
+      </div>
+
+      <div class="form-group">
+        <label for="strategiePf">Pricing strategy</label>
+        <select id="strategiePf" formControlName="strategie" class="form-control">
+          <option *ngFor="let s of strategies" [value]="s.code">{{ s.label }}</option>
+        </select>
+        <span class="hint">Changes the loading of the grid charged.</span>
+      </div>
+
+      <div class="form-group">
+        <label for="tarification">Premium charged</label>
+        <select id="tarification" formControlName="tarification" class="form-control">
+          <option value="GRILLE">Current grid (age × bonus-malus)</option>
+          <option value="MODELE">Model price (pure premium × (1 + loading))</option>
+        </select>
+        <span class="hint">Both are compared below, whatever you choose.</span>
+      </div>
+
+      <div class="form-group">
+        <label for="ratioFrais">Expense ratio (% of premiums)</label>
+        <input id="ratioFrais" type="number" formControlName="ratioFraisPct" class="form-control" [class.is-invalid]="isInvalid('ratioFraisPct')" />
+        <span class="form-error" *ngIf="isInvalid('ratioFraisPct')">Between 0 and 90</span>
+      </div>
+    </div>
+
+    <div class="actions">
+      <button class="act-btn" type="submit" [disabled]="loading">
+        {{ loading ? 'Simulating…' : 'Simulate the portfolio' }} <span aria-hidden="true">↗</span>
+      </button>
+    </div>
+    <div class="alert-box error" *ngIf="error">{{ error }}</div>
+  </form>
+</article>
+
+<ng-container *ngIf="result as r">
+  <article class="panel">
+    <div class="panel-heading">
+      <div>
+        <span class="kicker">RESULT · PORTFOLIO NO. {{ r.id }}</span>
+        <h3>{{ r.nom }}</h3>
+      </div>
+      <span class="tag">{{ strategyLabel(strategieUtilisee) | lowercase }} strategy · {{ r.resultat.tarification === 'MODELE' ? 'model price' : 'grid' }} · loading {{ r.resultat.chargement * 100 | fr: 0 }}% · seed {{ r.resultat.graine }}</span>
+    </div>
+
+    <div class="kpis">
+      <div class="kpi hero">
+        <span class="kicker">COMBINED RATIO (ACTUAL)</span>
+        <strong [class.neg]="r.resultat.totaux.combined_ratio > 1" [class.pos]="r.resultat.totaux.combined_ratio <= 1">{{ r.resultat.totaux.combined_ratio * 100 | fr: 1 }} %</strong>
+        <p>expected: {{ r.resultat.totaux.combined_ratio_attendu * 100 | fr: 1 }}% · below 100% = profitable</p>
+      </div>
+      <div class="kpi">
+        <span class="kicker">LOSS RATIO (ACTUAL)</span>
+        <strong>{{ r.resultat.totaux.loss_ratio_realise * 100 | fr: 1 }} %</strong>
+        <p>expected: {{ r.resultat.totaux.loss_ratio_attendu * 100 | fr: 1 }}%</p>
+      </div>
+      <div class="kpi">
+        <span class="kicker">PREMIUMS CHARGED</span>
+        <strong>{{ r.resultat.totaux.primes_facturees | fr: 0 }} €</strong>
+        <p>{{ r.resultat.n_contrats | fr: 0 }} policies</p>
+      </div>
+      <div class="kpi">
+        <span class="kicker">SIMULATED CLAIMS</span>
+        <strong>{{ r.resultat.totaux.sinistres_simules | fr: 0 }} €</strong>
+        <p>{{ r.resultat.totaux.nb_sinistres_simules | fr: 0 }} claims · expected pure premium €{{ r.resultat.totaux.prime_pure | fr: 0 }}</p>
+      </div>
+      <div class="kpi" [class.pos]="r.resultat.totaux.marge_technique >= 0" [class.neg]="r.resultat.totaux.marge_technique < 0">
+        <span class="kicker">UNDERWRITING MARGIN</span>
+        <strong>{{ r.resultat.totaux.marge_technique | fr: 0 }} €</strong>
+        <p>premiums − claims − expenses (€{{ r.resultat.totaux.frais | fr: 0 }})</p>
+      </div>
+      <div class="kpi" [class.neg]="r.resultat.totaux.nb_sous_tarifes > 0">
+        <span class="kicker">UNDER-PRICED POLICIES</span>
+        <strong>{{ r.resultat.totaux.nb_sous_tarifes | fr: 0 }}</strong>
+        <p>{{ r.resultat.totaux.nb_sous_tarifes / r.resultat.n_contrats * 100 | fr: 1 }}% of the portfolio · {{ r.resultat.totaux.nb_sur_tarifes | fr: 0 }} over-priced</p>
+      </div>
+    </div>
+  </article>
+
+  <article class="panel">
+    <div class="panel-heading">
+      <div>
+        <span class="kicker">GRID OR MODEL PRICE</span>
+        <h3>What would the insurer gain by charging the model price?</h3>
+      </div>
+    </div>
+
+    <div class="kpis">
+      <div class="kpi" [class.hero]="r.resultat.tarification === 'GRILLE'">
+        <span class="kicker">CURRENT GRID{{ r.resultat.tarification === 'GRILLE' ? ' · SELECTED' : '' }}</span>
+        <strong [class.neg]="r.resultat.comparaison.grille.combined_ratio > 1" [class.pos]="r.resultat.comparaison.grille.combined_ratio <= 1">{{ r.resultat.comparaison.grille.combined_ratio * 100 | fr: 1 }} %</strong>
+        <p>combined ratio · loss ratio {{ r.resultat.comparaison.grille.loss_ratio_realise * 100 | fr: 1 }}% · margin €{{ r.resultat.comparaison.grille.marge_technique | fr: 0 }} · {{ r.resultat.comparaison.grille.nb_sous_tarifes | fr: 0 }} under-priced</p>
+      </div>
+      <div class="kpi" [class.hero]="r.resultat.tarification === 'MODELE'">
+        <span class="kicker">MODEL PRICE{{ r.resultat.tarification === 'MODELE' ? ' · SELECTED' : '' }}</span>
+        <strong [class.neg]="r.resultat.comparaison.modele.combined_ratio > 1" [class.pos]="r.resultat.comparaison.modele.combined_ratio <= 1">{{ r.resultat.comparaison.modele.combined_ratio * 100 | fr: 1 }} %</strong>
+        <p>combined ratio · loss ratio {{ r.resultat.comparaison.modele.loss_ratio_realise * 100 | fr: 1 }}% · margin €{{ r.resultat.comparaison.modele.marge_technique | fr: 0 }} · {{ r.resultat.comparaison.modele.nb_sous_tarifes | fr: 0 }} under-priced</p>
+      </div>
+      <div class="kpi" [class.pos]="gainMarge >= 0" [class.neg]="gainMarge < 0">
+        <span class="kicker">SWITCHING TO THE MODEL PRICE</span>
+        <strong>{{ gainMarge >= 0 ? '+' : '−' }}{{ (gainMarge < 0 ? -gainMarge : gainMarge) | fr: 0 }} €</strong>
+        <p>de marge technique · combined ratio {{ gainCombinedPoints >= 0 ? '−' : '+' }}{{ (gainCombinedPoints < 0 ? -gainCombinedPoints : gainCombinedPoints) | fr: 1 }} points · primes {{ ecartPrimes >= 0 ? '+' : '−' }}{{ (ecartPrimes < 0 ? -ecartPrimes : ecartPrimes) | fr: 0 }} €</p>
+      </div>
+    </div>
+    <p class="muted note">
+      Same portfolio and same simulated claims in both cases: only the premium charged changes. The model price corrects under-priced policies but makes others more expensive; the effect on the number of customers (lapses if prices rise) is not modelled.
+    </p>
+  </article>
+
+  <article class="panel">
+    <div class="panel-heading">
+      <div>
+        <span class="kicker">SEGMENT VIEW</span>
+        <h3>Where the portfolio makes or loses money</h3>
+      </div>
+    </div>
+
+    <div class="vues">
+      <button type="button" class="act-btn ghost small" *ngFor="let v of vues" [class.active]="vue === v.code" (click)="vue = v.code">
+        {{ v.label }}
+      </button>
+    </div>
+
+    <div class="table-wrap">
+      <table class="data">
+        <thead>
+          <tr>
+            <th>Segment</th>
+            <th>Policies</th>
+            <th>Premiums charged</th>
+            <th>Simulated claims</th>
+            <th>Actual loss ratio</th>
+            <th>Expected loss ratio</th>
+            <th>Combined ratio</th>
+            <th>Underwriting margin</th>
+            <th>Under-priced</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr *ngFor="let s of segments">
+            <td>{{ vue === 'zone' ? zoneLabel(s.segment) : s.segment }}</td>
+            <td>{{ s.n | fr: 0 }}</td>
+            <td>{{ s.primes_facturees | fr: 0 }}</td>
+            <td>{{ s.sinistres_simules | fr: 0 }}</td>
+            <td>
+              <div class="lr-cell">
+                <div class="lr-track"><div class="lr-fill" [ngClass]="lrClass(s.loss_ratio_realise)" [style.width.%]="lrWidth(s.loss_ratio_realise)"></div></div>
+                <span>{{ s.loss_ratio_realise * 100 | fr: 1 }} %</span>
+              </div>
+            </td>
+            <td>{{ s.loss_ratio_attendu * 100 | fr: 1 }} %</td>
+            <td [class.neg]="s.combined_ratio > 1" [class.pos]="s.combined_ratio <= 1">{{ s.combined_ratio * 100 | fr: 1 }} %</td>
+            <td [class.neg]="s.marge_technique < 0" [class.pos]="s.marge_technique >= 0">{{ s.marge_technique | fr: 0 }}</td>
+            <td>{{ s.nb_sous_tarifes | fr: 0 }}</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="muted note">
+      The actual loss ratio varies from one simulation to the next (claims are drawn at random), whereas the expected loss ratio is stable. A large gap on a small segment is normal: it contains few policies.
+    </p>
+  </article>
+
+  <article class="panel">
+    <div class="panel-heading">
+      <div>
+        <span class="kicker">POLICIES TO WATCH</span>
+        <h3>Under-priced and over-priced</h3>
+      </div>
+    </div>
+
+    <div class="split">
+      <div>
+        <p class="muted"><b>Most under-priced</b> : the grid charges much less than the actual risk.</p>
+        <div class="table-wrap">
+          <table class="data">
+            <thead>
+              <tr><th>N°</th><th>Age</th><th>Bonus-malus</th><th>Power</th><th>Area</th><th>Pure premium</th><th>Charged</th><th>Gap</th></tr>
+            </thead>
+            <tbody>
+              <tr *ngFor="let c of r.resultat.contrats_sous_tarifes">
+                <td>{{ c.id }}</td><td>{{ c.DrivAge }}</td><td>{{ c.BonusMalus }}</td><td>{{ c.VehPower }}</td><td>{{ c.Area }}</td>
+                <td>{{ c.prime_pure | fr: 0 }}</td><td>{{ c.tarif | fr: 0 }}</td><td class="neg">{{ c.ecart | fr: 0 }}</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+        <p class="muted note" *ngIf="r.resultat.contrats_sous_tarifes.length === 0">No under-priced policy.</p>
+      </div>
+
+      <div>
+        <p class="muted"><b>Most over-priced</b> : the grid charges much more than the model recommends (risk of losing these customers).</p>
+        <div class="table-wrap">
+          <table class="data">
+            <thead>
+              <tr><th>N°</th><th>Age</th><th>Bonus-malus</th><th>Power</th><th>Area</th><th>Pure premium</th><th>Charged</th><th>Gap</th></tr>
+            </thead>
+            <tbody>
+              <tr *ngFor="let c of r.resultat.contrats_sur_tarifes">
+                <td>{{ c.id }}</td><td>{{ c.DrivAge }}</td><td>{{ c.BonusMalus }}</td><td>{{ c.VehPower }}</td><td>{{ c.Area }}</td>
+                <td>{{ c.prime_pure | fr: 0 }}</td><td>{{ c.tarif | fr: 0 }}</td><td class="pos">+{{ c.ecart | fr: 0 }}</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+        <p class="muted note" *ngIf="r.resultat.contrats_sur_tarifes.length === 0">No over-priced policy.</p>
+      </div>
+    </div>
+    <p class="muted note">
+      Over-pricing threshold: premium charged &gt; {{ r.resultat.hypotheses.seuil_sur_tarif * 100 | fr: 0 }}% of the model’s technical gross premium. Amounts in {{ r.resultat.devise === 'EUR' ? '€' : r.resultat.devise }} per year.
+    </p>
+  </article>
+</ng-container>
