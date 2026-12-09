@@ -21,11 +21,13 @@ public class PriceBarResponse {
     private BigDecimal low;
     private BigDecimal close;
     private long volume;
+    /** BVMT, CSV_IMPORT, SIMULATED (synthetic), or null when unknown. */
+    private String source;
 
     public static PriceBarResponse fromEntity(PriceBar b) {
         return PriceBarResponse.builder()
                 .date(b.getDate()).open(b.getOpen()).high(b.getHigh())
-                .low(b.getLow()).close(b.getClose()).volume(b.getVolume())
+                .low(b.getLow()).close(b.getClose()).volume(b.getVolume()).source(b.getSource())
                 .build();
     }
 }

@@ -16,11 +16,18 @@ import java.util.Date;
 @Slf4j
 public class JwtUtils {
 
-    @Value("${app.jwt.secret:404E635266556A586E3272357538782F413F4428472B4B6250645367566B5970}")
+    @Value("${app.jwt.secret}")
     private String jwtSecret;
 
     @Value("${app.jwt.expiration-ms:86400000}") // 24 hours default
     private long jwtExpirationMs;
+
+    @Value("${app.jwt.refresh-expiration-ms:604800000}") // 7 days default
+    private long jwtRefreshExpirationMs = 604800000L;
+
+    private static final String CLAIM_TOKEN_TYPE = "type";
+    private static final String TYPE_ACCESS = "ACCESS";
+    private static final String TYPE_REFRESH = "REFRESH";
 
     private SecretKey getSigningKey() {
         byte[] keyBytes;
@@ -42,8 +49,22 @@ public class JwtUtils {
                 .subject(email)
                 .claim("userId", userId)
                 .claim("role", role)
+                .claim(CLAIM_TOKEN_TYPE, TYPE_ACCESS)
                 .issuedAt(new Date())
                 .expiration(new Date(System.currentTimeMillis() + jwtExpirationMs))
+                .signWith(getSigningKey())
+                .compact();
+    }
+
+    public String generateRefreshToken(String email, Long userId, String role) {
+        long ttl = jwtRefreshExpirationMs > 0 ? jwtRefreshExpirationMs : 604800000L;
+        return Jwts.builder()
+                .subject(email)
+                .claim("userId", userId)
+                .claim("role", role)
+                .claim(CLAIM_TOKEN_TYPE, TYPE_REFRESH)
+                .issuedAt(new Date())
+                .expiration(new Date(System.currentTimeMillis() + ttl))
                 .signWith(getSigningKey())
                 .compact();
     }
@@ -61,14 +82,49 @@ public class JwtUtils {
         return jwtExpirationMs;
     }
 
+    public long getRefreshExpirationDurationMs() {
+        return jwtRefreshExpirationMs > 0 ? jwtRefreshExpirationMs : 604800000L;
+    }
+
     public boolean validateJwtToken(String authToken) {
+        return parseClaimsSafe(authToken) != null;
+    }
+
+    /**
+     * Valide un token d'acces : refuse explicitement les tokens de type REFRESH
+     * afin qu'un refresh token ne puisse jamais etre utilise en Bearer sur les API metier.
+     */
+    public boolean validateAccessToken(String authToken) {
+        Claims claims = parseClaimsSafe(authToken);
+        if (claims == null) {
+            return false;
+        }
+        String tokenType = claims.get(CLAIM_TOKEN_TYPE, String.class);
+        return tokenType == null || TYPE_ACCESS.equals(tokenType);
+    }
+
+    /**
+     * Valide strictement un refresh token signe (signature, expiration, claim type=REFRESH).
+     */
+    public String validateRefreshTokenAndGetEmail(String refreshToken) {
+        Claims claims = parseClaimsSafe(refreshToken);
+        if (claims == null) {
+            return null;
+        }
+        String tokenType = claims.get(CLAIM_TOKEN_TYPE, String.class);
+        if (!TYPE_REFRESH.equals(tokenType)) {
+            return null;
+        }
+        return claims.getSubject();
+    }
+
+    private Claims parseClaimsSafe(String token) {
         try {
-            Jwts.parser().verifyWith(getSigningKey()).build().parseSignedClaims(authToken);
-            return true;
+            return Jwts.parser().verifyWith(getSigningKey()).build().parseSignedClaims(token).getPayload();
         } catch (MalformedJwtException e) {
             log.error("Invalid JWT token: {}", e.getMessage());
         } catch (ExpiredJwtException e) {
-            log.error("JWT token is expired: {}", e.getMessage());
+            log.warn("JWT token is expired: {}", e.getMessage());
         } catch (UnsupportedJwtException e) {
             log.error("JWT token is unsupported: {}", e.getMessage());
         } catch (IllegalArgumentException e) {
@@ -76,7 +132,7 @@ public class JwtUtils {
         } catch (Exception e) {
             log.error("JWT validation failed: {}", e.getMessage());
         }
-        return false;
+        return null;
     }
 }
 

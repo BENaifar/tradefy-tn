@@ -1,0 +1,90 @@
+@base = http://localhost:8082
+@token = paste_your_existing_login_token_here
+@ticker = TJARI
+@orderId = paste_order_id_here
+@protectionId = paste_protection_id_here
+
+### Inspect session and explicit simulation policies
+GET {{base}}/api/trading/status
+Authorization: Bearer {{token}}
+
+### Discover supported instruments; select a ticker from this response
+GET {{base}}/api/market/instruments
+Authorization: Bearer {{token}}
+
+### Portfolio (provisioned only once)
+GET {{base}}/api/portfolio
+Authorization: Bearer {{token}}
+
+### Quote provenance
+GET {{base}}/api/market/quotes/{{ticker}}
+Authorization: Bearer {{token}}
+
+### Preview has no trading side effects
+POST {{base}}/api/trading/orders/preview
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{"ticker":"{{ticker}}","side":"BUY","type":"MARKET","quantity":10,"timeInForce":"DAY"}
+
+### Retry the SAME request/key after a timeout; change the key for a new intended order
+POST {{base}}/api/trading/orders
+Authorization: Bearer {{token}}
+Idempotency-Key: demo-buy-001
+Content-Type: application/json
+
+{"ticker":"{{ticker}}","side":"BUY","type":"MARKET","quantity":10,"timeInForce":"DAY"}
+
+### Pending orders and history
+GET {{base}}/api/trading/orders?page=0&size=25&ticker={{ticker}}
+Authorization: Bearer {{token}}
+
+### Fill history
+GET {{base}}/api/trading/orders/{{orderId}}/executions
+Authorization: Bearer {{token}}
+
+### Audit history
+GET {{base}}/api/trading/orders/{{orderId}}/timeline
+Authorization: Bearer {{token}}
+
+### Cancel only remaining units
+POST {{base}}/api/trading/orders/{{orderId}}/cancel
+Authorization: Bearer {{token}}
+
+### Example replacement; choose an appropriate limit for your instrument
+POST {{base}}/api/trading/orders/{{orderId}}/replace
+Authorization: Bearer {{token}}
+Idempotency-Key: demo-replacement-001
+Content-Type: application/json
+
+{"ticker":"{{ticker}}","side":"BUY","type":"LIMIT","quantity":5,"timeInForce":"GTC","limitPrice":1.000}
+
+### Protection example: replace prices with stop < current last < take-profit, and use OWNED units
+POST {{base}}/api/trading/protections
+Authorization: Bearer {{token}}
+Idempotency-Key: demo-protection-001
+Content-Type: application/json
+
+{"ticker":"{{ticker}}","quantity":5,"stopPrice":1.000,"takeProfitPrice":1000.000}
+
+### Update untriggered protection (quantity is the total covered units)
+PATCH {{base}}/api/trading/protections/{{protectionId}}
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{"ticker":"{{ticker}}","quantity":5,"stopPrice":1.000,"takeProfitPrice":1000.000}
+
+### Release shared protection reservation
+DELETE {{base}}/api/trading/protections/{{protectionId}}
+Authorization: Bearer {{token}}
+
+### Durable private event feed: advance after to the last received audit ID
+GET {{base}}/api/trading/events?after=0
+Authorization: Bearer {{token}}
+
+### Admin token required; cancellation is still available while execution is paused
+PATCH {{base}}/api/trading/admin/execution
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{"paused":true}

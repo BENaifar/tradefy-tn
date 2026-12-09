@@ -30,6 +30,7 @@ import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 import java.util.function.Function;
 import java.util.stream.Collectors;
 
@@ -97,6 +98,12 @@ public class MarketDataSyncServiceImpl implements IMarketDataSyncService {
             }
 
             Quote quote = quotes.get(instrument.getId());
+            // The stored quote holds the previous price and volume, which is what the last tick recorded,
+            // so it decides whether a new tick is needed without one query per instrument.
+            boolean tickNeeded = quote == null
+                    || quote.getLast() == null
+                    || quote.getLast().compareTo(raw.last()) != 0
+                    || quote.getVolume() != raw.volume();
             if (quote == null) {
                 quote = new Quote();
                 quote.setInstrument(instrument);
@@ -119,12 +126,12 @@ public class MarketDataSyncServiceImpl implements IMarketDataSyncService {
             quote.setSessionDate(raw.sessionDate());
             quote.setQuoteTime(raw.quoteTime());
             quote.setUpdatedAt(now);
+            quote.setSource(raw.source() != null ? raw.source() : provider.name());
+            quote.setDataStatus(raw.dataStatus());
+            quote.setSourceTimestamp(sourceTimestamp(raw));
             toSave.add(quote);
 
-            IntradayTick lastTick = tickRepository.findTopByInstrumentOrderByTimestampDesc(instrument).orElse(null);
-            if (lastTick == null
-                    || lastTick.getPrice().compareTo(raw.last()) != 0
-                    || lastTick.getVolume() != raw.volume()) {
+            if (tickNeeded) {
                 ticks.add(IntradayTick.builder()
                         .instrument(instrument)
                         .timestamp(now)
@@ -141,8 +148,11 @@ public class MarketDataSyncServiceImpl implements IMarketDataSyncService {
         List<QuoteResponse> responses = saved.stream().map(QuoteResponse::fromEntity).toList();
         publisher.publishEvent(new QuotesUpdatedEvent(responses, now));
 
-        log.info("Market sync [{}]: {} quotes, {} new instruments", provider.name(), raws.size(), newInstruments);
-        return new SyncResult(raws.size(), newInstruments, raws.size() - newInstruments, provider.name(), now);
+        // The router may have fallen back to another provider: report the one that actually produced the quotes.
+        String usedProvider = raws.stream().map(RawQuote::source).filter(Objects::nonNull).findFirst()
+                .orElseGet(provider::name);
+        log.info("Market sync [{}]: {} quotes, {} new instruments", usedProvider, raws.size(), newInstruments);
+        return new SyncResult(raws.size(), newInstruments, raws.size() - newInstruments, usedProvider, now);
     }
 
     @Override
@@ -171,6 +181,7 @@ public class MarketDataSyncServiceImpl implements IMarketDataSyncService {
             bar.setHigh(q.getHigh() != null ? q.getHigh() : q.getLast());
             bar.setLow(q.getLow() != null ? q.getLow() : q.getLast());
             bar.setVolume(q.getVolume());
+            bar.setSource(q.getSource());
             if (q.getOpen() != null) {
                 bar.setOpen(q.getOpen());
             } else {
@@ -195,6 +206,14 @@ public class MarketDataSyncServiceImpl implements IMarketDataSyncService {
         int deleted = tickRepository.deleteOlderThan(before);
         log.info("Purged {} intraday ticks older than {}", deleted, before);
         return deleted;
+    }
+
+    /** Session date + quote time in the market zone; null when the provider gave no time. */
+    private static Instant sourceTimestamp(RawQuote raw) {
+        if (raw.sessionDate() == null || raw.quoteTime() == null) {
+            return null;
+        }
+        return raw.sessionDate().atTime(raw.quoteTime()).atZone(MarketCalendar.ZONE).toInstant();
     }
 
     @Override

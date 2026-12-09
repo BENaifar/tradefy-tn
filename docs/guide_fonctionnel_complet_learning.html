@@ -1,0 +1,276 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <title>Guide fonctionnel complet - Trading Academy Learning</title>
+  <style>
+    @page { size: A4; margin: 15mm 16mm 16mm; }
+    * { box-sizing: border-box; }
+    body { margin: 0; color: #172033; font: 9.5pt/1.42 "Segoe UI", Arial, sans-serif; }
+    h1 { margin: 0 0 5px; color: #102b50; font-size: 23pt; line-height: 1.12; }
+    h2 { margin: 0 0 9px; color: #174e82; font-size: 15pt; }
+    h3 { margin: 11px 0 5px; color: #173c62; font-size: 10.5pt; }
+    p { margin: 0 0 7px; }
+    ul, ol { margin: 4px 0 8px; padding-left: 19px; }
+    li { margin: 2px 0; }
+    .cover { padding: 18px 20px; margin-bottom: 12px; border-left: 6px solid #2369b2; border-radius: 9px; background: #eff5fc; }
+    .eyebrow { margin-bottom: 7px; color: #2369b2; font-size: 8pt; font-weight: 700; letter-spacing: 1px; text-transform: uppercase; }
+    .subtitle { margin: 6px 0 10px; color: #52627a; font-size: 11pt; }
+    .meta, .small { color: #64748b; font-size: 8.2pt; }
+    .callout { padding: 9px 11px; margin: 8px 0 11px; border: 1px solid #cfe0f3; border-radius: 7px; background: #f7fbff; }
+    .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin: 7px 0 10px; }
+    .card { padding: 8px 10px; border: 1px solid #dce5ef; border-radius: 7px; break-inside: avoid; }
+    .card h3 { margin-top: 0; }
+    .pill { display: inline-block; padding: 2px 6px; margin: 1px; border-radius: 10px; background: #e6f0fb; color: #174e85; font-size: 8pt; font-weight: 700; }
+    table { width: 100%; margin: 6px 0 9px; border-collapse: collapse; font-size: 8.7pt; }
+    th, td { padding: 5px 6px; border: 1px solid #d9e2ec; text-align: left; vertical-align: top; }
+    th { background: #edf4fb; color: #183b62; }
+    code { padding: 1px 3px; border-radius: 3px; background: #f1f4f8; font: 7.8pt Consolas, "Courier New", monospace; overflow-wrap: anywhere; }
+    .note { padding: 8px 10px; border-left: 4px solid #d39a2f; background: #fff8e9; break-inside: avoid; }
+    .page-break { break-before: page; page-break-before: always; }
+    .footer { margin-top: 12px; padding-top: 6px; border-top: 1px solid #d9e2ec; color: #718096; font-size: 7.7pt; }
+  </style>
+</head>
+<body>
+  <section class="cover">
+    <div class="eyebrow">Trading Academy · Guide utilisateur et fonctionnel</div>
+    <h1>Fonctionnalités du module Learning</h1>
+    <div class="subtitle">Parcours de formation, évaluations, simulations, recommandations, défis et administration</div>
+    <div class="meta">Guide préparé le 13 novembre 2026 · Basé sur le frontend Angular et les API Spring Boot du projet</div>
+  </section>
+
+  <h2>1. À quoi sert le module ?</h2>
+  <p>
+    Le module accompagne l’apprenant depuis la découverte d’un parcours jusqu’à sa certification.
+    Il combine cours théoriques, quiz, exercices chiffrés et simulations boursières avec capital virtuel.
+    La progression, les compétences, l’historique et les récompenses sont enregistrés pour personnaliser
+    les prochaines activités.
+  </p>
+  <div class="callout">
+    <strong>Important :</strong> les scénarios utilisent des données et des fonds de simulation. Le module
+    est pédagogique : il ne passe pas d’ordres sur un marché réel. Les recommandations sont produites
+    par six règles explicables du backend, pas par un modèle de langage ou une IA générative entraînée.
+  </div>
+
+  <h3>Parcours type d’un apprenant</h3>
+  <ol>
+    <li>Choisir un parcours publié et s’y inscrire.</li>
+    <li>Suivre les cours et marquer les leçons terminées.</li>
+    <li>Passer le quiz du cours, avec une durée et un seuil définis pour ce quiz.</li>
+    <li>Réaliser les scénarios pratiques obligatoires; le score de réussite d’un scénario est de 70/100 ou plus.</li>
+    <li>Consulter ses compétences, recommandations, erreurs, XP et badges, puis reprendre l’activité suivante.</li>
+    <li>Lorsque toutes les conditions du parcours sont satisfaites, générer le certificat et le vérifier par son code.</li>
+  </ol>
+  <p class="small">
+    L’accès est séquentiel : le premier cours publié est accessible. Pour débloquer le cours suivant dans
+    le parcours, l’apprenant doit réussir le quiz précédent et, s’il est requis, le scénario associé avec
+    au moins 70/100.
+  </p>
+
+  <h2>2. Espace apprenant : cours et apprentissage</h2>
+  <div class="grid">
+    <div class="card">
+      <h3>Tableau de bord et parcours</h3>
+      <ul>
+        <li>Liste des parcours publiés, leur niveau et leur description.</li>
+        <li>Inscription au parcours et affichage de la progression globale.</li>
+        <li>Reprise de la prochaine activité ou d’une activité déjà commencée.</li>
+        <li>Résumé : XP, niveau, cours terminés, quiz réussis, simulations terminées et badges.</li>
+        <li>Accès rapide aux recommandations, défis actifs et certificats.</li>
+      </ul>
+    </div>
+    <div class="card">
+      <h3>Cours et leçons</h3>
+      <ul>
+        <li>Contenu organisé par cours et par ordre; une leçon peut inclure vidéo et ressource.</li>
+        <li>Validation explicite d’une leçon et mise à jour de la progression.</li>
+        <li>La réussite d’un cours tient compte des leçons, du quiz associé s’il existe et du scénario obligatoire s’il existe.</li>
+        <li>Le parcours fournit un accès aux activités de révision et de simulation liées aux cours.</li>
+      </ul>
+    </div>
+  </div>
+
+  <h3>Quiz et évaluations</h3>
+  <ul>
+    <li>Le serveur crée une tentative, applique la durée configurée et enregistre son expiration.</li>
+    <li>Les questions sont présentées dans un ordre mélangé stable pour la tentative; la bonne réponse n’est pas envoyée à l’écran de passation.</li>
+    <li>Les réponses sont corrigées côté serveur; le résultat présente le score, la réussite ou l’échec et les explications/corrections.</li>
+    <li>Une tentative en cours non expirée peut être reprise. Les tentatives expirées sont clôturées.</li>
+    <li>Des limites de tentatives par période et un délai d’attente peuvent être appliqués par configuration.</li>
+    <li>L’apprenant peut consulter l’historique de ses quiz et retrouver les questions ratées dans « Mes erreurs ».</li>
+  </ul>
+
+  <section class="page-break">
+    <h2>3. Progression, compétences, recommandations et certificat</h2>
+    <h3>Compétences mesurées</h3>
+    <p>
+      Le module suit six catégories : bases du marché, analyse technique, analyse fondamentale,
+      gestion du risque, gestion de portefeuille et psychologie du trading. Les observations proviennent
+      des réponses aux quiz et des résultats des scénarios. Les observations récentes et les activités
+      plus difficiles pèsent davantage dans le calcul.
+    </p>
+    <ul>
+      <li>Moins de trois observations : le niveau de maîtrise n’est pas encore calculé.</li>
+      <li>Maîtrise inférieure à 50 % : niveau faible; de 50 % à moins de 75 % : niveau moyen; à partir de 75 % : maîtrise confirmée.</li>
+      <li>Le radar, les barres, la tendance et l’évolution entre premier et dernier score rendent le diagnostic visible.</li>
+    </ul>
+
+    <h3>Recommandations adaptatives (XAI)</h3>
+    <p>Le moteur applique six règles ordonnées et affiche la raison, les facteurs/seuils et le bénéfice attendu. Il peut :</p>
+    <ol>
+      <li>Proposer le cours d’introduction à un nouvel apprenant.</li>
+      <li>Recommander un cours non terminé lié à une compétence faible.</li>
+      <li>Proposer de repasser un quiz pour consolider une compétence encore faible.</li>
+      <li>Recommander un exercice de gestion du risque après risque moyen récent supérieur à 30 % ou détection d’une décision de panique.</li>
+      <li>Proposer un scénario pour mettre en pratique une compétence déjà moyenne ou maîtrisée.</li>
+      <li>Proposer un scénario avancé si toutes les compétences évaluées sont maîtrisées.</li>
+    </ol>
+    <p class="small">Le tableau de bord affiche jusqu’à cinq recommandations dédupliquées, par priorité.</p>
+
+    <h3>Reprise, erreurs et bilan personnel</h3>
+    <ul>
+      <li>« Reprendre » renvoie vers l’activité en cours ou la prochaine action disponible.</li>
+      <li>Le cahier d’erreurs liste les questions incorrectes, leurs corrections et explications, avec pagination.</li>
+      <li>Un historique permet de revoir les quiz et les sessions de simulation.</li>
+    </ul>
+
+    <h3>Certificat et vérification publique</h3>
+    <ul>
+      <li>Conditions : inscription au parcours, toutes les leçons publiées terminées, chaque quiz présent réussi et chaque scénario obligatoire terminé avec un score d’au moins 70/100.</li>
+      <li>Le certificat présente le titulaire, le parcours, la moyenne des évaluations, la date et un code d’authenticité.</li>
+      <li>L’apprenant peut imprimer/télécharger le diplôme en PDF; un écran de spécimen permet de voir le modèle avant déblocage.</li>
+      <li>Une vérification publique valide le code et affiche les informations non sensibles du diplôme; aucun envoi automatique par courriel n’est décrit comme actif.</li>
+      <li>Un classement général par XP et niveau est affiché avec pseudonymisation des participants.</li>
+    </ul>
+
+    <h2>4. Simulateur et exercices pratiques</h2>
+    <h3>Scénarios de marché</h3>
+    <p>
+      L’apprenant choisit un scénario selon son niveau, son thème, son actif virtuel et sa durée; il prend
+      des décisions étape par étape et reçoit un retour pédagogique. Le catalogue comporte des exercices
+      de breakout/carnet d’ordres, de dimensionnement du risque, de diversification, et des simulations
+      macroéconomiques, de tendance, de flash crash, de lecture de signaux et d’arbitrage LONG/SHORT.
+    </p>
+    <ul>
+      <li>Une session enregistre les choix, le solde virtuel, le P&amp;L, le risque et le drawdown.</li>
+      <li>La session peut être terminée ou abandonnée; l’abandon attribue 0 XP.</li>
+      <li>Le bilan détaille les bonnes décisions, erreurs, règles enfreintes, pénalités et conseils pour progresser.</li>
+      <li>L’historique des simulations est consultable et paginé.</li>
+    </ul>
+
+    <h3>Calculs pédagogiques intégrés</h3>
+    <div class="grid">
+      <div class="card">
+        <h3>DCA contre investissement unique</h3>
+        <p>Compare versements mensuels et achat forfaitaire selon la durée, l’actif et un scénario de marché; affiche valeur finale, rendement, prix moyen, drawdown et graphique mensuel.</p>
+      </div>
+      <div class="card">
+        <h3>Risk/Reward et espérance</h3>
+        <p>Calcule risque maximal, gain potentiel, taille de position, ratio R:R et espérance selon capital, entrée, stop-loss, take-profit et taux de réussite; une simulation Monte-Carlo illustre les résultats possibles.</p>
+      </div>
+    </div>
+    <p>Les exercices chiffrés interactifs évaluent notamment le dimensionnement de position, le ratio rendement/risque et le VWAP du carnet d’ordres; le serveur corrige la réponse et fournit l’explication.</p>
+  </section>
+
+  <section class="page-break">
+    <h2>5. Évaluation des simulations et gamification</h2>
+    <h3>Notation d’un scénario</h3>
+    <table>
+      <thead><tr><th>Composante</th><th>Poids</th><th>Ce qui est évalué</th></tr></thead>
+      <tbody>
+        <tr><td>Discipline</td><td>40 %</td><td>Respect du plan et des règles du scénario.</td></tr>
+        <tr><td>Gestion du risque</td><td>30 %</td><td>Risque moyen, exposition et drawdown.</td></tr>
+        <tr><td>P&amp;L</td><td>30 %</td><td>Performance financière simulée.</td></tr>
+      </tbody>
+    </table>
+    <p>
+      Le seuil de validation est 70/100. Les violations critiques (par exemple absence de stop-loss ou
+      surexposition) entraînent des pénalités et peuvent plafonner le score de P&amp;L : un gain obtenu
+      en prenant un risque excessif ne suffit pas à valider une bonne méthode.
+    </p>
+
+    <h3>XP, niveaux et badges</h3>
+    <table>
+      <thead><tr><th>Action</th><th>Récompense prévue par le code</th></tr></thead>
+      <tbody>
+        <tr><td>Leçon terminée</td><td>50 XP</td></tr>
+        <tr><td>Première réussite d’un quiz</td><td>150 XP; 0 XP si échec ou réussite déjà récompensée</td></tr>
+        <tr><td>Parcours certifié</td><td>Bonus de 300 XP par parcours terminé</td></tr>
+        <tr><td>Scénario réussi</td><td>Score final / 100 multiplié par une base de 50, 100, 200 ou 300 XP selon la difficulté; seuil minimum 70/100</td></tr>
+        <tr><td>Exercice chiffré</td><td>30, 35 ou 40 XP selon l’exercice, attribués une seule fois après réussite</td></tr>
+        <tr><td>Défi</td><td>Bonus de participation, podium et engagement; les montants de rang dépendent du défi et sont attribués à la clôture de la période lorsqu’il s’agit d’un podium hebdomadaire</td></tr>
+      </tbody>
+    </table>
+    <p>Le niveau progresse par paliers de 500 XP (niveau 1 + total XP / 500). Les badges récompensent notamment première réussite, quiz parfait, discipline, maîtrise du risque, parcours certifié, amélioration, séries d’activité et seuils d’XP.</p>
+
+    <h3>Défis et compétition</h3>
+    <ul>
+      <li>Filtres : défis quotidiens, hebdomadaires, duels 1v1 et défis thématiques.</li>
+      <li>Chaque fiche présente objectif, scénario associé, contraintes de risque, participants, temps restant et récompenses.</li>
+      <li>Classement par période avec meilleur score, drawdown et rang; historique personnel et podiums passés.</li>
+      <li>Comparaison d’un apprenant avec le leader étape par étape; duel face à un autre participant ou à un benchmark.</li>
+      <li>Suivi des séries d’activité, de l’amélioration, des bonus de discipline et des bonus de podium.</li>
+    </ul>
+    <p class="small">
+      Exemple de barème du défi hebdomadaire : participation 20 XP, puis podium 100/60/30 XP à la fin
+      de la semaine ISO. Le défi quotidien possède un barème de podium différent; les valeurs affichées
+      par chaque défi font foi.
+    </p>
+
+    <h2>6. Espace administrateur</h2>
+    <p>Les API Learning d’administration sont réservées au rôle <code>ADMIN</code>. Elles permettent :</p>
+    <ul>
+      <li>Parcours : créer, consulter, modifier, publier, dépublier, archiver et supprimer s’il n’est pas utilisé.</li>
+      <li>Cours : gérer le contenu, changer l’ordre et publier/dépublier/archiver; suppression protégée si le contenu est utilisé.</li>
+      <li>Leçons : créer, modifier, réordonner et supprimer uniquement lorsque les conditions d’usage le permettent.</li>
+      <li>Quiz et questions : gérer titre, durée, seuil, questions et corrections; réordonner les questions et empêcher les doublons de quiz par cours.</li>
+      <li>Statistiques globales et par parcours, calculées à la demande.</li>
+      <li>Candidats : recherche/filtrage et dossier individuel 360° (progression, quiz, XP, défis, historique et certifications), en lecture seule.</li>
+      <li>Défis : consulter les participations et résultats puis modifier la configuration et l’activation.</li>
+      <li>Un mode aperçu permet à l’administrateur de visualiser l’espace apprenant.</li>
+    </ul>
+
+    <section class="page-break">
+      <h2>7. Architecture technique et données</h2>
+      <table>
+        <thead><tr><th>Élément</th><th>Responsabilité</th></tr></thead>
+        <tbody>
+          <tr><td>Frontend Angular</td><td>Onglets apprenant, formulaires, parcours, radar, résultats, simulateurs et vues admin.</td></tr>
+          <tr><td>API Spring Boot REST</td><td>Authentification, règles d’accès, correction des quiz, calculs, défis, progression et certificats.</td></tr>
+          <tr><td>JPA / persistance</td><td>Stockage des parcours, cours, leçons, quiz/questions, inscriptions, tentatives et sessions.</td></tr>
+          <tr><td>Règles de domaine</td><td>Calcul XP, score de simulation, maîtrise des compétences, recommandations et déblocage séquentiel.</td></tr>
+        </tbody>
+      </table>
+      <p>Les huit entités principales du module sont :</p>
+      <p>
+        <span class="pill">LearningPath</span><span class="pill">Course</span><span class="pill">Lesson</span>
+        <span class="pill">Quiz</span><span class="pill">Question</span><span class="pill">Enrollment</span>
+        <span class="pill">QuizAttempt</span><span class="pill">ScenarioSession</span>
+      </p>
+      <p>
+        Les réponses de quiz, décisions de simulation et tentatives des exercices pratiques sont des
+        objets intégrés rattachés à leurs enregistrements parents. Le modèle UML est disponible dans
+        <code>DIAGRAMME_DE_CLASSES_UML.mmd</code> et dans la page HTML du diagramme.
+      </p>
+
+      <h3>Principales API fonctionnelles</h3>
+      <table>
+        <thead><tr><th>Préfixe</th><th>Fonctions</th></tr></thead>
+        <tbody>
+          <tr><td><code>/api/learning</code></td><td>Parcours, inscriptions, cours, leçons, progression, compétences, quiz, scénarios, exercices, historique, recommandations et certificat.</td></tr>
+          <tr><td><code>/api/learning/challenges</code></td><td>Catalogue, classements, résumé personnel, comparaisons, duels et historique des défis.</td></tr>
+          <tr><td><code>/api/learning/practical-exercises</code></td><td>État des exercices et soumission des réponses chiffrées.</td></tr>
+          <tr><td><code>/api/admin/learning</code></td><td>Gestion du contenu, statistiques, candidats et configuration des défis; rôle administrateur requis.</td></tr>
+          <tr><td><code>/api/learning/certificates/verify/{code}</code></td><td>Vérification publique d’un code de certificat; endpoint accessible sans connexion.</td></tr>
+        </tbody>
+      </table>
+
+      <div class="note">
+        <strong>À retenir pour la présentation :</strong> le module associe l’apprentissage théorique à la
+        pratique simulée. Il mesure les résultats et la discipline, puis recommande la prochaine action
+        selon des règles explicables. Les fonds et les opérations restent virtuels.
+      </div>
+      <div class="footer">Guide fonctionnel complet · Trading Academy · Module Learning · 13 novembre 2026</div>
+    </section>
+  </body>
+</html>

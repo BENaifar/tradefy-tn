@@ -66,5 +66,18 @@ public class Quote {
 
     private LocalDate sessionDate;
     private LocalTime quoteTime;
+
+    /** Retrieval time: when this server last stored the quote. */
     private Instant updatedAt;
+
+    /** Provider that produced the price (BVMT, SIMULATED, ...). Null for rows written before provenance existed. */
+    @Column(length = 20)
+    private String source;
+
+    @Enumerated(EnumType.STRING)
+    @Column(length = 12)
+    private DataStatus dataStatus;
+
+    /** Source time: session date + quote time given by the provider, in the market's zone. */
+    private Instant sourceTimestamp;
 }

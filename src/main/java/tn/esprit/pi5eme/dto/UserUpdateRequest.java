@@ -31,5 +31,9 @@ public class UserUpdateRequest {
     private Role role;
     private Boolean enabled;
     private Boolean accountNonLocked;
+
+    public void setEmail(String email) {
+        this.email = email == null ? null : email.trim();
+    }
 }
 

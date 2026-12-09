@@ -53,6 +53,7 @@ public class Position {
     private Instant closedAt;
 
     public long getAvailableQuantity() {
-        return quantity - reservedQuantity;
+        // Never negative: a stale or inconsistent row must not become "available to sell".
+        return Math.max(0, quantity - reservedQuantity);
     }
 }

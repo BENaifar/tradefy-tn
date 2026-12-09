@@ -1,0 +1,398 @@
+openapi: 3.0.3
+info:
+  title: Trading Academy (Module d'Apprentissage & Simulation de Marché)
+  description: >
+    API REST complète du module d'Apprentissage pour simulateur de trading professionnel.
+    Architecture relationnelle stricte à 8 entités, 0 colonne JSON, 3 clés étrangères User en CASCADE,
+    progression séquentielle avec calcul de déblocage à la volée, quiz anti-triche avec timer serveur,
+    simulation de marché avec exécution prix déterministe côté serveur, progression gamifiée (XP, niveaux, badges, radar),
+    et recommandations adaptatives explicables.
+  version: 1.0.0
+servers:
+  - url: http://localhost:8085
+    description: Serveur de Développement Local (H2 In-Memory)
+  - url: http://localhost:8082
+    description: Serveur Local Principal (MySQL pi5eme_db)
+
+paths:
+  /api/auth/login:
+    post:
+      tags:
+        - 0. Authentification
+      summary: Connexion utilisateur et obtention du Token JWT
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [email, password]
+              properties:
+                email:
+                  type: string
+                  example: user@esprit.tn
+                password:
+                  type: string
+                  example: User@123456
+      responses:
+        '200':
+          description: Connexion réussie, renvoie le token Bearer JWT
+
+  /api/learning/paths:
+    get:
+      tags:
+        - 1. Parcours de Formation
+      summary: Liste tous les parcours publiés avec le statut de déblocage des cours
+      security:
+        - bearerAuth: []
+      responses:
+        '200':
+          description: Liste des parcours de formation avec progression utilisateur
+
+  /api/learning/enrollments:
+    post:
+      tags:
+        - 1. Parcours de Formation
+      summary: Inscription de l'utilisateur connecté à un parcours
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [pathId]
+              properties:
+                pathId:
+                  type: integer
+                  example: 1
+      responses:
+        '201':
+          description: Inscription enregistrée
+
+  /api/learning/my-enrollments:
+    get:
+      tags:
+        - 1. Parcours de Formation
+      summary: Liste les inscriptions de l'utilisateur connecté
+      security:
+        - bearerAuth: []
+      responses:
+        '200':
+          description: Inscriptions actives
+
+  /api/learning/courses/{id}:
+    get:
+      tags:
+        - 1. Parcours de Formation
+      summary: Détail d'un cours avec statut de déblocage séquentiel
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        '200':
+          description: Détails du cours et leçons associées
+
+  /api/learning/lessons/{id}:
+    get:
+      tags:
+        - 1. Parcours de Formation
+      summary: Consulter le contenu d'une leçon
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        '200':
+          description: Détails de la leçon et URL des ressources
+
+  /api/learning/lessons/{id}/complete:
+    post:
+      tags:
+        - 1. Parcours de Formation
+      summary: Marquer une leçon comme terminée et recalculer la progression
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        '200':
+          description: Leçon validée et progression du parcours recalculée
+
+  /api/learning/quizzes/{id}/start:
+    post:
+      tags:
+        - 2. Quiz & Évaluations
+      summary: Démarrer une tentative de quiz avec timer serveur
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        '201':
+          description: Tentative initialisée avec expiresAt et questions mélangées (sans correctOption)
+
+  /api/learning/attempts/{id}/submit:
+    post:
+      tags:
+        - 2. Quiz & Évaluations
+      summary: Soumettre les réponses d'un quiz pour correction automatique
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [answers]
+              properties:
+                answers:
+                  type: array
+                  items:
+                    type: object
+                    required: [questionId, selectedOption]
+                    properties:
+                      questionId:
+                        type: integer
+                      selectedOption:
+                        type: string
+                        enum: [A, B, C, D]
+      responses:
+        '200':
+          description: Résultat de la tentative, score en BigDecimal et statut (PASSED/FAILED)
+
+  /api/learning/attempts/{id}/result:
+    get:
+      tags:
+        - 2. Quiz & Évaluations
+      summary: Consulter le résultat détaillé et les explications pédagogiques
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        '200':
+          description: Rapport de résultat avec explications
+
+  /api/learning/my-quiz-history:
+    get:
+      tags:
+        - 2. Quiz & Évaluations
+      summary: Historique complet de toutes les tentatives de quiz de l'utilisateur
+      security:
+        - bearerAuth: []
+      responses:
+        '200':
+          description: Historique des quiz
+
+  /api/learning/scenarios:
+    get:
+      tags:
+        - 3. Simulations de Marché & Exercices
+      summary: Catalogue des scénarios de simulation de salle des marchés
+      security:
+        - bearerAuth: []
+      responses:
+        '200':
+          description: Liste des scénarios (simulatedData: true)
+
+  /api/learning/exercises:
+    get:
+      tags:
+        - 3. Simulations de Marché & Exercices
+      summary: Catalogue des exercices pratiques
+      security:
+        - bearerAuth: []
+      responses:
+        '200':
+          description: Liste des exercices pratiques (simulatedData: true)
+
+  /api/learning/scenarios/{code}/start:
+    post:
+      tags:
+        - 3. Simulations de Marché & Exercices
+      summary: Démarrer une session de trading sur un scénario
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: code
+          in: path
+          required: true
+          schema:
+            type: string
+            example: SIMULATION_RATE_CUT
+      responses:
+        '201':
+          description: Session de trading créée avec seed et capital initial
+
+  /api/learning/sessions/{id}/decisions:
+    post:
+      tags:
+        - 3. Simulations de Marché & Exercices
+      summary: Passer un ordre de marché (BUY, SELL, HOLD, CLOSE_ALL)
+      description: Le client n'envoie JAMAIS le cours. Le serveur applique le prix temps réel déterministe et déduit les frais.
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [decisionType, asset, quantity]
+              properties:
+                decisionType:
+                  type: string
+                  enum: [BUY, SELL, HOLD, CLOSE_ALL]
+                asset:
+                  type: string
+                  example: EUR/USD
+                quantity:
+                  type: number
+                  example: 10000
+      responses:
+        '200':
+          description: Ordre exécuté avec cours appliqué et solde ajusté
+
+  /api/learning/sessions/{id}/finish:
+    post:
+      tags:
+        - 3. Simulations de Marché & Exercices
+      summary: Clôturer la session, déboucler les positions et calculer le PnL
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        '200':
+          description: Rapport final de clôture avec PnL, score et feedback
+
+  /api/learning/sessions/{id}/result:
+    get:
+      tags:
+        - 3. Simulations de Marché & Exercices
+      summary: Consulter le rapport d'une session de simulation
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        '200':
+          description: Détails de la session
+
+  /api/learning/my-simulation-history:
+    get:
+      tags:
+        - 3. Simulations de Marché & Exercices
+      summary: Historique de toutes les sessions de simulation de l'utilisateur
+      security:
+        - bearerAuth: []
+      responses:
+        '200':
+          description: Historique des sessions de trading
+
+  /api/learning/me/progress:
+    get:
+      tags:
+        - 4. Progression, Badges & Recommandations
+      summary: Profil complet du trader (Niveau, Total XP, Compteurs, Radar de compétences)
+      security:
+        - bearerAuth: []
+      responses:
+        '200':
+          description: Profil de progression gamifié
+
+  /api/learning/me/skills:
+    get:
+      tags:
+        - 4. Progression, Badges & Recommandations
+      summary: Scores de maîtrise des compétences (Radar sur les 6 catégories)
+      security:
+        - bearerAuth: []
+      responses:
+        '200':
+          description: Radar des compétences
+
+  /api/learning/me/badges:
+    get:
+      tags:
+        - 4. Progression, Badges & Recommandations
+      summary: Badges débloqués par l'utilisateur connecté
+      security:
+        - bearerAuth: []
+      responses:
+        '200':
+          description: Liste des badges obtenus
+
+  /api/learning/leaderboard:
+    get:
+      tags:
+        - 4. Progression, Badges & Recommandations
+      summary: Classement général des apprenants par XP et cours complétés
+      security:
+        - bearerAuth: []
+      responses:
+        '200':
+          description: Leaderboard
+
+  /api/learning/me/recommendations:
+    get:
+      tags:
+        - 4. Progression, Badges & Recommandations
+      summary: Recommandations pédagogiques adaptatives et explicables
+      security:
+        - bearerAuth: []
+      responses:
+        '200':
+          description: Liste des recommandations personnalisées
+
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+

@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Tradefy TN — Backend API</title>
+  <style>
+    body { font-family: system-ui, -apple-system, sans-serif; background: #0b0f17; color: #e2e8f0; display: grid; place-items: center; min-height: 100vh; margin: 0; }
+    .card { background: #111827; border: 1px solid #1f2937; border-radius: 12px; padding: 28px 32px; max-width: 520px; width: 90%; box-shadow: 0 20px 50px rgba(0,0,0,.45); }
+    h1 { margin: 0 0 8px; font-size: 1.35rem; color: #fff; }
+    p { margin: 0 0 20px; color: #94a3b8; font-size: 0.92rem; line-height: 1.5; }
+    .links { display: flex; flex-direction: column; gap: 10px; }
+    a { display: flex; justify-content: space-between; align-items: center; padding: 12px 14px; border-radius: 8px; background: #1e293b; color: #60a5fa; text-decoration: none; font-weight: 600; border: 1px solid #334155; }
+    a:hover { background: #263549; border-color: #3b82f6; }
+    small { color: #94a3b8; font-weight: 400; }
+  </style>
+</head>
+<body>
+  <main class="card">
+    <h1>Backend Tradefy TN / Trading Academy actif</h1>
+    <p>Le serveur Spring Boot tourne sur le port <strong>8082</strong>. Choisissez l'interface à ouvrir :</p>
+    <div class="links">
+      <a href="/swagger-ui.html"><span>Documentation API (Swagger UI)</span><small>:8082/swagger-ui.html</small></a>
+      <a href="http://localhost:4200/"><span>Application Frontend Angular</span><small>localhost:4200</small></a>
+      <a href="/h2-console"><span>Console Base de Données (profil dev)</span><small>:8082/h2-console</small></a>
+    </div>
+  </main>
+</body>
+</html>

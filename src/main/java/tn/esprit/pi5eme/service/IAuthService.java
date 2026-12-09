@@ -8,7 +8,9 @@ public interface IAuthService {
 
     AuthResponse login(LoginRequest request);
 
-    String forgotPassword(ForgotPasswordRequest request);
+    AuthResponse refreshToken(RefreshTokenRequest request);
+
+    void forgotPassword(ForgotPasswordRequest request);
 
     void resetPassword(ResetPasswordRequest request);
 }

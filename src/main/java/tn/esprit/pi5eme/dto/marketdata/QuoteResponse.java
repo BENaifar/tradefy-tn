@@ -4,6 +4,7 @@ import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;
 import lombok.NoArgsConstructor;
+import tn.esprit.pi5eme.entity.marketdata.DataStatus;
 import tn.esprit.pi5eme.entity.marketdata.Quote;
 import tn.esprit.pi5eme.util.MoneyUtils;
 
@@ -38,7 +39,13 @@ public class QuoteResponse {
     private BigDecimal lowerLimit;
     private LocalDate sessionDate;
     private LocalTime quoteTime;
+    /** Retrieval time on this server. */
     private Instant updatedAt;
+    /** Provider name, e.g. BVMT or SIMULATED. */
+    private String source;
+    private DataStatus dataStatus;
+    /** Time the provider attached to the price. */
+    private Instant sourceTimestamp;
 
     public static QuoteResponse fromEntity(Quote q) {
         BigDecimal change = (q.getLast() != null && q.getPreviousClose() != null)
@@ -65,6 +72,9 @@ public class QuoteResponse {
                 .sessionDate(q.getSessionDate())
                 .quoteTime(q.getQuoteTime())
                 .updatedAt(q.getUpdatedAt())
+                .source(q.getSource())
+                .dataStatus(q.getDataStatus())
+                .sourceTimestamp(q.getSourceTimestamp())
                 .build();
     }
 }

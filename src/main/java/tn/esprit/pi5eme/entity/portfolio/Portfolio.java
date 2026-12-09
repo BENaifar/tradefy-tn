@@ -63,6 +63,11 @@ public class Portfolio {
     @UpdateTimestamp
     private LocalDateTime updatedAt;
 
+    /** Chosen by the user on the risk page; null until chosen (BALANCED is then assumed). */
+    @Enumerated(EnumType.STRING)
+    @Column(length = 12)
+    private RiskProfile riskProfile;
+
     @Version
     private Long version;
 

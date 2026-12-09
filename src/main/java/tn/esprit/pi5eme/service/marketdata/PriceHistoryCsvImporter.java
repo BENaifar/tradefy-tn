@@ -31,6 +31,8 @@ import java.util.Optional;
 @Slf4j
 public class PriceHistoryCsvImporter {
 
+    /** PriceBar.source of imported bars. */
+    public static final String CSV_SOURCE = "CSV_IMPORT";
     private static final long MAX_BYTES = 5L * 1024 * 1024;
     private static final List<String> COLUMNS = List.of("date", "ticker", "open", "high", "low", "close", "volume");
 
@@ -119,6 +121,7 @@ public class PriceHistoryCsvImporter {
                 bar.setLow(low);
                 bar.setClose(close);
                 bar.setVolume(volume);
+                bar.setSource(CSV_SOURCE);
                 priceBarRepository.save(bar);
                 if (existing.isPresent()) {
                     result.setUpdated(result.getUpdated() + 1);

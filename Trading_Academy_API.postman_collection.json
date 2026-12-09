@@ -1,0 +1,481 @@
+{
+  "info": {
+    "name": "Trading Academy - Learning Module Backend API",
+    "description": "Collection complète des 21 endpoints du module d'Apprentissage (Trading Academy). Modèle à 8 entités, progression séquentielle, quiz anti-triche, simulateur de marché temps réel, progression gamifiée et recommandations adaptatives.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:8085",
+      "type": "string"
+    },
+    {
+      "key": "jwtToken",
+      "value": "",
+      "type": "string"
+    }
+  ],
+  "item": [
+    {
+      "name": "0. Authentification",
+      "item": [
+        {
+          "name": "Connexion (Récupération Token JWT)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "var jsonData = pm.response.json();",
+                  "if (jsonData.success && jsonData.data && jsonData.data.token) {",
+                  "    pm.collectionVariables.set('jwtToken', jsonData.data.token);",
+                  "    console.log('Token JWT sauvegardé avec succès');",
+                  "}"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"user@esprit.tn\",\n  \"password\": \"User@123456\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/auth/login",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "auth", "login"]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "1. Parcours, Cours & Leçons",
+      "item": [
+        {
+          "name": "1.1 Lister les parcours de formation",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{jwtToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/learning/paths",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "learning", "paths"]
+            }
+          }
+        },
+        {
+          "name": "1.2 S'inscrire à un parcours",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{jwtToken}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"pathId\": 1\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/learning/enrollments",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "learning", "enrollments"]
+            }
+          }
+        },
+        {
+          "name": "1.3 Mes inscriptions actives",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{jwtToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/learning/my-enrollments",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "learning", "my-enrollments"]
+            }
+          }
+        },
+        {
+          "name": "1.4 Détail d'un cours (vérification du statut de déblocage)",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{jwtToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/learning/courses/1",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "learning", "courses", "1"]
+            }
+          }
+        },
+        {
+          "name": "1.5 Consulter une leçon",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{jwtToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/learning/lessons/1",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "learning", "lessons", "1"]
+            }
+          }
+        },
+        {
+          "name": "1.6 Marquer une leçon comme complétée",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{jwtToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/learning/lessons/1/complete",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "learning", "lessons", "1", "complete"]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "2. Moteur de Quiz Anti-Triche",
+      "item": [
+        {
+          "name": "2.1 Démarrer une tentative de quiz",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{jwtToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/learning/quizzes/1/start",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "learning", "quizzes", "1", "start"]
+            }
+          }
+        },
+        {
+          "name": "2.2 Soumettre les réponses du quiz",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{jwtToken}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"answers\": [\n    {\n      \"questionId\": 1,\n      \"selectedOption\": \"B\"\n    },\n    {\n      \"questionId\": 2,\n      \"selectedOption\": \"A\"\n    }\n  ]\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/learning/attempts/1/submit",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "learning", "attempts", "1", "submit"]
+            }
+          }
+        },
+        {
+          "name": "2.3 Consulter le résultat détaillé du quiz",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{jwtToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/learning/attempts/1/result",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "learning", "attempts", "1", "result"]
+            }
+          }
+        },
+        {
+          "name": "2.4 Historique de mes quiz",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{jwtToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/learning/my-quiz-history",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "learning", "my-quiz-history"]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "3. Simulateur de Marché & Exercices Pratiques",
+      "item": [
+        {
+          "name": "3.1 Catalogue des scénarios de simulation",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{jwtToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/learning/scenarios",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "learning", "scenarios"]
+            }
+          }
+        },
+        {
+          "name": "3.2 Catalogue des exercices pratiques",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{jwtToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/learning/exercises",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "learning", "exercises"]
+            }
+          }
+        },
+        {
+          "name": "3.3 Démarrer une session de simulation",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{jwtToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/learning/scenarios/SIMULATION_RATE_CUT/start",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "learning", "scenarios", "SIMULATION_RATE_CUT", "start"]
+            }
+          }
+        },
+        {
+          "name": "3.4 Passer un ordre de trading (BUY)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{jwtToken}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"decisionType\": \"BUY\",\n  \"asset\": \"EUR/USD\",\n  \"quantity\": 10000\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/learning/sessions/1/decisions",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "learning", "sessions", "1", "decisions"]
+            }
+          }
+        },
+        {
+          "name": "3.5 Clôturer la session de trading & Déboucler",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{jwtToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/learning/sessions/1/finish",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "learning", "sessions", "1", "finish"]
+            }
+          }
+        },
+        {
+          "name": "3.6 Consulter le rapport de simulation (PnL & Feedback)",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{jwtToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/learning/sessions/1/result",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "learning", "sessions", "1", "result"]
+            }
+          }
+        },
+        {
+          "name": "3.7 Historique de mes simulations",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{jwtToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/learning/my-simulation-history",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "learning", "my-simulation-history"]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "4. Progression, Badges & Recommandations",
+      "item": [
+        {
+          "name": "4.1 Mon profil de progression complet",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{jwtToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/learning/me/progress",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "learning", "me", "progress"]
+            }
+          }
+        },
+        {
+          "name": "4.2 Radar de maîtrise des compétences",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{jwtToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/learning/me/skills",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "learning", "me", "skills"]
+            }
+          }
+        },
+        {
+          "name": "4.3 Mes badges débloqués",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{jwtToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/learning/me/badges",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "learning", "me", "badges"]
+            }
+          }
+        },
+        {
+          "name": "4.4 Leaderboard (Classement des Traders)",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{jwtToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/learning/leaderboard",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "learning", "leaderboard"]
+            }
+          }
+        },
+        {
+          "name": "4.5 Recommandations adaptatives personnalisées",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{jwtToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/learning/me/recommendations",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "learning", "me", "recommendations"]
+            }
+          }
+        }
+      ]
+    }
+  ]
+}
+

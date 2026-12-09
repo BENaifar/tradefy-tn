@@ -47,6 +47,8 @@ class BvmtQuoteMapperTest {
         assertEquals(new BigDecimal("94.140"), ab.upperLimit());
         assertEquals(new BigDecimal("92.300"), ab.bid());
         assertEquals(120L, ab.bidQty());
+        assertEquals(new BigDecimal("92.400"), ab.ask());
+        assertEquals(50L, ab.askQty());
         assertEquals(LocalDate.of(2026, 11, 6), ab.sessionDate());
         assertEquals(LocalTime.of(15, 0), ab.quoteTime());
     }
@@ -62,6 +64,17 @@ class BvmtQuoteMapperTest {
         assertEquals(0L, a.volume());
         assertNull(a.bid());
         assertNull(a.upperLimit());
+    }
+
+    @Test
+    void realSeedHasNoCrossedSpread() throws Exception {
+        try (InputStream in = getClass().getResourceAsStream("/marketdata/bvmt-seed.json")) {
+            for (RawQuote q : mapper.map(new ObjectMapper().readValue(in, BvmtMarketResponse.class), FALLBACK)) {
+                if (q.bid() != null && q.ask() != null) {
+                    assertTrue(q.bid().compareTo(q.ask()) <= 0, q.ticker());
+                }
+            }
+        }
     }
 
     @Test

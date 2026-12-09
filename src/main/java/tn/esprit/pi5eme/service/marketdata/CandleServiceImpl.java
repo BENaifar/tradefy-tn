@@ -13,6 +13,7 @@ import tn.esprit.pi5eme.entity.marketdata.PriceBar;
 import tn.esprit.pi5eme.entity.marketdata.Quote;
 import tn.esprit.pi5eme.exception.BadRequestException;
 import tn.esprit.pi5eme.exception.ResourceNotFoundException;
+import tn.esprit.pi5eme.provider.SimulatedProvider;
 import tn.esprit.pi5eme.repository.marketdata.InstrumentRepository;
 import tn.esprit.pi5eme.repository.marketdata.IntradayTickRepository;
 import tn.esprit.pi5eme.repository.marketdata.PriceBarRepository;
@@ -27,8 +28,11 @@ import java.time.LocalDate;
 import java.time.LocalTime;
 import java.time.temporal.TemporalAdjusters;
 import java.util.ArrayList;
+import java.util.LinkedHashSet;
 import java.util.List;
+import java.util.Objects;
 import java.util.Optional;
+import java.util.Set;
 
 @Service
 @RequiredArgsConstructor
@@ -116,7 +120,10 @@ public class CandleServiceImpl implements ICandleService {
 
         List<Candle> candles;
         boolean live = false;
+        Set<String> sources = new LinkedHashSet<>();
         if (iv.isIntraday()) {
+            // Ticks do not record a source: the instrument's current quote source is the best indication.
+            quoteRepository.findByInstrument(instrument).map(Quote::getSource).ifPresent(sources::add);
             LocalDate oldest = today.minusDays(props.getIntradayRetentionDays());
             if (start.isBefore(oldest)) {
                 start = oldest;
@@ -132,11 +139,13 @@ public class CandleServiceImpl implements ICandleService {
             List<PriceBar> bars = priceBarRepository
                     .findByInstrument_TickerIgnoreCaseAndDateBetweenOrderByDateAsc(ticker, barsFrom, end);
             candles = new ArrayList<>(aggregator.fromDailyBars(bars));
+            bars.stream().map(PriceBar::getSource).filter(Objects::nonNull).forEach(sources::add);
             if (!end.isBefore(today) && bars.stream().noneMatch(b -> b.getDate().equals(today))) {
                 Optional<Candle> liveCandle = liveCandle(instrument, today);
                 if (liveCandle.isPresent()) {
                     candles.add(liveCandle.get());
                     live = true;
+                    quoteRepository.findByInstrument(instrument).map(Quote::getSource).ifPresent(sources::add);
                 }
             }
             if (iv == CandleInterval.W1) {
@@ -150,7 +159,10 @@ public class CandleServiceImpl implements ICandleService {
             truncated = true;
         }
         return CandleSeriesResponse.builder().ticker(instrument.getTicker()).interval(iv).from(start).to(end)
-                .timezone(MarketCalendar.ZONE.getId()).live(live).truncated(truncated).candles(candles).build();
+                .timezone(MarketCalendar.ZONE.getId()).live(live).truncated(truncated).candles(candles)
+                .sources(new ArrayList<>(sources))
+                .containsSimulated(sources.contains(SimulatedProvider.NAME))
+                .build();
     }
 
     /** Today's in-progress candle, built from the quote, once the trading day has started. */

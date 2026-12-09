@@ -43,6 +43,9 @@ public class CashReservation {
     /** Remaining reserved shares (SELL). */
     private long reservedQuantity;
 
+    /** Remaining fillable quantity for BUY as well as SELL reservations. */
+    private Long remainingQuantity;
+
     @Column(precision = 19, scale = 3)
     private BigDecimal limitPrice;
 

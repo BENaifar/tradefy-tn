@@ -12,5 +12,9 @@ public interface PriceBarRepository extends JpaRepository<PriceBar, Long> {
 
     Optional<PriceBar> findByInstrumentAndDate(Instrument instrument, LocalDate date);
 
+    boolean existsByInstrument(Instrument instrument);
+
+    boolean existsByDate(LocalDate date);
+
     List<PriceBar> findByInstrument_TickerIgnoreCaseAndDateBetweenOrderByDateAsc(String ticker, LocalDate from, LocalDate to);
 }

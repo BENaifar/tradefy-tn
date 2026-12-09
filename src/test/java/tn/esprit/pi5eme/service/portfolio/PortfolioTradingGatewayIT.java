@@ -85,7 +85,7 @@ class PortfolioTradingGatewayIT {
         assertTrue(positions.findByPortfolioAndTickerAndStatus(p, "AAA", PositionStatus.OPEN).isEmpty());
         assertEquals(1, positions.findByPortfolioAndStatusOrderByClosedAtDesc(p, PositionStatus.CLOSED).size());
 
-        List<PortfolioTransaction> ledger = transactions.findAll();
+        List<PortfolioTransaction> ledger = transactions.findByPortfolioOrderByExecutedAtAsc(portfolio());
         assertEquals(5, ledger.size());
         assertEquals(1, ledger.stream().filter(t -> t.getType() == TransactionType.INITIAL_DEPOSIT).count());
         assertEquals(4, ledger.stream().filter(t -> t.getType() == TransactionType.BUY

@@ -38,5 +38,9 @@ public class UserCreateRequest {
 
     @Builder.Default
     private boolean enabled = true;
+
+    public void setEmail(String email) {
+        this.email = email == null ? null : email.trim();
+    }
 }
 

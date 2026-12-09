@@ -40,4 +40,11 @@ public class PriceBar {
     private BigDecimal close;
 
     private long volume;
+
+    /**
+     * Where the bar comes from: a provider name (BVMT, SIMULATED) for bars written at session close,
+     * CSV_IMPORT for admin imports. SIMULATED bars are synthetic. Null for rows written before this existed.
+     */
+    @Column(length = 20)
+    private String source;
 }

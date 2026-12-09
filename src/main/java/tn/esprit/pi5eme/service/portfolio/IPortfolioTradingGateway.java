@@ -32,6 +32,9 @@ public interface IPortfolioTradingGateway {
      */
     void releaseReservation(String orderId);
 
+    /** Reprice the remaining BUY commitment or resize shared SELL coverage after a partial fill/edit. */
+    void resizeReservation(String orderId, long remainingQuantity, BigDecimal reservationPrice);
+
     /** Apply a fill: updates cash, position and ledger, and consumes the order reservation if one exists. */
     void applyExecution(TradeExecution execution);
 

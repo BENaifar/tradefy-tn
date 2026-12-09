@@ -27,6 +27,10 @@ public interface PortfolioTransactionRepository
 
     boolean existsByExecutionId(String executionId);
 
+    Optional<PortfolioTransaction> findByExecutionId(String executionId);
+
+    List<PortfolioTransaction> findByPortfolioOrderByExecutedAtAsc(Portfolio p);
+
     Optional<PortfolioTransaction> findTopByPortfolioOrderByExecutedAtDesc(Portfolio p);
 
     Optional<PortfolioTransaction> findTopByPortfolioAndTypeOrderByExecutedAtDesc(Portfolio p, TransactionType type);

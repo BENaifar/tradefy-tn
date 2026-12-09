@@ -4,6 +4,7 @@ import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;
 import lombok.NoArgsConstructor;
+import tn.esprit.pi5eme.entity.marketdata.DataStatus;
 import tn.esprit.pi5eme.entity.portfolio.PortfolioTransaction;
 import tn.esprit.pi5eme.entity.portfolio.TransactionType;
 
@@ -30,6 +31,11 @@ public class TransactionResponse {
     private String executionId;
     private String note;
     private Instant executedAt;
+    private String market;
+    /** Provider whose quote set the execution price. */
+    private String priceSource;
+    private DataStatus dataStatus;
+    private Instant quoteTimestamp;
 
     public static TransactionResponse fromEntity(PortfolioTransaction t) {
         return TransactionResponse.builder()
@@ -38,6 +44,8 @@ public class TransactionResponse {
                 .netAmount(t.getNetAmount()).realizedPnl(t.getRealizedPnl())
                 .cashBalanceAfter(t.getCashBalanceAfter()).orderId(t.getOrderId())
                 .executionId(t.getExecutionId()).note(t.getNote()).executedAt(t.getExecutedAt())
+                .market(t.getMarket()).priceSource(t.getPriceSource()).dataStatus(t.getDataStatus())
+                .quoteTimestamp(t.getQuoteTimestamp())
                 .build();
     }
 }

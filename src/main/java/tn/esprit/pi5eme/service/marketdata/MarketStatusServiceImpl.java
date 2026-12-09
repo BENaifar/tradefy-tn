@@ -5,6 +5,7 @@ import org.springframework.stereotype.Service;
 import tn.esprit.pi5eme.config.MarketDataProperties;
 import tn.esprit.pi5eme.dto.marketdata.MarketStatusResponse;
 import tn.esprit.pi5eme.provider.MarketDataProvider;
+import tn.esprit.pi5eme.provider.ProviderHealthRegistry;
 import tn.esprit.pi5eme.repository.marketdata.InstrumentRepository;
 import tn.esprit.pi5eme.scheduler.MarketCalendar;
 
@@ -17,6 +18,7 @@ public class MarketStatusServiceImpl implements IMarketStatusService {
     private final IMarketDataSyncService syncService;
     private final MarketDataProperties props;
     private final InstrumentRepository instrumentRepository;
+    private final ProviderHealthRegistry providerHealth;
 
     @Override
     public MarketStatusResponse getStatus() {
@@ -28,6 +30,8 @@ public class MarketStatusServiceImpl implements IMarketStatusService {
                 .sessionClose(props.getSessionClose())
                 .zone(MarketCalendar.ZONE.getId())
                 .instrumentsCount(instrumentRepository.count())
+                .fallbackToSimulated(props.isFallbackToSimulated())
+                .providers(providerHealth.snapshot())
                 .build();
     }
 }

@@ -28,6 +28,9 @@ public class PasswordResetToken {
     @Column(nullable = false)
     private Instant expiryDate;
 
+    @Column
+    private Instant createdAt;
+
     @Column(nullable = false)
     @Builder.Default
     private boolean used = false;

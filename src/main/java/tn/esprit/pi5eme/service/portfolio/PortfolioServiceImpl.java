@@ -61,7 +61,7 @@ public class PortfolioServiceImpl implements IPortfolioService {
     @Override
     @Transactional
     public TransactionResponse deposit(Long userId, CashOperationRequest req) {
-        Portfolio p = provisioner.getOrCreate(userId);
+        Portfolio p = lockedPortfolio(userId);
         BigDecimal amount = MoneyUtils.money(req.getAmount());
         if (amount.compareTo(props.getMaxCashOperation()) > 0) {
             throw new BadRequestException("Deposit exceeds the maximum of " + props.getMaxCashOperation() + " TND");
@@ -79,7 +79,7 @@ public class PortfolioServiceImpl implements IPortfolioService {
     @Override
     @Transactional
     public TransactionResponse withdraw(Long userId, CashOperationRequest req) {
-        Portfolio p = provisioner.getOrCreate(userId);
+        Portfolio p = lockedPortfolio(userId);
         BigDecimal amount = MoneyUtils.money(req.getAmount());
         if (amount.compareTo(p.getAvailableCash()) > 0) {
             throw new InsufficientFundsException("Insufficient funds: requested " + amount
@@ -98,7 +98,7 @@ public class PortfolioServiceImpl implements IPortfolioService {
     @Override
     @Transactional
     public PortfolioSummaryResponse reset(Long userId) {
-        Portfolio p = provisioner.getOrCreate(userId);
+        Portfolio p = lockedPortfolio(userId);
         if (!reservationRepository.findByPortfolioAndStatus(p, ReservationStatus.ACTIVE).isEmpty()) {
             throw new BadRequestException("Cancel your open orders before resetting");
         }
@@ -161,6 +161,10 @@ public class PortfolioServiceImpl implements IPortfolioService {
         };
         Page<PortfolioTransaction> result = transactionRepository.findAll(spec, pageable);
         return PageResponse.of(result, TransactionResponse::fromEntity);
+    }
+
+    private Portfolio lockedPortfolio(Long userId) {
+        return portfolioRepository.findByUserIdForUpdate(userId).orElseGet(() -> provisioner.getOrCreate(userId));
     }
 
     private PortfolioSummaryResponse buildSummary(Portfolio p) {

@@ -1,6 +1,7 @@
 package tn.esprit.pi5eme.entity.portfolio;
 
 import jakarta.persistence.*;
+import tn.esprit.pi5eme.entity.marketdata.DataStatus;
 import lombok.*;
 
 import java.math.BigDecimal;
@@ -57,6 +58,7 @@ public class PortfolioTransaction {
 
     private String orderId;
 
+    @Column(unique = true)
     private String executionId;
 
     @Column(length = 255)
@@ -64,4 +66,19 @@ public class PortfolioTransaction {
 
     @Column(name = "executed_at", nullable = false)
     private Instant executedAt;
+
+    /** Market of the traded instrument (BVMT, ...). Null for cash operations and older rows. */
+    @Column(length = 10)
+    private String market;
+
+    /** Provider whose quote set the execution price (BVMT, SIMULATED, ...). */
+    @Column(length = 20)
+    private String priceSource;
+
+    @Enumerated(EnumType.STRING)
+    @Column(length = 12)
+    private DataStatus dataStatus;
+
+    /** Time of the quote used as execution price. */
+    private Instant quoteTimestamp;
 }

@@ -60,6 +60,20 @@ public class BvmtQuoteMapper {
         BvmtMarketResponse.Limit limit = item.getLimit();
         String isin = ref.getIsin() != null && !ref.getIsin().isBlank() ? ref.getIsin() : item.getIsin();
 
+        BigDecimal bid = limit == null ? null : zeroToNull(limit.getBid());
+        BigDecimal ask = limit == null ? null : zeroToNull(limit.getAsk());
+        long bidQty = limit == null || limit.getBidQty() == null ? 0L : limit.getBidQty();
+        long askQty = limit == null || limit.getAskQty() == null ? 0L : limit.getAskQty();
+        // The BVMT feed occasionally labels the two sides the wrong way round; a crossed book is never valid.
+        if (bid != null && ask != null && bid.compareTo(ask) > 0) {
+            BigDecimal p = bid;
+            bid = ask;
+            ask = p;
+            long q = bidQty;
+            bidQty = askQty;
+            askQty = q;
+        }
+
         return new RawQuote(
                 ticker, isin, ref.getStockName(), ref.getArabName(), ref.getValGroup(),
                 last, previousClose,
@@ -67,10 +81,7 @@ public class BvmtQuoteMapper {
                 changePercent,
                 item.getVolume() == null ? 0L : item.getVolume(),
                 MoneyUtils.money(item.getCaps()),
-                limit == null ? null : zeroToNull(limit.getBid()),
-                limit == null ? null : zeroToNull(limit.getAsk()),
-                limit == null || limit.getBidQty() == null ? 0L : limit.getBidQty(),
-                limit == null || limit.getAskQty() == null ? 0L : limit.getAskQty(),
+                bid, ask, bidQty, askQty,
                 zeroToNull(item.getMax()), zeroToNull(item.getMin()),
                 parseDate(item.getSeance(), fallbackDate), parseTime(item.getTime()));
     }

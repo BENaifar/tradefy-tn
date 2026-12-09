@@ -1,0 +1,2056 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Module Apprentissage (3.3) - Espace Apprenant</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+    <style>
+        body { background-color: #0d1117; color: #c9d1d9; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+        .card { background: #161b22; border: 1px solid #30363d; border-radius: 8px; }
+        .btn-green { background: #238636; color: white; transition: all 0.2s; }
+        .btn-green:hover { background: #2ea043; }
+        .btn-blue { background: #1f6feb; color: white; transition: all 0.2s; }
+        .btn-blue:hover { background: #388bfd; }
+        .terminal-box { background: #010409; border: 1px solid #30363d; font-family: monospace; }
+
+        @media (prefers-reduced-motion: reduce) {
+            *, ::before, ::after {
+                animation-duration: 0.01ms !important;
+                animation-iteration-count: 1 !important;
+                transition-duration: 0.01ms !important;
+                scroll-behavior: auto !important;
+            }
+        }
+
+        @media print {
+            body {
+                background: white !important;
+                color: black !important;
+                padding: 0 !important;
+                margin: 0 !important;
+            }
+            body > *:not(#pdfViewerModal) {
+                display: none !important;
+            }
+            #pdfViewerModal {
+                position: static !important;
+                display: block !important;
+                background: transparent !important;
+                padding: 0 !important;
+                margin: 0 !important;
+                inset: auto !important;
+            }
+            #pdfViewerModal > div {
+                border: none !important;
+                box-shadow: none !important;
+                max-width: 100% !important;
+                height: auto !important;
+                background: transparent !important;
+            }
+            #pdfViewerModal .border-b {
+                display: none !important;
+            }
+            #pdfViewerScrollArea {
+                padding: 0 !important;
+                margin: 0 !important;
+                background: transparent !important;
+                overflow: visible !important;
+            }
+            #printablePdfContent {
+                max-width: 100% !important;
+                margin: 0 !important;
+                padding: 0 !important;
+                box-shadow: none !important;
+            }
+            .a4-page {
+                page-break-after: always !important;
+                break-after: page !important;
+                box-shadow: none !important;
+                border: none !important;
+                margin: 0 !important;
+                padding: 15mm 20mm !important;
+                min-height: 297mm !important;
+                width: 100% !important;
+                box-sizing: border-box !important;
+            }
+            .a4-page:last-child {
+                page-break-after: auto !important;
+                break-after: auto !important;
+            }
+        }
+    </style>
+</head>
+<body class="p-6 max-w-7xl mx-auto">
+
+    <!-- Header & Connexion -->
+    <header class="flex flex-wrap justify-between items-center pb-5 mb-6 border-b border-gray-800 gap-4">
+        <div class="flex items-center space-x-3">
+            <i class="fa-solid fa-graduation-cap text-blue-500 text-3xl"></i>
+            <div>
+                <h1 class="text-2xl font-bold text-white">MODULE FORMATION & APPRENTISSAGE</h1>
+                <p class="text-xs text-gray-400">Parcours, Cours, Leçons, Quiz & Exercices Pédagogiques Guidés (Outil de test API)</p>
+            </div>
+        </div>
+        <div class="flex flex-wrap items-center gap-2">
+            <button onclick="quickLogin('nadia.mansouri@esprit.tn', 'Demo@123456')" class="bg-purple-900/70 hover:bg-purple-800 border border-purple-700 text-purple-200 px-2.5 py-1.5 rounded text-xs font-semibold">
+                <i class="fa-solid fa-user-check mr-1"></i>Démo Nadia (Avancée)
+            </button>
+            <button onclick="quickLogin('user@esprit.tn', 'User@123456')" class="bg-gray-800 hover:bg-gray-700 border border-gray-700 text-gray-200 px-2.5 py-1.5 rounded text-xs font-semibold">
+                <i class="fa-solid fa-user mr-1"></i>user@esprit.tn
+            </button>
+            <input id="loginEmailInput" type="email" placeholder="Email (ex: user@esprit.tn)" class="bg-gray-900 border border-gray-700 rounded px-3 py-1.5 text-xs text-white w-44">
+            <input id="loginPasswordInput" type="password" placeholder="Mot de passe" class="bg-gray-900 border border-gray-700 rounded px-3 py-1.5 text-xs text-white w-32">
+            <button onclick="loginUser()" class="btn-blue px-4 py-1.5 rounded text-xs font-semibold flex items-center space-x-1.5">
+                <i class="fa-solid fa-right-to-bracket"></i>
+                <span id="loginBtnText">Se connecter</span>
+            </button>
+        </div>
+    </header>
+
+    <!-- Bandeau Progression Apprenant -->
+    <div class="grid grid-cols-1 md:grid-cols-4 gap-4 mb-6">
+        <div class="card p-4 flex items-center space-x-3">
+            <i class="fa-solid fa-user-graduate text-blue-400 text-2xl"></i>
+            <div>
+                <div class="text-xs text-gray-400">Apprenant Connecté</div>
+                <div id="learnerName" class="text-base font-bold text-white">Non connecté</div>
+                <div id="learnerEmail" class="text-xs text-gray-500">Connectez-vous en haut à droite</div>
+            </div>
+        </div>
+        <div class="card p-4 flex items-center space-x-3">
+            <i class="fa-solid fa-star text-amber-400 text-2xl"></i>
+            <div>
+                <div class="text-xs text-gray-400">Niveau & XP Total</div>
+                <div id="learnerLevel" class="text-xl font-bold text-amber-400">Niveau -</div>
+                <div id="learnerXP" class="text-xs text-gray-400">0 XP</div>
+            </div>
+        </div>
+        <div class="card p-4 flex items-center space-x-3">
+            <i class="fa-solid fa-list-check text-emerald-400 text-2xl"></i>
+            <div>
+                <div class="text-xs text-gray-400">Activités Validées</div>
+                <div id="learnerCounts" class="text-sm font-bold text-white">0 leçon | 0 quiz | 0 exercice</div>
+                <div id="learnerXpBreakdown" class="text-[11px] text-gray-400">Détail XP : -</div>
+            </div>
+        </div>
+        <div class="card p-4 flex items-center space-x-3">
+            <i class="fa-solid fa-medal text-purple-400 text-2xl"></i>
+            <div>
+                <div class="text-xs text-gray-400">Badges Obtenus</div>
+                <div id="learnerBadges" class="text-xs font-semibold text-purple-300 mt-1">Aucun badge</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Grille Principale : Col 1 = Parcours & Cours | Col 2 = Leçons & Quiz | Col 3 = Exercice Guidé par Choix -->
+    <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+
+        <!-- COLONNE 1 : PARCOURS, INSCRIPTION & COURS -->
+        <div class="card p-5">
+            <div class="flex justify-between items-center mb-4 pb-2 border-b border-gray-800">
+                <h2 class="text-base font-bold text-white flex items-center space-x-2">
+                    <i class="fa-solid fa-route text-blue-400"></i>
+                    <span>1. Parcours & Inscription</span>
+                </h2>
+                <button onclick="loadAllData()" class="text-xs text-gray-400 hover:text-white" title="Rafraîchir">
+                    <i class="fa-solid fa-rotate"></i>
+                </button>
+            </div>
+            <div id="pathsContainer" class="space-y-4 text-xs text-gray-400">
+                Connectez-vous pour afficher les parcours et vous inscrire.
+            </div>
+        </div>
+
+        <!-- COLONNE 2 : DÉTAIL DU COURS, LEÇONS & QUIZ -->
+        <div class="card p-5">
+            <div class="flex justify-between items-center mb-4 pb-2 border-b border-gray-800">
+                <h2 class="text-base font-bold text-white flex items-center space-x-2">
+                    <i class="fa-solid fa-book-open-reader text-emerald-400"></i>
+                    <span>2. Leçons & Quiz du Cours</span>
+                </h2>
+            </div>
+            <div id="courseWorkContainer" class="space-y-4 text-xs text-gray-400">
+                Cliquez sur un cours <strong>DÉBLOQUÉ</strong> dans la colonne 1 pour lire ses leçons et passer son quiz.
+            </div>
+        </div>
+
+        <!-- COLONNE 3 : EXERCICE PÉDAGOGIQUE GUIDÉ (CHOIX MULTIPLES) -->
+        <div class="card p-5">
+            <div class="flex justify-between items-center mb-4 pb-2 border-b border-gray-800">
+                <h2 class="text-base font-bold text-white flex items-center space-x-2">
+                    <i class="fa-solid fa-clipboard-check text-amber-400"></i>
+                    <span>3. Exercice Pratique Guidé</span>
+                </h2>
+            </div>
+
+            <div class="mb-3">
+                <label class="text-xs text-gray-400 block mb-1">Choisir l'exercice / étude de cas du cours :</label>
+                <select id="scenarioSelect" class="w-full bg-gray-900 border border-gray-700 rounded p-2 text-xs text-white">
+                    <option value="EXERCISE_BREAKOUT_CONFIRMATION">Cours 1 : Validation de Breakout & Carnet</option>
+                    <option value="EXERCISE_RISK_SIZING">Cours 2 : Taille de Position (1-2% Max Risk)</option>
+                    <option value="SIMULATION_RATE_CUT">Cours 2 (Simulation) : Baisse des Taux BCE</option>
+                    <option value="SIMULATION_FLASH_CRASH">Cours 2 (Avancé) : Flash Crash & Liquidité</option>
+                    <option value="EXERCISE_ASSET_DIVERSIFICATION">Cours 3 : Diversification Multi-Actifs</option>
+                    <option value="SIMULATION_TREND_FOLLOWING">Cours 3 (Avancé) : Suivi de Tendance Macro</option>
+                </select>
+                <div class="flex gap-2 mt-2">
+                    <button onclick="startScenario()" class="btn-green flex-1 py-1.5 rounded text-xs font-semibold">
+                        <i class="fa-solid fa-play mr-1"></i>Démarrer l'exercice
+                    </button>
+                    <button onclick="abandonScenario()" class="bg-red-900/60 hover:bg-red-800 text-red-200 border border-red-700 px-3 py-1.5 rounded text-xs font-semibold">
+                        Abandonner
+                    </button>
+                </div>
+            </div>
+
+            <!-- Zone d'étape guidée (choiceId) -->
+            <div id="scenarioStepBox" class="bg-gray-900/70 border border-gray-800 rounded p-3 text-xs space-y-3">
+                <div class="text-gray-500">Démarrez un exercice ci-dessus pour répondre aux étapes guidées.</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Bas de page : Défis Hebdomadaires (Trading Arena) & Certificat -->
+    <div class="mt-6">
+        <div class="card p-5">
+            <!-- En-tête de section avec weekLabel, live countdown, badge niveau libre -->
+            <div class="flex flex-wrap justify-between items-center mb-4 pb-3 border-b border-gray-800 gap-3">
+                <div class="flex items-center gap-3 flex-wrap">
+                    <div class="flex items-center gap-2">
+                        <i class="fa-solid fa-trophy text-amber-400 text-xl"></i>
+                        <h2 class="text-base md:text-lg font-bold text-white">4. Défis Hebdomadaires (Trading Arena)</h2>
+                    </div>
+                    <span id="challengeCurrentWeekLabel" class="text-xs bg-blue-950/80 text-blue-300 border border-blue-800 px-3 py-1 rounded-full font-semibold">
+                        Semaine en cours
+                    </span>
+                    <span class="text-[11px] bg-emerald-950/80 text-emerald-300 border border-emerald-700 px-2.5 py-1 rounded-full font-semibold flex items-center gap-1.5">
+                        <i class="fa-solid fa-circle-check text-emerald-400"></i>Ouvert à tous — aucun niveau requis
+                    </span>
+                </div>
+                <div class="flex items-center gap-3 flex-wrap">
+                    <div class="challenge-live-countdown text-xs font-semibold text-amber-300 bg-gray-950 px-3 py-1.5 rounded-lg border border-gray-800 shadow-inner">
+                        ⏳ Calcul du temps restant...
+                    </div>
+                    <button onclick="toggleHallOfFame()" class="text-xs bg-gray-800 hover:bg-gray-700 text-amber-300 border border-gray-700 px-3 py-1.5 rounded-lg font-semibold transition flex items-center gap-1.5 shadow-sm" aria-label="Afficher le Hall of Fame">
+                        <i class="fa-solid fa-crown text-amber-400"></i>Hall of Fame
+                    </button>
+                    <button onclick="loadChallenges()" class="text-xs text-gray-400 hover:text-white p-2 rounded-lg hover:bg-gray-800 transition" title="Actualiser les défis" aria-label="Actualiser les défis">
+                        <i class="fa-solid fa-rotate"></i>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Bande personnelle en haut (Streak, Meilleur rang, XP gagnés) -->
+            <div id="userChallengesStreakBanner"></div>
+
+            <!-- Conteneur des 3 cartes de défis (Grille responsive : 1 col mobile, 2 col tablette, 3 col desktop) -->
+            <div id="challengesContainer" class="text-xs text-gray-400">
+                <div class="p-6 bg-gray-950/70 border border-gray-800 rounded-xl text-center space-y-3">
+                    <i class="fa-solid fa-spinner fa-spin text-blue-400 text-xl"></i>
+                    <div class="text-gray-300 text-xs font-medium">Connexion et chargement des défis en direct...</div>
+                </div>
+            </div>
+
+            <!-- Section Hall of Fame (Podiums des semaines passées) -->
+            <div id="hallOfFameContainer" class="hidden mt-6 pt-4 border-t border-gray-800 space-y-4">
+                <div class="flex justify-between items-center">
+                    <div class="flex items-center gap-2">
+                        <i class="fa-solid fa-crown text-amber-400 text-base"></i>
+                        <h3 class="text-sm font-bold text-white uppercase tracking-wider">
+                            Hall of Fame (Podiums des Semaines Closes)
+                        </h3>
+                    </div>
+                    <button onclick="toggleHallOfFame()" class="text-xs text-gray-400 hover:text-white px-2.5 py-1 rounded hover:bg-gray-800 transition">
+                        Masquer <i class="fa-solid fa-chevron-up ml-1"></i>
+                    </button>
+                </div>
+                <div id="hallOfFameList" class="space-y-3"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Section 5 : Certificat de Fin de Parcours -->
+    <div class="mt-6">
+        <div class="card p-5">
+            <div class="flex justify-between items-center mb-3 pb-2 border-b border-gray-800">
+                <h2 class="text-base font-bold text-white">
+                    <i class="fa-solid fa-certificate text-emerald-400 mr-1.5"></i>5. Certificat de Fin de Parcours (/api/learning/paths/1/certificate)
+                </h2>
+                <div class="flex gap-2">
+                    <button onclick="checkCertificate(1)" class="bg-gray-800 hover:bg-gray-700 border border-gray-700 text-gray-200 px-2.5 py-1 rounded text-xs font-semibold">
+                        Vérifier mon statut
+                    </button>
+                    <button onclick="demoCompletePathAndGetCertificate()" class="btn-green px-3 py-1 rounded text-xs font-bold">
+                        <i class="fa-solid fa-bolt mr-1"></i>Démo 1-Clic : Valider tout & Obtenir le Certificat
+                    </button>
+                </div>
+            </div>
+            <div id="certificateContainer" class="space-y-3 text-xs text-gray-400">
+                Connectez-vous puis cliquez sur <strong>"Démo 1-Clic : Valider tout & Obtenir le Certificat"</strong> (ou validez les 3 cours manuellement) pour générer et afficher le certificat officiel.
+            </div>
+            <div class="mt-3 pt-3 border-t border-gray-800 space-y-2">
+                <div class="text-xs font-bold text-gray-300"><i class="fa-solid fa-shield-check text-blue-400 mr-1"></i>Vérification Publique d'Authenticité (sans token : <code class="text-blue-300">GET /api/learning/certificates/verify/{code}</code>)</div>
+                <div class="flex gap-2">
+                    <input id="verifyCertCodeInput" type="text" placeholder="Ex: CERT-TA-1-A1B2C3D4E5F60718" class="flex-1 bg-gray-900 border border-gray-700 rounded px-2.5 py-1 text-xs text-white font-mono">
+                    <button onclick="verifyCertificatePublic()" class="btn-blue px-3 py-1 rounded text-xs font-semibold">Vérifier le code</button>
+                </div>
+                <div id="verifyCertResult" class="text-xs"></div>
+            </div>
+        </div>
+    </div>
+
+    <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 mt-6">
+        <div class="card p-5">
+            <h2 class="text-base font-bold text-white mb-3 pb-2 border-b border-gray-800">
+                <i class="fa-solid fa-chart-simple text-purple-400 mr-1"></i>Maîtrise des Compétences
+            </h2>
+            <div id="skillsContainer" class="space-y-2.5 text-xs text-gray-400">Non chargé.</div>
+        </div>
+
+        <div class="card p-5">
+            <h2 class="text-base font-bold text-white mb-3 pb-2 border-b border-gray-800">
+                <i class="fa-solid fa-lightbulb text-amber-400 mr-1"></i>Recommandations Personnalisées
+            </h2>
+            <div id="recsContainer" class="space-y-2.5 text-xs text-gray-400">Non chargé.</div>
+        </div>
+    </div>
+
+    <!-- Modal Lecteur de Cours & Leçons -->
+    <div id="lessonReaderModal" class="fixed inset-0 bg-black/80 backdrop-blur-sm z-50 hidden flex items-center justify-center p-4">
+        <div class="bg-gray-900 border border-gray-700 rounded-xl max-w-3xl w-full max-h-[90vh] flex flex-col shadow-2xl overflow-hidden">
+            <!-- Modal Header -->
+            <div class="flex justify-between items-center p-4 border-b border-gray-800 bg-gray-950/80">
+                <div class="flex items-center space-x-3">
+                    <div class="w-10 h-10 rounded-lg bg-blue-600/30 text-blue-400 border border-blue-500/40 flex items-center justify-center text-lg">
+                        <i class="fa-solid fa-book-open-reader"></i>
+                    </div>
+                    <div>
+                        <div class="text-[11px] font-semibold text-blue-400 uppercase tracking-wider" id="lessonModalCourseTitle">Cours</div>
+                        <h2 class="text-base font-bold text-white" id="lessonModalTitle">Titre de la leçon</h2>
+                    </div>
+                </div>
+                <button onclick="closeLessonModal()" class="text-gray-400 hover:text-white text-lg p-2 rounded-lg hover:bg-gray-800 transition">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </div>
+            <!-- Modal Content -->
+            <div class="p-6 overflow-y-auto space-y-5 text-gray-200">
+                <div class="flex items-center space-x-2 text-xs">
+                    <span class="px-2.5 py-1 rounded-full bg-blue-950 text-blue-300 border border-blue-800" id="lessonModalPosition">Leçon #1</span>
+                    <span class="px-2.5 py-1 rounded-full" id="lessonModalStatusBadge">Non terminée</span>
+                </div>
+                <div class="p-5 bg-gray-950/90 rounded-xl border border-gray-800 text-sm leading-relaxed space-y-4" id="lessonModalContent">
+                    <!-- Contenu du cours -->
+                </div>
+                <div class="flex flex-wrap gap-3 pt-2" id="lessonModalResources">
+                    <!-- Vidéos / Ressources -->
+                </div>
+            </div>
+            <!-- Modal Footer -->
+            <div class="flex justify-between items-center p-4 border-t border-gray-800 bg-gray-950/80">
+                <button onclick="closeLessonModal()" class="px-4 py-2 bg-gray-800 hover:bg-gray-700 text-gray-300 rounded-lg text-xs font-semibold">
+                    Fermer la lecture
+                </button>
+                <div id="lessonModalActionArea">
+                    <!-- Bouton valider la leçon -->
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal Lecteur PDF & Document Académique (Thème Clair Moderne & Épuré) -->
+    <div id="pdfViewerModal" class="fixed inset-0 bg-slate-900/70 backdrop-blur-sm z-50 hidden flex items-center justify-center p-2 md:p-6">
+        <div class="bg-slate-100 border border-slate-300 rounded-xl max-w-5xl w-full h-[95vh] flex flex-col shadow-2xl overflow-hidden">
+            <!-- PDF Toolbar (Barre d'outils claire, style Adobe / Google Docs) -->
+            <div class="flex flex-wrap justify-between items-center px-6 py-3 border-b border-slate-200 bg-white flex-shrink-0">
+                <div class="flex items-center space-x-3">
+                    <span class="w-9 h-9 rounded-lg bg-red-100 text-red-600 border border-red-200 flex items-center justify-center font-bold text-base shadow-sm">
+                        <i class="fa-solid fa-file-pdf"></i>
+                    </span>
+                    <div>
+                        <div class="text-slate-900 text-sm font-bold flex items-center gap-2" id="pdfDocTitle">
+                            Fiche de cours - Support officiel
+                        </div>
+                        <div class="text-[11px] text-slate-500 font-medium" id="pdfDocSubtitle">
+                            Trading Academy • Support de cours officiel certifié A4
+                        </div>
+                    </div>
+                </div>
+                <div class="flex items-center space-x-2.5">
+                    <button onclick="downloadPdfFile()" class="px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white rounded-lg text-xs font-semibold flex items-center space-x-1.5 shadow-sm transition">
+                        <i class="fa-solid fa-download"></i>
+                        <span>Télécharger le PDF (.pdf)</span>
+                    </button>
+                    <button onclick="printPdfDocument()" class="px-4 py-2 bg-white hover:bg-slate-50 text-slate-700 rounded-lg text-xs font-semibold flex items-center space-x-1.5 border border-slate-300 shadow-sm transition">
+                        <i class="fa-solid fa-print text-slate-600"></i>
+                        <span>Imprimer le document</span>
+                    </button>
+                    <button onclick="closePdfModal()" class="text-slate-400 hover:text-slate-700 p-2 rounded-lg hover:bg-slate-100 transition ml-2">
+                        <i class="fa-solid fa-xmark text-xl"></i>
+                    </button>
+                </div>
+            </div>
+
+            <!-- PDF Multi-Page Workspace (Gris clair épuré avec de vraies pages blanches A4) -->
+            <div class="p-6 md:p-10 overflow-y-auto bg-slate-200/90 flex-1 space-y-8" id="pdfViewerScrollArea">
+                <div id="printablePdfContent" class="space-y-8 max-w-3xl mx-auto">
+                    <!-- Les pages A4 du cours complet sont générées ici dynamiquement -->
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal Comparaison avec le Leader (Défis Hebdomadaires) -->
+    <div id="compareLeaderModal" class="fixed inset-0 bg-black/80 backdrop-blur-sm z-50 hidden flex items-center justify-center p-4">
+        <div class="bg-gray-900 border border-gray-700 rounded-xl max-w-4xl w-full max-h-[90vh] flex flex-col shadow-2xl overflow-hidden">
+            <!-- Modal Header -->
+            <div class="flex justify-between items-center p-4 border-b border-gray-800 bg-gray-950/80">
+                <div class="flex items-center space-x-3">
+                    <div class="w-10 h-10 rounded-xl bg-blue-950/60 border border-blue-700/60 flex items-center justify-center text-blue-400 font-bold text-lg">
+                        <i class="fa-solid fa-code-compare"></i>
+                    </div>
+                    <div>
+                        <div class="text-[11px] font-semibold text-blue-400 uppercase tracking-wider">Trading Arena • Débriefing Comparatif</div>
+                        <h2 class="text-base font-bold text-white" id="compareModalTitle">Comparaison avec le Leader</h2>
+                    </div>
+                </div>
+                <button onclick="closeCompareLeaderModal()" class="text-gray-400 hover:text-white text-lg p-2 rounded-lg hover:bg-gray-800 transition">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </div>
+            <!-- Modal Content -->
+            <div class="p-6 overflow-y-auto space-y-4 text-gray-200" id="compareModalBody">
+                <!-- Étapes comparatives injectées dynamiquement -->
+            </div>
+            <!-- Modal Footer -->
+            <div class="flex justify-between items-center p-4 border-t border-gray-800 bg-gray-950/80">
+                <div class="text-xs text-gray-400">
+                    <i class="fa-solid fa-shield-halved text-emerald-400 mr-1"></i>Anonymisation respectée • Aucune donnée privée divulguée
+                </div>
+                <button onclick="closeCompareLeaderModal()" class="px-4 py-2 bg-gray-800 hover:bg-gray-700 text-gray-300 rounded-lg text-xs font-semibold">
+                    Fermer
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal Classement Complet d'un Défi -->
+    <div id="leaderboardModal" class="fixed inset-0 bg-black/80 backdrop-blur-sm z-50 hidden flex items-center justify-center p-4" role="dialog" aria-modal="true" aria-labelledby="leaderboardModalTitle">
+        <div class="bg-gray-900 border border-gray-700 rounded-xl max-w-3xl w-full max-h-[90vh] flex flex-col shadow-2xl overflow-hidden">
+            <!-- Modal Header -->
+            <div class="flex justify-between items-center p-4 border-b border-gray-800 bg-gray-950/80">
+                <div class="flex items-center space-x-3">
+                    <div class="w-10 h-10 rounded-xl bg-amber-950/60 border border-amber-700/60 flex items-center justify-center text-amber-400 font-bold text-lg">
+                        <i class="fa-solid fa-ranking-star"></i>
+                    </div>
+                    <div>
+                        <div class="text-[11px] font-semibold text-amber-400 uppercase tracking-wider">Trading Arena • Classement Hebdomadaire</div>
+                        <h2 class="text-base font-bold text-white" id="leaderboardModalTitle">Classement Officiel</h2>
+                    </div>
+                </div>
+                <button onclick="closeLeaderboardModal()" class="text-gray-400 hover:text-white text-lg p-2 rounded-lg hover:bg-gray-800 transition" aria-label="Fermer le classement">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </div>
+            <!-- Notice de décompte & règles -->
+            <div class="bg-gray-950 px-5 py-2.5 border-b border-gray-800 text-[11px] text-gray-400 flex flex-wrap items-center justify-between gap-2">
+                <span><i class="fa-solid fa-circle-check text-emerald-400 mr-1.5"></i>Ton meilleur score de la semaine compte · Pseudos anonymisés</span>
+                <span class="text-amber-300 font-semibold font-mono" id="leaderboardModalPeriodKey"></span>
+            </div>
+            <!-- Modal Content (Tableau scrollable) -->
+            <div class="p-5 overflow-y-auto space-y-3 text-gray-200 flex-1 max-h-[60vh]" id="leaderboardModalBody">
+                <!-- Injecté dynamiquement -->
+            </div>
+            <!-- Modal Footer -->
+            <div class="flex flex-wrap justify-between items-center p-4 border-t border-gray-800 bg-gray-950/80 gap-2">
+                <div id="leaderboardModalFooterAction"></div>
+                <button onclick="closeLeaderboardModal()" class="px-4 py-2 bg-gray-800 hover:bg-gray-700 text-gray-300 rounded-lg text-xs font-semibold">
+                    Fermer
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let jwtToken = "";
+        let currentSessionId = null;
+        let currentQuizAttemptId = null;
+        let currentQuizQuestions = [];
+        let currentActiveLesson = null;
+
+        function logApi(msg, color = "text-gray-300") {
+            const box = document.getElementById('apiLogs');
+            if (box) {
+                const div = document.createElement('div');
+                div.className = color;
+                div.textContent = `[${new Date().toLocaleTimeString()}] ${msg}`;
+                box.appendChild(div);
+                box.scrollTop = box.scrollHeight;
+            } else {
+                console.log(`[API LOG] ${msg}`);
+            }
+        }
+
+        async function quickLogin(email, password) {
+            document.getElementById('loginEmailInput').value = email;
+            document.getElementById('loginPasswordInput').value = password;
+            await loginUser();
+        }
+
+        async function loginUser() {
+            const email = document.getElementById('loginEmailInput').value.trim();
+            const password = document.getElementById('loginPasswordInput').value;
+            if (!email || !password) {
+                logApi("Saisissez email et mot de passe.", "text-yellow-400");
+                return;
+            }
+            const res = await fetch('/api/auth/login', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ email, password })
+            });
+            const json = await res.json();
+            if (json.success && json.data) {
+                jwtToken = json.data.token;
+                localStorage.setItem('tradefy_email', email);
+                localStorage.setItem('tradefy_pass', password);
+                document.getElementById('loginBtnText').textContent = "Connecté";
+                document.getElementById('learnerName').textContent = json.data.user.firstName + " " + json.data.user.lastName;
+                document.getElementById('learnerEmail').textContent = json.data.user.email;
+                document.getElementById('loginPasswordInput').value = "";
+                logApi(`Connecté en tant que ${json.data.user.email}`, "text-green-400");
+                await loadAllData();
+            } else {
+                logApi("Échec de connexion : " + (json.message || "Identifiants invalides"), "text-red-400");
+            }
+        }
+
+        async function loadAllData() {
+            if (!jwtToken) return;
+            await Promise.all([loadPaths(), loadProgress(), loadSkills(), loadRecommendations(), loadChallenges()]);
+        }
+
+        async function loadPaths() {
+            const res = await fetch('/api/learning/paths', {
+                headers: { 'Authorization': `Bearer ${jwtToken}` }
+            });
+            const json = await res.json();
+            const container = document.getElementById('pathsContainer');
+            if (!json.success || !json.data) return;
+
+            container.innerHTML = "";
+            json.data.forEach(p => {
+                const enrolledBadge = p.enrolled
+                    ? `<span class="px-2 py-0.5 bg-emerald-900/60 text-emerald-300 border border-emerald-700 rounded text-[11px]">Inscrit (Leçons: ${p.lessonsCompletedPercent}%)</span>`
+                    : `<button onclick="enrollPath(${p.id})" class="btn-blue px-3 py-1 rounded text-xs font-semibold"><i class="fa-solid fa-user-plus mr-1"></i>S'inscrire au parcours</button>`;
+
+                let coursesHtml = "";
+                (p.courses || []).forEach(c => {
+                    const unlocked = c.unlocked;
+                    const statusBadge = unlocked
+                        ? `<button onclick="openCourse(${c.id})" class="btn-green px-2.5 py-1 rounded text-[11px] font-semibold">Ouvrir le cours</button>`
+                        : `<span class="px-2 py-0.5 bg-gray-800 text-gray-500 border border-gray-700 rounded text-[11px]"><i class="fa-solid fa-lock mr-1"></i>Verrouillé</span>`;
+
+                    coursesHtml += `
+                        <div class="flex justify-between items-center bg-gray-800/60 p-2.5 rounded border border-gray-700/60">
+                            <div>
+                                <div class="font-semibold text-gray-200">Cours #${c.position} : ${c.title}</div>
+                                <div class="text-[11px] text-gray-400">Progression leçons : ${c.progressPercent}%</div>
+                            </div>
+                            ${statusBadge}
+                        </div>
+                    `;
+                });
+
+                container.innerHTML += `
+                    <div class="bg-gray-900/70 p-3.5 rounded border border-gray-800 space-y-3">
+                        <div class="flex justify-between items-start gap-2">
+                            <div>
+                                <div class="font-bold text-white text-sm">${p.title}</div>
+                                <div class="text-[11px] text-gray-400 mt-0.5">Quiz validés: ${p.quizzesPassed}/${p.totalQuizzes} | Exercices validés: ${p.scenariosPassed}/${p.totalScenarios}</div>
+                                <div class="text-[11px] ${p.certified ? 'text-emerald-400 font-bold' : 'text-amber-400'} mt-0.5">
+                                    Statut Certificat : ${p.certified ? 'CERTIFIÉ ✅ (+300 XP & Badge PATH_GRADUATE)' : 'En cours (nécessite tous les quiz + exercices réussis)'}
+                                </div>
+                            </div>
+                            ${enrolledBadge}
+                        </div>
+                        <button onclick="checkCertificate(${p.id})" class="w-full bg-emerald-900/50 hover:bg-emerald-800/70 border border-emerald-700 text-emerald-200 py-1.5 rounded text-xs font-semibold">
+                            <i class="fa-solid fa-certificate mr-1"></i>Voir / Vérifier mon Certificat (Parcours #${p.id})
+                        </button>
+                        <div class="space-y-2">${coursesHtml}</div>
+                    </div>
+                `;
+            });
+        }
+
+        async function enrollPath(pathId) {
+            const res = await fetch('/api/learning/enrollments', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${jwtToken}` },
+                body: JSON.stringify({ pathId })
+            });
+            const json = await res.json();
+            if (json.success) {
+                logApi(`Inscription réussie au parcours #${pathId} (progression initiale: ${json.data.progress}%)`, "text-green-400");
+                await loadAllData();
+            } else {
+                logApi(`Inscription : ${json.message}`, "text-yellow-400");
+            }
+        }
+
+        async function openCourse(courseId) {
+            const res = await fetch(`/api/learning/courses/${courseId}`, {
+                headers: { 'Authorization': `Bearer ${jwtToken}` }
+            });
+            const json = await res.json();
+            const box = document.getElementById('courseWorkContainer');
+            if (!json.success) {
+                logApi(`Accès cours refusé : ${json.message}`, "text-red-400");
+                box.innerHTML = `<div class="text-red-400">${json.message}</div>`;
+                return;
+            }
+            const c = json.data;
+            let lessonsHtml = "";
+            (c.lessons || []).forEach(l => {
+                const btn = l.completed
+                    ? `<span class="text-emerald-400 font-semibold text-xs"><i class="fa-solid fa-check mr-1"></i>Validée (+50 XP)</span>`
+                    : `<button onclick="completeLesson(${l.id}, ${c.id})" class="btn-blue px-2.5 py-1 rounded text-[11px]"><i class="fa-solid fa-check mr-1"></i>Valider (+50 XP)</button>`;
+                lessonsHtml += `
+                    <div class="flex justify-between items-center bg-gray-800/60 hover:bg-gray-800/90 p-2 rounded border border-gray-700/60 transition">
+                        <div class="flex items-center space-x-2 cursor-pointer flex-1 mr-2" onclick="openLessonModal(${l.id})">
+                            <i class="fa-solid fa-book-bookmark text-blue-400 text-xs"></i>
+                            <span class="text-gray-200 text-xs font-medium hover:text-blue-300 hover:underline">${l.position}. ${l.title}</span>
+                        </div>
+                        <div class="flex items-center space-x-2">
+                            <button onclick="openLessonModal(${l.id})" class="bg-gray-700 hover:bg-gray-600 text-gray-200 px-2 py-1 rounded text-[11px] font-medium flex items-center space-x-1">
+                                <i class="fa-solid fa-book-open text-blue-400"></i>
+                                <span>Lire la leçon</span>
+                            </button>
+                            ${btn}
+                        </div>
+                    </div>
+                `;
+            });
+
+            const quizBtn = c.quizId
+                ? `<button onclick="startQuiz(${c.quizId})" class="btn-green w-full py-2 rounded text-xs font-bold mt-2"><i class="fa-solid fa-circle-question mr-1"></i>Démarrer le Quiz du Cours #${c.position}</button>`
+                : "";
+
+            box.innerHTML = `
+                <div class="bg-gray-900/70 p-3 rounded border border-gray-800 space-y-2.5">
+                    <div class="font-bold text-white text-sm">Cours #${c.position} : ${c.title}</div>
+                    <div class="text-[11px] text-gray-400">${c.description || ''}</div>
+                    <div class="font-semibold text-gray-300 pt-1">Leçons du cours :</div>
+                    <div class="space-y-1.5">${lessonsHtml}</div>
+                    ${quizBtn}
+                    <div id="quizPlayArea" class="pt-2"></div>
+                </div>
+            `;
+        }
+
+        async function completeLesson(lessonId, courseId) {
+            const res = await fetch(`/api/learning/lessons/${lessonId}/complete`, {
+                method: 'POST',
+                headers: { 'Authorization': `Bearer ${jwtToken}` }
+            });
+            const json = await res.json();
+            if (json.success) {
+                logApi(`Leçon #${lessonId} validée (+50 XP)`, "text-green-400");
+                await openCourse(courseId);
+                await loadAllData();
+            } else {
+                logApi(`Erreur leçon : ${json.message}`, "text-red-400");
+            }
+        }
+
+        async function openLessonModal(lessonId) {
+            try {
+                const res = await fetch(`/api/learning/lessons/${lessonId}`, {
+                    headers: { 'Authorization': `Bearer ${jwtToken}` }
+                });
+                const json = await res.json();
+                if (!json.success) {
+                    logApi(`Impossible de charger la leçon : ${json.message}`, "text-red-400");
+                    return;
+                }
+                const l = json.data;
+
+                document.getElementById('lessonModalCourseTitle').innerText = l.courseTitle || "COURS DE TRADING";
+                document.getElementById('lessonModalTitle').innerText = l.title;
+                document.getElementById('lessonModalPosition').innerText = `Leçon #${l.position}`;
+
+                const badge = document.getElementById('lessonModalStatusBadge');
+                if (l.isCompleted) {
+                    badge.className = "px-2.5 py-1 rounded-full bg-emerald-950 text-emerald-300 border border-emerald-800 text-xs font-semibold";
+                    badge.innerHTML = '<i class="fa-solid fa-check mr-1"></i>Leçon déjà validée (+50 XP acquis)';
+                } else {
+                    badge.className = "px-2.5 py-1 rounded-full bg-amber-950 text-amber-300 border border-amber-800 text-xs font-semibold";
+                    badge.innerHTML = '<i class="fa-solid fa-clock mr-1"></i>À étudier (+50 XP à débloquer)';
+                }
+
+                currentActiveLesson = l;
+
+                // Formatage propre du contenu texte pédagogique
+                document.getElementById('lessonModalContent').innerHTML = `
+                    <div class="text-xs uppercase tracking-wider text-blue-400 font-bold mb-2 flex items-center">
+                        <i class="fa-solid fa-graduation-cap mr-1.5"></i>Contenu Pédagogique Officiel :
+                    </div>
+                    <div class="text-sm text-gray-200 leading-relaxed font-normal whitespace-pre-line bg-gray-900/90 p-4 rounded-lg border border-gray-800">
+                        ${l.content}
+                    </div>
+                `;
+
+                // Bouton direct pour consulter le cours complet en PDF A4
+                let resHtml = `
+                    <button onclick="openPdfViewer()" class="px-4 py-2.5 bg-blue-600 hover:bg-blue-700 text-white rounded-lg text-xs font-bold flex items-center space-x-2 transition shadow-md shadow-blue-900/30">
+                        <i class="fa-solid fa-file-pdf text-red-200 text-sm"></i>
+                        <span>Consulter le Cours Complet en Document PDF (Format A4)</span>
+                    </button>
+                `;
+                document.getElementById('lessonModalResources').innerHTML = resHtml;
+
+                // Action area
+                const actionArea = document.getElementById('lessonModalActionArea');
+                if (l.isCompleted) {
+                    actionArea.innerHTML = `
+                        <span class="text-xs font-semibold text-emerald-400 flex items-center">
+                            <i class="fa-solid fa-circle-check text-base mr-1.5"></i>Leçon déjà validée
+                        </span>
+                    `;
+                } else {
+                    actionArea.innerHTML = `
+                        <button onclick="completeLessonFromModal(${l.id}, ${l.courseId})" class="btn-green px-4 py-2 rounded-lg text-xs font-bold flex items-center space-x-1.5 shadow-lg shadow-green-900/30">
+                            <i class="fa-solid fa-circle-check"></i>
+                            <span>J'ai compris, valider la leçon (+50 XP)</span>
+                        </button>
+                    `;
+                }
+
+                document.getElementById('lessonReaderModal').classList.remove('hidden');
+                logApi(`Ouverture de la leçon #${l.id} : ${l.title}`, "text-blue-400");
+            } catch (e) {
+                logApi(`Erreur ouverture leçon : ${e.message}`, "text-red-400");
+            }
+        }
+
+        function closeLessonModal() {
+            document.getElementById('lessonReaderModal').classList.add('hidden');
+        }
+
+        async function completeLessonFromModal(lessonId, courseId) {
+            closeLessonModal();
+            await completeLesson(lessonId, courseId);
+        }
+
+        function openPdfViewer() {
+            if (!currentActiveLesson) return;
+            const l = currentActiveLesson;
+            document.getElementById('pdfDocTitle').innerText = `${l.position}. ${l.title}`;
+            document.getElementById('pdfDocSubtitle').innerText = `${l.courseTitle || 'Trading Academy'} • Support Officiel Multi-Pages A4`;
+
+            let isOrderTypeLesson = l.title.toLowerCase().includes("ordre") || l.position === 2;
+            let page1SectionContent = "";
+            let page2SectionContent = "";
+
+            if (isOrderTypeLesson) {
+                page1SectionContent = `
+                    <div class="space-y-4 text-[12px] leading-relaxed text-slate-700">
+                        <p class="font-medium text-slate-800">
+                            Sur les marchés financiers organisés, le choix du type d'ordre conditionne directement l'exécution, le prix final obtenu et le coût global de transaction. Deux grandes familles d'ordres régissent la quasi-totalité des flux : <strong>l'Ordre au Marché (Market Order)</strong> et <strong>l'Ordre à Cours Limité (Limit Order)</strong>.
+                        </p>
+                        
+                        <div class="bg-blue-50 border-l-4 border-blue-600 p-3.5 rounded-r">
+                            <h3 class="font-bold text-blue-900 text-xs mb-1">1. L'Ordre au Marché (Market Order) : Exécution Garantie, Prix Incertain</h3>
+                            <p>
+                                Un ordre au marché est exécuté <em>immédiatement</em> au meilleur prix disponible dans le carnet au moment de sa réception par le moteur de cotation. L'intervenant ne spécifie aucun prix maximal ou minimal.
+                            </p>
+                            <ul class="list-disc list-inside mt-2 space-y-1 text-slate-700">
+                                <li><strong>Avantage :</strong> Vitesse absolue et garantie d'exécution complète instantanée.</li>
+                                <li><strong>Risque majeur :</strong> Consommation de la liquidité disponible avec un risque élevé de <em>slippage</em> en période de forte volatilité.</li>
+                                <li><strong>Rôle dans le marché :</strong> Le trader agit en <em>Taker</em> (consommateur de liquidité) et paie généralement des commissions plus élevées.</li>
+                            </ul>
+                        </div>
+
+                        <div class="bg-emerald-50 border-l-4 border-emerald-600 p-3.5 rounded-r">
+                            <h3 class="font-bold text-emerald-900 text-xs mb-1">2. L'Ordre à Cours Limité (Limit Order) : Prix Garanti, Exécution Incertaine</h3>
+                            <p>
+                                Un ordre à cours limité spécifie un prix plafond (pour un achat) ou un prix plancher (pour une vente). L'ordre entre dans le carnet d'ordres et n'est exécuté que si le marché atteint ou améliore ce niveau de prix.
+                            </p>
+                            <ul class="list-disc list-inside mt-2 space-y-1 text-slate-700">
+                                <li><strong>Avantage :</strong> Maîtrise totale du prix d'entrée ou de sortie, aucune mauvaise surprise.</li>
+                                <li><strong>Inconvénient :</strong> Aucun engagement sur le délai d'exécution ; l'ordre peut rester non exécuté si le cours rebondit avant de le toucher.</li>
+                                <li><strong>Rôle dans le marché :</strong> Le trader agit en <em>Maker</em> (fournisseur de liquidité) et bénéficie souvent de frais réduits (rebates).</li>
+                            </ul>
+                        </div>
+                    </div>
+                `;
+
+                page2SectionContent = `
+                    <div class="space-y-4 text-[12px] leading-relaxed text-slate-700">
+                        <h2 class="text-xs font-bold uppercase tracking-wider text-slate-900 border-b border-slate-300 pb-1 flex items-center">
+                            <span class="w-5 h-5 rounded-full bg-blue-900 text-white inline-flex items-center justify-center text-[10px] mr-2">3</span>
+                            Matrice Décisionnelle Comparative des Ordres de Bourse
+                        </h2>
+
+                        <table class="w-full text-[11px] border-collapse border border-slate-300">
+                            <thead>
+                                <tr class="bg-slate-100 text-slate-800">
+                                    <th class="border border-slate-300 p-2 text-left font-bold">Critère d'Évaluation</th>
+                                    <th class="border border-slate-300 p-2 text-left font-bold text-blue-900">Ordre au Marché (Market)</th>
+                                    <th class="border border-slate-300 p-2 text-left font-bold text-emerald-900">Ordre à Cours Limité (Limit)</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <td class="border border-slate-300 p-2 font-bold text-slate-800">Priorité de l'ordre</td>
+                                    <td class="border border-slate-300 p-2">Priorité d'exécution temporelle absolue</td>
+                                    <td class="border border-slate-300 p-2">Priorité selon la file d'attente (FIFO) au cours fixé</td>
+                                </tr>
+                                <tr class="bg-slate-50">
+                                    <td class="border border-slate-300 p-2 font-bold text-slate-800">Garantie sur le prix</td>
+                                    <td class="border border-slate-300 p-2 text-red-600 font-semibold">AUCUNE (exécution au cours du carnet)</td>
+                                    <td class="border border-slate-300 p-2 text-emerald-700 font-semibold">100% GARANTI (au prix fixé ou mieux)</td>
+                                </tr>
+                                <tr>
+                                    <td class="border border-slate-300 p-2 font-bold text-slate-800">Garantie d'exécution</td>
+                                    <td class="border border-slate-300 p-2 text-emerald-700 font-semibold">100% IMMÉDIATE (si volume disponible)</td>
+                                    <td class="border border-slate-300 p-2 text-amber-700 font-semibold">NON GARANTIE (soumise au marché)</td>
+                                </tr>
+                                <tr class="bg-slate-50">
+                                    <td class="border border-slate-300 p-2 font-bold text-slate-800">Statut de liquidité</td>
+                                    <td class="border border-slate-300 p-2 font-medium">Taker (consomme la profondeur)</td>
+                                    <td class="border border-slate-300 p-2 font-medium">Maker (fournit de la profondeur)</td>
+                                </tr>
+                                <tr>
+                                    <td class="border border-slate-300 p-2 font-bold text-slate-800">Cas d'usage optimal</td>
+                                    <td class="border border-slate-300 p-2">Sortie d'urgence, news majeure, clôture rapide</td>
+                                    <td class="border border-slate-300 p-2">Entrée planifiée sur support/résistance, swing trading</td>
+                                </tr>
+                            </tbody>
+                        </table>
+
+                        <h2 class="text-xs font-bold uppercase tracking-wider text-slate-900 border-b border-slate-300 pb-1 mt-4 flex items-center">
+                            <span class="w-5 h-5 rounded-full bg-blue-900 text-white inline-flex items-center justify-center text-[10px] mr-2">4</span>
+                            Cas Pratique Réel de Salle des Marchés : Le Phénomène de Slippage
+                        </h2>
+                        <div class="bg-slate-50 border border-slate-300 p-3 rounded text-[11px] space-y-1.5">
+                            <div class="font-bold text-slate-800">Scénario d'achat agressif :</div>
+                            <p>Un trader envoie un ordre au marché pour acheter <strong>50 contrats</strong>. Le carnet affiche au meilleur Ask un cours de <strong>100.00 EUR</strong> pour seulement <strong>20 contrats</strong>, puis <strong>100.25 EUR</strong> pour 30 contrats.</p>
+                            <p class="text-slate-900 font-medium">Résultat d'exécution : 20 contrats exécutés à 100.00 EUR, et 30 contrats exécutés à 100.25 EUR. Le prix moyen effectif est de <strong>100.15 EUR</strong>. Le trader a subi un slippage moyen de +0.15%.</p>
+                        </div>
+
+                        <div class="bg-amber-50 border-l-4 border-amber-600 p-3 rounded-r text-[11px]">
+                            <strong class="text-amber-900">Règle Fondamentale de Money Management :</strong>
+                            <p class="mt-0.5 text-slate-700">Tout ordre initié doit être couplé sans délai à un ordre <strong>Stop Loss</strong> (ordre conditionnel de limitation des pertes) afin de protéger le capital contre les chocs de liquidité.</p>
+                        </div>
+                    </div>
+                `;
+            } else {
+                page1SectionContent = `
+                    <div class="space-y-4 text-[12px] leading-relaxed text-slate-700">
+                        <p class="font-medium text-slate-800">
+                            Le carnet d'ordres (<em>Order Book</em>) est le mécanisme central de cotation de tous les marchés boursiers modernes. Il centralise en continu toutes les intentions d'achat et de vente émises par l'ensemble des acteurs de marché à travers le monde.
+                        </p>
+                        
+                        <div class="bg-blue-50 border-l-4 border-blue-600 p-3.5 rounded-r">
+                            <h3 class="font-bold text-blue-900 text-xs mb-1">1. Structure Fondamentale : Le Bid et le Ask</h3>
+                            <p>
+                                Le carnet d'ordres se structure en deux colonnes opposées qui se font face :
+                            </p>
+                            <ul class="list-disc list-inside mt-2 space-y-1 text-slate-700">
+                                <li><strong>Le BID (Acheteurs) :</strong> Regroupe toutes les propositions d'achat triées par ordre de prix décroissant. Le <em>Meilleur Bid</em> est le prix le plus élevé qu'un acheteur est actuellement prêt à payer.</li>
+                                <li><strong>Le ASK (Vendeurs) :</strong> Regroupe toutes les propositions de vente triées par ordre de prix croissant. Le <em>Meilleur Ask</em> est le prix le plus bas auquel un vendeur accepte de céder ses titres.</li>
+                                <li><strong>Le SPREAD :</strong> Représente l'écart direct entre le meilleur Ask et le meilleur Bid (<code>Spread = Ask - Bid</code>). Un spread serré indique un marché hautement liquide.</li>
+                            </ul>
+                        </div>
+
+                        <div class="bg-slate-50 border border-slate-200 p-3.5 rounded">
+                            <h3 class="font-bold text-slate-900 text-xs mb-1">2. La Profondeur de Marché (DOM) & Règle de Priorité</h3>
+                            <p>
+                                Les ordres au même niveau de prix sont ordonnés selon la règle <strong>FIFO</strong> (<em>First In, First Out</em>) : le premier ordre arrivé au carnet est le premier exécuté dès qu'une contrepartie se présente.
+                            </p>
+                        </div>
+                    </div>
+                `;
+
+                page2SectionContent = `
+                    <div class="space-y-4 text-[12px] leading-relaxed text-slate-700">
+                        <h2 class="text-xs font-bold uppercase tracking-wider text-slate-900 border-b border-slate-300 pb-1 flex items-center">
+                            <span class="w-5 h-5 rounded-full bg-blue-900 text-white inline-flex items-center justify-center text-[10px] mr-2">3</span>
+                            Architecture Réelle d'un Carnet d'Ordres (5 Niveaux de Profondeur)
+                        </h2>
+
+                        <table class="w-full text-[11px] border-collapse border border-slate-300">
+                            <thead>
+                                <tr class="bg-slate-100 text-slate-800">
+                                    <th class="border border-slate-300 p-2 text-center font-bold text-emerald-800">Volume Bid</th>
+                                    <th class="border border-slate-300 p-2 text-center font-bold text-emerald-800">Prix Bid (Achat)</th>
+                                    <th class="border border-slate-300 p-2 text-center font-bold text-red-800">Prix Ask (Vente)</th>
+                                    <th class="border border-slate-300 p-2 text-center font-bold text-red-800">Volume Ask</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr class="bg-emerald-50/40">
+                                    <td class="border border-slate-300 p-2 text-center font-bold">1 500</td>
+                                    <td class="border border-slate-300 p-2 text-center font-bold text-emerald-700">100.20 EUR</td>
+                                    <td class="border border-slate-300 p-2 text-center font-bold text-red-700">100.22 EUR</td>
+                                    <td class="border border-slate-300 p-2 text-center font-bold">2 200</td>
+                                </tr>
+                                <tr>
+                                    <td class="border border-slate-300 p-2 text-center">3 400</td>
+                                    <td class="border border-slate-300 p-2 text-center text-emerald-700">100.18 EUR</td>
+                                    <td class="border border-slate-300 p-2 text-center text-red-700">100.25 EUR</td>
+                                    <td class="border border-slate-300 p-2 text-center">4 100</td>
+                                </tr>
+                                <tr class="bg-slate-50">
+                                    <td class="border border-slate-300 p-2 text-center">5 000</td>
+                                    <td class="border border-slate-300 p-2 text-center text-emerald-700">100.15 EUR</td>
+                                    <td class="border border-slate-300 p-2 text-center text-red-700">100.30 EUR</td>
+                                    <td class="border border-slate-300 p-2 text-center">3 800</td>
+                                </tr>
+                                <tr>
+                                    <td class="border border-slate-300 p-2 text-center">2 800</td>
+                                    <td class="border border-slate-300 p-2 text-center text-emerald-700">100.10 EUR</td>
+                                    <td class="border border-slate-300 p-2 text-center text-red-700">100.35 EUR</td>
+                                    <td class="border border-slate-300 p-2 text-center">6 200</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                        <div class="text-[10px] text-slate-500 italic text-right">Spread actuel : 0.02 EUR (Marché très liquide)</div>
+
+                        <h2 class="text-xs font-bold uppercase tracking-wider text-slate-900 border-b border-slate-300 pb-1 mt-4 flex items-center">
+                            <span class="w-5 h-5 rounded-full bg-blue-900 text-white inline-flex items-center justify-center text-[10px] mr-2">4</span>
+                            Règles de Salle de Marché & Bonnes Pratiques
+                        </h2>
+                        <ul class="list-disc list-inside space-y-1 text-[11px] text-slate-700 pl-2">
+                            <li><strong>Analyser la liquidité avant d'exécuter :</strong> Vérifier que les volumes aux premiers niveaux absorbent votre taille de lot sans déclencher de slippage excessif.</li>
+                            <li><strong>Privilégier les heures de forte volatilité organisée :</strong> Les spreads sont au plus bas lors des ouvertures de places financières (ex: 09h00 Paris, 15h30 New York).</li>
+                            <li><strong>Contrôle du risque :</strong> Ne risquez jamais plus de 1% à 2% du capital net par engagement.</li>
+                        </ul>
+                    </div>
+                `;
+            }
+
+            const printableArea = document.getElementById('printablePdfContent');
+            printableArea.innerHTML = `
+                <!-- ==================== PAGE 1 / 2 ==================== -->
+                <div class="a4-page bg-white text-slate-800 p-8 md:p-12 rounded shadow-md border border-slate-200 flex flex-col justify-between">
+                    <div>
+                        <!-- Header Officiel Page 1 -->
+                        <div class="border-b-2 border-slate-900 pb-4 mb-6">
+                            <div class="flex justify-between items-start">
+                                <div>
+                                    <div class="text-[10px] uppercase tracking-widest text-blue-800 font-extrabold">ESPRIT • TRADING ACADEMY</div>
+                                    <h1 class="text-xl font-black text-slate-900 mt-1 uppercase tracking-tight">SUPPORT OFFICIEL DE COURS</h1>
+                                    <p class="text-[11px] text-slate-600 font-medium">Programme Académique : Salle des Marchés & Microstructure Financière</p>
+                                </div>
+                                <div class="text-right">
+                                    <span class="inline-block px-3 py-1 bg-slate-900 text-white rounded text-[10px] font-bold tracking-wider uppercase">PAGE 1 / 2</span>
+                                    <div class="text-[10px] text-slate-500 mt-1">Édition : ${new Date().toLocaleDateString('fr-FR')}</div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Métadonnées du cours -->
+                        <div class="bg-slate-50 border border-slate-200 rounded-lg p-3 text-[11px] space-y-1 mb-6">
+                            <div class="flex justify-between"><strong class="text-slate-700">Cursus :</strong> <span class="font-semibold text-blue-900">${l.courseTitle || 'Microstructure des Marchés'}</span></div>
+                            <div class="flex justify-between"><strong class="text-slate-700">Leçon #${l.position} :</strong> <span class="font-bold text-slate-900">${l.title}</span></div>
+                            <div class="flex justify-between"><strong class="text-slate-700">Statut Pédagogique :</strong> <span class="text-emerald-700 font-semibold">Certifié conforme au programme officiel ESPRIT</span></div>
+                        </div>
+
+                        <!-- Contenu pédagogique Section 1 & 2 -->
+                        ${page1SectionContent}
+                    </div>
+
+                    <!-- Footer Page 1 -->
+                    <div class="border-t border-slate-300 pt-3 mt-8 flex justify-between items-center text-[10px] text-slate-500">
+                        <div>Trading Academy ESPRIT • Support de cours officiel</div>
+                        <div class="font-bold text-slate-700">Page 1 sur 2</div>
+                    </div>
+                </div>
+
+                <!-- ==================== PAGE 2 / 2 ==================== -->
+                <div class="a4-page bg-white text-slate-800 p-8 md:p-12 rounded shadow-md border border-slate-200 flex flex-col justify-between">
+                    <div>
+                        <!-- Header Compact Page 2 -->
+                        <div class="border-b border-slate-300 pb-3 mb-6">
+                            <div class="flex justify-between items-center">
+                                <div class="text-[10px] uppercase tracking-wider text-slate-600 font-bold">
+                                    ESPRIT TRADING ACADEMY • ${l.title}
+                                </div>
+                                <div class="text-right">
+                                    <span class="inline-block px-2.5 py-0.5 bg-slate-800 text-white rounded text-[10px] font-bold uppercase">PAGE 2 / 2</span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Contenu pédagogique Section 3, 4 & 5 -->
+                        ${page2SectionContent}
+                    </div>
+
+                    <div>
+                        <!-- Visa Pédagogique et Signature -->
+                        <div class="border-t border-slate-200 pt-4 mt-6 flex justify-between items-end text-[10px]">
+                            <div class="text-slate-500">
+                                <div>Document d'étude officiel réservé aux apprenants inscrits.</div>
+                                <div class="text-slate-400">Reproduction interdite sans accord de l'établissement.</div>
+                            </div>
+                            <div class="text-right">
+                                <div class="font-bold text-slate-900">Direction Pédagogique Salle des Marchés</div>
+                                <div class="text-blue-900 font-mono text-[9px]">VISA OFFICIEL ESPRIT ACADEMY</div>
+                            </div>
+                        </div>
+
+                        <!-- Footer Page 2 -->
+                        <div class="border-t border-slate-300 pt-3 mt-4 flex justify-between items-center text-[10px] text-slate-500">
+                            <div>Trading Academy ESPRIT • Programme certifiant</div>
+                            <div class="font-bold text-slate-700">Page 2 sur 2</div>
+                        </div>
+                    </div>
+                </div>
+            `;
+
+            document.getElementById('pdfViewerModal').classList.remove('hidden');
+            logApi(`Génération et affichage du cours complet en PDF (2 pages A4) : ${l.title}`, "text-blue-400");
+        }
+
+        function closePdfModal() {
+            document.getElementById('pdfViewerModal').classList.add('hidden');
+        }
+
+        function printPdfDocument() {
+            window.print();
+        }
+
+        function downloadPdfFile() {
+            if (!currentActiveLesson) return;
+            const l = currentActiveLesson;
+            try {
+                const { jsPDF } = window.jspdf;
+                const doc = new jsPDF({ orientation: 'portrait', unit: 'mm', format: 'a4' });
+
+                // ================= PAGE 1 =================
+                doc.setFillColor(15, 23, 42);
+                doc.rect(0, 0, 210, 26, 'F');
+                doc.setTextColor(255, 255, 255);
+                doc.setFontSize(13);
+                doc.setFont('helvetica', 'bold');
+                doc.text("TRADING ACADEMY ESPRIT - SUPPORT DE COURS OFFICIEL", 15, 12);
+                doc.setFontSize(9);
+                doc.setFont('helvetica', 'normal');
+                doc.text("Programme Specialise : Salle de Marche & Microstructure Financiere", 15, 19);
+
+                doc.setTextColor(30, 41, 59);
+                doc.setFontSize(10);
+                doc.setFont('helvetica', 'bold');
+                doc.text(`Cours : ${l.courseTitle || 'Microstructure des Marches'}`, 15, 36);
+                doc.setFontSize(12);
+                doc.setTextColor(2, 132, 199);
+                doc.text(`Lecon #${l.position} : ${l.title}`, 15, 43);
+
+                doc.setDrawColor(203, 213, 225);
+                doc.line(15, 47, 195, 47);
+
+                doc.setTextColor(15, 23, 42);
+                doc.setFontSize(11);
+                doc.setFont('helvetica', 'bold');
+                doc.text("1. THEORIE ET PRINCIPES CLES :", 15, 56);
+                doc.setFont('helvetica', 'normal');
+                doc.setFontSize(9.5);
+                doc.setTextColor(51, 65, 85);
+                const splitContent = doc.splitTextToSize(l.content || '', 180);
+                doc.text(splitContent, 15, 63);
+
+                let nextY = 63 + (splitContent.length * 6) + 8;
+                doc.setTextColor(15, 23, 42);
+                doc.setFontSize(11);
+                doc.setFont('helvetica', 'bold');
+                doc.text("2. DEFINITIONS INSTITUTIONNELLES ET ROLES :", 15, nextY);
+                nextY += 7;
+
+                const bullets1 = [
+                    "- ORDRE AU MARCHE (Market Order) : Execution immediate garantie au meilleur cours disponible.",
+                    "- ORDRE A COURS LIMITE (Limit Order) : Cours garanti mais execution soumise a la contrepartie.",
+                    "- BID (Acheteurs) : Cours le plus haut consenti par les acheteurs du carnet.",
+                    "- ASK (Vendeurs) : Cours le plus bas exige par les vendeurs du carnet.",
+                    "- SPREAD : Ecart direct entre Ask et Bid (cout direct a chaque execution immediate)."
+                ];
+                doc.setFont('helvetica', 'normal');
+                doc.setFontSize(9);
+                bullets1.forEach(b => {
+                    doc.text(b, 15, nextY);
+                    nextY += 6;
+                });
+
+                doc.setDrawColor(203, 213, 225);
+                doc.line(15, 275, 195, 275);
+                doc.setFontSize(8);
+                doc.setTextColor(148, 163, 184);
+                doc.text(`Document officiel ESPRIT - Page 1 / 2 - ${new Date().toLocaleDateString('fr-FR')}`, 15, 282);
+
+                // ================= PAGE 2 =================
+                doc.addPage();
+                doc.setFillColor(30, 41, 59);
+                doc.rect(0, 0, 210, 16, 'F');
+                doc.setTextColor(255, 255, 255);
+                doc.setFontSize(10);
+                doc.setFont('helvetica', 'bold');
+                doc.text(`ESPRIT TRADING ACADEMY - ${l.title} (PAGE 2 / 2)`, 15, 11);
+
+                nextY = 28;
+                doc.setTextColor(15, 23, 42);
+                doc.setFontSize(11);
+                doc.setFont('helvetica', 'bold');
+                doc.text("3. MATRICE DECISIONNELLE ET COMPARAISON :", 15, nextY);
+                nextY += 8;
+
+                const bullets2 = [
+                    "- Priorite : L'ordre au marche beneficie d'une priorite temporelle absolue.",
+                    "- Slippage : Consommation de plusieurs lignes de carnet en cas de volume insuffisant.",
+                    "- Makers vs Takers : Fournisseurs passifs de liquidite (Maker) vs Consommateurs actifs (Taker).",
+                    "- Frais de courtage : Les ordres limites beneficient frequemment de commissions reduites."
+                ];
+                doc.setFont('helvetica', 'normal');
+                doc.setFontSize(9);
+                doc.setTextColor(51, 65, 85);
+                bullets2.forEach(b => {
+                    doc.text(b, 15, nextY);
+                    nextY += 6;
+                });
+
+                nextY += 6;
+                doc.setTextColor(15, 23, 42);
+                doc.setFontSize(11);
+                doc.setFont('helvetica', 'bold');
+                doc.text("4. REGLES FONDAMENTALES DU MONEY MANAGEMENT :", 15, nextY);
+                nextY += 8;
+                const riskRules = [
+                    "- Règle 1 : Risque maximal par transaction strict de 1% a 2% du capital liquide.",
+                    "- Règle 2 : Ne jamais entrer sur le marche sans Stop Loss prealablement calcule.",
+                    "- Règle 3 : Analyser la profondeur de marche (DOM) avant toute prise de position a fort levier."
+                ];
+                riskRules.forEach(r => {
+                    doc.text(r, 15, nextY);
+                    nextY += 6;
+                });
+
+                doc.setDrawColor(203, 213, 225);
+                doc.line(15, 275, 195, 275);
+                doc.setFontSize(8);
+                doc.setTextColor(148, 163, 184);
+                doc.text(`Document officiel ESPRIT - Page 2 / 2 - Certifie Conforme`, 15, 282);
+
+                const safeTitle = (l.title || 'lecon').replace(/[^a-zA-Z0-9]/g, '_');
+                doc.save(`Trading_Academy_${safeTitle}.pdf`);
+                logApi(`Téléchargement du fichier PDF Trading_Academy_${safeTitle}.pdf (2 pages A4)`, "text-green-400");
+            } catch (err) {
+                console.error(err);
+                window.print();
+            }
+        }
+
+        async function startQuiz(quizId) {
+            const res = await fetch(`/api/learning/quizzes/${quizId}/start`, {
+                method: 'POST',
+                headers: { 'Authorization': `Bearer ${jwtToken}` }
+            });
+            const json = await res.json();
+            const area = document.getElementById('quizPlayArea');
+            if (!json.success) {
+                logApi(`Quiz : ${json.message}`, "text-red-400");
+                area.innerHTML = `<div class="p-2 bg-red-950/60 border border-red-700 rounded text-red-300">${json.message}</div>`;
+                return;
+            }
+            const qz = json.data;
+            currentQuizAttemptId = qz.attemptId;
+            currentQuizQuestions = qz.questions || [];
+            logApi(`Tentative de quiz #${qz.attemptId} démarrée (${currentQuizQuestions.length} questions)`, "text-cyan-400");
+
+            let html = `<div class="border-t border-gray-700 pt-3 mt-2 space-y-3">
+                <div class="font-bold text-amber-400">${qz.quizTitle} (Tentative #${qz.attemptId})</div>`;
+
+            currentQuizQuestions.forEach((q, idx) => {
+                html += `
+                    <div class="bg-gray-800/80 p-2.5 rounded border border-gray-700 space-y-1.5">
+                        <div class="font-semibold text-white">Q${idx + 1}. ${q.content}</div>
+                        ${['A', 'B', 'C', 'D'].map(opt => {
+                            const label = q['option' + opt];
+                            if (!label) return '';
+                            return `<label class="flex items-center space-x-2 text-gray-300 cursor-pointer">
+                                <input type="radio" name="q_${q.id}" value="${opt}" ${opt === 'A' ? 'checked' : ''}>
+                                <span><strong>${opt}.</strong> ${label}</span>
+                            </label>`;
+                        }).join('')}
+                    </div>
+                `;
+            });
+            html += `<button onclick="submitQuiz()" class="btn-blue w-full py-2 rounded text-xs font-bold">Soumettre mes réponses</button></div>`;
+            area.innerHTML = html;
+        }
+
+        async function submitQuiz() {
+            if (!currentQuizAttemptId) return;
+            const answers = currentQuizQuestions.map(q => {
+                const checked = document.querySelector(`input[name="q_${q.id}"]:checked`);
+                return { questionId: q.id, selectedOption: checked ? checked.value : 'A' };
+            });
+            const res = await fetch(`/api/learning/attempts/${currentQuizAttemptId}/submit`, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${jwtToken}` },
+                body: JSON.stringify({ answers })
+            });
+            const json = await res.json();
+            const area = document.getElementById('quizPlayArea');
+            if (json.success) {
+                const r = json.data;
+                logApi(`Quiz soumis : Score = ${r.score}% | Statut = ${r.status} | +${r.xpEarned} XP`, r.passed ? "text-green-400" : "text-yellow-400");
+                area.innerHTML = `
+                    <div class="p-3 rounded border ${r.passed ? 'bg-emerald-950/50 border-emerald-700 text-emerald-300' : 'bg-red-950/50 border-red-700 text-red-300'}">
+                        <div class="font-bold">Résultat : ${r.score}% (${r.status}) — +${r.xpEarned} XP</div>
+                    </div>
+                `;
+                await loadAllData();
+            } else {
+                logApi(`Erreur soumission quiz : ${json.message}`, "text-red-400");
+            }
+        }
+
+        async function startScenario() {
+            const code = document.getElementById('scenarioSelect').value;
+            const box = document.getElementById('scenarioStepBox');
+            box.innerHTML = `<div class="p-4 text-center text-xs text-blue-400"><i class="fa-solid fa-spinner fa-spin mr-1.5"></i>Chargement de l'exercice en direct...</div>`;
+
+            const res = await fetch(`/api/learning/scenarios/${code}/start`, {
+                method: 'POST',
+                headers: { 'Authorization': `Bearer ${jwtToken}` }
+            });
+            const json = await res.json();
+
+            if (!json.success) {
+                // Si le serveur indique qu'une session est déjà en cours, on la reprend automatiquement !
+                const match = (json.message || "").match(/ID #(\d+)/);
+                if (match) {
+                    const activeId = match[1];
+                    currentSessionId = activeId;
+                    logApi(`Session #${activeId} déjà active en base : affichage direct des étapes de l'exercice...`, "text-cyan-400");
+                    await loadCurrentStep();
+                    return;
+                }
+                logApi(`Exercice refusé : ${json.message}`, "text-yellow-400");
+                box.innerHTML = `
+                    <div class="text-red-400 font-semibold p-3 bg-red-950/40 rounded border border-red-800/50 text-xs space-y-2">
+                        <div><i class="fa-solid fa-triangle-exclamation mr-1.5"></i>${json.message}</div>
+                        <button onclick="abandonScenario()" class="px-3 py-1 bg-red-800 hover:bg-red-700 text-white rounded text-[11px] font-semibold">
+                            Débloquer et réinitialiser
+                        </button>
+                    </div>
+                `;
+                return;
+            }
+            currentSessionId = json.data.id;
+            logApi(`Session d'exercice #${currentSessionId} démarrée (${code})`, "text-cyan-400");
+            await loadCurrentStep();
+        }
+
+        async function resumeExistingSession(sessionId) {
+            currentSessionId = sessionId;
+            logApi(`Reprise de la session #${sessionId}`, "text-cyan-400");
+            await loadCurrentStep();
+        }
+
+        async function abandonSpecificSession(sessionId) {
+            const res = await fetch(`/api/learning/sessions/${sessionId}/abandon`, {
+                method: 'POST',
+                headers: { 'Authorization': `Bearer ${jwtToken}` }
+            });
+            const json = await res.json();
+            if (json.success) {
+                logApi(`Session #${sessionId} abandonnée avec succès.`, "text-green-400");
+                currentSessionId = null;
+                document.getElementById('scenarioStepBox').innerHTML = `
+                    <div class="p-3 bg-emerald-950/60 border border-emerald-800 rounded text-xs space-y-1.5 text-emerald-200">
+                        <div class="font-bold"><i class="fa-solid fa-circle-check mr-1"></i>Session #${sessionId} abandonnée</div>
+                        <p class="text-gray-300 text-[11px]">Le verrou est levé. Cliquez sur le bouton vert <strong>"Démarrer l'exercice"</strong> pour lancer une session toute neuve.</p>
+                    </div>
+                `;
+            } else {
+                logApi(`Erreur abandon : ${json.message}`, "text-red-400");
+            }
+        }
+
+        async function loadCurrentStep() {
+            if (!currentSessionId) return;
+            const res = await fetch(`/api/learning/sessions/${currentSessionId}`, {
+                headers: { 'Authorization': `Bearer ${jwtToken}` }
+            });
+            const json = await res.json();
+            const box = document.getElementById('scenarioStepBox');
+            if (!json.success) {
+                if (json.message && (json.message.includes("Toutes les etapes") || json.message.includes("franchies") || json.message.includes("validees"))) {
+                    box.innerHTML = `
+                        <div class="p-3.5 bg-emerald-950/70 border border-emerald-700/70 rounded-lg text-xs space-y-2.5">
+                            <div class="text-emerald-300 font-bold flex items-center gap-1.5 text-sm">
+                                <i class="fa-solid fa-circle-check text-emerald-400"></i>
+                                <span>Toutes les étapes ont été jouées !</span>
+                            </div>
+                            <p class="text-gray-300 text-[11px] leading-relaxed">
+                                Toutes vos décisions de trading ont été enregistrées pour cette session (#${currentSessionId}). Cliquez ci-dessous pour clôturer la session et obtenir votre note et vos XP :
+                            </p>
+                            <div class="flex gap-2 pt-1">
+                                <button onclick="finishScenario()" class="btn-blue flex-1 py-2 rounded text-xs font-bold shadow-lg shadow-blue-900/40">
+                                    <i class="fa-solid fa-award mr-1"></i>Clôturer et calculer mon score final
+                                </button>
+                                <button onclick="abandonSpecificSession(${currentSessionId})" class="bg-gray-800 hover:bg-gray-700 text-gray-300 px-3 py-2 rounded text-xs font-semibold border border-gray-700">
+                                    Recommencer à zéro
+                                </button>
+                            </div>
+                        </div>
+                    `;
+                } else {
+                    box.innerHTML = `
+                        <div class="p-3 bg-red-950/60 border border-red-800 rounded text-red-300 text-xs space-y-2">
+                            <div>${json.message}</div>
+                            <button onclick="abandonSpecificSession(${currentSessionId})" class="px-3 py-1 bg-red-800 hover:bg-red-700 text-white rounded text-[11px] font-semibold">
+                                Réinitialiser cette session
+                            </button>
+                        </div>
+                    `;
+                }
+                return;
+            }
+            const step = json.data;
+            let choicesHtml = (step.choices || []).map(ch => `
+                <button onclick="submitChoice('${ch.choiceId}')" class="w-full text-left bg-gray-800/90 hover:bg-gray-750 hover:border-blue-500 border border-gray-700 rounded-lg p-3 transition space-y-1.5 shadow-sm group">
+                    <div class="font-bold text-blue-300 group-hover:text-blue-200 text-xs flex items-center justify-between">
+                        <span>[${ch.choiceId}] ${ch.label}</span>
+                        <span class="text-[10px] px-2 py-0.5 rounded bg-blue-950 border border-blue-800 text-blue-200 font-mono font-semibold">${ch.action}</span>
+                    </div>
+                    <div class="text-[11px] text-gray-400 flex items-center gap-3">
+                        <span><i class="fa-solid fa-coins text-amber-400/80 mr-1"></i>Exposition : ${ch.capitalPercent}%</span>
+                        <span><i class="fa-solid fa-shield-halved ${ch.stopLoss ? 'text-emerald-400' : 'text-red-400'} mr-1"></i>Stop-Loss : ${ch.stopLoss ? 'Oui (Sécurisé)' : 'Non (Non protégé)'}</span>
+                    </div>
+                </button>
+            `).join('');
+
+            box.innerHTML = `
+                <div class="p-3.5 bg-gray-900 rounded-lg border border-gray-800 space-y-3 shadow-inner">
+                    <div class="flex justify-between items-center text-xs border-b border-gray-800 pb-2.5">
+                        <div class="flex items-center space-x-2">
+                            <span class="px-2 py-0.5 rounded bg-blue-950 border border-blue-800 text-blue-300 font-bold text-[11px]">Étape ${step.stepIndex} / ${step.totalSteps}</span>
+                            <span class="text-gray-400 font-medium">${step.scenarioTitle || 'Exercice Pratique'}</span>
+                        </div>
+                        <span class="font-mono text-emerald-400 bg-emerald-950/70 px-2.5 py-1 rounded border border-emerald-800/60 font-bold text-xs">
+                            Prix : ${step.currentPrice} ${step.primaryAsset}
+                        </span>
+                    </div>
+                    <div class="text-xs text-gray-100 leading-relaxed bg-gray-950/90 p-3 rounded-lg border border-gray-800/80 font-medium">
+                        <div class="text-[10px] uppercase font-bold text-amber-400/90 mb-1 tracking-wider"><i class="fa-solid fa-chart-line mr-1"></i>Situation de Marché :</div>
+                        ${step.situation}
+                    </div>
+                    <div class="space-y-2 pt-1">
+                        <div class="text-[11px] text-gray-400 font-semibold mb-1">Choisissez votre décision de trading :</div>
+                        ${choicesHtml}
+                    </div>
+                    <div class="flex justify-between items-center pt-2.5 border-t border-gray-800/80 text-[11px] text-gray-400">
+                        <span>Session active #${currentSessionId}</span>
+                        <button onclick="abandonSpecificSession(${currentSessionId})" class="text-red-400 hover:text-red-300 hover:underline flex items-center gap-1">
+                            <i class="fa-solid fa-rotate-left text-[10px]"></i>
+                            <span>Abandonner cet exercice</span>
+                        </button>
+                    </div>
+                </div>
+            `;
+        }
+
+        async function submitChoice(choiceId) {
+            if (!currentSessionId) return;
+            const res = await fetch(`/api/learning/sessions/${currentSessionId}/decisions`, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${jwtToken}` },
+                body: JSON.stringify({ choiceId })
+            });
+            const json = await res.json();
+            if (json.success) {
+                const fb = json.data;
+                logApi(`Étape ${fb.stepIndex} [${choiceId}] : ${fb.ruleMet ? 'Règle respectée' : 'Règle violée'} — ${fb.feedbackMessage}`, fb.ruleMet ? "text-green-400" : "text-yellow-400");
+                if (fb.lastStep) {
+                    document.getElementById('scenarioStepBox').innerHTML = `
+                        <div class="p-3 bg-gray-800 border border-gray-700 rounded text-gray-200 text-xs space-y-2">
+                            <div>${fb.feedbackMessage}</div>
+                            <button onclick="finishScenario()" class="btn-blue w-full py-2 rounded text-xs font-bold mt-2 shadow-lg shadow-blue-900/30">
+                                Terminer l'exercice & Calculer mon score
+                            </button>
+                        </div>
+                    `;
+                } else {
+                    await loadCurrentStep();
+                }
+            } else {
+                logApi(`Erreur décision : ${json.message}`, "text-red-400");
+            }
+        }
+
+        async function finishScenario() {
+            if (!currentSessionId) return;
+            const res = await fetch(`/api/learning/sessions/${currentSessionId}/finish`, {
+                method: 'POST',
+                headers: { 'Authorization': `Bearer ${jwtToken}` }
+            });
+            const json = await res.json();
+            const box = document.getElementById('scenarioStepBox');
+            if (json.success) {
+                const s = json.data;
+                logApi(`Exercice terminé : Score = ${s.finalScore}/100 | Réussi = ${s.passed} | +${s.xpEarned} XP`, s.passed ? "text-green-400" : "text-yellow-400");
+                box.innerHTML = `
+                    <div class="p-3 rounded border ${s.passed ? 'bg-emerald-950/50 border-emerald-700 text-emerald-200' : 'bg-amber-950/50 border-amber-700 text-amber-200'} space-y-1.5 text-xs">
+                        <div class="font-bold text-sm">Score final : ${s.finalScore} / 100 (${s.passed ? 'RÉUSSI ✅' : 'ÉCHOUÉ (< 70)'})</div>
+                        <div>XP gagnés : <strong>+${s.xpEarned} XP</strong></div>
+                        <div class="text-[11px] opacity-90">${s.feedback || ''}</div>
+                    </div>
+                `;
+                currentSessionId = null;
+                await loadAllData();
+            } else {
+                logApi(`Refus clôture : ${json.message}`, "text-red-400");
+                box.innerHTML = `<div class="text-red-400 font-semibold p-2 bg-red-950/40 rounded border border-red-800/50">${json.message}</div>`;
+            }
+        }
+
+        async function abandonScenario() {
+            if (!currentSessionId) {
+                const code = document.getElementById('scenarioSelect').value;
+                const res = await fetch(`/api/learning/scenarios/${code}/start`, {
+                    method: 'POST',
+                    headers: { 'Authorization': `Bearer ${jwtToken}` }
+                });
+                const json = await res.json();
+                const match = (json.message || "").match(/ID #(\d+)/);
+                if (match) {
+                    currentSessionId = match[1];
+                }
+            }
+            if (!currentSessionId) {
+                logApi("Aucune session active à abandonner.", "text-gray-400");
+                return;
+            }
+            const res = await fetch(`/api/learning/sessions/${currentSessionId}/abandon`, {
+                method: 'POST',
+                headers: { 'Authorization': `Bearer ${jwtToken}` }
+            });
+            const json = await res.json();
+            if (json.success) {
+                logApi(`Session #${currentSessionId} abandonnée avec succès.`, "text-yellow-400");
+                const oldId = currentSessionId;
+                currentSessionId = null;
+                document.getElementById('scenarioStepBox').innerHTML = `
+                    <div class="p-3 bg-gray-800 rounded text-xs space-y-1.5 text-gray-300">
+                        <div class="text-amber-400 font-bold"><i class="fa-solid fa-circle-check mr-1"></i>Session #${oldId} abandonnée</div>
+                        <p class="text-[11px]">Le verrou a été libéré. Vous pouvez maintenant cliquer sur <strong>"Démarrer l'exercice"</strong> pour commencer une nouvelle session propre.</p>
+                    </div>
+                `;
+            } else {
+                logApi(`Erreur abandon : ${json.message}`, "text-red-400");
+            }
+        }
+
+        async function loadProgress() {
+            const res = await fetch('/api/learning/me/progress', {
+                headers: { 'Authorization': `Bearer ${jwtToken}` }
+            });
+            const json = await res.json();
+            if (!json.success || !json.data) return;
+            const p = json.data;
+            document.getElementById('learnerLevel').textContent = `Niveau ${p.currentLevel}`;
+            document.getElementById('learnerXP').textContent = `${p.totalXP} XP au total`;
+            document.getElementById('learnerCounts').textContent = `${p.completedLessonsCount} leçons | ${p.passedQuizzesCount} quiz | ${p.completedScenariosCount} exercices`;
+            document.getElementById('learnerXpBreakdown').textContent = `Leçons: ${p.lessonsXP} | Quiz: ${p.quizzesXP} | Exercices: ${p.scenariosXP} | Bonus: ${p.pathsBonusXP + p.challengesBonusXP}`;
+            document.getElementById('learnerBadges').textContent = (p.earnedBadges && p.earnedBadges.length) ? p.earnedBadges.join(', ') : 'Aucun badge';
+        }
+
+        async function loadSkills() {
+            const res = await fetch('/api/learning/me/skills', {
+                headers: { 'Authorization': `Bearer ${jwtToken}` }
+            });
+            const json = await res.json();
+            const box = document.getElementById('skillsContainer');
+            if (!json.success || !json.data) return;
+            box.innerHTML = json.data.map(s => `
+                <div class="bg-gray-900/60 p-2 rounded border border-gray-800 flex justify-between items-center">
+                    <div>
+                        <div class="font-semibold text-gray-200">${s.category}</div>
+                        <div class="text-[11px] text-gray-400">Niveau: ${s.level} | Tendance: ${s.trend} (${s.dataPoints} mesures)</div>
+                    </div>
+                    <span class="font-bold text-blue-400">${s.mastery !== null ? s.mastery + '%' : 'N/A'}</span>
+                </div>
+            `).join('');
+        }
+
+        async function loadRecommendations() {
+            const res = await fetch('/api/learning/me/recommendations', {
+                headers: { 'Authorization': `Bearer ${jwtToken}` }
+            });
+            const json = await res.json();
+            const box = document.getElementById('recsContainer');
+            if (!json.success || !json.data) return;
+            box.innerHTML = json.data.map(r => `
+                <div class="bg-gray-900/60 p-2.5 rounded border border-gray-800 space-y-1">
+                    <div class="flex justify-between">
+                        <span class="px-1.5 py-0.5 bg-blue-900/50 text-blue-300 rounded text-[10px] font-bold">${r.type} (Priorité P${r.priority})</span>
+                        <span class="text-[10px] text-gray-400">${r.targetedSkill || ''}</span>
+                    </div>
+                    <div class="font-bold text-white">${r.title}</div>
+                    <div class="text-[11px] text-gray-300">${r.reason}</div>
+                </div>
+            `).join('');
+        }
+
+        let challengeCountdownTimer = null;
+        let hallOfFameLoaded = false;
+
+        async function loadChallenges() {
+            const box = document.getElementById('challengesContainer');
+            const streakBanner = document.getElementById('userChallengesStreakBanner');
+            if (!jwtToken) return;
+
+            try {
+                const [resAll, resHistory] = await Promise.all([
+                    fetch('/api/learning/challenges', { headers: { 'Authorization': `Bearer ${jwtToken}` } }),
+                    fetch('/api/learning/challenges/me/history', { headers: { 'Authorization': `Bearer ${jwtToken}` } })
+                ]);
+                const jsonAll = await resAll.json();
+                const jsonHistory = await resHistory.json();
+
+                // 1. Bande personnelle en haut : Streak, Meilleur Rang, XP gagnés
+                // /me/history retourne un TABLEAU de UserChallengeHistoryResponse
+                if (jsonHistory.success && streakBanner) {
+                    const history = Array.isArray(jsonHistory.data) ? jsonHistory.data : [];
+                    const xpTotal = history.reduce((sum, h) => sum + (h.xpEarned || 0), 0);
+                    const bestRankVal = history.reduce((min, h) => (h.rank != null && h.rank < min) ? h.rank : min, 99999);
+                    const bestRankTxt = bestRankVal < 99999 ? `#${bestRankVal}` : '—';
+                    // Calculer le streak : semaines ISO consécutives en partant de la plus récente
+                    const sortedPeriods = [...history]
+                        .filter(h => h.periodKey)
+                        .sort((a, b) => b.periodKey.localeCompare(a.periodKey));
+                    let streakCount = 0;
+                    if (sortedPeriods.length > 0) {
+                        streakCount = 1;
+                        for (let i = 1; i < sortedPeriods.length; i++) {
+                            // periodKey format: "2026-W45:CODE" - on compare les semaines
+                            const prev = sortedPeriods[i-1].periodKey.split(':')[0];
+                            const curr = sortedPeriods[i].periodKey.split(':')[0];
+                            // Extraire année et numéro de semaine
+                            const [py, pw] = prev.split('-W').map(Number);
+                            const [cy, cw] = curr.split('-W').map(Number);
+                            const prevTotal = py * 53 + pw;
+                            const currTotal = cy * 53 + cw;
+                            if (prevTotal - currTotal === 1) { streakCount++; } else { break; }
+                        }
+                    }
+                    if (history.length === 0) {
+                        // Aucune activité : état vide d'amorçage
+                        streakBanner.innerHTML = `
+                            <div class="bg-gradient-to-r from-gray-900/80 to-gray-900/40 border border-gray-800 rounded-xl p-3 mb-3 flex flex-wrap items-center gap-3 text-xs">
+                                <span class="text-gray-400 italic">Termine ton premier défi pour lancer ta série 🔥</span>
+                                <span class="ml-auto text-gray-500">🔥 — &nbsp; 🏆 — &nbsp; 💰 0 XP</span>
+                            </div>
+                        `;
+                    } else {
+                        // Données réelles
+                        streakBanner.innerHTML = `
+                            <div class="bg-gradient-to-r from-amber-950/40 via-purple-950/30 to-blue-950/40 border border-amber-800/40 rounded-xl p-3 mb-3 flex flex-wrap items-center justify-between gap-3 text-xs shadow-inner">
+                                <div class="flex items-center gap-1.5 font-bold text-amber-300">
+                                    <span>🔥 Streak :</span>
+                                    <span class="text-white bg-amber-900/60 px-2.5 py-0.5 rounded-full border border-amber-700">${streakCount} semaine${streakCount > 1 ? 's' : ''}</span>
+                                </div>
+                                <div class="flex items-center gap-1.5 font-bold text-yellow-300">
+                                    <span>🏆 Meilleur rang :</span>
+                                    <span class="text-white bg-yellow-900/60 px-2.5 py-0.5 rounded-full border border-yellow-700">${bestRankTxt}</span>
+                                </div>
+                                <div class="flex items-center gap-1.5 font-bold text-emerald-300">
+                                    <span>💰 XP gagnés en défis :</span>
+                                    <span class="text-white bg-emerald-900/60 px-2.5 py-0.5 rounded-full border border-emerald-700">+${xpTotal} XP</span>
+                                </div>
+                            </div>
+                        `;
+                    }
+                }
+
+                if (!jsonAll.success || !jsonAll.data || jsonAll.data.length === 0) {
+                    box.innerHTML = `<div class="text-xs text-gray-500 italic p-3 text-center">Aucun défi hebdomadaire actif en ce moment.</div>`;
+                    return;
+                }
+
+                // 2. Affichage des cartes de défi
+                box.innerHTML = jsonAll.data.map(ch => {
+                    const isCompleted = ch.monStatut === 'TERMINE';
+                    const statusBadge = isCompleted
+                        ? `<span class="px-2.5 py-1 bg-emerald-950/80 text-emerald-300 border border-emerald-600 rounded text-[11px] font-bold flex items-center gap-1"><i class="fa-solid fa-circle-check text-emerald-400"></i>Terminé ✅ · Meilleur score : ${ch.monMeilleurScore}/100 · Rang #${ch.monRang || '-'}</span>`
+                        : `<span class="px-2.5 py-1 bg-gray-800 text-gray-300 border border-gray-700 rounded text-[11px] font-medium flex items-center gap-1"><i class="fa-regular fa-clock text-gray-400"></i>Pas encore participé</span>`;
+
+                    const actionButtons = isCompleted
+                        ? `
+                            <div class="flex flex-wrap gap-2">
+                                <button onclick="playChallengeScenario('${ch.targetScenarioCode}')" class="bg-amber-600 hover:bg-amber-500 text-white px-3 py-1.5 rounded text-xs font-bold shadow-md hover:scale-[1.02] transition flex items-center gap-1.5">
+                                    <i class="fa-solid fa-rotate-right"></i>🔁 BATTRE MON SCORE →
+                                </button>
+                                <button onclick="openCompareLeaderModal('${ch.code}')" class="bg-blue-600 hover:bg-blue-500 text-white px-3 py-1.5 rounded text-xs font-bold shadow-md hover:scale-[1.02] transition flex items-center gap-1.5">
+                                    <i class="fa-solid fa-code-compare"></i>Comparer avec le leader
+                                </button>
+                            </div>
+                        `
+                        : `
+                            <button onclick="playChallengeScenario('${ch.targetScenarioCode}')" class="btn-green px-4 py-1.5 rounded text-xs font-bold shadow-lg shadow-emerald-900/40 hover:scale-[1.02] transition flex items-center gap-1.5">
+                                <i class="fa-solid fa-play"></i>RELEVER LE DÉFI →
+                            </button>
+                        `;
+
+                    // TOP 3 direct sur la carte
+                    let top3Html = '';
+                    if (ch.top3 && ch.top3.length > 0) {
+                        const medals = ['🥇', '🥈', '🥉'];
+                        top3Html = `
+                            <div class="grid grid-cols-1 sm:grid-cols-3 gap-2 mt-2">
+                                ${ch.top3.map((t, idx) => `
+                                    <div class="bg-gray-950/70 p-2 rounded-lg border border-gray-800 flex items-center justify-between text-[11px]">
+                                        <span class="font-bold text-gray-200">${medals[idx] || '#' + t.rank} ${t.pseudo}</span>
+                                        <span class="text-amber-400 font-semibold">${t.score}/100</span>
+                                    </div>
+                                `).join('')}
+                            </div>
+                        `;
+                    } else {
+                        top3Html = `
+                            <div class="mt-2 p-2 bg-gray-950/50 rounded-lg border border-gray-800/60 text-[11px] text-gray-400 italic flex items-center gap-1.5">
+                                <i class="fa-regular fa-star text-amber-400"></i>Sois le premier au classement !
+                            </div>
+                        `;
+                    }
+
+                    return `
+                        <div class="bg-gray-900/80 p-4 rounded-xl border border-gray-800 hover:border-gray-700 transition space-y-3">
+                            <div class="flex flex-wrap justify-between items-start gap-2">
+                                <div>
+                                    <div class="flex items-center gap-2 flex-wrap">
+                                        <span class="font-bold text-white text-sm">${ch.title}</span>
+                                        <span class="text-blue-400 text-[11px] bg-blue-950/60 px-2 py-0.5 rounded border border-blue-800 font-semibold">${ch.weekLabel || ch.isoWeek}</span>
+                                    </div>
+                                    <div class="text-[11px] text-gray-400 mt-1">${ch.description}</div>
+                                </div>
+                                ${statusBadge}
+                            </div>
+
+                            <!-- Ligne compte à rebours + nb participants + bonus XP -->
+                            <div class="flex flex-wrap items-center justify-between gap-2 pt-1 border-t border-gray-800/60 text-[11px]">
+                                <div class="flex items-center gap-3">
+                                    <span class="text-amber-300 font-semibold challenge-countdown" data-ends-at="${ch.endsAt}">
+                                        ⏳ Calcul en cours...
+                                    </span>
+                                    <span class="text-gray-400">
+                                        <i class="fa-solid fa-users mr-1 text-blue-400"></i><strong>${ch.nbParticipants}</strong> participant${ch.nbParticipants > 1 ? 's' : ''}
+                                    </span>
+                                </div>
+                                <div class="text-amber-300 bg-amber-950/50 px-2.5 py-0.5 rounded border border-amber-800/50 font-medium">
+                                    <i class="fa-solid fa-coins mr-1 text-amber-400"></i>+${(ch.rewards && ch.rewards.participation) || 20} XP garantis · jusqu'à +${(ch.rewards && ch.rewards.rank1) || 100} XP sur le podium
+                                </div>
+                            </div>
+
+                            <!-- Top 3 en direct -->
+                            <div class="pt-1">
+                                <div class="text-[10px] font-bold text-gray-400 uppercase tracking-wider">Top 3 Provisoire</div>
+                                ${top3Html}
+                            </div>
+
+                            <!-- Actions + Leaderboard -->
+                            <div class="flex flex-wrap justify-between items-center gap-2 pt-2 border-t border-gray-800/80">
+                                ${actionButtons}
+                                <button onclick="loadChallengeLeaderboard('${ch.code}')" class="bg-gray-800 hover:bg-gray-700 border border-gray-700 text-gray-300 px-3 py-1.5 rounded text-xs font-semibold flex items-center gap-1.5 transition">
+                                    <i class="fa-solid fa-ranking-star text-amber-400"></i>Voir le classement complet
+                                </button>
+                            </div>
+
+                            <div id="lb_${ch.code}"></div>
+                        </div>
+                    `;
+                }).join('');
+
+                startCountdownTicker();
+
+            } catch (err) {
+                console.error("Erreur chargement défis:", err);
+                box.innerHTML = `<div class="text-xs text-red-400">Erreur lors de la récupération des défis.</div>`;
+            }
+        }
+
+        function startCountdownTicker() {
+            if (challengeCountdownTimer) clearInterval(challengeCountdownTimer);
+
+            function updateTicks() {
+                const elements = document.querySelectorAll('.challenge-countdown');
+                const now = Date.now();
+                elements.forEach(el => {
+                    const endsAtIso = el.getAttribute('data-ends-at');
+                    if (!endsAtIso) return;
+                    const diff = new Date(endsAtIso).getTime() - now;
+                    if (diff <= 0) {
+                        el.innerHTML = `<span class="text-red-400 font-bold"><i class="fa-solid fa-hourglass-end mr-1"></i>Défi clos pour cette semaine</span>`;
+                        return;
+                    }
+                    const days = Math.floor(diff / (1000 * 60 * 60 * 24));
+                    const hours = Math.floor((diff % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60));
+                    const mins = Math.floor((diff % (1000 * 60 * 60)) / (1000 * 60));
+                    const secs = Math.floor((diff % (1000 * 60)) / 1000);
+                    el.innerHTML = `⏳ Se termine dans <strong>${days > 0 ? days + 'j ' : ''}${hours}h ${mins}m ${secs}s</strong>`;
+                });
+            }
+
+            updateTicks();
+            challengeCountdownTimer = setInterval(updateTicks, 1000);
+        }
+
+        async function playChallengeScenario(targetScenarioCode) {
+            const sel = document.getElementById('scenarioSelect');
+            if (sel) {
+                sel.value = targetScenarioCode;
+            }
+            const simCard = document.getElementById('scenarioStepBox');
+            if (simCard) {
+                simCard.scrollIntoView({ behavior: 'smooth' });
+            }
+            logApi(`Lancement du défi hebdomadaire sur le scénario ${targetScenarioCode}...`, "text-amber-400");
+            await startScenario();
+        }
+
+        async function loadChallengeLeaderboard(code) {
+            const res = await fetch(`/api/learning/challenges/${code}/leaderboard?page=0&size=10`, {
+                headers: { 'Authorization': `Bearer ${jwtToken}` }
+            });
+            const json = await res.json();
+            const target = document.getElementById(`lb_${code}`);
+            if (!json.success || !json.data) return;
+            const rows = json.data.content || [];
+            if (rows.length === 0) {
+                target.innerHTML = `<div class="mt-2 text-xs text-gray-400 italic p-3 bg-gray-950 rounded border border-gray-800 flex items-center gap-2"><i class="fa-regular fa-star text-amber-400"></i>Sois le premier au classement ! Complète ce défi pour prendre la 1ère place.</div>`;
+                return;
+            }
+            const medals = { 1: '🥇', 2: '🥈', 3: '🥉' };
+            target.innerHTML = `<div class="mt-2 bg-gray-950 p-3 rounded-lg border border-gray-800 space-y-2">
+                <div class="text-[10px] uppercase tracking-wider font-bold text-gray-400 border-b border-gray-800 pb-1.5 flex justify-between">
+                    <span>Classement Officiel (Top 10)</span>
+                    <span>Score / Risque / Récompense</span>
+                </div>` +
+                rows.map(r => {
+                    const medal = medals[r.rank] || `#${r.rank}`;
+                    const isPodium = r.rank <= 3;
+                    return `
+                    <div class="flex justify-between items-center text-xs py-1.5 px-2 rounded ${isPodium ? 'bg-amber-950/20 border border-amber-900/40' : 'hover:bg-gray-900'}">
+                        <div class="flex items-center gap-2">
+                            <span class="font-bold ${isPodium ? 'text-amber-400' : 'text-gray-400'} w-6 text-center">${medal}</span>
+                            <span class="font-semibold text-gray-200">${r.pseudo}</span>
+                        </div>
+                        <div class="flex items-center gap-3 text-right">
+                            <span class="text-cyan-300 font-bold">${r.bestScore}/100</span>
+                            <span class="text-gray-400 text-[10px]">(Risque: ${r.maxDrawdownPercent != null ? r.maxDrawdownPercent + '%' : '-'})</span>
+                            <span class="text-emerald-400 font-bold text-[11px]">+${r.podiumBonusXp} XP</span>
+                        </div>
+                    </div>
+                `;
+                }).join('') + `</div>`;
+        }
+
+        async function openCompareLeaderModal(challengeCode) {
+            const modal = document.getElementById('compareLeaderModal');
+            const body = document.getElementById('compareModalBody');
+            const title = document.getElementById('compareModalTitle');
+            if (!modal || !body) return;
+
+            modal.classList.remove('hidden');
+            body.innerHTML = `<div class="p-8 text-center text-xs text-blue-400"><i class="fa-solid fa-spinner fa-spin mr-2"></i>Chargement de l'analyse comparative...</div>`;
+
+            try {
+                const res = await fetch(`/api/learning/challenges/${challengeCode}/compare-with-leader`, {
+                    headers: { 'Authorization': `Bearer ${jwtToken}` }
+                });
+                const json = await res.json();
+                if (!json.success || !json.data) {
+                    body.innerHTML = `<div class="p-4 bg-red-950/50 border border-red-800 text-red-300 rounded text-xs">${json.message || 'Impossible de comparer'}</div>`;
+                    return;
+                }
+                const data = json.data;
+                title.textContent = `${data.challengeTitle} • Comparaison avec le Leader`;
+
+                const steps = data.steps || [];
+                const stepsHtml = steps.length === 0
+                    ? `<div class="text-xs text-gray-400 italic">Aucune étape comparative disponible.</div>`
+                    : `
+                        <div class="overflow-x-auto">
+                            <table class="w-full text-left text-xs border-collapse">
+                                <thead>
+                                    <tr class="border-b border-gray-800 text-gray-400 uppercase tracking-wider text-[10px]">
+                                        <th class="p-2.5">Étape</th>
+                                        <th class="p-2.5">Votre Décision</th>
+                                        <th class="p-2.5">Leader (${data.leaderPseudo})</th>
+                                        <th class="p-2.5">Statut</th>
+                                        <th class="p-2.5">Analyse Pédagogique</th>
+                                    </tr>
+                                </thead>
+                                <tbody class="divide-y divide-gray-800/60">
+                                    ${steps.map(s => {
+                                        const isIdentical = s.identical;
+                                        const statusBadge = isIdentical
+                                            ? `<span class="px-2 py-0.5 bg-emerald-950 text-emerald-300 border border-emerald-700 rounded text-[10px] font-bold">Identique</span>`
+                                            : `<span class="px-2 py-0.5 bg-amber-950 text-amber-300 border border-amber-700 rounded text-[10px] font-bold">Divergent</span>`;
+                                        return `
+                                            <tr class="hover:bg-gray-800/30">
+                                                <td class="p-2.5 font-bold text-white">#${s.stepIndex}</td>
+                                                <td class="p-2.5 font-mono text-cyan-300">${s.myChoice || 'N/A'}</td>
+                                                <td class="p-2.5 font-mono text-amber-300">${s.leaderChoice || 'N/A'}</td>
+                                                <td class="p-2.5">${statusBadge}</td>
+                                                <td class="p-2.5 text-gray-300 text-[11px] leading-relaxed">${s.educationalMessage || '-'}</td>
+                                            </tr>
+                                        `;
+                                    }).join('')}
+                                </tbody>
+                            </table>
+                        </div>
+                    `;
+
+                body.innerHTML = `
+                    <div class="space-y-4">
+                        <div class="p-4 bg-gray-950/80 rounded-xl border border-gray-800 flex flex-wrap justify-between items-center gap-3">
+                            <div>
+                                <div class="text-xs font-bold text-gray-300">Votre Meilleur Score : <span class="text-cyan-400 text-sm font-extrabold">${data.myScore != null ? data.myScore + '/100' : 'Non participé'}</span></div>
+                                <div class="text-xs text-gray-400 mt-0.5">Leader #1 : <span class="text-amber-400 font-bold">${data.leaderPseudo}</span> (${data.leaderScore}/100)</div>
+                            </div>
+                            <div class="text-right">
+                                <span class="px-2.5 py-1 bg-blue-950/60 border border-blue-800 text-blue-300 rounded text-[11px] font-semibold">Semaine ${data.periodKey}</span>
+                            </div>
+                        </div>
+                        <div class="text-xs text-gray-300 italic bg-gray-950/50 p-3 rounded border border-gray-800/60">
+                            <i class="fa-solid fa-circle-info text-blue-400 mr-1.5"></i>${data.summaryMessage || 'Comparaison des décisions prises face aux mêmes conditions de marché.'}
+                        </div>
+                        ${stepsHtml}
+                    </div>
+                `;
+            } catch (err) {
+                body.innerHTML = `<div class="p-4 bg-red-950/50 border border-red-800 text-red-300 rounded text-xs">Erreur de chargement: ${err.message}</div>`;
+            }
+        }
+
+        function closeCompareLeaderModal() {
+            const modal = document.getElementById('compareLeaderModal');
+            if (modal) modal.classList.add('hidden');
+        }
+
+        // Fermer les modals avec la touche Échap (accessibilité)
+        document.addEventListener('keydown', function(e) {
+            if (e.key === 'Escape') {
+                closeCompareLeaderModal();
+                const lbModal = document.getElementById('leaderboardModal');
+                if (lbModal) lbModal.classList.add('hidden');
+            }
+        });
+
+        async function toggleHallOfFame() {
+            const c = document.getElementById('hallOfFameContainer');
+            if (!c) return;
+            const isHidden = c.classList.contains('hidden');
+            if (isHidden) {
+                c.classList.remove('hidden');
+                if (!hallOfFameLoaded) {
+                    await loadHallOfFame();
+                }
+            } else {
+                c.classList.add('hidden');
+            }
+        }
+
+        async function loadHallOfFame() {
+            const list = document.getElementById('hallOfFameList');
+            if (!list) return;
+            list.innerHTML = `<div class="text-xs text-blue-400 p-2"><i class="fa-solid fa-spinner fa-spin mr-1"></i>Chargement du Hall of Fame...</div>`;
+
+            try {
+                const res = await fetch('/api/learning/challenges/past', {
+                    headers: { 'Authorization': `Bearer ${jwtToken}` }
+                });
+                const json = await res.json();
+                if (!json.success || !json.data || json.data.length === 0) {
+                    list.innerHTML = `<div class="text-xs text-gray-400 italic p-3 bg-gray-950 rounded border border-gray-800">Aucune semaine clôturée pour le moment. Le Hall of Fame sera alimenté chaque dimanche soir à minuit.</div>`;
+                    return;
+                }
+
+                const medals = ['🥇', '🥈', '🥉'];
+                list.innerHTML = json.data.map(p => {
+                    const podiumRows = (p.podium && p.podium.length > 0)
+                        ? p.podium.map((m, idx) => `
+                            <div class="flex justify-between items-center text-[11px] bg-gray-950/70 p-2 px-3 rounded-lg border border-gray-800/60">
+                                <span class="font-bold text-gray-200">${medals[idx] || '#' + m.rank} ${m.pseudo}</span>
+                                <span class="text-amber-400 font-semibold">${m.bestScore}/100 <span class="text-emerald-400 text-[10px] font-bold">(+${m.podiumBonusXp} XP)</span></span>
+                            </div>
+                        `).join('')
+                        : `<div class="text-[11px] text-gray-500 italic">Aucun participant classé pour cette semaine.</div>`;
+
+                    return `
+                        <div class="bg-gray-900/90 p-3 rounded-xl border border-gray-800 space-y-2">
+                            <div class="flex justify-between items-center text-xs">
+                                <span class="font-bold text-amber-300 flex items-center gap-1.5">
+                                    <i class="fa-solid fa-trophy text-amber-400"></i>${p.challengeTitle}
+                                </span>
+                                <span class="text-gray-400 text-[11px] font-mono bg-gray-950 px-2 py-0.5 rounded border border-gray-800">${p.weekLabel || p.periodKey}</span>
+                            </div>
+                            <div class="text-[11px] text-gray-400">Scénario : <code class="text-blue-300">${p.scenarioCode}</code> • <strong>${p.nbParticipants}</strong> participant(s)</div>
+                            <div class="space-y-1 pt-1">${podiumRows}</div>
+                        </div>
+                    `;
+                }).join('');
+                hallOfFameLoaded = true;
+            } catch (err) {
+                list.innerHTML = `<div class="text-xs text-red-400 p-2">Erreur lors de la récupération du Hall of Fame.</div>`;
+            }
+        }
+
+        async function checkCertificate(pathId) {
+            const res = await fetch(`/api/learning/paths/${pathId}/certificate`, {
+                headers: { 'Authorization': `Bearer ${jwtToken}` }
+            });
+            const json = await res.json();
+            const box = document.getElementById('certificateContainer');
+            if (json.success && json.data) {
+                const cert = json.data;
+                const inp = document.getElementById('verifyCertCodeInput');
+                if (inp) inp.value = cert.certificateCode;
+                logApi(`Certificat récupéré : code=${cert.certificateCode}`, "text-green-400");
+                box.innerHTML = `
+                    <div class="bg-emerald-950/50 border-2 border-emerald-600 rounded-lg p-4 space-y-2 text-emerald-100">
+                        <div class="text-sm font-bold text-emerald-300"><i class="fa-solid fa-award mr-1"></i>CERTIFICAT OFFICIEL DE RÉUSSITE</div>
+                        <div>Apprenant : <strong>${cert.learnerName}</strong></div>
+                        <div>Parcours : <strong>${cert.pathTitle}</strong></div>
+                        <div>Moyenne générale : <strong>${cert.averageScore}%</strong></div>
+                        <div>Date d'obtention : <strong>${cert.completedAt}</strong></div>
+                        <div class="font-mono text-xs bg-black/40 p-2 rounded border border-emerald-700">Code unique : <strong>${cert.certificateCode}</strong></div>
+                    </div>
+                `;
+                await verifyCertificatePublic();
+            } else {
+                logApi(`Certificat verrouillé (403) : ${json.message}`, "text-yellow-400");
+                box.innerHTML = `
+                    <div class="bg-amber-950/40 border border-amber-700 rounded p-3 text-amber-200 space-y-1">
+                        <div class="font-bold"><i class="fa-solid fa-lock mr-1"></i>Certificat non encore débloqué (HTTP ${res.status})</div>
+                        <div>${json.message}</div>
+                    </div>
+                `;
+            }
+        }
+
+        async function verifyCertificatePublic() {
+            const code = (document.getElementById('verifyCertCodeInput').value || '').trim();
+            if (!code) return;
+            const res = await fetch(`/api/learning/certificates/verify/${encodeURIComponent(code)}`);
+            const json = await res.json();
+            const target = document.getElementById('verifyCertResult');
+            if (json.success && json.data && json.data.valid) {
+                const d = json.data;
+                logApi(`Vérification publique : VALIDE (${d.learnerDisplayName} - ${d.averageScore}%)`, "text-green-400");
+                target.innerHTML = `<div class="bg-emerald-950/60 border border-emerald-700 rounded p-2.5 text-emerald-200">
+                    <strong>✅ Code Authentique (valid: true)</strong> — Apprenant : <strong>${d.learnerDisplayName}</strong> | Parcours : <strong>${d.pathTitle}</strong> | Moyenne : <strong>${d.averageScore}%</strong> | Émis le : <code>${d.issuedAt}</code>
+                </div>`;
+            } else {
+                logApi(`Vérification publique : INVALIDE (valid: false)`, "text-red-400");
+                target.innerHTML = `<div class="bg-red-950/60 border border-red-700 rounded p-2.5 text-red-200">
+                    <strong>❌ Code Invalide ou Falsifié (valid: false)</strong>
+                </div>`;
+            }
+        }
+
+        async function demoCompletePathAndGetCertificate() {
+            const demoEmail = `diplome.${Date.now()}@esprit.tn`;
+            logApi(`Démo Certificat : création d'une session étudiant propre (${demoEmail}) et validation automatique des 3 cours...`, "text-cyan-400");
+
+            await fetch('/api/auth/register', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({
+                    firstName: "Yasmine",
+                    lastName: "Certifiee",
+                    email: demoEmail,
+                    password: "User@123456"
+                })
+            });
+            const loginRes = await fetch('/api/auth/login', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({
+                    email: demoEmail,
+                    password: "User@123456"
+                })
+            });
+            const loginJson = await loginRes.json();
+            if (loginJson.success && loginJson.data) {
+                jwtToken = loginJson.data.token;
+                document.getElementById('loginBtnText').textContent = "Connecté";
+                document.getElementById('learnerName').textContent = loginJson.data.user.firstName + " " + loginJson.data.user.lastName;
+                document.getElementById('learnerEmail').textContent = loginJson.data.user.email;
+            }
+
+            const headers = { 'Content-Type': 'application/json', 'Authorization': `Bearer ${jwtToken}` };
+            await fetch('/api/learning/enrollments', { method: 'POST', headers, body: JSON.stringify({ pathId: 1 }) });
+
+            const answerByQId = {
+                1: 'B', 2: 'C', 3: 'B', 4: 'B', 5: 'A', 6: 'B',
+                7: 'B', 8: 'C', 9: 'A', 10: 'B', 11: 'B', 12: 'B',
+                13: 'B', 14: 'A', 15: 'C', 16: 'B', 17: 'A', 18: 'B'
+            };
+
+            const steps = [
+                { quizId: 1, scen: 'EXERCISE_BREAKOUT_CONFIRMATION', choices: ['EBC_S1_C1', 'EBC_S2_C1', 'EBC_S3_C1'], lessons: [1, 2] },
+                { quizId: 2, scen: 'EXERCISE_RISK_SIZING', choices: ['ERS_S1_C1', 'ERS_S2_C1', 'ERS_S3_C1'], lessons: [3] },
+                { quizId: 3, scen: 'EXERCISE_ASSET_DIVERSIFICATION', choices: ['EAD_S1_C1', 'EAD_S2_C1', 'EAD_S3_C1'], lessons: [4, 5, 6, 7] }
+            ];
+
+            for (const st of steps) {
+                for (const lid of st.lessons) {
+                    await fetch(`/api/learning/lessons/${lid}/complete`, { method: 'POST', headers });
+                }
+                const qStartRes = await fetch(`/api/learning/quizzes/${st.quizId}/start`, { method: 'POST', headers });
+                const qStart = await qStartRes.json();
+                if (qStart.success && qStart.data) {
+                    const payload = {
+                        answers: qStart.data.questions.map(q => ({
+                            questionId: q.id,
+                            selectedOption: answerByQId[q.id] || 'B'
+                        }))
+                    };
+                    await fetch(`/api/learning/attempts/${qStart.data.attemptId}/submit`, {
+                        method: 'POST', headers, body: JSON.stringify(payload)
+                    });
+                }
+                const sStartRes = await fetch(`/api/learning/scenarios/${st.scen}/start`, { method: 'POST', headers });
+                const sStart = await sStartRes.json();
+                if (sStart.success && sStart.data) {
+                    const sid = sStart.data.id;
+                    for (const ch of st.choices) {
+                        await fetch(`/api/learning/sessions/${sid}/decisions`, {
+                            method: 'POST', headers, body: JSON.stringify({ choiceId: ch })
+                        });
+                    }
+                    await fetch(`/api/learning/sessions/${sid}/finish`, { method: 'POST', headers });
+                }
+            }
+
+            await loadAllData();
+            await checkCertificate(1);
+        }
+
+        // Auto-connexion au chargement pour que le dashboard s'affiche immédiatement sans écran vide
+        window.addEventListener('DOMContentLoaded', async () => {
+            const savedEmail = localStorage.getItem('tradefy_email') || 'user@esprit.tn';
+            const savedPass = localStorage.getItem('tradefy_pass') || 'User@123456';
+            await quickLogin(savedEmail, savedPass);
+        });
+
+    </script>
+</body>
+</html>

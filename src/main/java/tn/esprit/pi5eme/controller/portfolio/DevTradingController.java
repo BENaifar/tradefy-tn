@@ -21,7 +21,7 @@ import tn.esprit.pi5eme.service.portfolio.IDevTradingService;
 @RequestMapping("/api/portfolio/dev")
 @RequiredArgsConstructor
 @PreAuthorize("isAuthenticated()")
-@ConditionalOnProperty(name = "app.portfolio.dev-endpoints-enabled", havingValue = "true", matchIfMissing = true)
+@ConditionalOnProperty(name = "app.portfolio.dev-endpoints-enabled", havingValue = "true", matchIfMissing = false)
 public class DevTradingController {
 
     private final IDevTradingService devTradingService;

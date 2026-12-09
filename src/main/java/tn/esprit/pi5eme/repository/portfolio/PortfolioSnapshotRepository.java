@@ -12,6 +12,8 @@ public interface PortfolioSnapshotRepository extends JpaRepository<PortfolioSnap
 
     Optional<PortfolioSnapshot> findByPortfolioAndDate(Portfolio p, LocalDate d);
 
+    long countByDate(LocalDate d);
+
     Optional<PortfolioSnapshot> findTopByPortfolioAndDateLessThanOrderByDateDesc(Portfolio p, LocalDate d);
 
     List<PortfolioSnapshot> findByPortfolioAndDateBetweenOrderByDateAsc(Portfolio p, LocalDate from, LocalDate to);

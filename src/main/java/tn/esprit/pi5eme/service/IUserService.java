@@ -1,6 +1,7 @@
 package tn.esprit.pi5eme.service;
 
 import tn.esprit.pi5eme.dto.ChangePasswordRequest;
+import tn.esprit.pi5eme.dto.PasswordResetLinkResponse;
 import tn.esprit.pi5eme.dto.UserCreateRequest;
 import tn.esprit.pi5eme.dto.UserResponse;
 import tn.esprit.pi5eme.dto.UserUpdateRequest;
@@ -21,6 +22,8 @@ public interface IUserService {
     void deleteUser(Long id, String currentAdminEmail);
 
     UserResponse toggleUserStatus(Long id, String currentAdminEmail);
+
+    PasswordResetLinkResponse generatePasswordResetLink(Long id);
 
     // Current User Self-Service
     UserResponse getCurrentUserProfile(String email);
